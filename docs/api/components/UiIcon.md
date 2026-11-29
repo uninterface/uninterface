@@ -6,7 +6,7 @@ Import from `@uninterface/uninterface`. Requires application icon/localization s
 | --- | --- |
 | `name: UiIconName` | Required semantic catalogue key. Unknown names throw. |
 | `tone?: UiThemeColor` | Optional shared theme role. Unsupported roles/explicit multicolor variants throw. |
-| `size?: string` | Side length of the square icon box. Accepts positive decimal values with a lowercase `px`, `em` or `rem` unit, such as `1.5rem`. Omission uses `1em`. |
+| `size?: string` | Side length of the square icon box. Accepts positive decimal values with a lowercase `px`, `em` or `rem` unit, such as `1.5rem`. Omission uses `1em` by default. A themed icon slot can supply its own default size. |
 | `aria-label?: string` | Localized accessible name for meaningful standalone artwork. Omit for decoration. |
 
 No slots, events or exposed imperative methods. Standard attributes go to the backend's icon surface. The component controls role/accessible visibility. It does not create a button, tooltip, focus target or action.
