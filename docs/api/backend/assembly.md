@@ -80,7 +80,7 @@ Backend filenames match the public semantic component names, including `UiButton
 |---|---|---|---|
 | `UiApp.vue` | UiAppViewProps; default content slot | availableHeight(number or undefined) | Application surface inheriting the document baseline, with full available width for content in document flow; `app.root.v1` |
 | `UiCard.vue` | `UiCardViewProps`; header/title/description/default/footer/top-end slots | Standard root listeners | Bounded content, color and portable hierarchy presentation; `card.v1`, `card.color.v1`, `strategy.hierarchy-level.v1`, `strategy.card-presentation.v1` |
-| `UiContent.vue` | UiContentViewProps; default content slot | Standard root listeners | Content insets; optional bounded, named scrolling; `content.inset.v1`, `content.scroll.v1` |
+| `UiContent.vue` | UiContentViewProps; default content slot | Standard root listeners | Content insets, optional compact and spacious presets, and optional bounded scrolling. `content.inset.v1`, `content.inset.compact.v1`, `content.inset.spacious.v1`, `content.scroll.v1` |
 | `UiNavbar.vue` | Optional brand, default and actions slots; standard attributes | Standard navigation-root listeners | Named navigation, ordered always-visible wrapping content, default bar presentation; `navbar.v1` |
 | `UiForm.vue` | `binding: UiFormViewBinding`; default content slot | `submit()` and `reset()` events; `UiFormViewHandle` | Form semantics, suppress competing validation, focus invalid target or named form |
 | `UiField.vue` | `binding: UiFieldViewBinding`; editing-content slot | None | Label/control/group relationships and help/issue presentation |

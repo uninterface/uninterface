@@ -43,6 +43,11 @@ When the content should have its own inset area, use UiContent with its default 
 
 This intentionally adds the content area's normal insets inside its scrollport. It is not a repair wrapper for every scroll area. Full height includes padding and consumes a definite parent's allocation; it does not mean viewport height or infer missing bounds. Without height/scroll props, UiContent retains document-flow behavior. Toggling scrolling or inset preserves mounted content and editing state.
 
+For a denser inset area, request `inset="compact"`. For more space around
+the content, request `inset="spacious"`. Padding travels with the content and
+applies at both scroll edges. Check visible focus
+for the first and last controls where the host clips its content.
+
 ## Ownership
 
 | Concern | Owner |

@@ -1,6 +1,6 @@
 # UiContent
 
-Hosts ordinary application content with backend-owned insets, or flush content with `inset="none"`. It can grow with content or consume a bounded height and scroll while preserving clearance inside its scrolling boundary. Import from `@uninterface/uninterface`.
+Hosts ordinary application content with backend-owned insets. It can grow with content or consume a bounded height and scroll while preserving clearance inside its scrolling boundary. Import from `@uninterface/uninterface`.
 
 ```vue
 <UiContent height="full" scroll="vertical" aria-label="Customer details">
@@ -19,7 +19,7 @@ Props are [UiContentProps](../types/UiContentProps.md):
 
 | Prop | Values | Default and meaning |
 |---|---|---|
-| `inset` | `default`, `none` | `default`: normal backend insets; `none`: no padding added by this host |
+| `inset` | `default`, `compact`, `spacious`, `none` | Omission uses the theme's ordinary inset. Compact uses a smaller positive inset and spacious uses a larger inset, on all sides. None makes the content flush with this host. |
 | `height` | `content`, `full` | `content`: grow with content; `full`: consume a definite parent's allocation including insets |
 | `scroll` | `none`, `horizontal`, `vertical`, `both` | `none`: document flow; other values establish a named, keyboard-focusable scroll region |
 | `aria-label` | string | Required nonempty accessible name when scrolling; no visible label is added |
@@ -29,6 +29,19 @@ Vertical/both scrolling requires height full. Unsupported values, missing scroll
 Supply ordinary HTML, Uninterface components or other Vue components through the default slot. There are no custom events or exposed methods. Standard attributes/listeners target the content/scroll root. Omitted scrolling adds no landmark or tab stop. Scrolling adds role region, tabindex 0 and the supplied name on the actual scrollport.
 
 Use ordinary layouts inside the area to separate peers. For flush alignment with adjacent content, use `inset="none"` (for example, around a navigation menu), or a scrolling UiLayout when arranging peers; do not introduce UiContent solely to protect a focus outline. Explicit nested UiContent creates another inset area; it does not detect ancestors and cancel their insets. Do not add a second UiContent inside a UiModal solely for focus clearance: modal bodies already own this responsibility.
+
+Use `inset="compact"` for a dense inspector, results pane, or action area that
+needs some separation from its edges. Use `inset="spacious"` for an
+introduction or short onboarding panel that needs room around its content.
+
+```vue
+<UiContent inset="spacious">
+  <WorkspaceIntroduction />
+</UiContent>
+```
+
+The inset changes this host's padding. Layout gaps, control sizing and
+typography retain their own policies.
 
 ## Space and presentation contract
 
@@ -42,13 +55,13 @@ UiContent never forwards an enclosing application's unadjusted numeric height of
 
 ## Backend responsibility
 
-Core statically imports `@uninterface/backend/UiContent.vue`, validates reactive props and requires content.inset.v1. Full height or scrolling additionally requires content.scroll.v1. The backend receives [UiContentViewProps](../backend/layout.md#uicontentviewprops), preserves opaque content and root attributes, and owns sizing, inset placement, native styling, visible focus. It works without a provider ancestor and creates no control state.
+Core statically imports `@uninterface/backend/UiContent.vue`, validates reactive props and requires `content.inset.v1`. Compact additionally requires `content.inset.compact.v1`. Spacious additionally requires `content.inset.spacious.v1`. Full height or scrolling additionally requires `content.scroll.v1`. The backend receives [UiContentViewProps](../backend/layout.md#uicontentviewprops), preserves opaque content and root attributes, and owns sizing, inset placement, native styling and visible focus. It works without a provider ancestor and creates no control state.
 
 Default-slot content must not remount when scrolling changes. A content-only import excludes application/provider views, layouts and field controls. No author-facing numeric padding option is provided; application theme customization remains backend-owned.
 
 ## Observable verification
 
-Unit checks cover options and invalid combinations. Verify with rendered components: scroll naming, focusability and retained node/input/focus identity when bounded scrolling changes. Shared browser acceptance checks initial/final control clearance, inward host focus, nested clipping, RTL and narrow/wide hosts. DOM simulation does not establish geometry or accessibility conformance. See the scrolling guide for limits and acceptance obligations.
+Unit checks cover options and invalid combinations. In a browser, verify that compact padding is positive and smaller than ordinary padding and that spacious padding exceeds ordinary padding on each side. Check that the same padding applies in static, nested and scrolling content. Change between the presets in a bounded scroll host and verify its height, name, focus clearance and retained input. Exercise first and last controls, RTL and narrow/wide hosts. See the scrolling guide for limits and acceptance obligations.
 
 ## Stacking
 

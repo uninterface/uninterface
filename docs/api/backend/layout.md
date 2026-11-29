@@ -6,7 +6,14 @@ Layout bindings, theme spacing, density and adjustable regions.
 
 ### UiContentViewProps
 
-`UiContentViewProps` contains resolved `inset: 'default' | 'none'`, `height: 'content' | 'full'`, `scroll: 'none' | 'horizontal' | 'vertical' | 'both'`, and `label?: string`. The backend preserves root attributes/listeners and opaque slot content, fills the available width, includes padding in full-height sizing, and puts default content clearance inside the clipping boundary. With inset none, omit this host's padding and use contained focus paint when scrolling, without suppressing explicit descendant insets or cancelling ancestor padding. Non-scrolling content adds no role/tab stop; scrolling adds region/label/tabindex on the actual scroll root. Keep mounted children stable when options change. Backends provide an inward host focus indicator and preserve native focus scrolling. See [UiContent](../components/UiContent.md) and [scrolling content](../../guides/scrolling-content.md).
+`UiContentViewProps` contains resolved `inset: 'default' | 'compact' | 'spacious' | 'none'`, `height: 'content' | 'full'`, `scroll: 'none' | 'horizontal' | 'vertical' | 'both'`, and `label?: string`. The backend preserves root attributes/listeners and opaque slot content, fills the available width, and includes padding in full-height sizing and inside the scrolling boundary. With inset none, omit only this host's padding and use contained focus paint when scrolling. Non-scrolling content adds no role or tab stop. Scrolling adds region, label and tabindex on the actual scroll root. Keep mounted children stable when options change, provide an inward host focus indicator and preserve native focus scrolling.
+
+Declare `content.inset.compact.v1` when the adapter supports a small, positive
+theme inset on all sides, smaller than the ordinary inset. Declare
+`content.inset.spacious.v1` when the adapter supports a theme inset larger
+than the ordinary inset on all sides. Use the same theme value for each preset
+in static and scrolling content. Preserve nested insets and focus
+clearance. See [UiContent](../components/UiContent.md) and [scrolling content](../../guides/scrolling-content.md).
 
 
 ### UiLayoutViewBinding
