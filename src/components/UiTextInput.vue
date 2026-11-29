@@ -168,11 +168,6 @@
         )
       if (!Number.isSafeInteger(width) || width < 1)
         throw new Error(`UiTextInput ${key} must be a positive integer.`)
-      assertUiCapabilities(uiBackend, [
-        key === 'minWidthCharacters'
-          ? 'input.frame.min-width.v1'
-          : 'input.frame.sizing.v1',
-      ])
     }
     if (
       props.minWidthCharacters !== undefined &&
@@ -182,6 +177,11 @@
       throw new Error(
         'UiTextInput minWidthCharacters must not exceed maxWidthCharacters.',
       )
+    if (
+      props.minWidthCharacters !== undefined ||
+      props.maxWidthCharacters !== undefined
+    )
+      assertUiCapabilities(uiBackend, ['input.frame.sizing.v2'])
     if (!participant && props.projection)
       throw new Error('UiTextInput projection requires UiInputFrame.')
   })

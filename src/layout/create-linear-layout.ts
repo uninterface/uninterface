@@ -101,9 +101,7 @@ export function createLinearLayout(
         if (resolved.division !== 'content')
           requirements.add('layout.division.v1')
         if (resolved.wrap) requirements.add('layout.wrap.v1')
-        if (props.align !== undefined) requirements.add('layout.align.v1')
-        if (resolved.align === 'baseline')
-          requirements.add('layout.baseline.v1')
+        if (props.align !== undefined) requirements.add('layout.align.v2')
         if (resolved.scroll !== 'none') requirements.add('layout.scroll.v1')
         assertUiCapabilities(uiBackend, [...requirements])
         const binding = {

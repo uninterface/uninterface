@@ -80,9 +80,9 @@ Wrapping is supported only with `direction="horizontal"` and `division="content"
 
 `align` positions each child allocation across the arrangement direction: vertically for horizontal layouts and horizontally for vertical layouts. Default stretch fills that allocation's cross axis; start/center/end fit the allocation to its content under available-space constraints. Descendants retain their own sizing behavior; stretch does not force an intrinsically sized button to fill its wrapper. Horizontal edges follow inherited LTR/RTL direction. In a wrapped flow, alignment applies within each row, not across shared grid columns.
 
-Content division packs items at the arrangement start instead of distributing unused space along that axis. This does not change ratio or mixed allocation. Concrete gaps remain backend-owned. Explicit align values require `layout.align.v1`.
+Content division packs items at the arrangement start instead of distributing unused space along that axis. This does not change ratio or mixed allocation. Concrete gaps remain backend-owned. Explicit alignment requires `layout.align.v2`, which covers all supported values.
 
-`align="baseline"` selects first text-baseline alignment for horizontal layouts, both Grid-style allocation and wrapped flow. Each wrapped row aligns independently. It additionally requires `layout.baseline.v1`; vertical baseline requests fail loudly. UiRegionLayout and UiGridLayout do not accept this option.
+`align="baseline"` selects first text-baseline alignment for horizontal layouts, both Grid-style allocation and wrapped flow. Each wrapped row aligns independently. Vertical baseline requests fail loudly. UiRegionLayout and UiGridLayout do not accept this option.
 
 ```vue
 <UiLayout direction="horizontal" align="baseline" wrap>
@@ -130,8 +130,7 @@ Core applies defaults, validates current options, flattens participating childre
 | `layout.linear.v1` | Horizontal/vertical source-order arrangement and content/full extent |
 | `layout.division.v1` | Equal, proportional, and content-plus-remainder allocation |
 | `layout.reactive.v1` | Reactive prop updates with retained keyed content, editing state, and meaningful focus |
-| `layout.align.v1` | Explicit cross-axis alignment of child allocations |
-| `layout.baseline.v1` | First-baseline alignment in horizontal allocations, including wrapped rows |
+| `layout.align.v2` | Explicit cross-axis alignment, including first-baseline alignment in horizontal allocations and wrapped rows |
 | `layout.wrap.v1` | Horizontal content flow across rows |
 | `layout.scroll.v1` | Named, focusable overflow regions within supplied bounds |
 | `layout.separator.v1` | Required when a direct [UiSeparator](UiSeparator.md) is declared |

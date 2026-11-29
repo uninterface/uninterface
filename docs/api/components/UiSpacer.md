@@ -48,7 +48,7 @@ also supports the usual outward z-order declaration. Unsupported placement repor
 an error.
 
 Flow spacers require backend `layout.flow-spacer.v1` in addition to the normal
-flow requirements. Frame spacers use `input.frame.sizing.v1`. The parent owns
+flow requirements. Frame spacers use `input.frame.sizing.v2`. The parent owns
 allocation and the backend owns the rendered geometry.
 
 In a browser, verify that spacer positions follow direction, ordinary gaps are

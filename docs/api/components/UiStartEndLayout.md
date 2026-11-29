@@ -38,5 +38,5 @@ theme-owned gap between the two groups, including between wrapped rows.
 `end` allocations. See [dynamic stacking](../../guides/dynamic-z-order.md).
 
 Declare `layout.start-end.v1`, `layout.linear.v1`, `layout.reactive.v1`,
-`layout.wrap.v1` and `layout.align.v1`. The component uses the backend
+`layout.wrap.v1` and `layout.align.v2`. The component uses the backend
 [UiLayout view](../backend/layout.md#uilayoutviewbinding).

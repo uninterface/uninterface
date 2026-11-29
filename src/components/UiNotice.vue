@@ -73,12 +73,7 @@
       emit('dismiss')
     }
   }
-  assertUiCapabilities(uiBackend, [
-    'notice.v1',
-    'notice.color.v1',
-    'notice.variant.v1',
-    'notice.icon.v1',
-  ])
+  assertUiCapabilities(uiBackend, ['notice.v2'])
   provideStrategyView(useUiStrategyNode('notice'))
   const presentation = computed(() => {
     if (

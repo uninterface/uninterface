@@ -28,7 +28,7 @@ export function createSpacer(name: 'UiSpacer' | 'UiInputFrameSpacer') {
             ? 'UiSpacer requires UiFlowLayout or UiInputFrame participation.'
             : 'UiInputFrameSpacer requires UiInputFrame participation.',
         )
-      assertUiCapabilities(uiBackend, ['input.frame.sizing.v1'])
+      assertUiCapabilities(uiBackend, ['input.frame.sizing.v2'])
       if (!supportsFlow) {
         const app = getCurrentInstance()?.appContext.app
         if (app && !warnedApps.has(app)) {

@@ -260,7 +260,7 @@
           'layout.reactive.v1',
           'layout.division.v1',
         ]
-        if (props.align !== undefined) requirements.push('layout.align.v1')
+        if (props.align !== undefined) requirements.push('layout.align.v2')
         if (resolved.scroll !== 'none' || sizing?.overflow)
           requirements.push('layout.scroll.v1')
         if (hasFraming) requirements.push('layout.framing.v1')

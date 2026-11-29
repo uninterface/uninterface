@@ -44,7 +44,7 @@ Items use their content size along the flow direction and stay together at its s
 
 Alignment operates across the flow direction: vertically within a horizontal row, horizontally within a vertical sequence. Start/end follow the applicable logical edge, including RTL for vertical flow's horizontal alignment. Stretch gives the allocation the available cross-axis space (the row's height when wrapping); it does not force an intrinsically sized descendant such as a button to grow. Child components still honor their own sizing contracts. For example, a full-width control can use a stretched allocation, while an inline button can retain its natural width.
 
-With non-stretch alignment, an allocation fits its contents subject to available space and the child's constraints. Explicit `align="baseline"` aligns first text baselines within each horizontal row and additionally requires `layout.baseline.v1`. Vertical baseline requests fail loudly. Other alignment values do not align text baselines. Alignment does not distribute free space between items or align columns across rows. See [field alignment](../../guides/field-alignment.md#selectable-peer-baseline-alignment) for compound controls and label-placement distinctions.
+With non-stretch alignment, an allocation fits its contents subject to available space and the child's constraints. Explicit `align="baseline"` aligns first text baselines within each horizontal row. Vertical baseline requests fail loudly. Other alignment values do not align text baselines. Alignment does not distribute free space between items or align columns across rows. See [field alignment](../../guides/field-alignment.md#selectable-peer-baseline-alignment) for compound controls and label-placement distinctions.
 
 An oversized item can wrap internally if it supports that behavior, or overflow. Flow wrapping alone does not guarantee every child fits. The declared scrolling policy or a reachable ancestor must keep oversized content accessible; there is no implicit clipping or automatic shrinking of controls into unreadable sizes. Full extent and scrolling require the same bounded-host integration as UiLayout and never imply viewport dimensions.
 
@@ -58,7 +58,7 @@ allocations and handles alignment, wrapping, and scrolling.
 Declare `layout.flow.v1`, `layout.linear.v1`, and `layout.reactive.v1`. Add
 `layout.flow-spacer.v1` when a direct [UiSpacer](UiSpacer.md) participates.
 Add `layout.separator.v1` when declaring a direct [UiSeparator](UiSeparator.md).
-Wrapping requires `layout.wrap.v1`, explicit alignment requires `layout.align.v1`,
+Wrapping requires `layout.wrap.v1`, explicit alignment requires `layout.align.v2`,
 and named scrolling requires `layout.scroll.v1`. Unsupported combinations and
 missing capabilities raise errors. Default stretch is part of shared linear behavior.
 

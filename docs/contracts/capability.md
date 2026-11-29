@@ -8,6 +8,17 @@ A capability names a documented behavior an implementation can fulfill. A compon
 
 Applications declare the capabilities they need. Core and the selected backend supply support declarations. An unmet requirement is an error; silently replacing it with weaker behavior does not fulfill the contract.
 
+### Capability scope
+
+Use one versioned identifier for a behavior whose options must be supported as a
+complete set. Advance the version when the required set changes. For example,
+`content.inset.v2` guarantees all four [content inset presets](../api/components/UiContent.md).
+
+Use a separate identifier when the contract allows implementations to offer the
+surrounding behavior with or without the feature and consumers can usefully
+require the feature separately. For example, `content.scroll.v1` lets an
+application require bounded content scrolling in addition to the insets.
+
 ## Current declarations and matching
 
 Core and backend packages expose `capabilities.json`. Capability identifiers are exact strings with a version suffix, such as `actions.v1` or `theme.colors.v1`. The backend descriptor exposes its supported identifiers at runtime. See [UiBackendDescriptor](../api/types/UiBackendDescriptor.md) and the [backend assembly contract](../api/backend/README.md).
@@ -15,6 +26,21 @@ Core and backend packages expose `capabilities.json`. Capability identifiers are
 `createUiApplication(root, { requires })` checks explicit requirements against the union of core and selected-backend capabilities before mounting. Components also check the capabilities needed by their supplied options. Business code can inspect active support through [getUiRuntime](../api/functions/getUiRuntime.md). Tooling checking an arbitrary candidate can use [assertUiCapabilities](../api/functions/assertUiCapabilities.md).
 
 Capability checks match literal identifiers. Application build tooling can compare explicit manifests before execution. Check versions and dependency resolution in application assembly, and use the documented acceptance criteria to verify behavior.
+
+### Compatibility across capability versions
+
+Implementations that offer compatibility with an earlier version of the same
+capability declare both versions and fulfill both contracts. Each requirement
+succeeds only when its exact ID is declared. When a capability consolidates
+separate feature IDs, consumers of a retired ID require the consolidated
+capability.
+
+| Current capability | Earlier contract the backend can explicitly declare |
+| --- | --- |
+| [`content.inset.v2`](../api/components/UiContent.md) | `content.inset.v1` for ordinary and flush insets |
+| [`layout.align.v2`](../api/components/UiLayout.md#cross-axis-alignment) | `layout.align.v1` for positional alignment |
+| [`input.frame.sizing.v2`](../guides/input-frames.md#editor-width-bounds) | `input.frame.sizing.v1` for maximum editor width and frame spacers |
+| [`notice.v2`](../api/components/UiNotice.md) | `notice.v1` for the base notice view |
 
 ### Control focus
 

@@ -147,7 +147,7 @@ Outside a frame, useUiInputFrameParticipant returns undefined. Each custom compo
 
 For a search editor that must remain comfortably editable in a content-sized row, use `<UiTextInput type="search" :min-width-characters="20" />` inside UiInputFrame. The minimum covers the editor allocation; the frame's padding and actions add space. Backend fonts determine the width of each `ch` cell. The enclosing layout allocates the complete compound control; no business CSS is needed.
 
-Use `maxWidthCharacters` when an editor should stop growing, such as a short amount. Both bounds are positive integers; minimum must not exceed maximum. Neither changes allowed input length. An explicit minimum is strict: a host narrower than that minimum can overflow, so choose appropriate bounds for the available space. Supported backends declare `input.frame.min-width.v1` for the minimum and `input.frame.sizing.v1` for the maximum/spacer facility. The Shared input frame keyword example and Collections built-in search presentation use a 20-cell minimum; other editors retain their defaults.
+Use `maxWidthCharacters` when an editor should stop growing, such as a short amount. Both bounds are positive integers; minimum must not exceed maximum. Neither changes allowed input length. An explicit minimum is strict: a host narrower than that minimum can overflow, so choose appropriate bounds for the available space. Require `input.frame.sizing.v2` for either width bound or a frame spacer. The Shared input frame keyword example and Collections built-in search presentation use a 20-cell minimum; other editors retain their defaults.
 
 ## Verification and backend obligations
 

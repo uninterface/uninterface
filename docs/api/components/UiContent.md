@@ -55,7 +55,11 @@ UiContent never forwards an enclosing application's unadjusted numeric height of
 
 ## Backend responsibility
 
-Core statically imports `@uninterface/backend/UiContent.vue`, validates reactive props and requires `content.inset.v1`. Compact additionally requires `content.inset.compact.v1`. Spacious additionally requires `content.inset.spacious.v1`. Full height or scrolling additionally requires `content.scroll.v1`. The backend receives [UiContentViewProps](../backend/layout.md#uicontentviewprops), preserves opaque content and root attributes, and owns sizing, inset placement, native styling and visible focus. It works without a provider ancestor and creates no control state.
+Core statically imports `@uninterface/backend/UiContent.vue`, validates reactive props and requires `content.inset.v2` for the complete inset set. Full height or scrolling additionally requires `content.scroll.v1`. The backend receives [UiContentViewProps](../backend/layout.md#uicontentviewprops), preserves opaque content and root attributes, and owns sizing, inset placement, native styling and visible focus. It works without a provider ancestor and creates no control state.
+
+An existing application requirement for `content.inset.v1` is satisfied when
+the backend explicitly declares it. The current component still requires
+`content.inset.v2` at runtime. See [compatibility across capability versions](../../contracts/capability.md#compatibility-across-capability-versions).
 
 Default-slot content must not remount when scrolling changes. A content-only import excludes application/provider views, layouts and field controls. No author-facing numeric padding option is provided; application theme customization remains backend-owned.
 

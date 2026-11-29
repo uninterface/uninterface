@@ -29,9 +29,7 @@
       return () => {
         const view = resolveContent({ ...props, 'aria-label': props.ariaLabel })
         assertUiCapabilities(uiBackend, [
-          'content.inset.v1',
-          ...(view.inset === 'compact' ? ['content.inset.compact.v1'] : []),
-          ...(view.inset === 'spacious' ? ['content.inset.spacious.v1'] : []),
+          'content.inset.v2',
           ...(view.scroll !== 'none' || view.height === 'full'
             ? ['content.scroll.v1']
             : []),

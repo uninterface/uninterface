@@ -31,7 +31,7 @@ An explicit UiLayout/UiFlowLayout `align` request still controls the complete pe
 
 ## Selectable peer baseline alignment
 
-Use `align="baseline"` on a horizontal UiLayout or UiFlowLayout when adjacent controls should share their first text baseline. It works with or without wrapping; each wrapped row forms its own group. The default remains stretch, and center/start/end continue to position whole allocation boxes. Vertical baseline requests fail; region/grid layouts do not expose this choice. Applications using the option declare `layout.baseline.v1` in addition to the usual layout capabilities.
+Use `align="baseline"` on a horizontal UiLayout or UiFlowLayout when adjacent controls should share their first text baseline. It works with or without wrapping; each wrapped row forms its own group. The default remains stretch, and center/start/end continue to position whole allocation boxes. Vertical baseline requests fail; region/grid layouts do not expose this choice. Declare `layout.align.v2` for explicit alignment, including baseline.
 
 ```vue
 <UiLayout direction="horizontal" align="baseline" wrap>

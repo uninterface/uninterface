@@ -6,7 +6,7 @@ the first use of `UiInputFrameSpacer` in each app emits a Vue warning.
 
 `UiInputFrameSpacer` remains exported from `@uninterface/uninterface` and accepts
 the same usage inside admitted input-frame content, including declared forwarders.
-It requires `input.frame.sizing.v1`. This older name is specific to input frames.
+It requires `input.frame.sizing.v2`. This older name is specific to input frames.
 
 Both names share the frame backend view. Flexible editors grow before any
 remaining inline space is assigned to the spacer. It adds no tab stop or
