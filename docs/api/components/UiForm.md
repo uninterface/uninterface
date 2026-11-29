@@ -34,6 +34,8 @@ The default slot contains fields and actions. No public emitted events or instan
 
 For a modal-hosted editor, follow [form-integrated modals](../../guides/form-modals.md): place Save and Cancel in one modal footer and associate Save with the body form. Reset remains available when the business task calls for it.
 
+UiForm is unframed. Use [UiContent](UiContent.md) for an inset or [UiCard](UiCard.md) for a framed surface. Field and action spacing belongs to the form or the layouts composed inside it.
+
 ## Behavior and responsibilities
 
 A submit request awaits `control.submit(save, { accept })`. It checks fields and whole-form rules, prevents duplicate pending requests, and locks fields/reset during the save. Backend validation engines are not used. Invalid submissions first await optional `focusInvalid` recovery; when it is absent or returns false and the failure is still current, they ask the backend to focus the first invalid field or composite group; if only form-level issues exist, it focuses the named form. Text blur/discrete-change validation belongs to the shared input components, not the backend.

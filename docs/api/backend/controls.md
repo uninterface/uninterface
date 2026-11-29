@@ -51,6 +51,8 @@ Availability must not be inferred from translated text. Keep source failure dist
 
 ### UiFormViewBinding
 
+Render the form root without a decorative border or padding. The enclosing content area or surface owns those insets. Preserve backend focus presentation and spacing between form children.
+
 Optional `height: 'content' | 'full'` defaults to content. Full passes a bounded allocation to the consumer's single authored layout root; the native form must shrink as an allocated item and let its root fill the available height. Declare `form.height.v1`. Do not clip overflowing fixed regions or change field spacing, native submission, focus or busy behavior. This mode does not impose a layout on the default content-height form.
 
 `id: string`, `label: string`, `pending: boolean`. ID identifies the actual native form for external actions. Label names the form; pending exposes busy state for validation or submission. Render the default slot only: the view must not add form-wide feedback, live regions or result notices. Core distributes named UiFormSubmissionError issues onto field controls; backends use their ordinary field presentation and focus paths and never decode API errors. Report submit without running validation or persistence locally. Suppress native reset and emit `reset()` so core restores its own baselines. Declare `form.reset.v1`; do not maintain a second native reset baseline.
