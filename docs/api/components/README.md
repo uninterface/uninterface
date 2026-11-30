@@ -95,6 +95,7 @@ Import these components from `@uninterface/uninterface`. Each reference covers b
 ## Feedback and panels
 
 - [UiBadge](UiBadge.md)
+- [UiIndicator](UiIndicator.md)
 - [UiCollapsible](UiCollapsible.md)
 - [UiEmpty](UiEmpty.md) — reusable empty-state presentation.
 - [UiKeyValueItem](UiKeyValueItem.md)

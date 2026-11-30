@@ -7,6 +7,7 @@
     "validation.form.async.v1",
     "form.save.async.v1",
     "button.binding.v1",
+    "indicator.binding.v1",
     "responsive.context.v1",
     "responsive.profile.v1",
     "layout.regions.v1",

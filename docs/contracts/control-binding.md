@@ -33,6 +33,14 @@ The form's current submit policy validates before saving, blocks duplicates, and
 
 Native association uses either containment or an explicit UiButton `form` matching UiForm `id`. Explicit association supports sibling slots and teleported buttons in the same Vue application and native document/tree scope, including modal footer actions. Business authors supply document-unique IDs (Vue `useId()` is suitable in a reusable component), and must not introduce duplicate native IDs, nested forms or arbitrary DOM reassociation. Core checks the registered host against the binding’s scope without teaching UiButton about form controls. Missing hosts disable bound actions until available; different owners are rejected. Host registrations follow control/ID changes and unmount cleanup. Multiple submission intents, universal binding composition, and automatic managed association from `type="submit"` alone are not claimed. A plain submit type still provides native submission, but obtaining managed button state requires the binding.
 
+## Indicator bindings
+
+[UiIndicatorBinding](../api/types/UiIndicatorBinding.md) projects live
+visibility, a count or dot, accessible wording, and an optional semantic
+color. Core resolves the marker and its localized display text. A host
+keeps its own action and focus, and remains mounted through visibility
+changes. A producer can serve several inline and attached views.
+
 ## Loading presentation
 
 [UiButton](../api/components/UiButton.md) independently supports `loading`. Backends must provide a perceivable indication and accessible state/status while preserving the action's label. They must prevent activation while loading or disabled, preserve the action element without deliberate focus relocation, and support reduced motion. Native disabled behavior governs focusability; loading must not remount the button. Indicator structure, spacing, animation and any size changes belong to the backend's presentation policy. Backend documentation describes its indicator and reduced-motion treatment. Built-in activity wording is provided through [UiMessages](../api/types/UiMessages.md).

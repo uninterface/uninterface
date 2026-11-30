@@ -63,6 +63,7 @@ This index links to the authoritative contracts. For assembly and shared respons
 | UiBackendIntegration | [Contract](assembly.md#uibackendintegration) |
 | UiAvatarViewProps, uiAvatarImageProps | [Contract](presentation.md#uiavatarviewprops) |
 | UiBadgeViewProps | [Contract](feedback.md#uibadgeviewprops) |
+| UiIndicatorViewProps | [Contract](feedback.md#uiindicatorviewprops) |
 | UiProgressBarViewProps | [Contract](feedback.md#uiprogressbarviewprops) |
 | UiBreadcrumbsViewProps | [Contract](navigation.md#uibreadcrumbsviewprops) |
 | UiButtonViewProps | [Contract](controls.md#uibuttonviewprops) |

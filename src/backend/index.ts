@@ -384,6 +384,14 @@ export interface UiAvatarViewProps {
 export interface UiBadgeViewProps {
   color: UiThemeColor
 }
+export interface UiIndicatorViewProps {
+  /** Omission means standalone. Keep the host mounted for every attached state. */
+  placement?: 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'
+  marker?: { kind: 'dot' } | { kind: 'count'; text: string }
+  color?: UiThemeColor
+  label?: string
+  descriptionId?: string
+}
 export interface UiKeyValueItemViewProps {
   label: string
 }

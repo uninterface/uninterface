@@ -14,6 +14,7 @@ Type-only exports from core and its focused entry points. Each reference specifi
 ## Fields, forms and actions
 
 - [UiButtonBinding](UiButtonBinding.md) — Producer-independent button role, activity, availability and invocation
+- [UiIndicatorBinding](UiIndicatorBinding.md) — Reactive projection of marker state and meaning
 - [UiCheckboxGroupValue](UiCheckboxGroupValue.md)
 - [UiCheckboxValue](UiCheckboxValue.md)
 - [UiCodec](UiCodec.md) — Parsing and formatting operations

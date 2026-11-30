@@ -27,6 +27,30 @@ Routed notices additionally require `notice.binding.v1`. Optional `message?: str
 
 `UiBadge.vue` receives `UiBadgeViewProps` (validated UiThemeColor), text content and root attributes. Fulfill badge.v1 with a passive label, not an interactive chip, live region or attached counter.
 
+### UiIndicatorViewProps
+
+`UiIndicator.vue` receives an optional `marker` union. A dot carries
+`kind: 'dot'`. A count carries `kind: 'count'` and localized `text`. An
+absent marker means hidden. Optional `color` is a validated theme role.
+Forward ordinary attributes to the view root.
+
+With no `placement`, align the marker with surrounding text and expose the
+supplied `label` as visually hidden text. With a logical corner `placement`, keep
+the `#host` slot mounted for every state. Position the marker relative to
+that host without contributing to its layout size or pointer hit area.
+Resolve logical start and end from the wrapper's direction, including a
+`dir` attribute supplied to the view root. Inset dots at their corner enough
+to meet a rounded host.
+Keep the host's focus and native interactions intact. Render any
+`descriptionId` on the supplied description, available to a host
+`aria-describedby` reference. The visual marker is aria-hidden and neither
+creates a tab stop nor announces updates. Prefer valid phrasing markup so
+the view can compose inside text and links. Core owns zero, capping,
+localization and binding resolution. Verify the painted marker against the
+adjacent text and host surface, including the effect of toolkit transforms.
+Declare `indicator.v1` once the inline and attached dot and count cases
+satisfy this contract.
+
 
 ### UiKeyValueItemViewProps
 
