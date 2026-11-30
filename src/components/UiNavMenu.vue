@@ -7,7 +7,7 @@
   import UiIcon from './UiIcon.vue'
   import { useNavigationBoundary } from '../navigation/boundary'
   import { useUiMenuPopup } from '../backend/menuView'
-  import type { UiEntryViewNode } from '../backend'
+  import type { UiEntryViewNode, UiNavMenuViewBinding } from '../backend'
   import {
     computed,
     getCurrentInstance,
@@ -48,6 +48,16 @@
   }>()
   assertUiCapabilities(uiBackend, ['navigation.menu.v1'])
   const slots = useSlots()
+  defineSlots<{
+    entry?(scope: {
+      entry: Exclude<UiEntryViewNode['entry'], { kind: 'separator' }>
+    }): unknown
+    icon?(scope: {
+      entry: Exclude<UiEntryViewNode['entry'], { kind: 'separator' }>
+      icon?: unknown
+    }): unknown
+    end?: NonNullable<UiNavMenuViewBinding['renderEnd']>
+  }>()
   const instance = getCurrentInstance()!
   const control = computed(() => {
     if (
@@ -128,6 +138,11 @@
       boundary: boundary.value,
     }
   })
+  function viewBinding(): UiNavMenuViewBinding {
+    if (!persistent() || !slots.end) return binding.value
+    assertUiCapabilities(uiBackend, ['navigation.menu.end.v1'])
+    return { ...binding.value, renderEnd: slots.end }
+  }
   async function activate(key: string, event?: MouseEvent) {
     const entry = control.value.find(key)
     if (
@@ -157,7 +172,7 @@
   <View
     v-if="view.messagesReady.value"
     v-bind="$attrs"
-    :binding="binding"
+    :binding="viewBinding()"
     @activate="activate"
     @expand="view.expand"
     @retry="view.retry"

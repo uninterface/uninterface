@@ -13,6 +13,7 @@ import type { UiHierarchyLevel } from '../presentation/hierarchy'
 import type { UiCardTreatment } from '../presentation/card'
 import type { UiAppHosting } from '../layout/hosting'
 import type { UiRegionScrollPolicy } from '../layout/scroll-policy'
+import type { VNode } from 'vue'
 
 export interface UiAppViewProps {
   hosting: UiAppHosting
@@ -229,6 +230,12 @@ export interface UiNavMenuViewBinding {
   entries: readonly UiEntryViewNode[]
   status: UiEntryStatusViewBinding
   label: string
+  renderEnd?: (scope: {
+    entry: Exclude<
+      UiEntryViewNode['entry'],
+      { kind: 'group' | 'separator' | 'submenu' }
+    >
+  }) => VNode[]
 }
 
 export type { UiMenuHostBindings } from '../entries/menu'
@@ -652,6 +659,7 @@ export {
 } from './temporalRange'
 
 export { useUiNavigationPresentation } from './navigationPresentation'
+export { UiNavEntryEnd, useUiNavEntryEnd } from './navigationEntryEnd'
 
 export type {
   UiCollectionRow,

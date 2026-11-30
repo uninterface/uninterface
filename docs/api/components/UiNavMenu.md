@@ -22,6 +22,29 @@ Persistent hierarchies reveal resolved current ancestry, preserving manual colla
 
 `entry({entry})` and `icon({entry, icon})` slots apply at every depth. Root icon omissions receive neutral menu-item artwork in icon-popup; the requested mode stays unchanged. The source entry remains unmodified. Rail labels appear on pointer hover and keyboard focus; Escape dismisses the hint. Opening a branch dismisses its hint and suppresses it while the branch is open. Declared leading icons remain visible. Selection/check scopes and shortcut hints are ignored without mutating the entry source.
 
+`end({ entry })` adds passive content at the logical end of each
+`vertical-tree` leaf row, including nested leaves. The slot receives a
+resolved leaf entry, with the same key and label as `entry`. Use it for a
+count or status. The content belongs to the same navigation target and
+contributes to its accessible description. Return empty content to omit it
+for a row. Keep links, buttons and other interactive content outside the slot.
+The slot requires `navigation.menu.end.v1` while `vertical-tree` is active.
+
+Use a [named note](https://www.w3.org/TR/wai-aria-1.2/#note) when a short
+visible count needs a fuller description.
+
+```vue
+<template #end="{ entry }">
+  <span
+    v-if="unreadCounts.get(entry.key)"
+    role="note"
+    :aria-label="t('unreadCount', { count: unreadCounts.get(entry.key) })"
+  >
+    {{ unreadCounts.get(entry.key) }}
+  </span>
+</template>
+```
+
 A template ref exposes `ownsTarget(target: Node | null): boolean`. It checks the current menu surface and its registered popup surfaces, including ones rendered outside the menu's DOM tree. [useUiResponsiveNavigationSwitch](../functions/useUiResponsiveNavigationSwitch.md) uses it to detect outgoing navigation focus. It does not change focus or open a branch.
 
 Hrefs retain ordinary browser link operations, including modified clicks. Key-only destinations are operable controls. Disabled items cannot navigate. Manual href consumers remain responsible for coordinating browser navigation; a bound driver intercepts ordinary clicks synchronously.

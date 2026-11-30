@@ -157,6 +157,8 @@ This index links to the authoritative contracts. For assembly and shared respons
 | useUiMenuPopup | [Contract](navigation.md#useuimenupopup) |
 | useUiMenuView | [Contract](navigation.md#useuimenuview) |
 | useUiNavigationPresentation | [Contract](navigation.md#useuinavigationpresentation) |
+| useUiNavEntryEnd | [Contract](navigation.md#uinavmenuviewbinding) |
+| UiNavEntryEnd | [Contract](navigation.md#uinavmenuviewbinding) |
 | useUiTableSizing | [Contract](collections.md#useuitablesizing) |
 | useUiTemporalRange and UiTemporalBoundaryMode | [Contract](controls.md#useuitemporalrange-and-uitemporalboundarymode) |
 | useUiUploadProgressView | [Contract](files.md#useuiuploadprogressview) |

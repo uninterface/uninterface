@@ -55,6 +55,21 @@ Keep the intrinsic sizes of horizontal entries, rail targets, and floating
 submenu surfaces independent of this request. Width changes retain mounted
 entries, current state and focus.
 
+With `navigation.menu.end.v1`, `UiNavMenuViewBinding.renderEnd` optionally
+supplies end content for vertical-tree leaf rows through `{ entry }`. Render
+it inside the existing navigation target at its logical inline end. Use
+phrasing content, keep a stable accessible name, and include the slot in the
+target's accessible description while preserving any entry description.
+Empty content takes no space. Keep the label column shrinkable and preserve
+native activation when the end content is clicked.
+
+`useUiNavigationPresentation` supplies the reactive renderer to descendants.
+Adapters can read it with `useUiNavEntryEnd()` and render `UiNavEntryEnd`
+with the resolved leaf `entry`, `renderEnd` callback and description `id`.
+The helper emits a span with class `ui-nav-entry-end`; the adapter owns its
+placement and hides the empty span from layout. Adapters may render the
+binding directly instead.
+
 
 ### useUiMenuView
 

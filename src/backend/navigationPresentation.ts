@@ -11,11 +11,13 @@ import {
   ref,
   useId,
   watch,
+  provide,
   type Ref,
 } from 'vue'
 import type { UiNavMenuViewBinding, UiEntryViewNode } from './index'
 import { useUiMenuPopup } from './menuView'
 import { useUiTooltipAnchorVisibility } from './tooltipGeometry'
+import { navigationEntryEndKey } from './navigationEntryEnd'
 
 /** Optional backend mechanics: animate actual allocation changes, retain focus,
  * and expose a labelled rail hint. Concrete markup and theme stay backend-owned. */
@@ -23,6 +25,7 @@ export function useUiNavigationPresentation(
   binding: () => UiNavMenuViewBinding,
   surface: Ref<HTMLElement | undefined>,
 ) {
+  provide(navigationEntryEndKey, () => binding().renderEnd)
   const ownedSurfaces = useUiMenuPopup(surface)
   let previous = binding().presentation
   let size: { width: number; height: number } | undefined
