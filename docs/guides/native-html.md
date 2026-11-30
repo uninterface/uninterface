@@ -45,7 +45,7 @@ Use `output` for the result of a calculation or user action, such as a calculate
 
 Backend assembly supplies the document baseline, including typography, colors and element presentation. Exact font sizes, spacing, link treatments and annotation colors remain backend/theme-owned. Light/dark presentation, language/direction support, and usable wrapping are part of the baseline. Bare `pre` uses `white-space: pre-wrap`: authored spaces and newlines remain, while long lines wrap instead of requiring a horizontal scroll interaction. Exact unwrapped source viewers need a separately specified scrolling composition. Identical pixels across backends are not required.
 
-Baseline support must not require a new provider, generic styling marker or mandatory `UiContent` wrapper. `UiContent` continues to own explicit insets and optional scrolling; it is not the typography owner. Element-specific styles must respect opaque components and backend control presentation. Ordinary prose owns paragraph/list/heading margins within a content group. When a single classless native block (`h1`–`h6`, `p`, `ul`, `ol`, `pre`, or `hr`) is the sole root of an ordinary `UiLayout`/`UiFlowLayout` item, the layout owns peer separation and that block’s outer block margins are zero. This rule does not remove margins inside a nested `section`, change explicit `UiContent` insets, or apply to named framed-region allocations. Group related prose inside a semantic container; use layout components to arrange independent groups.
+Baseline support must not require a new provider, generic styling marker or mandatory `UiContent` wrapper. `UiContent` continues to own explicit insets and optional scrolling; it is not the typography owner. Element-specific styles must respect opaque components and backend control presentation. Ordinary prose owns paragraph/list/heading margins within a content group. When a heading (`h1`–`h6`) or a classless `p`, `ul`, `ol`, `pre`, or `hr` is the sole root of an ordinary `UiLayout`, `UiFlowLayout` or `UiStartEndLayout` item, the layout owns peer separation and the block’s outer block margins are zero. A heading class such as the navigation-focus utility does not alter this rule. This rule does not remove margins inside a nested `section`, change explicit `UiContent` insets, or apply to named framed-region allocations. Group related prose inside a semantic container; use layout components to arrange independent groups.
 
 This example needs no presentation classes or local CSS:
 
@@ -59,6 +59,8 @@ This example needs no presentation classes or local CSS:
   </ul>
 </section>
 ```
+
+For explicit typography on a heading, date, preview or other native text, use [uiTextStyle](../api/functions/uiTextStyle.md) with a backend supporting `text.presentation.v1`.
 
 Use document-unique IDs and localize the content in an actual application. The structural `section` above preserves native meaning; it does not request a card, inset or layout treatment.
 

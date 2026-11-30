@@ -171,6 +171,12 @@ export type { UiFieldControlOptions } from './controls/field'
 
 export { useUiFocusPresentation } from './presentation/focus'
 export type { UiFocusPresentationBinding } from './presentation/focus'
+export { uiTextStyle } from './presentation/text'
+export type {
+  UiTextSize,
+  UiTextWeight,
+  UiTextStyleOptions,
+} from './presentation/text'
 
 export {
   uiLayoutFraming,

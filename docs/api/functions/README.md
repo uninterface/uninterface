@@ -97,6 +97,7 @@ Control factories and composables from core, plus focused setup, localization, r
 
 - [createUiStrategyQuery](createUiStrategyQuery.md) — Define a typed presentation query and its agreement
 - [createUiStrategy](createUiStrategy.md) — Define a reusable strategy family
+- [uiTextStyle](uiTextStyle.md) — Numeric size, weight and muted foreground for native text.
 - [useUiFocusPresentation](useUiFocusPresentation.md) — backend-owned keyboard-focus presentation for existing elements.
 
 ## Localization, themes and icons

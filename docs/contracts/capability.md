@@ -81,6 +81,10 @@ Text editor extensions declare `input.text.readonly.v1`, `input.text.password.v1
 
 `native.content.v1` declares the complete [native HTML content baseline](native-html.md), supplied through the backend stylesheet. It covers the documented native set without per-element component imports or author CSS. Application setup can require it before mounting; capability matching does not detect an omitted stylesheet or prove visual conformance.
 
+`text.presentation.v1` declares optional size, weight and muted foreground
+styling for native elements using [uiTextStyle](../api/functions/uiTextStyle.md).
+Backends ship these styles in their ordinary stylesheet.
+
 ### Collection editor coordination
 
 collection.editor.v1 is the core local projection/action coordination contract in [collection editors](../guides/collection-editors.md). collection.editor-focus.v1 is the backend integration with the optional core recovery callback, registered field focus handles and creation-action fallback described in [backend collection views](../api/backend/collections.md#editable-collection-focus-coordination). These are separate from list.value.v1 (draft ownership) and control.focus.v1 (individual focus handles). A matching attached collection requires backend recovery support at runtime; generic collections without the attachment retain their existing behavior. Verify immediate insertion/removal, view-local focus, stale-target cancellation and native fallback, not merely the presence of focus methods.

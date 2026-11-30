@@ -280,6 +280,9 @@ Type-only exports from core and its focused entry points. Each reference specifi
 - [UiStrategyResolution](UiStrategyResolution.md) — Answered value or diagnostic no-answer result
 - [UiStrategyScope](UiStrategyScope.md) — Per-declaration role, depth and stop limits
 - [UiStrategyTarget](UiStrategyTarget.md) — Built-in or custom logical role name
+- [UiTextSize](UiTextSize.md)
+- [UiTextStyleOptions](UiTextStyleOptions.md)
+- [UiTextWeight](UiTextWeight.md)
 
 ## Localization, themes and icons
 

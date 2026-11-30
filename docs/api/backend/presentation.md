@@ -118,6 +118,22 @@ The four font choices are backend or Uninterface default, each with Network or B
 Support includes prose rhythm, list markers, links and visible keyboard focus, text annotations, technical text with wrapping, light/dark inheritance and language/direction semantics. Respect the specified layout-versus-prose spacing ownership. Exercise every advertised element using a content fixture built from the [native HTML guide](../../guides/native-html.md#observable-acceptance). Verify wrapping, spacing and focus appearance in a browser.
 
 
+## Native text presentation
+
+`text.presentation.v1` declares the styles for [uiTextStyle](../functions/uiTextStyle.md).
+Ship the styles in the ordinary backend stylesheet. Consume size steps -2
+through 2 on `data-ui-text-size` and weight steps 0 through 2 on
+`data-ui-text-weight`. Set font size and line height for size, and only font
+weight for weight. Keep the stock sizes in ascending order and use the ordinary
+body scale at zero. Theme mappings should remain independently customizable
+from control sizing. An explicit size is independent of a sized ancestor.
+
+Apply `data-ui-text-tone="muted"` with a readable theme foreground. Target
+4.5:1 for normal text on the supported ordinary surfaces in light and dark.
+Preserve native and backend link presentation and use a readable system color
+in forced-colors mode. Verify each attribute alone and combined, including
+native heading rank, focus, descendant styles and long localized text.
+
 ## Text-source resolution
 
 Business definition inputs may use [UiTextSource](../types/UiTextSource.md). Core resolves them in reactive presentation before forwarding labels, descriptions, shortcut hints, feedback content, table labels and resize names. Backend text bindings remain strings: do not invoke callbacks, stringify functions, translate business content again or own its loading. Menu entry/icon and notice feedback slots receive resolved text. Verify a locale change updates visible and accessible text without replacing controls, row drafts or action nodes; retain focus and native interaction behavior. See the [authoring guide](../../guides/text-sources.md).
