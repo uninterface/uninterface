@@ -383,6 +383,7 @@ export interface UiAvatarViewProps {
 }
 export interface UiBadgeViewProps {
   color: UiThemeColor
+  variant?: import('../presentation/badge').UiBadgeVariant
 }
 export interface UiIndicatorViewProps {
   /** Omission means standalone. Keep the host mounted for every attached state. */

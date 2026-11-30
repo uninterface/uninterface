@@ -4,7 +4,39 @@ A passive text label for a status, category or count. Import from `@uninterface/
 
 `color?: UiThemeColor` defaults to secondary. The default slot supplies its visible text; include the meaning in words, not color alone. Attributes target the badge root. No events, methods, dismissal, click action, automatic live role or overlay positioning are provided. Counts should include context in the surrounding text or label. Use UiButton for an action.
 
-Core validates the theme color and registers strategy target badge. Backend owns the inline label, typography and toolkit color mapping. Requires badge.v1. Verify all declared theme colors, long labels, dynamic text updates and absence from the keyboard tab sequence. See [feedback and details](../../guides/feedback-and-details.md).
+`variant?: UiBadgeVariant` selects `filled`, `soft`, or `outline` independently
+of color. Omit it for the backend's default treatment.
+
+```vue
+<UiBadge color="warning" variant="soft">Waiting</UiBadge>
+<UiBadge color="warning" variant="outline">Waiting</UiBadge>
+```
+
+Core validates the color and variant and registers the badge strategy target.
+The backend supplies the inline label, typography and visual treatment.
+Declare `badge.v2` for the full contract, including all three treatments.
+A badge with no explicit variant also works with the base `badge.v1` contract.
+An invalid variant causes a render error. Supplying an explicit variant to a
+backend that lacks `badge.v2` reports the missing capability. Core checks both
+initial props and later updates before passing the presentation to the backend.
+Verify all declared theme colors, distinct treatments, default restoration,
+long labels, dynamic text updates and absence from the keyboard tab sequence. See
+[feedback and details](../../guides/feedback-and-details.md).
+
+## Size
+
+[uiControlSize](../../strategies/uiControlSize.md) can size badges alongside
+other components. To size only badges, use the `badge` target.
+
+```vue
+<UiStrategy :use="uiControlSize(-1, { scope: { targets: ['badge'] } })">
+  <UiBadge color="warning" variant="soft">Waiting</UiBadge>
+</UiStrategy>
+```
+
+The size applies independently of color and variant. Without an agreed size
+request, the backend uses its configured default. An explicit zero requests
+the backend's ordinary size.
 
 ## Stacking
 

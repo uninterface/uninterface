@@ -103,6 +103,7 @@ export type {
   UiResolvedLayout,
 } from './layout/linear'
 export type { UiThemeColor } from './presentation/theme'
+export type { UiBadgeVariant } from './presentation/badge'
 export type { UiButtonVariant } from './presentation/button'
 export type { UiButtonBinding } from './bindings/button'
 export type { UiIndicatorBinding } from './bindings/indicator'

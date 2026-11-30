@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Request a smaller, ordinary or larger footprint across a region. Participating fields coordinate their labels, annotations and feedback with editors. Buttons and [UiAvatar](../api/components/UiAvatar.md) also participate. This strategy concerns component size. Layout width and peer spacing have their own policies.
+Request a smaller, ordinary or larger footprint across a region. Participating fields coordinate their labels, annotations and feedback with editors. Buttons, [avatars](../api/components/UiAvatar.md) and [badges](../api/components/UiBadge.md) also participate. Use the `badge` target for a badge-only scope. This strategy concerns component size. Layout width and peer spacing have their own policies.
 
 ## API and values
 

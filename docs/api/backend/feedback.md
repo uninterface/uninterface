@@ -25,7 +25,20 @@ Routed notices additionally require `notice.binding.v1`. Optional `message?: str
 
 ### UiBadgeViewProps
 
-`UiBadge.vue` receives `UiBadgeViewProps` (validated UiThemeColor), text content and root attributes. Fulfill badge.v1 with a passive label, not an interactive chip, live region or attached counter.
+`UiBadge.vue` receives a validated `UiThemeColor`, optional
+`UiBadgeVariant`, text content and root attributes. Fulfill `badge.v1` with
+a passive label using the backend default. `badge.v2` covers the complete
+contract, including filled, soft and outline for each supported theme color.
+Declare `badge.v1` as well when providing the original contract. Preserve
+the backend's existing default when the variant is omitted. Keep content,
+wrapping and root attributes stable across treatment changes. Use native
+styles where they satisfy the shared treatment and theme-owned colors.
+
+The view can query `uiControlSizeQuery` at the existing `badge` strategy
+target. Resolve agreement over all five requests before mapping to native
+steps. Keep the backend default when the query has no answer or agreement.
+Keep color, variant, passive semantics and long-label wrapping through size
+changes. See [control size](../../strategies/uiControlSize.md).
 
 ### UiIndicatorViewProps
 

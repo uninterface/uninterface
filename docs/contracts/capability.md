@@ -41,6 +41,7 @@ capability.
 | [`layout.align.v2`](../api/components/UiLayout.md#cross-axis-alignment) | `layout.align.v1` for positional alignment |
 | [`input.frame.sizing.v2`](../guides/input-frames.md#editor-width-bounds) | `input.frame.sizing.v1` for maximum editor width and frame spacers |
 | [`notice.v2`](../api/components/UiNotice.md) | `notice.v1` for the base notice view |
+| [`badge.v2`](../api/components/UiBadge.md) | `badge.v1` for the badge using its backend default |
 
 ### Control focus
 
