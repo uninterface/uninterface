@@ -120,7 +120,8 @@ Support includes prose rhythm, list markers, links and visible keyboard focus, t
 
 ## Native text presentation
 
-`text.presentation.v1` declares the styles for [uiTextStyle](../functions/uiTextStyle.md).
+`text.presentation.v1` covers all [uiTextStyle](../functions/uiTextStyle.md)
+options for size, weight, tone, and line limits.
 Ship the styles in the ordinary backend stylesheet. Consume size steps -2
 through 2 on `data-ui-text-size` and weight steps 0 through 2 on
 `data-ui-text-weight`. Set font size and line height for size, and only font
@@ -133,6 +134,13 @@ Apply `data-ui-text-tone="muted"` with a readable theme foreground. Target
 Preserve native and backend link presentation and use a readable system color
 in forced-colors mode. Verify each attribute alone and combined, including
 native heading rank, focus, descendant styles and long localized text.
+
+Apply the line limit to the text element when `data-ui-text-clamp` is
+present, using `--uninterface-text-max-lines` as the maximum. Preserve the
+element and its complete text, use its existing typography, allow emergency
+breaks for long unbroken text, and draw an ellipsis at the end of the last
+visible line on overflow. Verify the displayed result with fitting and
+overflowing text, different widths, RTL, and a reactive limit change or removal.
 
 ## Text-source resolution
 

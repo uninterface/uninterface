@@ -60,7 +60,9 @@ This example needs no presentation classes or local CSS:
 </section>
 ```
 
-For explicit typography on a heading, date, preview or other native text, use [uiTextStyle](../api/functions/uiTextStyle.md) with a backend supporting `text.presentation.v1`.
+Use [uiTextStyle](../api/functions/uiTextStyle.md) to set explicit typography
+on a heading, date, or other native text, or to cap the visible lines of a
+preview. These options require a backend that supports `text.presentation.v1`.
 
 Use document-unique IDs and localize the content in an actual application. The structural `section` above preserves native meaning; it does not request a card, inset or layout treatment.
 

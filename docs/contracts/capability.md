@@ -11,8 +11,9 @@ Applications declare the capabilities they need. Core and the selected backend s
 ### Capability scope
 
 Use one versioned identifier for a behavior whose options must be supported as a
-complete set. Advance the version when the required set changes. For example,
-`content.inset.v2` guarantees all four [content inset presets](../api/components/UiContent.md).
+complete set. Advance the version when the required set changes after release.
+For example, `content.inset.v2` guarantees all four
+[content inset presets](../api/components/UiContent.md).
 
 Use a separate identifier when the contract allows implementations to offer the
 surrounding behavior with or without the feature and consumers can usefully
@@ -83,9 +84,10 @@ Text editor extensions declare `input.text.readonly.v1`, `input.text.password.v1
 
 `native.content.v1` declares the complete [native HTML content baseline](native-html.md), supplied through the backend stylesheet. It covers the documented native set without per-element component imports or author CSS. Application setup can require it before mounting; capability matching does not detect an omitted stylesheet or prove visual conformance.
 
-`text.presentation.v1` declares optional size, weight and muted foreground
-styling for native elements using [uiTextStyle](../api/functions/uiTextStyle.md).
-Backends ship these styles in their ordinary stylesheet.
+`text.presentation.v1` covers all [uiTextStyle](../api/functions/uiTextStyle.md)
+options for native elements. Backends ship size, weight, muted foreground,
+and line limits in their ordinary stylesheet. A line limit draws an ellipsis
+on overflow and preserves the full text in the DOM.
 
 ### Collection editor coordination
 

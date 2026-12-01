@@ -3,7 +3,9 @@
 Font selection and delivery are explicit application-setup choices. **Import fonts first, then the stable backend `style.css`.** Business components do not select font files or native typography tokens. The recommended starting setup is Backend default · Network; bundling is explicit.
 
 Use [uiTextStyle](../api/functions/uiTextStyle.md) to request a text size,
-weight or muted foreground on native HTML.
+weight, muted foreground, or visual line limit on native HTML. For example,
+use `uiTextStyle({ maxLines: 2 })` on the paragraph of a linked record preview.
+Supply the preview text and let the browser fit it to the allotted width.
 
 ## Setup: select fonts, then load backend styles
 
