@@ -14,6 +14,10 @@ Use `binding?: UiBreadcrumbsBinding` or direct UiBreadcrumb declarations. Option
 
 Core resolves manual or bound hierarchy. Backends own the landmark, ordered trail, link/text targets and decorative separators. Native breadcrumb themes determine link, hover and current-location presentation. Core passes label content and guarded navigation attributes; it does not insert generic UiLink views into native items. This component has no routing or selected-value state.
 
+Bound links follow [UiLink activation rules](UiLink.md#ownership-and-implementation).
+For an available preceding item, regular and one-time capture handlers can
+cancel the binding request with `preventDefault()`.
+
 See the [hierarchical location trail guide](../../guides/navigation-and-tooltips.md) for setup and composition.
 
 ## Observable verification

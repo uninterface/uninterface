@@ -6,6 +6,16 @@ Notices, badges, panels, empty/loading states and managed feedback targets.
 
 ### UiCardViewProps
 
+A card view participating in `link.v2` receives root attributes
+`data-ui-card-link-hovered`, `data-ui-card-link-pressed`,
+`data-ui-card-link-focus-visible`, and `data-ui-card-link-disabled` when
+each state applies. `data-ui-card-current` represents a current link or
+list item. Paint these cues on the card boundary without shifting layout
+or adding a focus target. Give disabled cards a distinguishable boundary
+in ordinary and forced colors. Keep visible focus distinct from the
+current and disabled cues.
+Core scopes link and item presentation to the first card on each path.
+
 `level: UiHierarchyLevel` is the original resolved structural request. `color: UiThemeColor | null` is the effective color after the local prop overrides the profile. `treatment: Required<UiCardTreatment>` contains all resolved portable requests. Use `color` for rendering, not treatment.color, which is the profile's default role. Core resolves both queries at the existing card node; views do not rerun negotiation or add another depth. uiHierarchyLevelQuery is also exported from the backend entry for custom integrations.
 
 Views fulfill the complete treatment, including custom distinctions between -2/-1. Solid/dashed/dotted boundary requests also set the pattern of existing header/footer separators; double outer borders use solid separators. For border pattern changes preserve separator visibility, native color/thickness and footer background/foreground; prefer native pattern inputs and otherwise adapt only border style. Independently, treatment.footer requests normal or muted typography. Muted uses theme-muted foreground and smaller text without whole-region opacity or a child control-size strategy; normal restores the native/reference footer text scale. Keep nested card typography independent. Do not let a parent card pattern leak into nested card regions. The default profile shares those levels, but unconditional backend clamping must not discard explicit customization. See [uiCardPresentation](../../strategies/uiCardPresentation.md) for options and defaults. Neutral colors must reset private surface tokens on each card so nested cards do not accidentally inherit a parent's role. Preserve child-control palettes and body text readability.

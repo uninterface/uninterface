@@ -3,16 +3,16 @@
   import type { UiZOrderProps } from '../stacking/authoring'
   useZComponent()
 
-  import { computed, useAttrs, watchEffect } from 'vue'
+  import { computed, useAttrs, type ObjectDirective } from 'vue'
   import View from '@uninterface/backend/UiLink.vue'
   import { uiBackend } from '@uninterface/backend'
   import { assertUiCapabilities } from '../backend/capabilities'
   import { assertThemeColor, type UiThemeColor } from '../presentation/theme'
-  import {
-    ordinaryLinkActivation,
-    type UiLinkBinding,
-  } from '../navigation/control'
+  import type { UiLinkBinding } from '../navigation/control'
+  import { linkActivationAttributes } from '../navigation/linkActivation'
   import { useUiStrategyNode, provideStrategyView } from '../strategy/context'
+  import { provideUiLinkState } from '../navigation/linkState'
+  import { focusUiTarget } from '../backend/focus'
   defineOptions({ inheritAttrs: false })
   const props = defineProps<
     UiZOrderProps & {
@@ -20,49 +20,131 @@
       binding?: UiLinkBinding
       color?: UiThemeColor
       disabled?: boolean
+      presentation?: 'unstyled'
     }
   >()
   const attrs = useAttrs()
+  // HTML permits these attributes on an anchor only when it has a destination.
+  // https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-a-element
+  const destinationAttributes = new Set([
+    'target',
+    'download',
+    'ping',
+    'rel',
+    'hreflang',
+    'type',
+    'referrerpolicy',
+  ])
+  function linkAttrs() {
+    const hasDestination = activeHref.value !== undefined
+    const forwarded: Record<string, unknown> = Object.create(null)
+    for (const [name, value] of Object.entries(attrs)) {
+      const attribute = name.toLowerCase()
+      const isDestinationAttribute = destinationAttributes.has(attribute)
+      if (
+        attribute === 'aria-disabled' ||
+        (props.binding && attribute === 'aria-current') ||
+        (!hasDestination && isDestinationAttribute)
+      )
+        continue
+
+      // Forward recognized HTML attributes under their native names.
+      forwarded[
+        isDestinationAttribute || attribute === 'aria-current'
+          ? attribute
+          : name
+      ] = value
+    }
+    return forwarded
+  }
   provideStrategyView(useUiStrategyNode('link'))
-  assertUiCapabilities(uiBackend, ['link.v1'])
-  watchEffect(() => {
+  // Validate in the render path so a handled error cannot forward rejected props.
+  function viewProps() {
     if (props.href !== undefined && props.binding)
       throw new Error('UiLink accepts href or binding, not both.')
     if (props.color) assertThemeColor(uiBackend, props.color)
-  })
+    if (props.presentation !== undefined && props.presentation !== 'unstyled')
+      throw new Error('UiLink: unsupported presentation.')
+    assertUiCapabilities(uiBackend, [
+      props.presentation || uiBackend.capabilities.includes('link.v2')
+        ? 'link.v2'
+        : 'link.v1',
+    ])
+    return {
+      ...linkActivationAttributes(
+        linkAttrs(),
+        () => disabled.value,
+        () => props.binding,
+      ),
+      href: activeHref.value,
+      color: props.color,
+      unstyled: props.presentation === 'unstyled' || undefined,
+    }
+  }
   const disabled = computed(() =>
     Boolean(props.disabled || props.binding?.disabled),
   )
-  function activate(event: MouseEvent) {
-    if (disabled.value) {
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      return
-    }
-    if (props.binding && ordinaryLinkActivation(event, attrs))
-      props.binding.request(event)
+  const destination = computed(() => props.binding?.href ?? props.href)
+  const buttonRole = computed(() =>
+    Boolean(props.binding && props.binding.href === undefined),
+  )
+  const activeHref = computed(() =>
+    disabled.value || buttonRole.value ? undefined : destination.value,
+  )
+  const role = computed(() => {
+    if (buttonRole.value) return 'button'
+    // An anchor loses its implicit link role when href is removed.
+    // https://www.w3.org/TR/html-aria/#el-a-no-href
+    return (
+      (attrs.role as string | undefined) ??
+      (disabled.value && destination.value !== undefined ? 'link' : undefined)
+    )
+  })
+  const current = computed(() => {
+    if (props.binding) return props.binding.current
+    const forwarded = linkAttrs()
+    // Track fallthrough changes even when the attribute is initially absent.
+    const value = Object.hasOwn(forwarded, 'aria-current')
+      ? forwarded['aria-current']
+      : attrs['aria-current']
+    return (
+      value === true ||
+      (typeof value === 'string' && value !== '' && value !== 'false')
+    )
+  })
+  const target = provideUiLinkState(
+    () => current.value,
+    () => disabled.value,
+    () => buttonRole.value,
+  )
+  const vLinkTarget: ObjectDirective<HTMLElement> = {
+    mounted(element) {
+      target.value = element
+    },
+    beforeUnmount(element) {
+      if (target.value === element) target.value = undefined
+    },
   }
+  defineExpose({
+    focus: () =>
+      focusUiTarget(
+        () => target.value,
+        () => disabled.value,
+      ),
+  })
 </script>
 <template>
   <View
-    v-bind="attrs"
-    :href="disabled ? undefined : (binding?.href ?? href)"
-    :color="color"
-    :role="
-      binding && !binding.href ? 'button' : (attrs.role as string | undefined)
-    "
+    v-link-target
+    v-bind="viewProps()"
+    :role="role"
     :tabindex="
-      binding && !binding.href
-        ? disabled
-          ? -1
-          : 0
-        : (attrs.tabindex as number | undefined)
+      buttonRole ? (disabled ? -1 : 0) : (attrs.tabindex as number | undefined)
     "
     @keydown="
       (event: KeyboardEvent) => {
         if (
-          binding &&
-          !binding.href &&
+          buttonRole &&
           !disabled &&
           (event.key === 'Enter' || event.key === ' ')
         ) {
@@ -73,7 +155,6 @@
     "
     :disabled="disabled"
     :current="binding?.current ?? false"
-    @click.capture="activate"
   >
     <template
       v-if="$slots.icon"

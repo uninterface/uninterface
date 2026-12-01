@@ -25,4 +25,9 @@ After disposal, retained item observations remain readable and request methods b
 
 Supply `state.failedRead` when a read fails so views can place recovery correctly even when mounted after that failure. When omitted, views distinguish initial/replacement using accepted-result presence; append-specific presentation needs explicit metadata. See [read failure guidance](../../guides/lists.md#read-failures-and-recovery).
 
+To support a current item, expose the confirmed key in `state.currentKey`
+and its keyed projection in each item's `context.current`. Expose
+observations reactively. UiList keeps one context for each mounted row and
+forwards reads and requests to the binding's latest context for that key.
+
 `sorting: UiListSorting<S>` exposes the immutable source capability, including when no keys are allowed. Views offer only declared keys and obey single/multiple cardinality. Custom producers must enforce it in setQuery as well. See [source capability](UiListSorting.md).

@@ -454,6 +454,7 @@ export interface UiLinkViewProps {
   color?: UiThemeColor
   disabled: boolean
   current: boolean
+  unstyled?: boolean
 }
 export interface UiBreadcrumbsViewProps {
   status?: UiEntryStatusViewBinding

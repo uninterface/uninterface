@@ -153,16 +153,36 @@ export function createUiNavigationControl(
 }
 export function ordinaryLinkActivation(
   event: MouseEvent,
-  attrs: Record<string, unknown>,
+  applicationOnly: boolean,
 ) {
-  return (
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.ctrlKey &&
-    !event.metaKey &&
-    !event.shiftKey &&
-    !event.altKey &&
-    attrs.download === undefined &&
-    (!attrs.target || attrs.target === '_self')
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
   )
+    return false
+  if (applicationOnly) return true
+
+  const anchor = event.currentTarget as Element | null
+  if (
+    anchor?.localName !== 'a' ||
+    anchor.namespaceURI !== 'http://www.w3.org/1999/xhtml' ||
+    !anchor.hasAttribute('href') ||
+    anchor.hasAttribute('download')
+  )
+    return false
+
+  // An absent or empty anchor target inherits the first HTML base target.
+  // https://html.spec.whatwg.org/multipage/links.html#following-hyperlinks
+  const target =
+    anchor.getAttribute('target') ||
+    Array.from(
+      anchor.ownerDocument.getElementsByTagNameNS(anchor.namespaceURI, 'base'),
+    )
+      .find((base) => base.hasAttribute('target'))
+      ?.getAttribute('target')
+  return !target || target.toLowerCase() === '_self'
 }

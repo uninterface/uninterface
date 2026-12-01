@@ -9,7 +9,6 @@
     Text,
     defineComponent,
     h,
-    mergeProps,
     type PropType,
     type VNode,
     type Slots,
@@ -21,7 +20,7 @@
     UiBreadcrumbsBinding,
     UiLinkBinding,
   } from '../navigation/control'
-  import { ordinaryLinkActivation } from '../navigation/control'
+  import { linkActivationAttributes } from '../navigation/linkActivation'
   import type { UiBreadcrumbsViewProps } from '../backend'
   import UiBreadcrumb from './UiBreadcrumb.vue'
   import { useMessages } from '../i18n/messages'
@@ -111,19 +110,10 @@
               href:
                 current || unavailable ? undefined : (binding?.href ?? href),
               disabled: unavailable,
-              attributes: mergeProps(
-                {
-                  onClickCapture(event: MouseEvent) {
-                    if (current || locallyDisabled || binding?.disabled) {
-                      event.preventDefault()
-                      event.stopImmediatePropagation()
-                      return
-                    }
-                    if (binding && ordinaryLinkActivation(event, attributes))
-                      binding.request(event)
-                  },
-                },
+              attributes: linkActivationAttributes(
                 attributes,
+                () => current || locallyDisabled || Boolean(binding?.disabled),
+                () => binding,
               ),
             }
           },

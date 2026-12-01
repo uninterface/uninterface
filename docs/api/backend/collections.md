@@ -110,6 +110,11 @@ UiTableViewColumn preferredWidth/minWidth accept content. useUiTableSizing addit
 
 ### Collection overflow and fixed headers
 
+The UiList adapter registers the outer frame through
+[`useUiZView`](stacking.md). When the clipping viewport is inside that
+frame, pass it as `descendantHost` so nested views can register within
+the viewport. Keep outward stacking on the frame.
+
 Core resolves full-height collection requests to vertical/both, even when the author omitted scroll or requested none/horizontal. Adapters set overflow-x and overflow-y independently. Content-height collections expand vertically; a horizontal request must not add a vertical scrollbar. Bounded collections fill the assigned height and scroll rows, with horizontal overflow suppressed unless allowed. UiTable automatically pins headers for full height using compatible native facilities first. Pass the actual bounded scrollport to useUiCollectionView while its allocation container supplies sizing. Use compatible native fixed/sticky header facilities. useUiCollectionView follows scroll-target changes and reconnects geometry/listeners, retaining its row focus mechanics. No backend-specific author prop is required.
 
 

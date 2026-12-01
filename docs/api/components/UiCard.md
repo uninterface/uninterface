@@ -56,6 +56,33 @@ Compare all five requests and nested cards in light/dark mode and narrow/wide la
 
 `loading?: boolean` (default false) masks the entire card, including header/footer, while preserving its shape and mounted content. The mask blocks pointer/keyboard interaction and releases on completion. The owner remains responsible for ending external loading on failure or cancellation. See [loading](../../guides/loading.md) for surface ownership, native backend integration and verification.
 
+Loading blocks interactions inside the card. An enclosing [UiLink](UiLink.md)
+has its own availability. When pending work makes the preview unavailable as
+a destination, use the same pending state for the card's `loading` and the
+link's `disabled` prop. Keep permission checks on the link or its binding.
+
+## Linked cards
+
+Place a card with passive content inside [UiLink](UiLink.md) to link it to a
+destination. With `link.v1`, the card is content in the ordinary link. With
+`link.v2`, the first card on each descendant path reads the nearest link's
+state through the logical component tree. Layout and strategy wrappers are
+transparent to this relationship. An enclosed card's own descendants start
+a new scope. The backend paints hover, press, disabled, visible focus and
+current cues on the card, while the link supplies the focus target and
+navigation semantics. The disabled boundary cue preserves the card's size
+and keeps keyboard focus visible. Both ordinary and unstyled links support
+these cues with `link.v2`.
+
+## Current list items
+
+Inside a [UiList](UiList.md) item, the first card on each descendant path
+also reads the row's `current` state. Backends that declare `link.v2` supply
+the card's current treatment, including for a passive card. Cards with both
+contexts show the current treatment when either source is current. The row
+context remains available to business content inside the card through
+[useUiListItemState](../functions/useUiListItemState.md).
+
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.

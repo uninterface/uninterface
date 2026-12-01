@@ -105,7 +105,37 @@ It removes previously managed attributes/listeners that are absent, preserves Vu
 
 ### UiLinkViewProps
 
-Render a native destination with optional semantic color and current-page indication. Preserve standard target/download attributes and capture listeners. Disabled removes the active destination. Core routes binding requests.
+Render a native destination with optional semantic color and current-page indication. Preserve standard target/download attributes and capture listeners. For a disabled destination, forward Core's link role to the actual target, keep its accessible name, expose `aria-disabled="true"` and omit the active href. An application-only binding uses button semantics. Core guards and routes binding requests.
+Forward click capture listeners to the actual target. Core uses Vue's vnode
+hooks on the view's DOM root to install the binding listener after authored
+capture listeners. The anchor's effective target and presence of `download`
+determine whether Core requests the binding or leaves activation to the browser.
+
+For a bound link, render current-page semantics from `current`. For a
+direct link, forward the supplied `aria-current` attribute when present.
+Render `aria-disabled` from `disabled`. Core supplies destination attributes
+only with an active href. Keep the target free of destination attributes
+when it has no href, including any attributes normally added by the toolkit.
+
+Use a native `<a>` for a link with a destination. Its slot may contain inline
+content in prose or passive flow content such as a card where the surrounding
+HTML permits it. Render rich content directly inside the anchor or use a
+wrapper whose content model permits it. A toolkit link that always adds a
+phrasing-only wrapper such as `<span>` needs a native-anchor adaptation for
+this contract. Reuse the toolkit's link styles where they fit. Keep nested
+links, interactive descendants and descendants with `tabindex` outside the
+anchor. Verify both an inline link and a link containing a passive card.
+An empty-string destination still renders `href=""` so the browser can resolve
+it against the document's base URL.
+[HTML anchor content model](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-a-element)
+
+An ordinary `link.v1` link accepts passive card content. `link.v2` adds the
+unstyled link and linked-card cues for both link presentations. Render
+`unstyled` as a block-sized target with inherited color and no additional
+decoration. Retain a visible native focus indication when no linked card
+supplies its own. Render a single DOM root as the actual target so core can
+observe pointer, keyboard and focus state and implement the focus handle.
+Declare `link.v1` when providing the ordinary link contract as well.
 
 ```ts
 export interface UiLinkViewProps {
@@ -113,6 +143,7 @@ export interface UiLinkViewProps {
  color?: UiThemeColor
  disabled: boolean
  current: boolean
+ unstyled?: boolean
 }
 ```
 
@@ -120,6 +151,9 @@ export interface UiLinkViewProps {
 ### UiBreadcrumbsViewProps
 
 Render a named navigation landmark and ordered trail. The default scoped slot receives item and supplies label content only. The backend owns each link/text target and its native breadcrumb treatment. Forward item.attributes (including capture listeners) to that target, use item.href for its destination, and expose exactly one current-page marker. Disabled and current items have no active destination. Separators are decorative. Do not infer application hierarchy.
+Bind `item.attributes` to the actual target or to a component with that
+target as its single DOM root. The attributes include Vue vnode hooks for
+Core's binding listener and its cleanup.
 
 ```ts
 export interface UiBreadcrumbsViewProps {

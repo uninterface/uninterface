@@ -43,6 +43,7 @@ export function useUiZView(
   options: {
     binding?: ZBinding
     targets?: () => readonly HTMLElement[]
+    descendantHost?: () => HTMLElement | undefined
     host?: (element: HTMLElement) => HTMLElement
     self?: boolean
   } = {},
@@ -58,7 +59,11 @@ export function useUiZView(
   provide(zViewContext, undefined)
   const { runtime, handle } = binding
   const renderedRoots = () => options.targets?.() ?? roots(instance.subTree)
-  const undeclare = declareRoots(binding, renderedRoots)
+  const undeclare = declareRoots(binding, () => {
+    const host = options.descendantHost?.()
+    // Prefer the inner clipping viewport for descendants it contains.
+    return host ? [host, ...renderedRoots()] : renderedRoots()
+  })
   const attached = new Map<
     HTMLElement,
     ReturnType<typeof runtime.browser.attach>

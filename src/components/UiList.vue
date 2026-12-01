@@ -10,16 +10,15 @@
   } from '../collection/feedback'
   import { useZComponent } from '../stacking/runtime'
   import type { UiZOrderProps } from '../stacking/authoring'
-  import { useUiZView } from '../stacking/view'
 
-  import { computed } from 'vue'
-  import type { VNode } from 'vue'
+  import { computed, defineComponent, type PropType, type VNode } from 'vue'
   import CollectionError from './internal/UiCollectionError.vue'
   import UiEmpty from './UiEmpty.vue'
   import View from '@uninterface/backend/UiList.vue'
   import { uiBackend } from '@uninterface/backend'
   import { assertUiCapabilities } from '../backend/capabilities'
-  import type { UiListBinding } from '../bindings/list'
+  import type { UiListBinding, UiListItemContext } from '../bindings/list'
+  import { provideUiListItemState } from '../collection/listItemState'
   import type { UiListSlotProps } from '../bindings/table-column'
   import { useCollection } from './internal/collection'
   import { useUiStrategyNode, provideStrategyView } from '../strategy/context'
@@ -46,6 +45,52 @@
     error?(props: UiCollectionErrorSlotProps): VNode[]
   }>()
   provideStrategyView(useUiStrategyNode('list'))
+  provideUiListItemState()
+  const ItemScope = defineComponent({
+    props: {
+      context: {
+        type: Object as PropType<UiListItemContext<T>>,
+        required: true,
+      },
+    },
+    setup(itemProps, { slots }) {
+      // A row keeps its key and descendants when the binding replaces its context.
+      const context = Object.freeze<UiListItemContext<T>>({
+        get key() {
+          return itemProps.context.key
+        },
+        get item() {
+          return itemProps.context.item
+        },
+        get current() {
+          return itemProps.context.current
+        },
+        get selected() {
+          return itemProps.context.selected
+        },
+        get selectable() {
+          return itemProps.context.selectable
+        },
+        get disabled() {
+          return itemProps.context.disabled
+        },
+        get pending() {
+          return itemProps.context.pending
+        },
+        get error() {
+          return itemProps.context.error
+        },
+        get bindings() {
+          return itemProps.context.bindings
+        },
+        requestSelected(selected) {
+          itemProps.context.requestSelected(selected)
+        },
+      })
+      provideUiListItemState(context)
+      return () => slots.default?.({ context })
+    },
+  })
   assertUiCapabilities(uiBackend, [
     'list.view.v1',
     'empty.v1',
@@ -75,7 +120,6 @@
     }
   })
   useZComponent()
-  useUiZView({ self: true })
   const messagesReady = collection.messagesReady
 </script>
 <template>
@@ -84,10 +128,16 @@
     v-bind="{ ...$attrs, ...view }"
   >
     <template #default="{ row }">
-      <slot
-        :item="row.item as T"
-        :context="binding.context(row.key)"
-      />
+      <ItemScope
+        :key="row.key"
+        :context="row.context as UiListItemContext<T>"
+        #default="{ context }"
+      >
+        <slot
+          :item="row.item as T"
+          :context="context"
+        />
+      </ItemScope>
     </template>
     <template
       v-if="$slots['infinity-loading']"

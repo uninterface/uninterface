@@ -29,6 +29,8 @@
   } from '../presentation/hierarchy'
   import { availableHeightKey } from '../layout/hosting'
   import { hasRegionContent } from '../layout/regions'
+  import { stopUiLinkState, useUiLinkState } from '../navigation/linkState'
+  import { useUiListCardItem } from '../collection/listItemState'
 
   export default defineComponent({
     name: 'UiCard',
@@ -61,6 +63,9 @@
         'strategy.card-presentation.v1',
       ])
       const messages = useMessages()
+      const link = useUiLinkState()
+      stopUiLinkState()
+      const item = useUiListCardItem()
       const node = useUiStrategyNode('card')
       provideStrategyView(node)
       const preference = node.query(uiHierarchyLevelQuery, hierarchyLevels)
@@ -95,10 +100,19 @@
         const description = slots.description?.() ?? []
         const footer = slots.footer?.() ?? []
         const topEnd = slots['top-end']?.() ?? []
+        const linkState = link?.value
         return h(
           View,
           {
             ...attrs,
+            'data-ui-card-current':
+              linkState?.current || item?.current ? '' : undefined,
+            'data-ui-card-link-hovered': linkState?.hovered ? '' : undefined,
+            'data-ui-card-link-pressed': linkState?.pressed ? '' : undefined,
+            'data-ui-card-link-disabled': linkState?.disabled ? '' : undefined,
+            'data-ui-card-link-focus-visible': linkState?.focusVisible
+              ? ''
+              : undefined,
             level,
             color,
             treatment,

@@ -19,6 +19,12 @@ The default slot receives `{ item: T, context: UiListItemContext<T> }`. `empty` 
 
 The owner explicitly loads and disposes the control. Mounting, duplicating, hiding or changing this view never does either. Changing binding identity requires a keyed remount. Core coordinates localized state, shared announcements and automatic continuation budgets. Adapters own list semantics, grid/scroll geometry, keyboard targets, selection and focus. No row click implicitly activates or selects its item.
 
+The control can publish the confirmed current item with `setCurrent(key)`.
+The item slot exposes `context.current`. Descendants can read it through
+[useUiListItemState](../functions/useUiListItemState.md), and
+[UiCard](UiCard.md#current-list-items) uses it for its current treatment.
+Set `aria-current` on the intended primary link when the row has one.
+
 Verify the same binding in a table and list stays synchronized; nested actions invoke once; append does not replace mounted editors; failure keeps accepted items and offers explicit retry. Automatic continuation stops after three successful chunks in one near-end episode. See [lists](../../guides/lists.md) and [selected presentation contracts](../../contracts/list-view-decisions.md).
 
 Successful nonempty lists have no persistent loaded-item summary by default. Optional `showSummary?: boolean` (default false) opts into it. Loading, uninitialized, empty, stale, error and explicit infinite-source completion feedback remain; accessibility announcements are independent of this visible-summary choice. Verify these states separately and avoid duplicating a paginator's range/total.

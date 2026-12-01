@@ -91,6 +91,7 @@ export interface UiListControl<
   setQuery(
     query: Partial<Pick<UiListQuery<F, S>, 'filters' | 'sort'>>,
   ): Promise<boolean>
+  setCurrent(key: UiListKey | undefined): void
   select(key: UiListKey, selected: boolean): boolean
   clearSelection(): void
   applyConfirmed(change: UiListChange<T>): void
@@ -281,6 +282,9 @@ export function createUiListControl<
     },
     get disposed() {
       return current.value.disposed
+    },
+    get currentKey() {
+      return current.value.currentKey
     },
     get selectedKeys() {
       return current.value.selectedKeys
@@ -522,6 +526,11 @@ export function createUiListControl<
       }),
     )
   }
+  function setCurrent(key: UiListKey | undefined) {
+    assertAlive()
+    if (key !== undefined) assertKey(key)
+    if (state.currentKey !== key) publish({ currentKey: key })
+  }
   function select(key: UiListKey, selected: boolean) {
     assertAlive()
     assertKey(key)
@@ -645,6 +654,7 @@ export function createUiListControl<
         !known || !previous || state.stale || interruptedQuery || outsideBounds,
       ...(change.kind === 'remove'
         ? {
+            currentKey: state.currentKey === key ? undefined : state.currentKey,
             selectedKeys: Object.freeze(
               state.selectedKeys.filter((candidate) => candidate !== key),
             ),
@@ -765,6 +775,9 @@ export function createUiListControl<
       key,
       get item() {
         return find(key)
+      },
+      get current() {
+        return state.currentKey === key
       },
       get selected() {
         return state.selectedKeys.includes(key)
@@ -1027,6 +1040,7 @@ export function createUiListControl<
     refresh,
     retry,
     setQuery,
+    setCurrent,
     select,
     applyConfirmed,
     clearSelection() {

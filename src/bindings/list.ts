@@ -71,12 +71,14 @@ export interface UiListState<
   readonly error: unknown | null
   readonly stale: boolean
   readonly disposed: boolean
+  readonly currentKey?: UiListKey
   readonly selectedKeys: readonly UiListKey[]
 }
 
 export interface UiListItemContext<T> {
   readonly key: UiListKey
   readonly item: T | undefined
+  readonly current?: boolean
   readonly selected: boolean
   readonly selectable: boolean
   readonly disabled: boolean

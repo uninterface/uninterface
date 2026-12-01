@@ -45,6 +45,7 @@ Control factories and composables from core, plus focused setup, localization, r
 ## Collections and editable values
 
 - [createUiListControl](createUiListControl.md) — Owned collection queries, selection, pagination and confirmed operations
+- [useUiListItemState](useUiListItemState.md) — Read the enclosing list item's live context
 - [createUiListValueControl](createUiListValueControl.md) — editable collection/record composition.
 - [createUiLocalListSource](createUiLocalListSource.md) — Complete local data with one filter/sort/page pass
 - [createUiRecordValueControl](createUiRecordValueControl.md) — editable collection/record composition.

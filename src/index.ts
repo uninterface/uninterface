@@ -41,6 +41,7 @@ export type {
 export { createUiFieldControl } from './controls/field'
 export { createUiFormControl } from './controls/form'
 export { createUiListControl } from './controls/list'
+export { useUiListItemState } from './collection/listItemState'
 export { createUiCollectionEditorControl } from './controls/collection-editor'
 export type {
   UiCollectionEditorControl,
