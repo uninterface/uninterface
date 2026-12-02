@@ -60,7 +60,59 @@ Each handle preserves the combined allocation of its adjacent pair and leaves al
 
 Remove a boundary declaration to disable that handle. Removing a region removes its associated handles without redirecting them to different pairs. Start/end cannot be resized directly while main remains between them.
 
-Core owns the mounted layout's adjusted split. Ordinary rerenders, localized labels and framing changes preserve it. Changes to direction, extent, participating regions, declared division or resize limits reset it to the declaration. Remounting resets it too. Persistence, external split controls/events and collapse are not provided. Consumers needing those policies should not infer them from this initial local interaction.
+Core owns the mounted layout's adjusted split. Ordinary rerenders, localized labels and framing changes preserve it. Changes to direction, extent, participating regions, declared division or resize limits reset it to the declaration. Remounting resets it too. The split is local to the mounted layout. The composition owns whether a region participates.
+
+## Named snap points
+
+Use named snap points when a horizontally resizable pane should settle at
+specific usable widths. A pane can change its presentation from the
+`snapKey` exposed by its region slot. Use a bounded full-width layout and
+give the compact composition a size that fits its content.
+Declare `layout.resize.v2` when using snap points.
+
+```vue
+<UiRegionLayout
+  direction="horizontal"
+  :division="{ start: 1, main: 3 }"
+  :resize-boundaries="[{
+    between: ['start', 'main'],
+    label: 'Navigation pane',
+    snap: {
+      region: 'start',
+      points: [
+        { key: 'rail', size: '4rem', label: 'Navigation rail' },
+        { key: 'summary', size: '12rem', label: 'Navigation summary' },
+      ],
+      toggleKey: 'rail',
+    },
+  }]"
+>
+  <template #start="{ snapKey }">
+    <Sidebar :presentation="snapKey ?? 'full'" />
+  </template>
+  <template #main>
+    <Workspace />
+  </template>
+</UiRegionLayout>
+```
+
+Drag the divider a short distance past a regular resizing limit to snap to
+a point on that side while still dragging. Move back into the regular range
+to resume free resizing. For points inside the regular range, release the
+divider near the point to snap to it.
+Arrow keys follow physical movement and visit reachable points in divider order.
+Home and End select the outermost reachable positions. With focus on the
+separator, Enter toggles `toggleKey` when its point is available. When that
+point is active, Enter restores the pinned region's previous regular share.
+If the user moved the other divider while snapped, the layout retains that
+adjustment as far as the regular limits allow. Make the affordances discoverable
+through the separator's name and meaningful localized point labels.
+
+Keep a snapped region mounted and swap only the presentation that needs
+to change. The shared resizing helper keeps focus on the separator during
+keyboard and pointer operation. Test the point sizes, adjacent boundary
+limits, focus and input state at more than one host width. See
+[UiRegionResizeBoundary](../api/types/UiRegionResizeBoundary.md#named-snap-points).
 
 ## Vertical resizing and content height
 

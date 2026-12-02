@@ -12,6 +12,7 @@
     ref,
     shallowRef,
     onUnmounted,
+    nextTick,
     h,
     type PropType,
     type SlotsType,
@@ -28,7 +29,16 @@
     resolveRegionFraming,
     resolveResizeBoundaries,
     resizeRegionBoundary,
+    type UiRegionName,
   } from '../layout/region-boundaries'
+  import {
+    fitRegionSnap,
+    regionBoundaryPosition,
+    resolveRegionSnapDeclarations,
+    resolveRegionSnapLayout,
+    type ActiveRegionSnap,
+    type RegionSnapGeometry,
+  } from '../layout/region-snap'
   import { uiLayoutFramingQuery } from '../strategy/layout-framing'
   import {
     isLayoutFraming,
@@ -80,9 +90,9 @@
       >,
     },
     slots: Object as SlotsType<{
-      start?: () => VNode[]
-      main: () => VNode[]
-      end?: () => VNode[]
+      start?: (scope: { snapKey: string | null }) => VNode[]
+      main: (scope: { snapKey: string | null }) => VNode[]
+      end?: (scope: { snapKey: string | null }) => VNode[]
     }>,
     setup(props, { slots, attrs }) {
       const z = useZComponent()
@@ -107,6 +117,10 @@
         available: number
         minimum: Readonly<Record<string, number>>
       }>()
+      const snapGeometry = shallowRef<
+        RegionSnapGeometry & { signature: string }
+      >()
+      const activeSnap = shallowRef<ActiveRegionSnap & { signature: string }>()
       let signature = ''
       let allocationKey = ''
       let allocationRevision = 0
@@ -134,8 +148,20 @@
           throw new Error(
             'UiRegionLayout: baseline alignment is only supported by UiLayout and UiFlowLayout.',
           )
+        const candidate =
+          activeSnap.value?.signature === signature
+            ? activeSnap.value
+            : undefined
+        const regionNodes = (name: UiRegionName, snapKey: string | null) =>
+          slots[name]?.({ snapKey }) ?? []
         const regions = regionNames
-          .map((name) => ({ name, nodes: slots[name]?.() ?? [] }))
+          .map((name) => ({
+            name,
+            nodes: regionNodes(
+              name,
+              candidate?.region === name ? candidate.key : null,
+            ),
+          }))
           .filter(
             ({ name, nodes }) => name === 'main' || hasRegionContent(nodes),
           )
@@ -202,6 +228,8 @@
         }
         const names = regions.map(({ name }) => name)
         const initialDivision = resolveRegions(props, names)
+        resolveResizeBoundaries(props, names, initialDivision)
+        const snapDeclarations = resolveRegionSnapDeclarations(props)
         // The declaration, not an incidental rerender or translated label, resets adjustment.
         const nextAllocationKey = JSON.stringify([
           names,
@@ -209,10 +237,16 @@
           props.width,
           props.height,
           initialDivision,
-          props.resizeBoundaries?.map(({ between, min, max }) => [
+          props.resizeBoundaries?.map(({ between, min, max, snap }) => [
             between,
             min,
             max,
+            snap && [
+              snap.region,
+              snap.toggleKey,
+              Array.isArray(snap.points) &&
+                snap.points.map((point) => point?.key),
+            ],
           ]),
         ])
         if (nextAllocationKey !== allocationKey) {
@@ -223,8 +257,6 @@
           adjusted.value?.signature === signature
             ? adjusted.value.shares
             : initialDivision
-        // Validate declared limits before using them to propagate content minima.
-        resolveResizeBoundaries(props, names, initialDivision)
         const fitted = () =>
           geometry.value?.signature === signature &&
           props.direction !== 'horizontal' &&
@@ -239,21 +271,74 @@
               )
             : undefined
         const sizing = fitted()
-        const division = sizing?.shares ?? currentShares()
+        const regular = sizing?.shares ?? currentShares()
+        const currentSnap =
+          candidate?.signature === signature ? candidate : undefined
+        const snapSizing =
+          snapGeometry.value?.signature === signature &&
+          snapGeometry.value.available > 0
+            ? resolveRegionSnapLayout(
+                props,
+                names,
+                regular,
+                snapGeometry.value,
+                currentSnap,
+              )
+            : undefined
+        const selected = snapSizing?.selected
+        const pinned = selected ? currentSnap : undefined
+        const division = selected?.shares ?? regular
+        if (candidate && !pinned) {
+          const region = regions.find(({ name }) => name === candidate.region)
+          if (region) region.nodes = regionNodes(region.name, null)
+          void nextTick(() => {
+            if (activeSnap.value === candidate) activeSnap.value = undefined
+          })
+        }
+        const regularProps = pinned
+          ? {
+              ...props,
+              resizeBoundaries: props.resizeBoundaries?.filter(
+                ({ between }) => between.join(':') !== pinned.boundary,
+              ),
+            }
+          : props
         const resolved = resolveLayout(
           { ...props, division, 'aria-label': props.ariaLabel },
           names.length,
         )
-        const boundaries = resolveResizeBoundaries(
-          props,
+        const adjustable = resolveResizeBoundaries(
+          regularProps,
           names,
           division,
           sizing?.minimumShares,
         )
+        const boundaries =
+          pinned && snapSizing
+            ? snapSizing.boundaries.map((boundary) => {
+                const current = adjustable.find(
+                  ({ key }) => key === boundary.key,
+                )
+                if (
+                  current &&
+                  current.first !== pinned.region &&
+                  current.second !== pinned.region
+                )
+                  return current
+                const first = names.indexOf(boundary.first)
+                const share = division[first] as number
+                const value =
+                  (100 * share) / (share + (division[first + 1] as number))
+                return { ...boundary, min: value, max: value, value }
+              })
+            : adjustable
         if (boundaries.length && resolved.align !== 'stretch')
           throw new Error(
             'UiRegionLayout: resizing requires stretched region allocations.',
           )
+        const hasSnapBoundary = boundaries.some(({ key }) =>
+          snapDeclarations.has(key),
+        )
         const requirements = [
           'layout.regions.v1',
           'layout.linear.v1',
@@ -264,7 +349,10 @@
         if (resolved.scroll !== 'none' || sizing?.overflow)
           requirements.push('layout.scroll.v1')
         if (hasFraming) requirements.push('layout.framing.v1')
-        if (boundaries.length) requirements.push('layout.resize.v1')
+        if (boundaries.length)
+          requirements.push(
+            hasSnapBoundary ? 'layout.resize.v2' : 'layout.resize.v1',
+          )
         assertUiCapabilities(uiBackend, requirements)
         const currentSignature = signature
         const binding: UiLayoutViewBinding = {
@@ -290,8 +378,40 @@
                 ) as Record<(typeof regionNames)[number], number>,
               )
             : undefined,
-          resizeIdentity: signature,
-          resizeSizes: sizing?.sizes,
+          // A different point size invalidates an in-flight gesture's coordinates,
+          // while the point key and remembered regular allocation retain identity.
+          resizeIdentity: hasSnapBoundary
+            ? JSON.stringify([
+                signature,
+                props.resizeBoundaries?.map(({ snap }) =>
+                  snap?.points.map(({ size }) => size),
+                ),
+              ])
+            : signature,
+          resizeSizes:
+            pinned && selected
+              ? { [pinned.region]: selected.size }
+              : sizing?.sizes,
+          measureSnap: hasSnapBoundary
+            ? (available, rem) => {
+                if (
+                  !alive ||
+                  signature !== currentSignature ||
+                  !Number.isFinite(available) ||
+                  !Number.isFinite(rem) ||
+                  available < 0 ||
+                  rem <= 0
+                )
+                  return
+                const previous = snapGeometry.value
+                if (
+                  previous?.signature !== signature ||
+                  previous.available !== available ||
+                  previous.rem !== rem
+                )
+                  snapGeometry.value = { signature, available, rem }
+              }
+            : undefined,
           resizeOverflow: sizing?.overflow,
           measureResize:
             boundaries.length && resolved.direction === 'vertical'
@@ -311,15 +431,35 @@
                     geometry.value = next
                 }
               : undefined,
-          resizeBoundaries: boundaries.map((boundary) => ({
-            ...boundary,
-            resize(value: number) {
+          resizeBoundaries: boundaries.map((boundary) => {
+            function resize(value: number) {
               if (
                 !alive ||
                 signature !== currentSignature ||
                 !Number.isFinite(value)
               )
                 return
+              if (
+                pinned &&
+                activeSnap.value === pinned &&
+                boundary.key !== pinned.boundary
+              ) {
+                if (
+                  boundary.first === pinned.region ||
+                  boundary.second === pinned.region
+                )
+                  return
+                const shares = resizeRegionBoundary(
+                  regularProps,
+                  names,
+                  division,
+                  boundary.key,
+                  value,
+                )
+                activeSnap.value = { ...pinned, shares }
+                return
+              }
+              activeSnap.value = undefined
               const currentSizing = fitted()
               const shares = currentSizing?.shares ?? currentShares()
               adjusted.value = {
@@ -333,8 +473,124 @@
                   currentSizing?.minimumShares,
                 ),
               }
-            },
-          })),
+            }
+            const snap = snapDeclarations.get(boundary.key)
+            const freelyResizable = snapSizing?.boundaries.find(
+              ({ key }) => key === boundary.key,
+            )
+            const choices = snapSizing?.choices.get(boundary.key)
+            if (!snap || !snapSizing || !freelyResizable || !choices)
+              return { ...boundary, resize }
+
+            const { stops: points, keys } = choices
+            const position = (
+              shares: readonly (number | 'content')[],
+              value: number,
+            ) =>
+              regionBoundaryPosition(
+                names,
+                boundary,
+                shares,
+                value,
+                snapSizing.scale,
+              )
+            const actual = position(division, boundary.value)
+            const actualStart = position(division, 0)
+            const actualExtent = position(division, 100) - actualStart
+            const percent = (px: number) =>
+              Math.min(
+                100,
+                Math.max(0, (100 * (px - actualStart)) / actualExtent),
+              )
+            const active =
+              pinned?.boundary === boundary.key ? pinned : undefined
+            const resizingBesideSnap = Boolean(pinned && !active)
+            const resizeShares = resizingBesideSnap ? division : regular
+            const resizeLimits = resizingBesideSnap ? boundary : freelyResizable
+            const origin = position(resizeShares, 0)
+            const extent = position(resizeShares, 100) - origin
+            const min = position(resizeShares, resizeLimits.min)
+            const max = position(resizeShares, resizeLimits.max)
+            return {
+              ...boundary,
+              min: Math.min(
+                boundary.value,
+                percent(Math.min(min, points[0]?.position ?? min)),
+              ),
+              max: Math.max(
+                boundary.value,
+                percent(Math.max(max, points.at(-1)?.position ?? max)),
+              ),
+              resize,
+              snap: {
+                position: actual,
+                min,
+                max,
+                step: extent / 100,
+                regularValue: freelyResizable.value,
+                points,
+                activeKey: active?.key,
+                toggleKey:
+                  snap.toggleKey !== undefined && keys.has(snap.toggleKey)
+                    ? snap.toggleKey
+                    : undefined,
+                valueText: active ? selected?.label : undefined,
+                select(key: string, restoreValue?: number) {
+                  if (
+                    !alive ||
+                    signature !== currentSignature ||
+                    !keys.has(key)
+                  )
+                    return
+                  if (
+                    restoreValue !== undefined &&
+                    restoreValue !== freelyResizable.value
+                  ) {
+                    adjusted.value = {
+                      signature,
+                      shares: resizeRegionBoundary(
+                        props,
+                        names,
+                        currentShares(),
+                        boundary.key,
+                        restoreValue,
+                      ),
+                    }
+                  }
+                  activeSnap.value = {
+                    signature,
+                    boundary: boundary.key,
+                    region: snap.region,
+                    key,
+                    shares: active?.shares,
+                  }
+                },
+                restore() {
+                  if (!alive || signature !== currentSignature) return
+                  if (active?.shares) {
+                    const extent = currentShares()[
+                      names.indexOf(active.region)
+                    ] as number
+                    const shares = fitRegionSnap(
+                      names,
+                      division,
+                      boundary,
+                      props.resizeBoundaries ?? [],
+                      active.region,
+                      extent,
+                      1 / snapSizing.scale,
+                      true,
+                    )
+                    if (shares) adjusted.value = { signature, shares }
+                  }
+                  activeSnap.value = undefined
+                },
+                resize(px: number) {
+                  resize((100 * (px - origin)) / extent)
+                },
+              },
+            }
+          }),
         }
         const navigationBoundary = (
           name: (typeof regionNames)[number],

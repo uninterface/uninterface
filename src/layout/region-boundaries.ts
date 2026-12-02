@@ -8,9 +8,18 @@ export interface UiRegionResizeBoundary {
   /** Ordered adjacent regions. The first region's percentage of their combined allocation is adjusted. */
   readonly between: readonly [UiRegionName, UiRegionName]
   readonly label: UiTextSource
-  /** Percentage limits within this pair; defaults 10 and 90. No collapsing. */
+  /** Regular percentage limits within this pair; defaults 10 and 90. */
   readonly min?: number
   readonly max?: number
+  readonly snap?: {
+    readonly region: UiRegionName
+    readonly points: readonly {
+      readonly key: string
+      readonly size: `${number}px` | `${number}rem`
+      readonly label?: UiTextSource
+    }[]
+    readonly toggleKey?: string
+  }
 }
 export function resolveResizeBoundaries(
   props: UiRegionLayoutProps,

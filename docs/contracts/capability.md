@@ -40,6 +40,7 @@ capability.
 | --- | --- |
 | [`content.inset.v2`](../api/components/UiContent.md) | `content.inset.v1` for ordinary and flush insets |
 | [`layout.align.v2`](../api/components/UiLayout.md#cross-axis-alignment) | `layout.align.v1` for positional alignment |
+| [`layout.resize.v2`](../guides/layout-framing.md#named-snap-points) | `layout.resize.v1` for regular resizing |
 | [`input.frame.sizing.v2`](../guides/input-frames.md#editor-width-bounds) | `input.frame.sizing.v1` for maximum editor width and frame spacers |
 | [`notice.v2`](../api/components/UiNotice.md) | `notice.v1` for the base notice view |
 | [`badge.v2`](../api/components/UiBadge.md) | `badge.v1` for the badge using its backend default |

@@ -190,7 +190,8 @@ export interface UiLayoutViewBinding extends UiResolvedLayout {
     available: number,
     minimum: Readonly<Record<string, number>>,
   ) => void
-  /** Core-resolved vertical allocations, including a reachable overflow fallback. */
+  measureSnap?: (available: number, rem: number) => void
+  /** Core-resolved fixed allocations in CSS pixels. */
   resizeSizes?: Readonly<Record<string, number>>
   resizeOverflow?: boolean
 }
@@ -205,6 +206,20 @@ export interface UiLayoutResizeViewBinding {
   value: number
   /** Validated by core; stale callbacks are ignored after allocation changes. */
   resize(value: number): void
+  snap?: {
+    position: number
+    min: number
+    max: number
+    step: number
+    regularValue: number
+    points: readonly { key: string; position: number }[]
+    activeKey?: string
+    toggleKey?: string
+    valueText?: string
+    select(key: string, restoreValue?: number): void
+    restore(): void
+    resize(position: number): void
+  }
 }
 
 export interface UiEntryStatusViewBinding {

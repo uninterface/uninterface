@@ -1,5 +1,10 @@
 import { onBeforeUnmount, onDeactivated, useId, watch, shallowRef } from 'vue'
 import { observeVerticalResize } from './verticalResizeView'
+import {
+  observeLayoutSnap,
+  resizeSnapByKey,
+  resizeSnapByPointer,
+} from './layoutSnapView'
 import type { UiLayoutViewBinding, UiLayoutResizeViewBinding } from './index'
 
 /** Optional DOM interaction helper. Views still own markup, dimensions, focus and presentation. */
@@ -8,6 +13,7 @@ export function useUiLayoutResizeView(getBinding: () => UiLayoutViewBinding) {
   const itemId = (key: string) => `${id}-allocation-${encodeURIComponent(key)}`
   const resizeRoot = shallowRef<HTMLElement>()
   observeVerticalResize(resizeRoot, getBinding, itemId)
+  observeLayoutSnap(resizeRoot, getBinding, itemId)
   const boundaryAfter = (key: string) =>
     getBinding().resizeBoundaries?.find((boundary) => boundary.first === key)
   let cancel: (() => void) | undefined
@@ -41,6 +47,27 @@ export function useUiLayoutResizeView(getBinding: () => UiLayoutViewBinding) {
     const previous = horizontal ? (rtl ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp'
     const next = horizontal ? (rtl ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown'
     const step = event.shiftKey ? 10 : 1
+    if (boundary.snap) {
+      const command =
+        event.key === previous
+          ? 'previous'
+          : event.key === next
+            ? 'next'
+            : event.key === 'Home' ||
+                event.key === 'End' ||
+                event.key === 'Enter'
+              ? event.key
+              : undefined
+      if (
+        !command ||
+        !resizeSnapByKey(boundary.snap, command, step * boundary.snap.step)
+      )
+        return
+      event.preventDefault()
+      event.stopPropagation()
+      stop()
+      return
+    }
     let value: number
     if (event.key === 'Home') value = boundary.min
     else if (event.key === 'End') value = boundary.max
@@ -78,27 +105,41 @@ export function useUiLayoutResizeView(getBinding: () => UiLayoutViewBinding) {
     const origin = horizontal ? event.clientX : event.clientY
     const rtl = horizontal && view.getComputedStyle(target).direction === 'rtl'
     const pointer = event.pointerId
-    const move = (moveEvent: PointerEvent) => {
-      if (moveEvent.pointerId !== pointer) return
-      moveEvent.preventDefault()
-      const delta =
-        ((horizontal ? moveEvent.clientX : moveEvent.clientY) - origin) *
-        (rtl ? -1 : 1)
-      const current = boundaryAfter(boundary.first)
-      current?.resize(boundary.value + (100 * delta) / extent)
+    const offset = (x: number, y: number) =>
+      ((horizontal ? x : y) - origin) * (rtl ? -1 : 1)
+    let movedAlongAxis = false
+    const drag = (dragEvent: PointerEvent) => {
+      if (dragEvent.pointerId !== pointer) return
+      const moving = dragEvent.type === 'pointermove'
+      if (moving) dragEvent.preventDefault()
+      if (moving || dragEvent.type === 'pointerup') {
+        const delta = offset(dragEvent.clientX, dragEvent.clientY)
+        const current = boundaryAfter(boundary.first)
+        if (boundary.snap && current?.snap) {
+          // Ignore off-axis motion before the drag starts and still settle
+          // a drag that comes back to its original position.
+          movedAlongAxis ||= delta !== 0
+          if (movedAlongAxis)
+            resizeSnapByPointer(
+              current.snap,
+              boundary.snap.position + delta,
+              boundary.snap.regularValue,
+              !moving,
+            )
+        } else if (moving)
+          current?.resize(boundary.value + (100 * delta) / extent)
+      }
+      if (!moving) stop()
     }
-    const end = (endEvent: PointerEvent) => {
-      if (endEvent.pointerId === pointer) stop()
-    }
-    doc.addEventListener('pointermove', move, { passive: false })
-    doc.addEventListener('pointerup', end)
-    doc.addEventListener('pointercancel', end)
+    doc.addEventListener('pointermove', drag, { passive: false })
+    doc.addEventListener('pointerup', drag)
+    doc.addEventListener('pointercancel', drag)
     view.addEventListener('blur', stop)
     view.addEventListener('resize', stop)
     cancel = () => {
-      doc.removeEventListener('pointermove', move)
-      doc.removeEventListener('pointerup', end)
-      doc.removeEventListener('pointercancel', end)
+      doc.removeEventListener('pointermove', drag)
+      doc.removeEventListener('pointerup', drag)
+      doc.removeEventListener('pointercancel', drag)
       view.removeEventListener('blur', stop)
       view.removeEventListener('resize', stop)
     }
