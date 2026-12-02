@@ -55,7 +55,7 @@ Verify all three levels, icons, exact current and ancestor treatment, ignored co
 
 Vertical roots and every persistent tree level reserve a stable leading icon column, including levels without artwork. Child labels advance beyond parent labels regardless of icons. Independent floating submenu surfaces retain per-surface icon columns; horizontal roots retain per-item icon/label spacing. Authors supply no placeholders or spacing. See the [navigation menu guide](../../guides/navigation-menus.md#presentation).
 
-The three vertical presentations keep their root icon alignment within each backend. Mode changes close floating sessions, retain persistent expansion and keep focus on a surviving entry or ancestor. Allocation changes animate when motion is allowed. Unmounting starts a new view session and business-controlled expandedKeys remains authoritative.
+Labelled vertical presentations align root icons in a shared leading column. Icon rails center root icons in compact targets whose dimensions follow the backend theme. Mode changes close floating sessions, retain persistent expansion and keep focus on a surviving entry or ancestor. Allocation changes animate when motion is allowed. Unmounting starts a new view session and business-controlled expandedKeys remains authoritative.
 
 Labelled side navigation (`vertical-tree` and `vertical-popup`) has zero outer
 inline padding. Supply any shared sidebar inset through its host, such as
