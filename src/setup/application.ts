@@ -19,6 +19,11 @@ import { i18nKey } from '../i18n/context'
 import { assembleIcons, iconsKey } from '../icons/catalogue'
 import { colorModeKey, createColorMode } from '../presentation/color-mode'
 import {
+  createThemeMeasurements,
+  projectThemeMeasurements,
+  themeMeasurementsKey,
+} from '../presentation/measurements'
+import {
   applicationIdPrefix,
   assertIdPrefix,
   claimApplicationIdentity,
@@ -51,6 +56,12 @@ export function createUiApplication(
     if (language) cleanup.add(language.dispose)
     const backend: UiBackendIntegration = options.backend ?? integration
     const icons = assembleIcons(backend.icons, options.icons)
+    const measurements = createThemeMeasurements(
+      backend.measurements,
+      options.measurements,
+    )
+    // Report invalid initial theme configuration before any view renders.
+    void measurements.values.value
     if (options.colorMode && !backend.colorMode)
       throw new Error(
         'Uninterface: backend does not support color-mode integration.',
@@ -120,6 +131,7 @@ export function createUiApplication(
     app.provide(zDomainKey, zDomain)
     app.provide(i18nKey, i18n)
     app.provide(iconsKey, icons)
+    app.provide(themeMeasurementsKey, measurements)
     if (colorMode) app.provide(colorModeKey, colorMode.control)
     if (native.plugin) app.use(native.plugin)
     const dispose = () => {
@@ -144,12 +156,16 @@ export function createUiApplication(
         options.idPrefix === undefined && app.config.idPrefix === idPrefix,
       )
       app.config.idPrefix = identity.prefix
+      let releaseMeasurements: (() => void) | undefined
       try {
+        releaseMeasurements = projectThemeMeasurements(container, measurements)
         const instance = mount(container, ...args)
         mounted = true
         cleanup.add(identity.release)
+        if (releaseMeasurements) cleanup.add(releaseMeasurements)
         return instance
       } catch (error) {
+        releaseMeasurements?.()
         identity.release()
         throw error
       }
@@ -159,6 +175,9 @@ export function createUiApplication(
       value: Object.freeze({
         i18n,
         icons,
+        get measurementStyles() {
+          return measurements.styles.value
+        },
         colorMode: colorMode?.control,
         ready: i18n.ready,
         dispose,

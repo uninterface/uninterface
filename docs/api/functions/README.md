@@ -8,6 +8,7 @@ Control factories and composables from core, plus focused setup, localization, r
 - [assertUiCapabilities](assertUiCapabilities.md)
 - [createUiApplication](createUiApplication.md) — `@uninterface/uninterface/setup` — Create a Vue application with localization, icons and native integration
 - [getUiRuntime](getUiRuntime.md) — Inspect core/backend metadata, theme vocabulary and capabilities
+- [useUiThemeMeasurement](useUiThemeMeasurement.md) — Read an active theme dimension
 
 ## Fields, forms and actions
 

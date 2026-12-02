@@ -310,6 +310,7 @@ Type-only exports from core and its focused entry points. Each reference specifi
 - [UiThemeColorDefinition](UiThemeColorDefinition.md) — Semantic definition of an extension
 - [UiThemeColorExtensions](UiThemeColorExtensions.md) — TypeScript extension vocabulary
 - [UiThemeColor](UiThemeColor.md) — Shared semantic color role, including declared extensions
+- [UiThemeMeasurements](UiThemeMeasurements.md) — Shared catalogue of theme-supplied dimensions
 
 [All API categories](../README.md)
 

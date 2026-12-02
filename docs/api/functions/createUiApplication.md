@@ -14,4 +14,6 @@ The static `@uninterface/backend/integration` supplies native contexts, resource
 
 Acceptance: mount two apps in different languages; changing one must not affect the other's messages or native context. Teleported menus retain native configuration and form drafts survive language changes. See [the guide](../../guides/localization-and-icons.md).
 
+The `measurements` option supplies app-specific [theme measurements](../../guides/theme-measurements.md) and projects them into CSS.
+
 See [application color mode](../../guides/color-mode.md) for supported backend requirements and SSR/hydration policy.

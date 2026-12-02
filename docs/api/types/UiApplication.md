@@ -10,6 +10,7 @@ The readonly `ui` property exposes:
 |---|---|---|
 | `i18n` | [UiI18nControl](UiI18nControl.md) | Application language, resources and formatting |
 | `icons` | [UiIconCatalogue](UiIconCatalogue.md) | Immutable catalogue for this application |
+| `measurementStyles` | `Readonly<Record<string, string>>` | Current [theme measurement](../../guides/theme-measurements.md) custom properties, available to the server renderer before mount |
 | `colorMode` | [UiColorModeControl](UiColorModeControl.md), optional | Mode service when supported by the backend integration |
 | `ready` | `Promise<void>` | Initial resource readiness; await before mount or SSR rendering |
 | `dispose()` | `void` | Release services for an abandoned or server-rendered app; attempts all releases, reporting errors afterward; repeated calls are safe |

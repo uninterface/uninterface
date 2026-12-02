@@ -7,6 +7,7 @@ Configuration for [createUiApplication](../functions/createUiApplication.md). Im
 | `idPrefix` | `string` | Automatic for client-only apps; required with `ssr: true`. Stable Vue/native ID namespace, identical across server and hydration and distinct per root in one document |
 | `i18n` | [UiI18nOptions](UiI18nOptions.md) | English interface and independent English formatting; configures locale resources and fallback |
 | `icons` | [UiIconCatalogue](UiIconCatalogue.md) | Backend defaults; supplied names replace or extend catalogue definitions |
+| `measurements` | `MaybeRefOrGetter<Partial<UiThemeMeasurements>>` | Overrides named [theme measurements](UiThemeMeasurements.md) for both Vue and CSS |
 | `zLayers` | `Readonly<Record<string, { above?: readonly string[]; below?: readonly string[] }>>` | Named application-lifetime layer extensions in dependency order; built-in Background < Content < Floating remains intact |
 | `requires` | `readonly string[]` | No extra requirements; unmet capabilities fail before mount |
 | `document` | `Document` | No document-language ownership; when supplied, maintains this document's lang/dir |

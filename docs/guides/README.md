@@ -125,6 +125,7 @@ Start with [getting started](../getting-started.md) for setup. The [API referenc
 - [Empty states](empty-states.md)
 - [Typography and font delivery](typography.md)
 - [Theme colors and extensions](theme-colors.md)
+- [Theme measurements](theme-measurements.md)
 - [Application color mode](color-mode.md)
 - [Text in reusable definitions](text-sources.md)
 - [Application localization and icons](localization-and-icons.md)

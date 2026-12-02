@@ -36,7 +36,8 @@
     "drawer.binding.v1",
     "navigation.drawer-control.v1",
     "feedback.routing.v1",
-    "input.frame.participation.v1"
+    "input.frame.participation.v1",
+    "theme.measurements.v1"
   ],
   "requires": [],
   "localization": {

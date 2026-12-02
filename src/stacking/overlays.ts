@@ -24,6 +24,10 @@ import {
 import type { UiZOrder } from './authoring'
 import type { UiZHandle } from './model'
 import { useUiTooltipSurfaceBounds } from '../backend/tooltipGeometry'
+import {
+  projectThemeMeasurements,
+  themeMeasurementsKey,
+} from '../presentation/measurements'
 
 const modalContext: InjectionKey<{
   order: () => UiZOrder | undefined
@@ -65,6 +69,7 @@ export function provideZModal(order: () => UiZOrder | undefined) {
 export function useZModalView(tooltipSections = true) {
   const runtime = useZRuntime(),
     owner = inject(modalContext, undefined)
+  const measurements = inject(themeMeasurementsKey, undefined)
   zPage(runtime)
   const surface = runtime.layers.open('modal', zOrder(runtime, owner?.order()))
   const content = runtime.layers.layer(surface, 'content')
@@ -133,9 +138,11 @@ export function useZModalView(tooltipSections = true) {
   )
   let target: ReturnType<typeof runtime.browser.attach> | undefined,
     released = false
+  let releaseMeasurements: (() => void) | undefined
   function release() {
     if (released) return
     released = true
+    releaseMeasurements?.()
     target?.release()
     target = undefined
     if (runtime.domain.describe(surface)) runtime.layers.close(surface)
@@ -152,6 +159,7 @@ export function useZModalView(tooltipSections = true) {
         host: element.parentElement!,
         mode: 'dialog',
       })
+      releaseMeasurements ??= projectThemeMeasurements(element, measurements)
       target.opening()
     },
     closed: release,
@@ -180,6 +188,7 @@ export function useUiZPopup(
     surface = inject(zSurfaceContext, () => runtime.page),
     inherited = inject(popupParentContext, undefined)
   const modal = inject(modalTooltipLayers, undefined)
+  const measurements = inject(themeMeasurementsKey, undefined)
   const floatingLayer = () =>
     runtime.layers.layer(surface() ?? zPage(runtime), 'floating')
   const tooltipParent = () => {
@@ -211,6 +220,7 @@ export function useUiZPopup(
     )
   let element: HTMLElement | undefined,
     attachment: ReturnType<typeof runtime.browser.attach> | undefined
+  let releaseMeasurements: (() => void) | undefined
   let alive = true,
     active = true,
     observer: MutationObserver | undefined
@@ -260,6 +270,8 @@ export function useUiZPopup(
           })),
         })
     }
+    releaseMeasurements?.()
+    releaseMeasurements = undefined
     attachment?.release()
     attachment = undefined
     element = undefined
@@ -360,6 +372,7 @@ export function useUiZPopup(
         currentHost,
         mode: targetMode(),
       })
+      releaseMeasurements = projectThemeMeasurements(next, measurements)
       attachedMode = targetMode()
       element = next
       handle.value = h

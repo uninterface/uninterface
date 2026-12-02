@@ -1,4 +1,5 @@
-import type { App, Component, Plugin, ShallowRef } from 'vue'
+import type { App, Component, MaybeRefOrGetter, Plugin, ShallowRef } from 'vue'
+import type { UiThemeMeasurements } from '../presentation/measurements'
 import type {
   UiI18nControl,
   UiI18nOptions,
@@ -15,6 +16,7 @@ export interface UiBackendIntegration {
   locales: UiLocaleSource<unknown>
   initialLocale: unknown
   icons: UiIconCatalogue
+  measurements?: Partial<UiThemeMeasurements>
   create(context: {
     i18n: UiI18nControl
     nativeLocale: ShallowRef<unknown>
@@ -37,6 +39,7 @@ export interface UiApplicationOptions {
   backend?: UiBackendIntegration
   i18n?: UiI18nOptions
   icons?: UiIconCatalogue
+  measurements?: MaybeRefOrGetter<Partial<UiThemeMeasurements>>
   requires?: readonly string[]
   /** Explicit document language ownership. Omit for an embedded application. */
   document?: Document
@@ -48,6 +51,7 @@ export type UiApplication = App & {
     dispose(): void
     i18n: UiI18nControl
     icons: UiIconCatalogue
+    measurementStyles: Readonly<Record<string, string>>
     ready: Promise<void>
   }
 }

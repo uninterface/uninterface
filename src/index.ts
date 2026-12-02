@@ -30,6 +30,8 @@ export { default as UiNavbar } from './components/UiNavbar.vue'
 export { default as UiIcon } from './components/UiIcon.vue'
 export { defineUiI18n, useUiI18n } from './i18n/context'
 export { useUiColorMode } from './presentation/color-mode'
+export { useUiThemeMeasurement } from './presentation/measurements'
+export type { UiThemeMeasurements } from './presentation/measurements'
 export { default as UiForm } from './components/UiForm.vue'
 export { default as UiField } from './components/UiField.vue'
 export {

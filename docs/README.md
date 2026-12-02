@@ -41,6 +41,7 @@ The API reference defines usable exports and local limitations. Conceptual contr
 | Configure language resources and semantic icons | [Localization and icons](guides/localization-and-icons.md) |
 | Register SVG files as catalogue artwork | [SVG icons](guides/localization-and-icons.md#svg-files), [createUiIconLoader](api/functions/createUiIconLoader.md) |
 | Use theme roles and light/dark policy | [Theme colors](guides/theme-colors.md), [color mode](guides/color-mode.md) |
+| Read a theme dimension in Vue or CSS | [Theme measurements](guides/theme-measurements.md) |
 | Inspect backend identity, versions and support | [Runtime information](guides/runtime-information.md) |
 | Apply an opt-in document styling utility | [Public styling classes](api/styling-classes/README.md) |
 | Copy an application example | [Application examples](examples/README.md) |
