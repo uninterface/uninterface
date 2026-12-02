@@ -7,12 +7,12 @@ import type {
   UiEntrySource,
 } from './types'
 
-type Item = Exclude<UiEntry, { kind: 'separator' }>
-interface Branch {
-  source: UiEntrySource
+type Item<P> = Exclude<UiEntry<P>, { kind: 'separator' }>
+interface Branch<P> {
+  source: UiEntrySource<P>
   state: {
-    entries: readonly UiEntry[]
-    status: UiEntryCollection['status']
+    entries: readonly UiEntry<P>[]
+    status: UiEntryCollection<P>['status']
     error: unknown
     query: string
   }
@@ -21,14 +21,14 @@ interface Branch {
   loaded: boolean
   pending?: Promise<void>
 }
-export interface UiEntryControl {
-  collection(parentKey?: string): UiEntryCollection
+export interface UiEntryControl<P = unknown> {
+  collection(parentKey?: string): UiEntryCollection<P>
   load(parentKey?: string): Promise<void>
   clear(parentKey?: string): void
   refresh(parentKey?: string): Promise<void>
   search(query: string): Promise<void>
-  find(key: string): UiEntry | undefined
-  describe(key: string): Item | undefined
+  find(key: string): UiEntry<P> | undefined
+  describe(key: string): Item<P> | undefined
   selectionFor(key: string): UiEntrySelection | undefined
   selectedKeys(scope: string): readonly string[]
   setSelectedKeys(scope: string, keys: readonly string[]): void
@@ -36,15 +36,15 @@ export interface UiEntryControl {
   dispose(): void
 }
 
-export function createUiEntryControl(
-  source: UiEntrySource,
+export function createUiEntryControl<P = unknown>(
+  source: UiEntrySource<P>,
   options: {
     selection?: readonly UiEntrySelection[]
   } = {},
-): UiEntryControl {
+): UiEntryControl<P> {
   let disposed = false
-  const branches = shallowReactive(new Map<string | undefined, Branch>())
-  const descriptions = shallowReactive(new Map<string, Item>())
+  const branches = shallowReactive(new Map<string | undefined, Branch<P>>())
+  const descriptions = shallowReactive(new Map<string, Item<P>>())
   const scopes = (options.selection ?? []).map((scope) =>
     Object.freeze({
       ...scope,
@@ -76,7 +76,7 @@ export function createUiEntryControl(
   function alive() {
     if (disposed) throw new Error('Entry control is disposed.')
   }
-  function makeBranch(source: UiEntrySource): Branch {
+  function makeBranch(source: UiEntrySource<P>): Branch<P> {
     return {
       source,
       revision: 0,
@@ -90,7 +90,10 @@ export function createUiEntryControl(
     }
   }
   branches.set(undefined, makeBranch(source))
-  function walk(entries: readonly UiEntry[], visit: (entry: UiEntry) => void) {
+  function walk(
+    entries: readonly UiEntry<P>[],
+    visit: (entry: UiEntry<P>) => void,
+  ) {
     for (const entry of entries) {
       visit(entry)
       if (entry.kind === 'group') walk(entry.entries, visit)
@@ -103,12 +106,12 @@ export function createUiEntryControl(
     }
   }
   function validate(
-    root: readonly UiEntry[],
-    replacement?: { key: string | undefined; entries: readonly UiEntry[] },
+    root: readonly UiEntry<P>[],
+    replacement?: { key: string | undefined; entries: readonly UiEntry<P>[] },
   ) {
     const keys = new Set<string>()
     const ancestors = new Set<object>()
-    function scan(entries: readonly UiEntry[]) {
+    function scan(entries: readonly UiEntry<P>[]) {
       if (!Array.isArray(entries))
         throw new Error('Entry source must return an array.')
       if (ancestors.has(entries)) throw new Error('Cyclic entry structure.')
@@ -157,7 +160,7 @@ export function createUiEntryControl(
     )
   }
   function reconcile() {
-    const live = new Map<string, UiEntrySource>()
+    const live = new Map<string, UiEntrySource<P>>()
     walk(branches.get(undefined)!.state.entries, (entry) => {
       if (entry.kind !== 'separator') descriptions.set(entry.key, entry)
       if (entry.kind === 'submenu') live.set(entry.key, entry.children)
@@ -173,7 +176,7 @@ export function createUiEntryControl(
   validate(branches.get(undefined)!.state.entries)
   reconcile()
   function find(key: string) {
-    let result: UiEntry | undefined
+    let result: UiEntry<P> | undefined
     walk(branches.get(undefined)!.state.entries, (entry) => {
       if (entry.key === key) result = entry
     })
@@ -213,7 +216,7 @@ export function createUiEntryControl(
     const current = () =>
       !disposed && branch.revision === revision && !abort.signal.aborted
     const task = (async () => {
-      let entries: readonly UiEntry[]
+      let entries: readonly UiEntry<P>[]
       try {
         entries =
           typeof branch.source === 'function'

@@ -44,6 +44,21 @@ capability.
 | [`notice.v2`](../api/components/UiNotice.md) | `notice.v1` for the base notice view |
 | [`badge.v2`](../api/components/UiBadge.md) | `badge.v1` for the badge using its backend default |
 | [`link.v2`](../api/components/UiLink.md) | `link.v1` for ordinary navigation links, including links with passive card content |
+| [`input.select.single.v2`](../api/components/UiSelect.md#custom-option-and-selected-value-content) | `input.select.single.v1` for ordinary single selection with text labels |
+| [`input.select.multiple.v2`](../api/components/UiMultiSelect.md#custom-option-and-selected-value-content) | `input.select.multiple.v1` for ordinary multiple selection with text labels |
+
+The single-select v2 contract accepts both display slots and defines the text
+fallback on either surface. The two independent declarations
+`input.select.single.rich-option.v1` and `input.select.single.rich-value.v1`
+describe the actual rich rendering available from the backend. Slot use
+requires v2. Applications can query the rich declarations or require them
+explicitly. Backends select the presentation through their implementation.
+
+Multiple selection follows the same two levels. Use
+`input.select.multiple.v2` for the two slots and query or explicitly require
+`input.select.multiple.rich-option.v1` and `input.select.multiple.rich-value.v1`
+for the corresponding rich displays. The value slot applies to each selected
+item the backend presents individually.
 
 `layout.inline.v1` provides [inline peer layout rendering](../api/components/UiLayout.md#inline-layouts)
 for linear, flow, start/end, and grid layouts. It is required when the

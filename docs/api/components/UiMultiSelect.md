@@ -12,16 +12,31 @@ Compact UiMultiSelect picker presentations are [input-styled controls](../../con
 
 | Prop | Default | Meaning |
 |---|---|---|
-| `control: UiEntryControl` | Required | Business-owned static/asynchronous candidate source |
+| `control: UiEntryControl<P>` | Required | Business-owned static/asynchronous candidate source with optional typed item payloads |
 | `disabled?: boolean` | false | Additional availability restriction |
 | `autoLoad?: boolean` | true | Load initially and when the source or enabled auto-load setting changes |
 | `placeholder?: string` | Omitted | Optional empty display hint for collapsed presentations; native multiple listboxes do not display a placeholder |
 
-No public value/model prop or emitted change event; the field owns input and validation. No slots. A template ref exposes `focus(): Promise<boolean | null>` using the common focus contract. Attributes/listeners target the actual editor. Backend presentation is a compact composite picker, or a bounded native multiple listbox where documented by the selected backend. Clearing is integrated into the field footprint, without a separate action row. Interaction styling and selected-value treatment remain backend-owned. See the [presentation and testing guidance](../../guides/multiple-selection.md#backend-presentation-and-testing).
+No public value/model prop or emitted change event; the field owns input and validation. A template ref exposes `focus(): Promise<boolean | null>` using the common focus contract. Attributes/listeners target the actual editor. Backend presentation is a compact composite picker, or a bounded native multiple listbox where documented by the selected backend. Clearing is integrated into the field footprint, without a separate action row. Interaction styling and selected-value treatment remain backend-owned. See the [presentation and testing guidance](../../guides/multiple-selection.md#backend-presentation-and-testing).
 
-A single level of grouped entries is supported; separators are omitted, while submenus and nested groups are errors. Entry selection scopes cannot compete with the field. Rich entry content uses the text label. Keys may be empty strings; they are not cancellation or placeholder sentinels.
+Vue can infer the focus handle with `useTemplateRef`. For an explicitly typed ref, use `ref<InstanceType<typeof UiMultiSelect>>()`.
 
-Selection survives source refresh, failure and missing candidates. Last known labels or raw keys identify retained selections. When a ready result omits a selected key, its displayed label adds localized “Not in current choices”; this does not automatically invalidate the field. The retained choice can be explicitly deselected. Loading/failure does not establish absence.
+A single level of grouped entries is supported; separators are omitted, while submenus and nested groups are errors. Entry selection scopes cannot compete with the field. Keys may be empty strings; they are not cancellation or placeholder sentinels.
+
+## Custom option and selected-value content
+
+| Slot | Arguments |
+|---|---|
+| `#option` | `{ key, label, payload, selected, disabled }` for each displayed option |
+| `#value` | `{ key, label, payload }` for each selected item the backend displays |
+
+Supply either slot independently. The entry control's item definition supplies `payload`, including the last known payload for a retained key. Unknown keys have no payload. The field still holds only the array of keys. The resolved display `label` includes unavailable wording for retained choices when applicable. Use passive slot content and keep the entry label meaningful. The backend uses it for accessible identification and text fallback, and owns the selected tags, wrapping, and collapsed summaries.
+
+Using either slot requires `input.select.multiple.v2`. Backends can independently declare `input.select.multiple.rich-option.v1` and `input.select.multiple.rich-value.v1` when they render the corresponding slot. A backend can use the text label on either surface under the v2 contract.
+
+## Field behavior
+
+Selection survives source refresh, failure and missing candidates. Last known labels or raw keys identify retained selections. When a ready result omits a selected key, the retained choice appears at the end, stays selected, and can be deselected individually. The default display and the `label` passed to a custom slot include localized “Not in current choices”. A slot controls its visible content and can render that label to show the wording. The source omission does not automatically invalidate the field. Loading and failure do not establish absence.
 
 While a source is not ready, candidate changes and clear are blocked; the current values remain visible. A ready disabled choice cannot be newly selected or directly removed. Clear removes editable memberships and preserves loaded disabled memberships. When only locked selections remain, clear is disabled. Source repair/removal policy remains explicit; a key absent from ready results is removable even if an earlier result described it as disabled. Business validation decides whether retained values are still acceptable, and enforces minimum/maximum membership.
 

@@ -1,12 +1,8 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="P = unknown">
   import { requireUiText, resolveUiText } from '../text/source'
   import { useZComponent } from '../stacking/runtime'
   import type { UiZOrderProps } from '../stacking/authoring'
-  useZComponent()
-
   import { useUiStrategyNode, provideStrategyView } from '../strategy/context'
-  const strategyNode = useUiStrategyNode('selection-editor')
-  provideStrategyView(strategyNode)
   import { computed, ref, watch } from 'vue'
   import UiSuggestions from './UiSuggestions.vue'
   import SearchInput from '@uninterface/backend/UiTextInput.vue'
@@ -21,11 +17,14 @@
   import type { UiEntry } from '../entries/types'
   import { controlBinding, useField } from '../controls/context'
   import { useMessages } from '../i18n/messages'
+
+  useZComponent()
+  provideStrategyView(useUiStrategyNode('selection-editor'))
   defineOptions({ inheritAttrs: false })
   const props = withDefaults(
     defineProps<
       UiZOrderProps & {
-        control?: UiEntryControl
+        control?: UiEntryControl<P>
         search?: UiSearchBinding<any>
         placeholder?: string
         autoLoad?: boolean
@@ -34,14 +33,31 @@
     >(),
     { autoLoad: true },
   )
-  defineSlots<{
-    suggestion(props: SuggestionSlotProps<any>): any
+  type ValueDisplay = {
+    key: string
+    label: string
+    payload: P | undefined
+  }
+  const slots = defineSlots<{
+    suggestion?(props: SuggestionSlotProps<any>): any
+    option?(props: ValueDisplay & { selected: boolean; disabled: boolean }): any
+    value?(props: ValueDisplay): any
   }>()
   assertUiCapabilities(uiBackend, [
     'control.focus.v1',
     'input.select.single.v1',
     'input.select.source.v1',
   ])
+  function checkPresentation() {
+    if (slots.option || slots.value) {
+      if (props.search)
+        throw new Error(
+          'UiSelect option and value slots require an entry control.',
+        )
+      assertUiCapabilities(uiBackend, ['input.select.single.v2'])
+    }
+    return true
+  }
   watch(
     () => [props.control, props.search],
     () => {
@@ -75,7 +91,7 @@
   )
   const candidates = computed(() => {
     const result: UiSelectOption[] = []
-    function visit(entries: readonly UiEntry[], group?: string) {
+    function visit(entries: readonly UiEntry<P>[], group?: string) {
       for (const entry of entries) {
         if (entry.kind === 'separator') continue
         if (entry.kind === 'submenu')
@@ -110,6 +126,12 @@
     visit(collection.value.entries)
     return result
   })
+  function payloadFor(key: string) {
+    const entry = props.control?.describe(key)
+    return entry && (entry.kind === undefined || entry.kind === 'item')
+      ? entry.payload
+      : undefined
+  }
   const options = computed(() => {
     const result =
       collection.value.status === 'ready' ? [...candidates.value] : []
@@ -127,6 +149,13 @@
       result.unshift({ value, label, hidden: true, disabled: true })
     }
     return result
+  })
+  const selectedDisplay = computed<ValueDisplay | undefined>(() => {
+    const key: unknown = context.value.field.state.input
+    if (typeof key !== 'string') return
+    const option = options.value.find((option) => option.value === key)
+    if (key === '' && (!option || option.hidden)) return
+    return { key, label: option?.label ?? key, payload: payloadFor(key) }
   })
   const status = computed(() => {
     const state = collection.value
@@ -193,7 +222,7 @@
   const messagesReady = messages.ready
 </script>
 <template>
-  <template v-if="messagesReady">
+  <template v-if="checkPresentation() && messagesReady">
     <UiSuggestions
       v-if="search"
       :binding="search"
@@ -235,6 +264,33 @@
       @request-load="requestLoad"
       @update="update"
       @blur="blur"
-    />
+    >
+      <template
+        v-if="slots.option"
+        #option="{ value: key, label, disabled }"
+      >
+        <slot
+          name="option"
+          :key="key"
+          :label="label"
+          :payload="payloadFor(key)"
+          :disabled="Boolean(disabled)"
+          :selected="context.field.state.input === key"
+        >
+          {{ label }}
+        </slot>
+      </template>
+      <template
+        v-if="slots.value && selectedDisplay"
+        #value
+      >
+        <slot
+          name="value"
+          v-bind="selectedDisplay"
+        >
+          {{ selectedDisplay.label }}
+        </slot>
+      </template>
+    </View>
   </template>
 </template>

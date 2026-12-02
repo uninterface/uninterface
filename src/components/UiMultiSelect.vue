@@ -1,9 +1,7 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="P = unknown">
   import { requireUiText, resolveUiText } from '../text/source'
   import { useZComponent } from '../stacking/runtime'
   import type { UiZOrderProps } from '../stacking/authoring'
-  useZComponent()
-
   import { computed, ref, watch } from 'vue'
   import View from '@uninterface/backend/UiMultiSelect.vue'
   import { uiBackend } from '@uninterface/backend'
@@ -23,11 +21,13 @@
     UiMultiSelectViewProps,
     UiSelectOption,
   } from '../backend'
+
+  useZComponent()
   defineOptions({ inheritAttrs: false })
   const props = withDefaults(
     defineProps<
       UiZOrderProps & {
-        control: UiEntryControl
+        control: UiEntryControl<P>
         placeholder?: string
         disabled?: boolean
         autoLoad?: boolean
@@ -39,6 +39,26 @@
     'input.select.multiple.v1',
     'control.focus.v1',
   ])
+  type ValueDisplay = {
+    key: string
+    label: string
+    payload: P | undefined
+  }
+  const slots = defineSlots<{
+    option?(props: ValueDisplay & { selected: boolean; disabled: boolean }): any
+    value?(props: ValueDisplay): any
+  }>()
+  function checkPresentation() {
+    if (slots.option || slots.value)
+      assertUiCapabilities(uiBackend, ['input.select.multiple.v2'])
+    return true
+  }
+  function payloadFor(key: string) {
+    const entry = props.control.describe(key)
+    return entry && (entry.kind === undefined || entry.kind === 'item')
+      ? entry.payload
+      : undefined
+  }
   provideStrategyView(useUiStrategyNode('selection-editor'))
   const field = useField()
   const messages = useMessages('entries')
@@ -48,7 +68,7 @@
   const collection = computed(() => props.control.collection())
   const candidates = computed(() => {
     const result: UiSelectOption[] = []
-    function visit(entries: readonly UiEntry[], group?: string) {
+    function visit(entries: readonly UiEntry<P>[], group?: string) {
       for (const entry of entries) {
         if (entry.kind === 'separator') continue
         if (entry.kind === 'submenu')
@@ -165,12 +185,41 @@
 </script>
 <template>
   <View
-    v-if="messagesReady"
+    v-if="messagesReady && checkPresentation()"
     ref="view"
     v-bind="{ ...$attrs, ...presentation }"
     @update="update"
     @clear="update([])"
     @request-load="requestLoad"
     @blur="blur"
-  />
+  >
+    <template
+      v-if="slots.option"
+      #option="{ value: key, label, disabled }"
+    >
+      <slot
+        name="option"
+        :key="key"
+        :label="label"
+        :payload="payloadFor(key)"
+        :disabled="!presentation.available || Boolean(disabled)"
+        :selected="value.includes(key)"
+      >
+        {{ label }}
+      </slot>
+    </template>
+    <template
+      v-if="slots.value"
+      #value="{ value: key, label }"
+    >
+      <slot
+        name="value"
+        :key="key"
+        :label="label"
+        :payload="payloadFor(key)"
+      >
+        {{ label }}
+      </slot>
+    </template>
+  </View>
 </template>

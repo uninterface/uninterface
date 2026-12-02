@@ -37,11 +37,76 @@ Known selected descriptions survive refresh, clear and search even when absent f
 
 `control.clear()` unloads candidates, invalidates pending requests and retains selection descriptions; it does not clear the field. Opening after clear loads again, including when autoLoad is enabled, without an immediate reload caused by clearing itself. The business owns control disposal.
 
-Backends may render a native single select or a composite picker while fulfilling the same selection and source-state contract. One level of group labels, disabled items and asynchronous sources are supported. Rich content uses text fallback; separators are omitted. Submenus/nested groups fail loudly. Editable comboboxes, remote-search input and multiple selections are outside this component's current capability. A business search control may call the entry control's search method independently.
+Backends may render a native single select or a composite picker while fulfilling the same selection and source-state contract. One level of group labels, disabled items and asynchronous sources are supported. Entry render functions and icons use the entry's text label in the default picker. Separators are omitted. Submenus and nested groups are rejected. A business search control may call the entry control's search method independently.
 
-No slots or public emitted events. A template ref exposes `focus(): Promise<boolean | null>` with the [shared focus contract](../../guides/controls.md#focus); focusing does not open the picker. Native control attributes/listeners are forwarded to the selection target; reserved field bindings must not be overridden. Core awaits field.set and validate after eligible changes, and validates on blur. Backends implement field naming/feedback, native keyboard behavior, disabled/busy state and source status without another value owner.
+The component emits no public events. A template ref exposes `focus(): Promise<boolean | null>` with the [shared focus contract](../../guides/controls.md#focus). Focusing leaves the picker closed. Vue can infer the handle with `useTemplateRef`. For an explicitly typed ref, use `ref<InstanceType<typeof UiSelect>>()`. Native control attributes and listeners are forwarded to the selection target. Keep reserved field bindings intact. Core awaits field.set and validate after eligible changes, and validates on blur. Backends implement field naming, feedback, native keyboard behavior, disabled and busy states, and source status.
 
 Verify an unknown selected key displays raw text and gains its label when loaded without changing the field value; verify idle, loading, failure and empty states inside the control; choosing a key updates the field; asynchronous failure/retry preserves selection; disabled and stale choices cannot be committed; and invalid required values follow field rules. See the [entry contract](../../contracts/entries.md).
+
+## Custom option and selected-value content
+
+On the ordinary entry-control path, provide either slot or both. Slot content
+is passive phrasing content, such as text and a decorative icon. Use an
+[inline peer layout](UiLayout.md#inline-layouts) to arrange several pieces
+inside either slot. Options can show a name and secondary line of text. The picker
+supplies the interactive option and trigger, selection cues, and keyboard
+handling.
+
+| Slot | Arguments | Where it appears |
+| --- | --- | --- |
+| `#option` | `{ key, label, payload, selected, disabled }` | A real dropdown option. The two boolean states describe that option. |
+| `#value` | `{ key, label, payload }` | The selected choice in the closed picker, including a retained selection. |
+
+`key` is the string editing value and `label` is the resolved entry text.
+`payload` is inferred from `UiEntryControl<P>` and may be undefined. Supply it
+on entries in a static array or in provider results. A retained selection
+uses its last known label and payload. An unknown key supplies the key as the
+label and an undefined payload. The picker supplies placeholders, group
+labels and source-status content outside these slots.
+
+```vue
+<script setup lang="ts">
+import { createUiEntryControl, createUiFieldControl, UiField, UiIcon, UiSelect } from '@uninterface/uninterface'
+
+const accounts = [
+  { key: 'alicia', name: 'Alicia Koch', email: 'alicia@example.com' },
+  { key: 'max', name: 'Max Leiter', email: 'max@example.com' },
+]
+const account = createUiFieldControl(accounts[0].key)
+const accountEntries = createUiEntryControl(accounts.map(account => ({
+  key: account.key,
+  label: `${account.email} — ${account.name}`,
+  payload: account,
+})))
+</script>
+
+<template>
+  <UiField :field="account" label="Account">
+    <UiSelect :control="accountEntries">
+      <template #option="{ label, payload }">
+        <UiIcon name="email" /> {{ payload?.email ?? label }}
+      </template>
+      <template #value="{ label, payload }">
+        <UiIcon name="email" /> {{ payload?.name ?? label }}
+      </template>
+    </UiSelect>
+  </UiField>
+</template>
+```
+
+Use an entry label that identifies the choice, includes any identifying text
+shown by the option, and works as fallback on both surfaces. The label
+supplies the accessible option name and the text for type-ahead where the
+picker supports it. A closed picker still exposes the selected label when its
+visible display contains only an icon.
+
+Using either slot requires `input.select.single.v2`. Backends can declare
+`input.select.single.rich-option.v1` and `input.select.single.rich-value.v1`
+independently. For each surface without rich rendering, the picker displays
+the same label it would normally display. Inspect the optional declarations
+through [getUiRuntime](../functions/getUiRuntime.md) when the application needs
+to distinguish these presentations. Declare the rich capability explicitly
+only where the application needs that presentation.
 
 ## Native and composite presentations
 

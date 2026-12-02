@@ -12,30 +12,31 @@ interface EntryDescription extends EntryIdentity {
   render?: () => VNodeChild
   icon?: { name: UiIconName; tone?: UiThemeColor }
 }
-export type UiEntry =
+export type UiEntry<P = unknown> =
   | (EntryDescription & {
       kind?: 'item'
       disabled?: boolean
       shortcut?: UiTextSource
       href?: string
+      payload?: P
     })
   | (EntryDescription & {
       kind: 'submenu'
       disabled?: boolean
-      children: UiEntrySource
+      children: UiEntrySource<P>
     })
-  | (EntryDescription & { kind: 'group'; entries: readonly UiEntry[] })
+  | (EntryDescription & { kind: 'group'; entries: readonly UiEntry<P>[] })
   | (EntryIdentity & { kind: 'separator' })
 
-export type UiEntrySource =
-  | readonly UiEntry[]
+export type UiEntrySource<P = unknown> =
+  | readonly UiEntry<P>[]
   | ((request: {
       signal: AbortSignal
       query: string
-    }) => readonly UiEntry[] | Promise<readonly UiEntry[]>)
+    }) => readonly UiEntry<P>[] | Promise<readonly UiEntry<P>[]>)
 
-export interface UiEntryCollection {
-  readonly entries: readonly UiEntry[]
+export interface UiEntryCollection<P = unknown> {
+  readonly entries: readonly UiEntry<P>[]
   readonly status: 'idle' | 'loading' | 'ready' | 'refreshing' | 'error'
   readonly error: unknown
   readonly query: string

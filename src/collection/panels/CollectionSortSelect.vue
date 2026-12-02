@@ -11,11 +11,12 @@
   import { createUiEntryControl } from '../../entries/control'
   import type { UiCollectionSortBinding } from '../sort'
   import { useMessages } from '../../i18n/messages'
+  import type { UiFocusHandle } from '../../backend'
 
   const props = defineProps<{ binding: UiCollectionSortBinding }>()
   const messages = useMessages('collections')
   const hiddenLabel = uiFieldLabels('hidden')
-  const picker = ref<InstanceType<typeof UiSelect>>()
+  const picker = ref<UiFocusHandle>()
   let mounted = true
   // Encoded option keys leave every source key (including empty strings) available.
   const selected = computed(() => props.binding.sort[0])

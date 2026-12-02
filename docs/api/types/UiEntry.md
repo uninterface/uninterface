@@ -19,6 +19,6 @@ Every entry has a string key, unique across the control's tree. Non-separators r
 
 Implementation must reject invalid structure and duplicate keys, keep disabled items ineligible for activation, and preserve accessible names. Verify the same entry definition can participate in different selection scopes without changing its structure.
 
-UiMenu and UiNavMenu resolve semantic icon names through the application catalogue automatically; an icon slot is optional. UiSelect uses the textual label. See [UiIcon](../components/UiIcon.md).
+UiMenu and UiNavMenu resolve semantic icon names through the application catalogue automatically. An item in `UiEntry<P>` may also carry `payload?: P`, supplied by the application. [UiSelect](../components/UiSelect.md#custom-option-and-selected-value-content) exposes it through its presentation slots. The entry key still identifies the choice, and the label supplies its text. See [UiIcon](../components/UiIcon.md).
 
 `label`, `description` and item `shortcut` accept [UiTextSource](UiTextSource.md). Labels must resolve to nonempty text. Entry-control reads retain these sources; menu/select/choice/navigation projections resolve them reactively, including retained descriptions. Menu entry and icon slots receive resolved strings. Locale changes do not reload entries or change selected keys. See [text sources](../../guides/text-sources.md) for author obligations and acceptance checks.

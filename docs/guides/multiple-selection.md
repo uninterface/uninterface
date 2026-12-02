@@ -35,6 +35,8 @@ Multiple selection occupies one bounded field area. Clearing is integrated into 
 
 Concrete picker/listbox mappings and interaction differences are documented by the selected backend.
 
+Use the [option and value slots](../api/components/UiMultiSelect.md#custom-option-and-selected-value-content) to customize how each choice and each displayed selection look. Both receive the key, text label and optional payload from the entry source. The backend still owns tag controls, wrapping and summaries such as a collapsed count. Text-only presentations use the entry label.
+
 Native keyboard and touch conventions differ; shared semantics do not require identical DOM. A native multiple listbox follows platform modifier conventions and has no collapsed placeholder. Clear is offered only when editable selections exist and the source is ready. Native clear affordances may appear on focus or hover. Source status is announced without adding a separate row to the editor. Field help and validation feedback keep their normal placement.
 
 Use the testing package's `multiSelect(...).setSelected(key, boolean)`, `expectSelected(key)` and `clear()` operations. Backend adapters identify actual triggers/popups/clear controls; scenarios do not branch on backend names. Candidate keys remain exact even with punctuation or empty keys.

@@ -1,10 +1,11 @@
 # UiEntryCollection
 
-Readonly observable collection state returned by `UiEntryControl.collection(parentKey?)`. Import from `@uninterface/uninterface`.
+`UiEntryCollection<P = unknown>` is the readonly observable state from
+`UiEntryControl<P>.collection(parentKey?)`. Import from `@uninterface/uninterface`.
 
 | Member | Meaning |
 |---|---|
-| `entries: readonly UiEntry[]` | Last applicable entries; treat entries as immutable |
+| `entries: readonly UiEntry<P>[]` | Last applicable entries. Treat entries and their application-supplied payloads as immutable. |
 | `status` | `idle`, `loading`, `ready`, `refreshing`, or `error` |
 | `error: unknown` | Provider/contract failure, otherwise null |
 | `query: string` | Request query, initially empty |

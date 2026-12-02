@@ -89,7 +89,8 @@ Backend filenames match the public semantic component names, including `UiButton
 | `UiCheckbox.vue` | `UiCheckboxViewProps`; no slot | `update(value: boolean)`; `UiFocusHandle` | Boolean selection, keyboard operation, naming/feedback |
 | `UiMenu.vue` | `binding: UiMenuViewBinding`; entry/icon/host slots | `open`, `close`, `activate`, `expand`, `retry` | Command menu and popup/context presentation |
 | `UiNavMenu.vue` | `binding: UiNavMenuViewBinding`; entry/icon slots | `activate`, `expand`, `retry` | Navigation links/disclosures and optional leaf end content via `navigation.menu.end.v1` |
-| `UiSelect.vue` | `UiSelectViewProps`; no slot | `update(value: string)`, `blur()`, `requestLoad()`; `UiFocusHandle` | Single choice, names/values, keyboard operation, naming/feedback |
+| `UiSelect.vue` | `UiSelectViewProps`; optional `UiSelectViewSlots` for `input.select.single.v2` | `update(value: string)`, `blur()`, `requestLoad()`; `UiFocusHandle` | Single choice, names and values, keyboard operation, naming and feedback |
+| `UiMultiSelect.vue` | `UiMultiSelectViewProps`; optional `UiMultiSelectViewSlots` for `input.select.multiple.v2` | `update(value: string[])`, `clear()`, `blur()`, `requestLoad()`; `UiFocusHandle` | Field-owned membership, retained choices, locked selections and source status |
 | `UiButton.vue` | `UiButtonViewProps`; content slot | Standard target listeners; `UiFocusHandle` | Correct action/submit/reset type, loading/disabled OR rule and keyboard semantics |
 | `UiRegionLayout.vue` | binding: UiRegionLayoutViewBinding; named region slots | None | Bounded vertical scroll grouping, retained supporting regions, overflow escape |
 | `UiLayout.vue` | `binding: UiLayoutViewBinding`; keyed child slots | None | Allocate space in source order, preserve children, provide named focusable scrollports |

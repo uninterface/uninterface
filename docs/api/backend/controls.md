@@ -58,6 +58,25 @@ Optional `height: 'content' | 'full'` defaults to content. Full passes a bounded
 `id: string`, `label: string`, `pending: boolean`. ID identifies the actual native form for external actions. Label names the form; pending exposes busy state for validation or submission. Render the default slot only: the view must not add form-wide feedback, live regions or result notices. Core distributes named UiFormSubmissionError issues onto field controls; backends use their ordinary field presentation and focus paths and never decode API errors. Report submit without running validation or persistence locally. Suppress native reset and emit `reset()` so core restores its own baselines. Declare `form.reset.v1`; do not maintain a second native reset baseline.
 
 
+### UiSelectViewSlots
+
+For `input.select.single.v2`, accept optional `option(option: UiSelectOption)`
+and `value()` slots. Invoke the option slot inside a real candidate's native
+option container. Invoke the value slot inside the closed display when Core
+supplies it. Core resolves the selected entry and provides data and fallback
+text through the slots. The backend supplies the trigger, the option's
+accessible name from `option.label`, and selection, type-ahead where supported,
+and focus behavior. Preserve the selected label in the accessibility tree when
+the value uses custom content. Omit slot invocation on a surface that uses
+text-only presentation and render its usual label.
+
+Declare `input.select.single.rich-option.v1` and
+`input.select.single.rich-value.v1` independently for actual slot rendering.
+Verify each slot alone, both together, and the supported text fallback,
+including known selected values during refresh, absent candidates, locale
+changes, and keyboard dismissal. The adapter implementation determines the
+rendering path.
+
 ### UiFocusHandle
 
 `focus(): Promise<boolean | null>`. UiTextInput, UiCheckbox, UiSelect, UiRadioGroup, UiSegmentedSelect, UiCheckboxGroup and UiButton views must expose this handle and declare `control.focus.v1`. Follow the [shared focus contract](../../guides/controls.md#focus): verify the actual target after required rendering/scheduled work, resolve true/false for observed outcomes, use null only when an issued request cannot be verified, and reject unexpected errors. Disabled or unmounted targets resolve false. Focusing must not activate, toggle, change or open the control. Core exposes the handle through each public component; business compositions should not search backend DOM.
@@ -115,6 +134,11 @@ Use theme-consistent visible keyboard-focus treatment with dark/forced-colors su
 
 Views emit update with the entire proposed raw membership, clear, blur and requestLoad. Core validates additions and preserves locked members; views must also prevent disabled interactions. Retained options are removable only when core marks them eligible. Source status is nonselectable and must never enter the raw array. Expose the shared UiFocusHandle and target attributes at the real editor. Toolkit popup targets use useUiOverlayTarget when hosted by a modal.
 
+### UiMultiSelectViewSlots
+
+For `input.select.multiple.v2`, accept optional `option(option: UiSelectOption)` and `value(option: Pick<UiSelectOption, 'value' | 'label'>)` slots. Pass each displayed option and each individually presented selected item to its respective slot. Keep toolkit selection controls, collapsed summaries and clear behavior. Use the corresponding core-supplied label for accessible identification, text fallback and type-ahead. Status rows, group headers, placeholders and aggregate counts do not invoke either slot.
+
+Declare `input.select.multiple.rich-option.v1` and `input.select.multiple.rich-value.v1` independently for actual slot rendering. A native listbox may use the label for both surfaces and declare only the v2 contract.
 
 ## External form action association
 

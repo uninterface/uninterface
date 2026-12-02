@@ -126,6 +126,10 @@ export interface UiSelectViewProps {
     state: 'idle' | 'loading' | 'refreshing' | 'ready' | 'error'
   }
 }
+export interface UiSelectViewSlots {
+  option?(option: UiSelectOption): VNode[]
+  value?(): VNode[]
+}
 export interface UiFormViewBinding {
   id: string
   label: string
@@ -357,6 +361,11 @@ export interface UiMultiSelectViewProps {
   clearLabel: string
   clearable: boolean
   status: UiSelectViewProps['status']
+}
+
+export interface UiMultiSelectViewSlots {
+  option?(option: UiSelectOption): any
+  value?(option: Pick<UiSelectOption, 'value' | 'label'>): any
 }
 
 export interface UiNoticeViewProps {

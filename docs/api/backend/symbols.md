@@ -111,6 +111,7 @@ This index links to the authoritative contracts. For assembly and shared respons
 | UiModalViewProps | [Contract](overlays.md#uimodalviewprops) |
 | useUiOverlayEscape | [Contract](overlays.md#useuioverlayescape) |
 | UiMultiSelectViewProps | [Contract](controls.md#uimultiselectviewprops) |
+| UiMultiSelectViewSlots | [Contract](controls.md#uimultiselectviewslots) |
 | UiNavMenuViewBinding | [Contract](navigation.md#uinavmenuviewbinding) |
 | UiNavbar implementation guidance | [Contract](navigation.md#uinavbar-implementation-guidance) |
 | UiNoticeViewProps | [Contract](feedback.md#uinoticeviewprops) |
@@ -122,6 +123,7 @@ This index links to the authoritative contracts. For assembly and shared respons
 | UiRegionLayoutViewBinding | [Contract](layout.md#uiregionlayoutviewbinding) |
 | UiSelectOption | [Contract](controls.md#uiselectoption) |
 | UiSelectViewProps | [Contract](controls.md#uiselectviewprops) |
+| UiSelectViewSlots | [Contract](controls.md#uiselectviewslots) |
 | UiSuggestionsViewProps | [Contract](controls.md#uisuggestionsviewprops) |
 | UiSwitchViewProps | [Contract](controls.md#uiswitchviewprops) |
 | UiTabPanelViewProps | [Contract](feedback.md#uitabpanelviewprops) |

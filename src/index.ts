@@ -1,3 +1,20 @@
+import type { ComponentPublicInstance } from 'vue'
+import type { UiFocusHandle } from './backend'
+import UiMultiSelectComponent from './components/UiMultiSelect.vue'
+import UiSelectComponent from './components/UiSelect.vue'
+
+// Vue's h() can use the props-only overload with raw slot functions. The
+// generic signature handles template slot inference, and InstanceType uses
+// the abstract constructor.
+type SelectWithInstance<Component extends (...args: never[]) => unknown> = ((
+  props: Parameters<Component>[0],
+) => ReturnType<Component>) &
+  Component &
+  (abstract new () => ComponentPublicInstance<Parameters<Component>[0]> &
+    UiFocusHandle & {
+      $slots: NonNullable<Parameters<Component>[1]>['slots']
+    })
+
 export type { UiTextSource } from './text/source'
 /** Public API: every export is documented under ../docs/api/README.md. */
 export { default as UiApp } from './components/UiApp.vue'
@@ -24,7 +41,9 @@ export { default as UiSeparator } from './components/UiSeparator.vue'
 export { default as UiInputFrame } from './components/UiInputFrame.vue'
 export { default as UiTextInput } from './components/UiTextInput.vue'
 export { default as UiCheckbox } from './components/UiCheckbox.vue'
-export { default as UiSelect } from './components/UiSelect.vue'
+export const UiSelect = UiSelectComponent as SelectWithInstance<
+  typeof UiSelectComponent
+>
 export { default as UiButton } from './components/UiButton.vue'
 export { default as UiLayout } from './components/UiLayout.vue'
 export { default as UiRegionLayout } from './components/UiRegionLayout.vue'
@@ -203,7 +222,9 @@ export type {
   UiModalCloseRequest,
 } from './controls/modal'
 
-export { default as UiMultiSelect } from './components/UiMultiSelect.vue'
+export const UiMultiSelect = UiMultiSelectComponent as SelectWithInstance<
+  typeof UiMultiSelectComponent
+>
 export type { UiMultiSelectValue } from './controls/multiple-selection'
 
 export { default as UiNotice } from './components/UiNotice.vue'
