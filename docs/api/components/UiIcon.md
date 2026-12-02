@@ -11,7 +11,11 @@ Import from `@uninterface/uninterface`. Requires application icon/localization s
 
 No slots, events or exposed imperative methods. Standard attributes go to the backend's icon surface. The component controls role/accessible visibility. It does not create a button, tooltip, focus target or action.
 
-The named definition is resolved from backend defaults plus setup overrides. Tone omission inherits foreground for monochrome artwork and preserves authored multicolor colors. The icon retains its proportions. An explicit size requires `icon.size.v1`. Invalid values throw, including zero, negative lengths, unitless numbers, percentages, CSS expressions and values with whitespace. `em` is relative to the icon's computed font size and `rem` is relative to the root font size. The backend owns tone realization. Core owns semantic lookup and accessibility. Parent composition owns spacing and alignment. Logical directional definitions may mirror for RTL.
+The named definition is resolved from backend defaults plus setup overrides. Tone omission inherits foreground for monochrome artwork and preserves authored multicolor colors. The backend owns tone realization. Core owns semantic lookup and accessibility. Logical directional definitions may mirror for RTL.
+
+An SVG viewBox scales proportionally to fill as much of the icon box as possible. A square viewBox fills the box. A rectangular viewBox centers along the axis with spare space. For example, a 2:1 viewBox occupies 24 × 12 px in a 24 px square, with 6 px above and below. The parent positions the icon box and sets its spacing relative to other content.
+
+An explicit size requires `icon.size.v1`. Invalid values throw, including zero, negative lengths, unitless numbers, percentages, CSS expressions and values with whitespace. `em` is relative to the icon's computed font size and `rem` is relative to the root font size.
 
 UiMenu/UiNavMenu entry icons use this component unless a custom icon slot is supplied. The [catalogue](../constants/uiIconNames.md) specifies meanings; [icon definitions](../types/UiIconDefinition.md) describe overrides. Native toolkit internal glyphs are outside catalogue override coverage.
 

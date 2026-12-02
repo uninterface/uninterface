@@ -40,7 +40,9 @@ Acceptance: every required name resolves; inspect glyph meaning against the reco
 
 ## Space and accessibility
 
-UiIcon occupies a square, with a default side length of `1em` and an optional explicit [size](../api/components/UiIcon.md). Artwork fits proportionally within that box. A parent controls allocation, alignment and sibling spacing. An enclosing button can supply its themed icon size for an unsized icon. It accommodates an explicit icon size while applying its own target and interaction presentation.
+UiIcon occupies a square, with a default side length of `1em` and an optional explicit [size](../api/components/UiIcon.md). Scale the SVG viewBox proportionally to the largest size that fits the square. A square viewBox fills both axes. A rectangular viewBox fills one axis and centers along the axis with space left over. The fit uses the full viewBox, including padding authored into the drawing.
+
+For default SVG assets, preserve the source viewBox so the artwork retains its intended scale and optical placement. A custom viewBox must account for the drawing's coordinate system, including intentional optical adjustments. The parent controls the position and spacing of the whole icon box. An enclosing button can supply its themed icon size for an unsized icon. It accommodates an explicit icon size while applying its own target and interaction presentation.
 
 Decorative icons are hidden from assistive technology. A meaningful standalone icon needs a localized aria-label; an icon-only action needs its accessible name on the action. A key is not an accessible label. Tone alone must not be the only indication of important status. Icons do not create an action, focus target or tooltip.
 
