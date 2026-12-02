@@ -21,6 +21,7 @@ Use [UiFlowLayout](UiFlowLayout.md) for independently wrapped, content-sized ite
 | `columns` | Required positive safe integer | Exact number of equal-width tracks. Use `:columns="4"`, not a string attribute. |
 | `height` | `content` (default), `full` | Grow with rows, or use a definite height supplied by the parent. |
 | `scroll` | `none` (default), `horizontal`, `vertical`, `both` | Whole-grid overflow policy; scrolling requires a nonempty `aria-label`. |
+| `inline` | boolean | `false`; [inline wrapper mode](UiLayout.md#inline-layouts), fixed for the mount. |
 | `aria-label` | string | Accessible name for the actual scrollport, when scrolling is enabled. |
 
 The grid fills the offered width. It does not expose `width`, `direction`, `division`, `wrap` or `align`; those linear-layout properties fail loudly rather than falling through as HTML attributes. Named slots are unsupported. There are no custom events or instance methods. Other attributes and listeners target the grid root.

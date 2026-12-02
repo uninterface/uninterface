@@ -5,7 +5,7 @@ import { resolveLayout } from './linear'
 export interface UiGridLayoutProps
   extends Pick<
     UiLayoutProps,
-    'height' | 'scroll' | 'aria-label' | 'zOrder' | 'zParts'
+    'height' | 'scroll' | 'inline' | 'aria-label' | 'zOrder' | 'zParts'
   > {
   columns: number
 }

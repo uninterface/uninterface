@@ -12,6 +12,7 @@ export interface UiLayoutOptions {
   scroll?: 'none' | 'horizontal' | 'vertical' | 'both'
 }
 export interface UiLayoutProps extends UiLayoutOptions, UiZLayoutProps {
+  inline?: boolean
   'aria-label'?: string
 }
 export interface UiResolvedLayout {

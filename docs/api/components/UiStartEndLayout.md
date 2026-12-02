@@ -34,6 +34,9 @@ Attributes and listeners apply to the layout root, which adds no landmark or
 tab stop. [uiLayoutDensity](../../strategies/uiLayoutDensity.md) controls the
 theme-owned gap between the two groups, including between wrapped rows.
 
+`inline?: boolean` selects the shared [inline wrapper mode](UiLayout.md#inline-layouts).
+It preserves the same full-width allocation and start/end behavior.
+
 `zOrder` requests outward stacking. `zParts` addresses the named `start` and
 `end` allocations. See [dynamic stacking](../../guides/dynamic-z-order.md).
 

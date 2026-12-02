@@ -45,6 +45,10 @@ capability.
 | [`badge.v2`](../api/components/UiBadge.md) | `badge.v1` for the badge using its backend default |
 | [`link.v2`](../api/components/UiLink.md) | `link.v1` for ordinary navigation links, including links with passive card content |
 
+`layout.inline.v1` provides [inline peer layout rendering](../api/components/UiLayout.md#inline-layouts)
+for linear, flow, start/end, and grid layouts. It is required when the
+application requests the inline wrapper mode.
+
 ### Control focus
 
 `control.focus.v1` declares the asynchronous focus handle for UiTextInput, UiCheckbox, UiSelect, UiRadioGroup, UiCheckboxGroup and UiButton. Results, implementation obligations and acceptance checks are defined by the [common control API](../guides/controls.md#focus). Disabled handling remains part of each control's base interaction contract.

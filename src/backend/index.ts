@@ -140,6 +140,8 @@ export interface UiFormViewHandle {
 }
 
 export interface UiLayoutViewBinding extends UiResolvedLayout {
+  /** Render phrasing-compatible wrappers for layout content. */
+  inline?: boolean
   zResize?: import('../stacking/runtime').ZBinding
   zItems?: Readonly<Record<string, import('../stacking/runtime').ZBinding>>
   /** Peer separation or adjoining allocation boundaries; never a public spacing knob. */
@@ -315,7 +317,11 @@ export { useUiChoiceGroupView } from './choiceGroupView'
 export type { UiFocusPresentationBinding } from '../presentation/focus'
 
 export { useUiLayoutResizeView } from './layoutResizeView'
-export { flowSpacerLayoutStyle, flowSpacerItemStyle } from './layoutFlowSpacer'
+export {
+  flowSpacerLayoutStyle,
+  flowSpacerItemStyle,
+  useUiFlowSpacerWrap,
+} from './layoutFlowSpacer'
 export { startEndLayoutItemStyle } from './layoutStartEnd'
 export { UiLayoutSeparators } from './layoutSeparators'
 

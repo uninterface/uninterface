@@ -13,7 +13,7 @@
   export default defineComponent({
     name: 'UiStartEndLayout',
     inheritAttrs: false,
-    props: zLayoutProps,
+    props: { ...zLayoutProps, inline: Boolean },
     slots: Object as SlotsType<{
       start?: () => VNode[]
       end?: () => VNode[]
@@ -31,6 +31,7 @@
           {
             ...attrs,
             zParts: props.zParts,
+            inline: props.inline,
             direction: 'horizontal',
             align: 'center',
             division: 'content',

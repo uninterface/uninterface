@@ -1,5 +1,7 @@
 # UiLayoutProps
 
+`inline?: boolean` chooses [phrasing-compatible wrappers](../components/UiLayout.md#inline-layouts) at mount time.
+
 `UiLayoutProps extends UiLayoutOptions, UiZLayoutProps`, exported from `@uninterface/uninterface`, describes [UiLayout](../components/UiLayout.md)'s ordinary Vue props. It adds `'aria-label'?: string`, a meaningful accessible name required for a requested scroll region. [UiZLayoutProps](UiZLayoutProps.md) supplies optional `zOrder` and allocation-level `zParts` independently of geometry.
 
 Props can be supplied individually or together through `v-bind`. A computed value or business layout control can produce them without registering with UiLayout. The component has no knowledge of the producer or environment detection. See [responsive layouts](../../guides/responsive-layouts.md) for reactive binding examples.

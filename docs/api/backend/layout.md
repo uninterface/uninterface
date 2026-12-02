@@ -33,12 +33,27 @@ keys participate in item order and have no content slot. Render each as a
 non-interactive, accessibility-hidden allocation using
 `layout.flow-spacer.v1`. Ordinary peers retain their normal theme separation.
 `flowSpacerLayoutStyle(binding)` and
-`flowSpacerItemStyle(binding, key, gap)` are optional backend helpers. The
+`flowSpacerItemStyle(binding, key, gap, atWrap?)` are optional backend helpers. The
 second helper takes the active peer gap on the flow axis as a CSS length
 expression, including the appropriate density mapping. The helpers opt the
 allocation into flex geometry and counteract the extra gap next to each empty
 spacer. Supply the same gap that the view uses to lay out its peers. Leave the
 existing keyed peer wrappers in place when the last spacer is removed.
+
+For a flex view, `useUiFlowSpacerWrap(root, getBinding, itemId)` observes
+the mounted root and its direct allocation wrappers. Supply the same root
+ref and key-to-ID mapping the view uses for its allocations. The helper
+returns a shallow ref containing the spacer keys between peers on different
+rows. Pass `spacersAtWrap.has(key)` as the final argument to the style helper
+to suppress growth at the wrap while preserving gap compensation.
+
+`layout.inline.v1` supports `inline?: boolean` on the peer layout binding.
+A true value requires phrasing-compatible markup for the root, each
+allocation wrapper, decorations, and measurement elements. Use inline-level
+grid or flex formatting as appropriate and retain the normal allocation,
+spacing, wrapping, and logical direction rules. Core fixes the mode for the
+mounted layout and renders the grid variant directly. Verify the wrappers
+and peer spacing inside a button or rich picker slot in a browser.
 
 `layout.separator.v1` adds optional `separators` to UiLayoutViewBinding.
 Each record names two consecutive peer allocations with `first` and `second`.

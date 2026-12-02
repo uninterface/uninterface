@@ -56,6 +56,7 @@ The props are [UiLayoutProps](../types/UiLayoutProps.md). Defaults are provision
 | `width` | `full`, `content` | `full`; fill the parent's offered width, or size by content within that offer |
 | `height` | `full`, `content` | `content`; grow with content, or fill a definite parent height |
 | `wrap` | boolean | `false`; when true, horizontal content-sized items continue on the next row |
+| `inline` | boolean | `false`; use phrasing-compatible wrappers and inline-level layout formatting |
 | `scroll` | `none`, `horizontal`, `vertical`, `both` | `none`; content can overflow to ancestors. Other values create a keyboard-focusable, named scroll region |
 | `aria-label` | string | Required nonempty accessible name when the layout scrolls |
 
@@ -101,6 +102,31 @@ UiLayout receives ordinary Vue props directly or through `v-bind`. It has no det
 
 Coordinate dependent changes in one binding. For example, changing a horizontal ratio to an unbounded vertical flow also requires content-based allocation. UiLayout applies defaults to omitted props, validates current values on every render, and preserves keyed children during updates. It cannot inspect inactive computed branches. Declare the capabilities required by all possible policies in the application/composition requirements and test their transitions.
 
+## Inline layouts
+
+Use `inline` on UiLayout, UiFlowLayout, UiStartEndLayout, or UiGridLayout
+when the layout is part of a button, a rich picker slot, or another
+phrasing-content host. The root and item wrappers are phrasing-compatible.
+Direction, alignment, allocation and theme spacing follow the chosen
+layout's ordinary rules.
+
+```vue
+<UiFlowLayout inline direction="horizontal" align="center" width="content">
+  <UiIcon name="email" />
+  <span>{{ accountName }}</span>
+</UiFlowLayout>
+```
+
+Choose `inline` at mount time. Changing the wrapper element would replace
+the mounted child allocations. Use a separately keyed layout if the host
+changes and the children can be remounted. Other supported layout props
+remain reactive.
+
+Supply children that fit the host's HTML content rules. Inside a button or
+picker option, use passive content and keep scrolling on the outer
+surface. Explicit inline use requires `layout.inline.v1` in addition to
+the selected layout's ordinary capabilities.
+
 ## Extent and scrolling
 
 Full height and vertical scrolling require a definite height supplied by an ancestor layout/host. They do not mean viewport height, and this component does not invent a pixel height. The backend uses the parent's allocation; automatic detection of an unbounded external host is not implemented. In that unsupported integration the expected scrollport may not form, so the embedding application must establish and test the bound.
@@ -132,6 +158,7 @@ Core applies defaults, validates current options, flattens participating childre
 | `layout.reactive.v1` | Reactive prop updates with retained keyed content, editing state, and meaningful focus |
 | `layout.align.v2` | Explicit cross-axis alignment, including first-baseline alignment in horizontal allocations and wrapped rows |
 | `layout.wrap.v1` | Horizontal content flow across rows |
+| `layout.inline.v1` | Phrasing-compatible wrappers and inline-level formatting on peer layouts |
 | `layout.scroll.v1` | Named, focusable overflow regions within supplied bounds |
 | `layout.separator.v1` | Required when a direct [UiSeparator](UiSeparator.md) is declared |
 

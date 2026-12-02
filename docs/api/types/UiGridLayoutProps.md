@@ -1,5 +1,7 @@
 # UiGridLayoutProps
 
+The optional `inline` prop selects the shared [inline wrapper mode](../components/UiLayout.md#inline-layouts).
+
 Reactive properties for [UiGridLayout](../components/UiGridLayout.md). Import with `import type { UiGridLayoutProps } from '@uninterface/uninterface'`.
 
 ```ts

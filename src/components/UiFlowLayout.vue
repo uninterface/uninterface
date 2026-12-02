@@ -25,6 +25,7 @@
       width: String as PropType<UiFlowLayoutProps['width']>,
       height: String as PropType<UiFlowLayoutProps['height']>,
       wrap: { type: Boolean, default: undefined },
+      inline: Boolean,
       scroll: String as PropType<UiFlowLayoutProps['scroll']>,
       ariaLabel: String,
     },

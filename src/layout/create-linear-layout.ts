@@ -33,10 +33,15 @@ export function createLinearLayout(
       width: String as PropType<UiLayoutOptions['width']>,
       height: String as PropType<UiLayoutOptions['height']>,
       wrap: { type: Boolean, default: undefined },
+      inline: Boolean,
       scroll: String as PropType<UiLayoutOptions['scroll']>,
       ariaLabel: String,
     },
     setup(props, { slots, attrs }) {
+      // A button can contain phrasing content. Keep the wrapper mode fixed
+      // because switching tags would remount the child allocations.
+      // https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element
+      const inline = props.inline
       const z = useZComponent()
       const zParts = useZAllocations(
         z.binding,
@@ -54,6 +59,10 @@ export function createLinearLayout(
       provide(availableHeightKey, ref(undefined))
       const symbolKeys = new Map<symbol, number>()
       return () => {
+        if (props.inline !== inline)
+          throw new Error(
+            'UiLayout: inline must stay fixed for the mounted layout.',
+          )
         const declared = startEnd
           ? startEndGroups.flatMap((name) => {
               const nodes = slots[name]?.() ?? []
@@ -95,6 +104,7 @@ export function createLinearLayout(
           children.length,
         )
         const requirements = new Set(['layout.linear.v1', 'layout.reactive.v1'])
+        if (inline) requirements.add('layout.inline.v1')
         if (startEnd) requirements.add('layout.start-end.v1')
         if (hasSeparators) requirements.add('layout.separator.v1')
         if (spacers.length) requirements.add('layout.flow-spacer.v1')
@@ -106,6 +116,7 @@ export function createLinearLayout(
         assertUiCapabilities(uiBackend, [...requirements])
         const binding = {
           spacing,
+          inline: inline || undefined,
           density:
             density?.value.status === 'answered'
               ? density.value.value

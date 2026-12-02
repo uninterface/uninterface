@@ -1,5 +1,7 @@
 # UiFlowLayoutProps
 
+The inherited `inline` option selects [phrasing-compatible wrappers](../components/UiLayout.md#inline-layouts).
+
 Type alias exported from `@uninterface/uninterface`:
 
 ```ts

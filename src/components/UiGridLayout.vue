@@ -32,11 +32,17 @@
       ...zLayoutProps,
       columns: { type: Number, required: true },
       height: String as PropType<UiGridLayoutProps['height']>,
+      inline: Boolean,
       scroll: String as PropType<UiGridLayoutProps['scroll']>,
       ariaLabel: String,
     },
     slots: Object as SlotsType<{ default?: () => VNode[] }>,
     setup(props, { slots, attrs }) {
+      // Inline wrappers fit phrasing hosts such as buttons. Keep their tag
+      // fixed so updates preserve the grid's keyed children.
+      // https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element
+      const inline = props.inline
+      const tag = inline ? 'span' : 'div'
       const z = useZComponent()
       useUiZView({ self: true })
       const parts = useZAllocations(z.binding, () => props.zParts)
@@ -48,7 +54,11 @@
           value === 0 || !!uiLayoutPresentation.peerSpacingLevels?.[value],
       )
       provide(availableHeightKey, ref(undefined))
-      assertUiCapabilities(uiBackend, ['layout.grid.v1', 'layout.spacing.v1'])
+      assertUiCapabilities(uiBackend, [
+        'layout.grid.v1',
+        'layout.spacing.v1',
+        ...(inline ? ['layout.inline.v1'] : []),
+      ])
       const defaultSpacing = uiLayoutPresentation.peerSpacing
       if (
         !defaultSpacing ||
@@ -58,6 +68,10 @@
       const zPart = useUiZPart()
       const symbolKeys = new Map<symbol, number>()
       return () => {
+        if (props.inline !== inline)
+          throw new Error(
+            'UiGridLayout: inline must stay fixed for the mounted layout.',
+          )
         const level =
           density.value.status === 'answered' ? density.value.value : 0
         const spacing =
@@ -75,7 +89,7 @@
         const zItems = parts.sync(children)
         const scrolling = grid.scroll !== 'none'
         const style: CSSProperties = {
-          display: 'grid',
+          display: inline ? 'inline-grid' : 'grid',
           boxSizing: 'border-box',
           width: '100%',
           height: grid.height === 'full' ? '100%' : 'auto',
@@ -92,7 +106,7 @@
           overflowY: scrolling ? 'auto' : 'visible',
         }
         return h(
-          'div',
+          tag,
           mergeProps(attrs, {
             class: [
               spacing.class,
@@ -106,7 +120,7 @@
           children.map((child) =>
             withDirectives(
               h(
-                'div',
+                tag,
                 {
                   key: child.key,
                   style: { minWidth: 0, minHeight: 0 },

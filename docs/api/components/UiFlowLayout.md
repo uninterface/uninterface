@@ -21,6 +21,7 @@ All properties of [UiFlowLayoutProps](../types/UiFlowLayoutProps.md) are optiona
 | `direction` | `vertical`, `horizontal` | `vertical`; source-order sequence |
 | `align` | `start`, `center`, `end`, `stretch`, `baseline` | `stretch`; alignment of item allocations across the flow direction |
 | `wrap` | boolean | `false`; horizontal items may continue onto new rows when enabled |
+| `inline` | boolean | `false`; [inline wrapper mode](UiLayout.md#inline-layouts), fixed for the mount |
 | `width` | `full`, `content` | `full`; use the parent's offered width |
 | `height` | `full`, `content` | `content`; grow with content |
 | `scroll` | `none`, `horizontal`, `vertical`, `both` | `none`; optional whole-flow scrollport |
