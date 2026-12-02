@@ -118,6 +118,16 @@ Geometry and visual consistency require real-browser observation. Type, DOM and 
 Follow the [field alignment discipline](field-alignment.md): coordinate label spacing, first-row anchors, unequal editor heights and feedback growth. Backend-owned field rows must not center complete label/control/feedback stacks merely because their heights differ. Native floating labels and explicitly requested layout alignment retain their contracts.
 
 
+## Text and icons in a horizontal row
+
+Use `align="baseline"` when text, button captions, and control text share a
+horizontal row. Use `align="center"` for a simple icon-and-label pair.
+A direct UiIcon centers vertically in its own row under either alignment.
+Declare `layout.align.v2` for explicit alignment in either composition.
+When an icon belongs to a specific label or control in a taller row,
+group them together so the icon stays with that content.
+[UiIcon](../api/components/UiIcon.md) · [Layout alignment](../api/components/UiLayout.md#cross-axis-alignment).
+
 ## Checkable-control labels
 
 **Checkable controls** are checkboxes, radio buttons and switches. Dropdowns and segmented selectors are outside this category. Their labels identify the setting or option being checked and remain visible, including under `uiFieldLabels('hidden')`. Radio/checkbox group titles also remain visible; option labels identify individual choices and always stay beside their controls.

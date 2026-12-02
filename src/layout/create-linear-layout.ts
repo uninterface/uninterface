@@ -13,6 +13,7 @@ import { flowSpacer } from './flow'
 import { layoutChildren, resolveLayout, type UiLayoutOptions } from './linear'
 import { hasRegionContent } from './regions'
 import { layoutSeparator } from './separator'
+import { layoutIcon } from './icon'
 
 const startEndGroups = ['start', 'end'] as const
 
@@ -103,6 +104,17 @@ export function createLinearLayout(
           { ...props, 'aria-label': props.ariaLabel },
           children.length,
         )
+        const centeredItems =
+          resolved.direction === 'horizontal' &&
+          (resolved.align === 'center' || resolved.align === 'baseline')
+            ? children
+                .filter(
+                  (child) =>
+                    'node' in child &&
+                    (child.node.type as { [layoutIcon]?: boolean })[layoutIcon],
+                )
+                .map(({ key }) => key)
+            : []
         const requirements = new Set(['layout.linear.v1', 'layout.reactive.v1'])
         if (inline) requirements.add('layout.inline.v1')
         if (startEnd) requirements.add('layout.start-end.v1')
@@ -124,6 +136,7 @@ export function createLinearLayout(
           ...resolved,
           'aria-label': props.ariaLabel,
           items: children.map((child) => child.key),
+          centeredItems: centeredItems.length ? centeredItems : undefined,
           startEnd: startEnd || undefined,
           spacers: spacers.length ? spacers : undefined,
           separators: separators.length ? separators : undefined,

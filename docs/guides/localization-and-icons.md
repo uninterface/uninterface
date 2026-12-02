@@ -268,6 +268,8 @@ An override replaces a complete named definition; other defaults remain intact. 
 
 UiIcon fits proportional artwork into a square that follows the surrounding text size by default. Use [UiIcon's size prop](../api/components/UiIcon.md) when the icon needs a specific side length. The parent owns spacing and alignment. Decorative icons are hidden from assistive technology. Give a meaningful standalone icon an `aria-label` and give an icon-only button its own action name.
 
+For icons beside text and controls, see [text and icons in a horizontal row](design-principles.md#text-and-icons-in-a-horizontal-row).
+
 Backend authors should follow the [artwork selection principles](../contracts/icon.md#backend-artwork-selection), including native-first mappings, documented adaptations and visual acceptance. `menu-item` is the generic entry icon. It shares default page artwork with `file`, with independent overrides.
 
 Native internal glyphs retain their native defaults. Catalogue overrides cover UiIcon and application entry icons; they do not currently rewrite toolkit-internal close buttons, checks or disclosure indicators. Native APIs can be used by a specialized backend where required, without DOM/CSS replacement tricks.

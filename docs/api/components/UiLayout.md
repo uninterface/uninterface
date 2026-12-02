@@ -81,18 +81,21 @@ Wrapping is supported only with `direction="horizontal"` and `division="content"
 
 `align` positions each child allocation across the arrangement direction: vertically for horizontal layouts and horizontally for vertical layouts. Default stretch fills that allocation's cross axis; start/center/end fit the allocation to its content under available-space constraints. Descendants retain their own sizing behavior; stretch does not force an intrinsically sized button to fill its wrapper. Horizontal edges follow inherited LTR/RTL direction. In a wrapped flow, alignment applies within each row, not across shared grid columns.
 
-Content division packs items at the arrangement start instead of distributing unused space along that axis. This does not change ratio or mixed allocation. Concrete gaps remain backend-owned. Explicit alignment requires `layout.align.v2`, which covers all supported values.
+Content division packs items at the arrangement start instead of distributing unused space along that axis. This does not change ratio or mixed allocation. Concrete gaps remain backend-owned. Explicit alignment requires `layout.align.v2`.
 
 `align="baseline"` selects first text-baseline alignment for horizontal layouts, both Grid-style allocation and wrapped flow. Each wrapped row aligns independently. Vertical baseline requests fail loudly. UiRegionLayout and UiGridLayout do not accept this option.
 
 ```vue
 <UiLayout direction="horizontal" align="baseline" wrap>
+  <UiIcon name="filter" />
   <OrderSearch :value="keyword" :search="searchOrders" />
   <UiButton @click="clearFilters">Clear filters and sorting</UiButton>
 </UiLayout>
 ```
 
 The layout aligns the baselines exported by its peers. Supported compound editors expose their first editable row through their wrappers; buttons expose their visible caption. Above-labelled fields expose the first label row, while hidden/floating labels use the editor row. This does not align lower editors underneath labels of different heights or make control surfaces equally tall. Arbitrary opaque content retains its native baseline or synthesized fallback. See [field alignment](../../guides/field-alignment.md#selectable-peer-baseline-alignment) for component responsibilities and verification.
+
+A direct [UiIcon](UiIcon.md) centers vertically in its row with either `center` or `baseline` alignment. Fragments are transparent. An icon inside another component follows that component’s own layout. See [text and icons in a horizontal row](../../guides/design-principles.md#text-and-icons-in-a-horizontal-row).
 
 ## Reactive props and responsive context
 
@@ -156,7 +159,7 @@ Core applies defaults, validates current options, flattens participating childre
 | `layout.linear.v1` | Horizontal/vertical source-order arrangement and content/full extent |
 | `layout.division.v1` | Equal, proportional, and content-plus-remainder allocation |
 | `layout.reactive.v1` | Reactive prop updates with retained keyed content, editing state, and meaningful focus |
-| `layout.align.v2` | Explicit cross-axis alignment, including first-baseline alignment in horizontal allocations and wrapped rows |
+| `layout.align.v2` | Explicit cross-axis alignment, including first text baselines and direct-icon centering in horizontal center and baseline rows |
 | `layout.wrap.v1` | Horizontal content flow across rows |
 | `layout.inline.v1` | Phrasing-compatible wrappers and inline-level formatting on peer layouts |
 | `layout.scroll.v1` | Named, focusable overflow regions within supplied bounds |

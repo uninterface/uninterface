@@ -106,7 +106,24 @@ Backends may use native controls or composite toolkit controls. Each backend own
 
 Ordinary UiRegionLayout arrangements compose the existing UiLayout view. Grouped scrolling uses the dedicated UiRegionLayout backend view. Each named region becomes one keyed allocation, possibly containing multiple root nodes. The shared linear/reactive/division/scroll contracts apply; see [UiRegionLayout](../components/UiRegionLayout.md).
 
-UiFlowLayout also composes the existing UiLayout view, fixing division to content. The resolved binding includes `align: 'start' | 'center' | 'end' | 'stretch' | 'baseline'`. `layout.align.v2` covers all supported cross-axis alignments (within each row for wrapping), honoring logical horizontal edges under RTL. Content division packs items at the arrangement start; proportional division remains governed by its shares. Child components retain their own sizing contracts inside their allocations. Baseline alignment uses the horizontal first baseline, independently in each wrapped row. Preserve baseline propagation through allocation wrappers and built-in field/form/input-frame/button compositions. Leading decorations must not replace the editable/caption reference; native fallback applies to arbitrary opaque/text-free content. Above labels contribute their first label row; integrated/hidden labels contribute editor text. Backend-owned CSS coordinates actual parts without descendant searches or measured offsets. UiRegionLayout excludes baseline alignment from its props and rejects it at runtime. No separate backend flow module is required. See [UiFlowLayout](../components/UiFlowLayout.md).
+UiFlowLayout uses the UiLayout view with content division. The resolved
+binding supports `start`, `center`, `end`, `stretch`, and `baseline`
+alignment. `layout.align.v2` covers explicit cross-axis alignment,
+including first text baselines in horizontal rows and logical edges
+under RTL. In horizontal `center` and `baseline` rows, the view centers
+direct icons using the keys in `centeredItems`. See
+[UiLayoutViewBinding](layout.md#uilayoutviewbinding).
+
+Content division packs items at the arrangement start. Proportional
+division follows the supplied shares, and children retain their sizing
+contracts. Each wrapped baseline row aligns independently. Preserve the
+first meaningful baseline through allocation and control wrappers using
+native CSS alignment. Buttons contribute their captions. Above-labelled
+fields contribute their first label row. Integrated and hidden-label
+fields contribute editor text. Opaque and other text-free peers use native
+baseline fallback. UiRegionLayout rejects baseline alignment. See
+[UiFlowLayout](../components/UiFlowLayout.md) and
+[field alignment](../../guides/field-alignment.md#selectable-peer-baseline-alignment).
 
 
 ### UiBackendIntegration

@@ -28,6 +28,16 @@ Extends `UiResolvedLayout` with optional `density: UiLayoutDensity` (agreed -1/0
 The [UiLayout contract](../components/UiLayout.md) defines division, wrapping, extent and scroll guarantees, failures, and known host-bound constraints. The backend consumes core-validated layout options, including reactive updates; it must not independently detect responsive context. `layout.reactive.v1` requires these updates to preserve keyed content instances, input state, and meaningful focus. Layout roots carry their own styles and work without a backend provider ancestor. Apply the binding's `aria-label` to the actual scrollable region, together with its region semantics, rather than an arbitrary wrapper. Named scrollports need keyboard focus and visible focus feedback; non-scroll layouts should not create gratuitous landmarks/tab stops. Exact peer-gap dimensions are backend choices, not business props; a binding requesting no separation must be honored. CSS grid and flex flow are possible implementations, not mandatory backend markup.
 
 
+For `layout.align.v2`, `centeredItems?: readonly string[]` names the direct
+icon allocations in a horizontal center or baseline row. Center these
+allocations within their own row and center their contents without inline
+baseline positioning. Preserve the icon's square size when the allocation
+is narrower than the icon. In a flex container, the default flex shrink
+can reduce the icon's width while its height stays fixed. Other peers in a
+baseline row still share their first text baseline. Preserve keyed
+wrappers, row gaps and child identity.
+[CSS flex shrink](https://www.w3.org/TR/css-flexbox-1/#flex-shrink-property)
+
 A flow with spacers supplies `spacers?: readonly string[]` in the binding. These
 keys participate in item order and have no content slot. Render each as a
 non-interactive, accessibility-hidden allocation using

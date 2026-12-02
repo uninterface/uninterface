@@ -14,8 +14,10 @@
   import { useIconCatalogue, type UiIconName } from '../icons/catalogue'
   import { useUiI18n } from '../i18n/context'
   import { defineUiInputFrameContract } from '../input-frame/participation'
+  import { layoutIcon } from '../layout/icon'
   defineOptions({
     inheritAttrs: false,
+    [layoutIcon]: true,
     uiInputFrame: defineUiInputFrameContract({ role: 'content' }),
   })
   const props = defineProps<

@@ -154,6 +154,8 @@ export interface UiLayoutViewBinding extends UiResolvedLayout {
   density?: UiLayoutDensity
   'aria-label'?: string
   items: readonly string[]
+  /** Direct icon allocations that center in their horizontal line. */
+  centeredItems?: readonly string[]
   /** Flow allocation keys that absorb spare space and have no content slot. */
   spacers?: readonly string[]
   /** Decorative lines between existing peer allocation keys. */

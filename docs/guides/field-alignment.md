@@ -31,7 +31,11 @@ An explicit UiLayout/UiFlowLayout `align` request still controls the complete pe
 
 ## Selectable peer baseline alignment
 
-Use `align="baseline"` on a horizontal UiLayout or UiFlowLayout when adjacent controls should share their first text baseline. It works with or without wrapping; each wrapped row forms its own group. The default remains stretch, and center/start/end continue to position whole allocation boxes. Vertical baseline requests fail; region/grid layouts do not expose this choice. Declare `layout.align.v2` for explicit alignment, including baseline.
+Use `align="baseline"` on a horizontal UiLayout or UiFlowLayout when adjacent
+controls should share their first text baseline. Each wrapped row forms
+its own group. The default is stretch. Center, start and end position
+whole allocation boxes. Core rejects vertical baseline requests.
+Declare `layout.align.v2` for explicit alignment.
 
 ```vue
 <UiLayout direction="horizontal" align="baseline" wrap>
@@ -42,7 +46,7 @@ Use `align="baseline"` on a horizontal UiLayout or UiFlowLayout when adjacent co
 
 The layout owns peer placement. Backends own the meaningful baseline exported by their components: first editable text for hidden-label text inputs and UiInputFrame; first visible caption for text buttons; the first label line for above-labelled fields; coordinated label/editor text for beside labels; editable text for floating labels. Leading icons, spacers and trailing actions must not take over a compound editor's reference. Help/errors appearing below must not change the first reference. Native font, padding and control height remain backend-owned; text-baseline alignment does not imply identical surface tops or bottoms.
 
-Business compositions propagate that reference through their own roots using ordinary CSS baseline rules. Vue boundaries do not require special registration. Arbitrary opaque/multi-root content and text-free items use native export/synthesis; UiLayout does not inspect their interiors to select a business target. An above-labelled field beside a button aligns the button with the label row, not the editor below it. Coordinating editor rows independently of label arrangement remains a separate concern.
+Business compositions propagate that reference through their own roots using ordinary CSS baseline rules. Vue boundaries do not require special registration. A direct UiIcon centers in its row. Opaque or multi-root content and other text-free items use the browser's native baseline behavior. UiLayout treats these compositions as a single peer. An above-labelled field beside a button exposes the label row. Coordinating editor rows independently of label arrangement remains a separate concern. See [text and icons in a horizontal row](design-principles.md#text-and-icons-in-a-horizontal-row).
 
 To compare alignment, put a UiInputFrame with a leading icon, text input and integrated submit action beside an independent reset button. Compare baseline, center and start with and without wrapping. Verify the first text rows at different sizes, with pending state and feedback, RTL, and empty, placeholder and typed values. Measure text baseline references in a browser. Use [UiCollectionHeader](collection-header.md) for coordinated editor bands when label rows vary.
 

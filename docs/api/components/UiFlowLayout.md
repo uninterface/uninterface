@@ -47,6 +47,8 @@ Alignment operates across the flow direction: vertically within a horizontal row
 
 With non-stretch alignment, an allocation fits its contents subject to available space and the child's constraints. Explicit `align="baseline"` aligns first text baselines within each horizontal row. Vertical baseline requests fail loudly. Other alignment values do not align text baselines. Alignment does not distribute free space between items or align columns across rows. See [field alignment](../../guides/field-alignment.md#selectable-peer-baseline-alignment) for compound controls and label-placement distinctions.
 
+Direct UiIcon children center vertically in horizontal `center` and `baseline` rows. See [text and icons in a horizontal row](../../guides/design-principles.md#text-and-icons-in-a-horizontal-row) for composition guidance.
+
 An oversized item can wrap internally if it supports that behavior, or overflow. Flow wrapping alone does not guarantee every child fits. The declared scrolling policy or a reachable ancestor must keep oversized content accessible; there is no implicit clipping or automatic shrinking of controls into unreadable sizes. Full extent and scrolling require the same bounded-host integration as UiLayout and never imply viewport dimensions.
 
 ## Implementation and acceptance
@@ -59,8 +61,9 @@ allocations and handles alignment, wrapping, and scrolling.
 Declare `layout.flow.v1`, `layout.linear.v1`, and `layout.reactive.v1`. Add
 `layout.flow-spacer.v1` when a direct [UiSpacer](UiSpacer.md) participates.
 Add `layout.separator.v1` when declaring a direct [UiSeparator](UiSeparator.md).
-Wrapping requires `layout.wrap.v1`, explicit alignment requires `layout.align.v2`,
-and named scrolling requires `layout.scroll.v1`. Unsupported combinations and
+Wrapping requires `layout.wrap.v1`. Explicit alignment, including direct-icon
+centering in horizontal center and baseline rows, requires `layout.align.v2`.
+Named scrolling requires `layout.scroll.v1`. Unsupported combinations and
 missing capabilities raise errors. Default stretch is part of shared linear behavior.
 
 Exercise direction, wrapping, alignment and conditional item participation in a flow with an editable item. Check item order, empty flows, retained focus and values, scroll naming and invalid alignment requests. In a browser, measure row wrapping and cross-axis alignment and exercise keyboard scrolling.
