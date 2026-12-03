@@ -34,6 +34,10 @@ contributes to its accessible description. Return empty content to omit it
 for a row. Keep links, buttons and other interactive content outside the slot.
 The slot requires `navigation.menu.end.v1` while `vertical-tree` is active.
 
+Plain text in the `entry` and `end` slots uses the same default row
+typography. To style either slot independently, bind
+[`uiTextStyle`](../functions/uiTextStyle.md) to an element supplied by that slot.
+
 Use a [named note](https://www.w3.org/TR/wai-aria-1.2/#note) when a short
 visible count needs a fuller description.
 

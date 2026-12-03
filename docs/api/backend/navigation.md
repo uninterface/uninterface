@@ -63,6 +63,10 @@ target's accessible description while preserving any entry description.
 Empty content takes no space. Keep the label column shrinkable and preserve
 native activation when the end content is clicked.
 
+Use the row label's default typography for unstyled end content, including
+font family, size, weight, line height and letter spacing. Apply the defaults
+to the slot's container so authored content can supply its own text styling.
+
 `useUiNavigationPresentation` supplies the reactive renderer to descendants.
 Adapters can read it with `useUiNavEntryEnd()` and render `UiNavEntryEnd`
 with the resolved leaf `entry`, `renderEnd` callback and description `id`.
