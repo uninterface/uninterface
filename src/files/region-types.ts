@@ -148,6 +148,7 @@ export interface UiUploadRegionProps {
   disabled?: boolean
   readonly?: boolean
   extent?: 'compact' | 'regular' | 'large' | 'fill'
+  boundary?: 'input' | 'dotted'
   // Omission selects the role defaults described below.
   progress?: boolean
   preview?: boolean

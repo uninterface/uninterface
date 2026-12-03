@@ -23,6 +23,8 @@ No slots, events, exposed methods, two-way binding or task/control factory. Stan
 
 Measured progress requires a finite value in `0..max`; invalid names, totals and values fail explicitly. `value=0` means known zero progress. Null means unknown, including when switching modes on the same mounted component. Values retain fractional precision; presentation formatting may round text. `max=1` accepts fractions, and other positive totals accept business counts or bytes. There is no separate minimum or indeterminate flag.
 
+When the total becomes known, the bar immediately shows the first measured value. Later measured updates may animate using the backend's ordinary progress treatment. Mode changes preserve the semantic element and any focus assigned through standard root attributes.
+
 `value=max` fills the bar and retains it. It does not declare success, emit completion or change color. The producer owns outcomes, cancellation, retry and visibility. A zero total has no meaningful fraction: omit the bar if there is no work, or use null value with a positive/default max while an operation remains active.
 
 ## Implementation responsibility
@@ -36,3 +38,5 @@ See the [progress guide](../../guides/progress.md) for ownership, examples and v
 ## Observable verification
 
 Check standalone and upload-hosted bars for precise values/ranges, known zero, unknown and transitions; a full standalone bar remains mounted. Unknown progress must be a bar with no current amount. Verify localized naming/value wording, no default focus or live region, all supported semantic colors, narrow allocation, light/dark, LTR/RTL and reduced motion. Check upload failure without a bar, one announcement owner and unchanged action/lifetime behavior. DOM evidence, browser paint/geometry, visual acceptance and assistive-technology observations are separate forms of evidence.
+
+Switch from unknown to a nonzero measured value and check the first measured fill, accessible name and range together. Give a standalone bar `tabindex="-1"` and confirm it keeps focus through that switch. See the [backend timing and focus requirements](../backend/feedback.md#uiprogressbarviewprops).

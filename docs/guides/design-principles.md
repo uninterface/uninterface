@@ -98,6 +98,8 @@ A preview renderer and a field control have different responsibilities. [UiImage
 
 Field framing follows the backend's ordinary control language. A full outline is not required when the native field uses a clearly defined filled surface and bottom border. Group accessibility semantics do not prescribe a visual group box. Preserve the distinction between readonly and disabled, and do not introduce a hidden text editor to make arbitrary preview content look like a field.
 
+The upload region follows the same ordinary input framing by default. Request `boundary="dotted"` for a dotted drop-area perimeter.
+
 The image fits a supplied bound: preserve aspect ratio by default, or stretch when requested. Known bounds remain stable through loading and failure; unbounded intrinsic sizing cannot reserve unknown image dimensions. The upload region arranges its preview and separately aligned removal action itself. See [files and uploads](files.md) for ownership, supported compositions and verification.
 
 ## Observable acceptance

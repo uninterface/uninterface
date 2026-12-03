@@ -28,7 +28,7 @@ export interface UiFileInputViewProps {
 
 ### UiUploadRegionViewProps
 
-Resolved optional composition for `upload.region.v2`. Core owns the workflow binding, permissions, localized text and preview URL lifetime. The backend owns the complete region, native chooser, optional preview/progress/actions and their arrangement. No public content slots are forwarded. Preserve compatible native upload artwork, surfaces and controls; see the [fulfillment table](../../contracts/upload-region.md#backend-fulfillment).
+Resolved composition for `upload.region.v3`. Core owns the workflow binding, permissions, localized text and preview URL lifetime. The backend owns the complete region, native chooser, optional preview/progress/actions and their arrangement. No public content slots are forwarded. When boundary is input, use the ordinary input frame’s boundary, corners, surface, and applicable focus and disabled cues. When boundary is dotted, render a dotted perimeter throughout the workflow. Preserve visible drag feedback, keyboard focus, native chooser artwork and actions in both modes. See the [fulfillment requirements](../../contracts/upload-region.md#backend-fulfillment).
 
 The complete visible rectangle is the drop boundary and must not become a scrollport. Prevent navigation for blocked drops, reject batches atomically, and isolate chooser activation from preview/actions. Preserve a fixed requested allocation through ordinary state changes while making overflowing content keyboard reachable. Optional functions need no reserved rows. `allocatedHeight` supplies a definite local fill offer; presets use backend CSS. Use phase to switch state presentation: acquisition only while ready, file/progress/actions while working, retained file/preview/removal after success. Do not keep a disabled chooser/artwork above every state or render explanatory state paragraphs. Preview displays the filename once. Core supplies progress with cancellation disabled internally because the region action set owns its single Cancel. A removed/disabled focused action transfers focus to an available chooser/action or the named region. Preview failure never releases association.
 
@@ -49,6 +49,7 @@ export interface UiUploadRegionViewProps {
   accept?: string
   capture?: 'user' | 'environment'
   extent: 'compact' | 'regular' | 'large' | 'fill'
+  boundary: 'input' | 'dotted'
   allocatedHeight?: number
   preview: UiFilePreviewViewProps | null
   progress: UiUploadProgressViewProps | null

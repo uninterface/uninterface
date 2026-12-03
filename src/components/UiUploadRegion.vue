@@ -34,6 +34,7 @@
   const props = withDefaults(
     defineProps<UiZOrderProps & UiUploadRegionProps>(),
     {
+      boundary: 'input',
       progress: undefined,
       preview: undefined,
     },
@@ -83,6 +84,8 @@
       !['compact', 'regular', 'large', 'fill'].includes(props.extent)
     )
       throw new Error('Invalid upload region extent.')
+    if (props.boundary !== 'input' && props.boundary !== 'dotted')
+      throw new Error('UiUploadRegion boundary must be input or dotted.')
     if (
       mounted.value &&
       props.extent === 'fill' &&
@@ -157,6 +160,7 @@
       accept: props.accept,
       capture: props.capture,
       extent: props.extent ?? 'regular',
+      boundary: props.boundary,
       allocatedHeight: props.extent === 'fill' ? heightOffer?.value : undefined,
       preview: previewFile.value
         ? {
@@ -211,7 +215,7 @@
     }
   })
   provideStrategyView(useUiStrategyNode('upload-region'))
-  assertUiCapabilities(uiBackend, ['upload.region.v2', 'progress.bar.v1'])
+  assertUiCapabilities(uiBackend, ['upload.region.v3', 'progress.bar.v1'])
   defineExpose({ focus: () => view.value?.focus() ?? Promise.resolve(null) })
   const messagesReady = messages.ready
 </script>

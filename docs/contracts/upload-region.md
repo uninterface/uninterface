@@ -4,7 +4,7 @@ See [UiUploadRegion](../api/components/UiUploadRegion.md), the [workflow factory
 
 ## Meaning and ownership
 
-UiUploadRegion is a visibly framed single-file acquisition region, using the backend's ordinary control or compatible drop-area treatment. A full outline or dashed dropzone is not required; a consistent native filled field surface with a bottom border can fulfill the boundary. The whole visible rectangle receives file drops, with a native-compatible chooser that supports keyboard access. Independent actions do not open a chooser. A business component chooses optional progress/preview/action participation; each backend owns all internal layout. Authors do not arrange those functions through slots, UiLayout or CSS.
+UiUploadRegion is a visibly framed single-file acquisition region. By default, its boundary, corners and surface follow the active backend's ordinary input frame, including its focus and disabled treatments. A native filled surface with a bottom border can fulfill the default. Use `boundary="dotted"` to request a dotted perimeter through all workflow states. The whole visible rectangle receives file drops in either treatment, with a native-compatible chooser that supports keyboard access. Independent actions do not open a chooser. A business component chooses optional progress/preview/action participation; each backend owns all internal layout. Authors do not arrange those functions through slots, UiLayout or CSS.
 
 | Owner | Responsibility |
 |---|---|
@@ -73,7 +73,11 @@ Native-first review includes installed component source and theme capabilities, 
 
 Concrete component choices, theme inputs and native semantic conflicts are documented by each backend. The adaptation must preserve guarded acquisition, independent actions, core-owned acceptance and bounded fitting without scrolling.
 
-Backends own actual markup and may compose their native pieces independently. Core passes typed data/callbacks; it does not reduce adapters to CSS class maps. Native Cancel/removal permissions remain workflow-owned. New backend views use static imports and no eager registry. Capabilities: upload.region.v2 and upload.progress.v1.
+Backends own actual markup and may compose their native pieces independently. Core passes typed data/callbacks; it does not reduce adapters to CSS class maps. Native Cancel/removal permissions remain workflow-owned. New backend views use static imports and no eager registry.
+
+Both boundary choices preserve the backend's focus and disabled cues, visible feedback during eligible drag-over, and the region's allocation. Drag feedback stays visible in forced colors and preserves the keyboard focus indication when both states are active. The dotted choice affects the perimeter throughout the workflow, including when acquisition is unavailable.
+
+The region requires `upload.region.v3`. Standalone upload progress requires `upload.progress.v1`.
 
 ## Acceptance
 
@@ -83,6 +87,7 @@ Backends own actual markup and may compose their native pieces independently. Co
 4. Exercise progress-only, preview-only, both and neither, including external progress. No duplicate Cancel, unnecessary object URLs or optional blank bands.
 5. Verify pending form validation, accepted baselines, disposal and borrowed-view hiding/remounting.
 6. Verify native artwork/controls, focus, names/descriptions, abbreviated long feedback, no internal scrolling, action containment, full-boundary dropping and complete-region/neighbor geometry across sizes, narrow allocations, RTL, zoom and modes.
-7. Keep unit/DOM evidence distinct from executed real-browser and assistive-technology acceptance; source mappings alone do not establish visual fidelity.
+7. Compare the default region beside an ordinary input frame in the same theme. Verify the dotted perimeter when requested, and exercise drag feedback, keyboard focus and upload actions in both treatments.
+8. Keep unit/DOM evidence distinct from executed real-browser and assistive-technology acceptance; source mappings alone do not establish visual fidelity.
 
 The retained preview is centered relative to the complete region. Removal uses a separately aligned icon-only trash button at the logical end (right in LTR), with a localized accessible name and hover title. The action must not shift the preview's center or overlap its content; both remain keyboard operable within the same region. With preview omitted, the filename occupies the centered content position.

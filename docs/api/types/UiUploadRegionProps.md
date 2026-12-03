@@ -1,6 +1,6 @@
 # UiUploadRegionProps
 
-Region inputs. progress defaults to upload support; preview defaults to retained role; actions defaults to supported actions. False suppresses the activity indicator/preview without changing occupancy; transfer feedback and selected recovery actions remain. extent defaults to regular. No content slots or competing file model. Import from `@uninterface/uninterface`.
+Region inputs. progress defaults to upload support; preview defaults to retained role; actions defaults to supported actions. False suppresses the activity indicator/preview without changing occupancy; transfer feedback and selected recovery actions remain. extent defaults to regular. boundary defaults to input, which uses the normal input-frame appearance. Use dotted for an explicit dotted perimeter. No content slots or competing file model. Import from `@uninterface/uninterface`.
 
 ## API
 
@@ -12,6 +12,7 @@ export interface UiUploadRegionProps {
   disabled?: boolean
   readonly?: boolean
   extent?: 'compact' | 'regular' | 'large' | 'fill'
+  boundary?: 'input' | 'dotted'
   // Omission selects the role defaults described below.
   progress?: boolean
   preview?: boolean

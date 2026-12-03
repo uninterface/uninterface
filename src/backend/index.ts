@@ -567,6 +567,9 @@ export interface UiUploadRegionViewProps {
   accept?: string
   capture?: 'user' | 'environment'
   extent: 'compact' | 'regular' | 'large' | 'fill'
+  boundary: NonNullable<
+    import('../files/region-types').UiUploadRegionProps['boundary']
+  >
   allocatedHeight?: number
   preview: UiFilePreviewViewProps | null
   progress: UiUploadProgressViewProps | null

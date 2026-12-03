@@ -53,6 +53,8 @@ Defaults include internal progress for upload-enabled workflows, associated-file
 
 A retained region cannot acquire while associated, including when preview is hidden, loading or failed. Uploading/queued state also locks chooser and drops. Failure/cancellation returns to ready. Retry, when configured, revalidates the previous candidate; accepting a new one invalidates old recovery. UiFileInput retains its separate replace/clear policy.
 
+The region uses the active backend's input frame by default. Use `boundary="dotted"` to give the drop area a dotted perimeter. File drops and keyboard acquisition work in either treatment.
+
 ## Service handoff
 
 ```ts
