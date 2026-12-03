@@ -22,6 +22,10 @@ Persistent hierarchies reveal resolved current ancestry, preserving manual colla
 
 `entry({entry})` and `icon({entry, icon})` slots apply at every depth. Root icon omissions receive neutral menu-item artwork in icon-popup; the requested mode stays unchanged. The source entry remains unmodified. Rail labels appear on pointer hover and keyboard focus; Escape dismisses the hint. Opening a branch dismisses its hint and suppresses it while the branch is open. Declared leading icons remain visible. Selection/check scopes and shortcut hints are ignored without mutating the entry source.
 
+The default icon box for root entries in `icon-popup` follows the
+[`navigation-rail-icon-size` theme measurement](../../guides/theme-measurements.md).
+Explicit sizes on custom slot artwork remain available.
+
 `end({ entry })` adds passive content at the logical end of each
 `vertical-tree` leaf row, including nested leaves. The slot receives a
 resolved leaf entry, with the same key and label as `entry`. Use it for a

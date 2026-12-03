@@ -188,8 +188,11 @@ UiNavMenuViewBinding.boundary is none or a logical inline-start/inline-end/block
 
 Keep root icon alignment consistent across tree, flyout, and rail. Root width
 follows the [width binding](#uinavmenuviewbinding). Native rows and leading slots
-supply the geometry. The default catalogue includes `menu-item` for missing rail
-artwork.
+supply the geometry. For root rail entries, set the default artwork box from
+the `navigation-rail-icon-size` [theme measurement](../../guides/theme-measurements.md)
+and supply a backend default that reflects the theme. Preserve explicit artwork
+sizes in custom icon slots and keep labelled flyouts at their own scale. The
+default catalogue includes `menu-item` for missing rail artwork.
 
 
 ### Keyboard context-menu event ownership

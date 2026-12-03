@@ -10,10 +10,12 @@ import {
 type Length = `${number}px` | `${number}rem`
 
 export interface UiThemeMeasurements {
+  readonly 'navigation-rail-icon-size': Length
   readonly 'navigation-rail-inline-size': Length
 }
 
 const defaults: UiThemeMeasurements = Object.freeze({
+  'navigation-rail-icon-size': '1rem',
   'navigation-rail-inline-size': '4rem',
 })
 
