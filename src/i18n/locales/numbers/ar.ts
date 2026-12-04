@@ -8,4 +8,6 @@ export default {
   numberNegative: 'أدخل صفرًا أو رقمًا موجبًا.',
   numberMinimum: 'الرقم أقل من الحد الأدنى.',
   numberMaximum: 'الرقم أكبر من الحد الأقصى.',
+  decreaseNumber: 'إنقاص القيمة',
+  increaseNumber: 'زيادة القيمة',
 } satisfies CorePack<'numbers'>

@@ -123,6 +123,8 @@ The tables list the English resource text. Braces such as `{count}`, `{page}`, `
 | `numberNegative` | Enter zero or a positive number. |
 | `numberMinimum` | The number is below the minimum. |
 | `numberMaximum` | The number is above the maximum. |
+| `decreaseNumber` | Decrease value |
+| `increaseNumber` | Increase value |
 
 ## Dates, times and ranges
 

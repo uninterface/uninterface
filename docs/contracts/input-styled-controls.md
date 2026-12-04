@@ -48,6 +48,7 @@ Existing input-styled controls may use a toolkit's native frame directly. They a
 | Component or presentation | Relationship to this contract |
 |---|---|
 | [UiTextInput](../api/components/UiTextInput.md) | Input-styled control, including password and suggestion modes. `multiline` is the explicit textarea adaptation; the surface remains input-styled. |
+| [UiNumberInput](../api/components/UiNumberInput.md) | Localized text editor and step actions share one input frame. |
 | [UiSelect](../api/components/UiSelect.md) | Input-styled single selection, including its search-binding presentation. The closed field surface follows this agreement; the choice popup retains its own interaction contract. |
 | [UiMultiSelect](../api/components/UiMultiSelect.md) | Compact picker presentations are input-styled controls; selected values may wrap. A backend may document a bounded native multiple listbox as a distinct presentation rather than claiming this compact style. |
 | [UiDateInput](../api/components/UiDateInput.md), [UiTimeInput](../api/components/UiTimeInput.md), [UiDateTimeInput](../api/components/UiDateTimeInput.md) | Scalar editors are input-styled controls, including native segmented editing or a picker trigger where provided. Ranges compose named endpoint editors and supporting actions inside one UiInputFrame surface; endpoints retain native editing where supported and may stack at narrow allocations. |

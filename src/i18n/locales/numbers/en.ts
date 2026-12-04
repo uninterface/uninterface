@@ -8,4 +8,6 @@ export default {
   numberNegative: 'Enter zero or a positive number.',
   numberMinimum: 'The number is below the minimum.',
   numberMaximum: 'The number is above the maximum.',
+  decreaseNumber: 'Decrease value',
+  increaseNumber: 'Increase value',
 } satisfies CorePack<'numbers'>

@@ -20,6 +20,7 @@ Import these components from `@uninterface/uninterface`. Each reference covers b
 - [UiSelect](UiSelect.md)
 - [UiSwitch](UiSwitch.md) — binary setting editor.
 - [UiTextInput](UiTextInput.md)
+- [UiNumberInput](UiNumberInput.md)
 
 ## Input frames and search
 

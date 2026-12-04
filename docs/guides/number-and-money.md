@@ -28,6 +28,29 @@ if (result.ok) {
 
 In a Vue form, bind `amount` to `UiField` and use `UiTextInput` with `inputmode="decimal"` inside it. The text input forwards the draft. The codec owns its interpretation and the field owns validation and normalization. A form submits the parsed typed value. Reset restores the accepted baseline. See [asynchronous validation](validation.md) for the lifetime and submission behavior.
 
+## Add step actions
+
+Use [UiNumberInput](../api/components/UiNumberInput.md) in a number-codec field to let users type, increment or decrement the same value. Specify the step in the same units as the field's typed value and bounds. This length is stored in hundredths of a metre and changes by a quarter metre per step.
+
+```vue
+<script setup lang="ts">
+import { createUiFieldControl, createUiNumberCodec, UiField, UiNumberInput } from '@uninterface/uninterface'
+
+const length = createUiFieldControl(
+  150,
+  createUiNumberCodec({ locale: 'de-DE', scale: 2, min: 0, max: 500 }),
+)
+</script>
+
+<template>
+  <UiField :field="length" label="Length (m)" required>
+    <UiNumberInput :step="25" />
+  </UiField>
+</template>
+```
+
+The first increment changes `1,50` to `1,75` and the form reads the integer `175`. Put business restrictions such as limits that depend on another field in the field or form rules.
+
 ## Choose the editing policy
 
 The formatting locale selects the decimal separator. English (United States) uses `12.50`, German uses `12,50`, and Arabic (Egypt) can use `١٢٫٥٠`. Grouped numbers and pasted currency text are outside the editing syntax. Currency and message language are application choices independent of the formatting locale. If the application changes formatting locale, resolve any unfinished draft before creating a codec for the new locale. Existing issue descriptors can change language without revalidation. See the [internationalization contract](../contracts/i18n.md).

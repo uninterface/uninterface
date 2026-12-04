@@ -69,6 +69,7 @@ interface FieldSnapshot {
 const validationSessions = new WeakMap<
   UiFieldControl<any, any>,
   {
+    readonly codec: UiCodec<any, any>
     inspect(input: unknown): Promise<UiParseResult<unknown>>
     validate(): Promise<FieldSnapshot | undefined>
     /** Composite parents validate private drafts without rewriting them mid-pass. */
@@ -336,6 +337,7 @@ export function createUiFieldControl<T, D = T>(
     },
   }
   validationSessions.set(control, {
+    codec,
     onValidated(listener) {
       validationListeners.add(listener)
       return () => {

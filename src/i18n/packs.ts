@@ -36,6 +36,8 @@ export const corePackKeys = {
     'numberNegative',
     'numberMinimum',
     'numberMaximum',
+    'decreaseNumber',
+    'increaseNumber',
   ],
   collections: [
     'filterSearch',

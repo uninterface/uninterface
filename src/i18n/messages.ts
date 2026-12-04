@@ -85,6 +85,8 @@ export interface UiMessages {
   numberNegative: string
   numberMinimum: string
   numberMaximum: string
+  decreaseNumber: string
+  increaseNumber: string
 
   rangeMode: string
   rangeBounded: string

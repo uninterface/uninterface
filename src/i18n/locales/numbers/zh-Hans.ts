@@ -8,4 +8,6 @@ export default {
   numberNegative: '请输入零或正数。',
   numberMinimum: '此数字低于最小值。',
   numberMaximum: '此数字高于最大值。',
+  decreaseNumber: '减小数值',
+  increaseNumber: '增大数值',
 } satisfies CorePack<'numbers'>

@@ -56,6 +56,19 @@ function decimalText(whole: string, fraction: string) {
   return fraction ? `${whole}.${fraction}` : whole
 }
 
+function decimalUnits(value: number, precision: number, round?: 'up' | 'down') {
+  const { whole, fraction } = splitNumber(value)
+  const extra = /[1-9]/.test(fraction.slice(precision))
+  const magnitude = BigInt(
+    whole + fraction.slice(0, precision).padEnd(precision, '0'),
+  )
+  const units = value < 0 ? -magnitude : magnitude
+  if (!extra) return units
+  if (round === 'up') return value > 0 ? units + 1n : units
+  if (round === 'down') return value < 0 ? units - 1n : units
+  throw new RangeError('The numeric step must fit the codec’s precision.')
+}
+
 function localeDigits(formatter: Intl.NumberFormat) {
   const integer = formatter
     .formatToParts(9876543210)
@@ -102,6 +115,30 @@ function localeSyntax(locale: string) {
 type NumberIssue = Extract<keyof UiMessages, `number${string}`>
 function failure(key: NumberIssue): UiParseResult<never> {
   return { ok: false, issue: { namespace: 'uninterface', key } }
+}
+
+interface NumberInputDraft {
+  now?: string
+  text?: string
+  decrease?: string
+  increase?: string
+}
+interface NumberInputPolicy {
+  min?: string
+  max?: string
+  draft(input: string): NumberInputDraft
+}
+// Keep editor policy attached to the same codec instance used by the field.
+// Ordinary UiCodec implementations need no numeric metadata or API changes.
+const numberInputPolicies = new WeakMap<
+  object,
+  (step: number) => NumberInputPolicy
+>()
+export function numberInputPolicy(codec: object, step: number) {
+  const createPolicy = numberInputPolicies.get(codec)
+  if (!createPolicy)
+    throw new Error('UiNumberInput requires a field with createUiNumberCodec.')
+  return createPolicy(step)
 }
 
 /** Localized decimal editing for ordinary numbers and exact scaled integers. */
@@ -170,7 +207,7 @@ export function createUiNumberCodec(options: UiNumberCodecOptions) {
     return { ok: true, value }
   }
 
-  return {
+  const codec = {
     parse(input): UiParseResult<number> {
       let text = input.trim()
       if (!text) return failure('numberEmpty')
@@ -233,6 +270,71 @@ export function createUiNumberCodec(options: UiNumberCodecOptions) {
       )
     },
   } satisfies UiCodec<number>
+  numberInputPolicies.set(codec, (step) => {
+    if (!isSupported(step) || step <= 0)
+      throw new RangeError(
+        'The numeric step must be positive and use the codec’s value representation.',
+      )
+
+    const units = (value: number, round?: 'up' | 'down') =>
+      scale === undefined
+        ? decimalUnits(value, precision, round)
+        : BigInt(value)
+    const increment = units(step)
+    const minimum = allowNegative ? min : Math.max(min ?? 0, 0)
+    const lower = minimum === undefined ? undefined : units(minimum, 'up')
+    const upper = max === undefined ? undefined : units(max, 'down')
+    if (lower !== undefined && upper !== undefined && lower > upper)
+      throw new RangeError(
+        'UiNumberInput bounds contain no representable value at the codec’s precision and sign settings.',
+      )
+    const clamp = (candidate: bigint) => {
+      if (lower !== undefined && candidate < lower) return lower
+      if (upper !== undefined && candidate > upper) return upper
+      return candidate
+    }
+    function numericText(value: number) {
+      const parts =
+        scale === undefined
+          ? splitNumber(value)
+          : splitScaledInteger(String(Math.abs(value)), scale)
+      return (value < 0 ? '-' : '') + decimalText(parts.whole, parts.fraction)
+    }
+    function proposal(candidate: bigint) {
+      const negative = candidate < 0n
+      const { whole, fraction } = splitScaledInteger(
+        String(negative ? -candidate : candidate),
+        precision,
+      )
+      const result = quantize(whole, fraction, negative)
+      return result.ok ? codec.format(result.value) : undefined
+    }
+    return {
+      min: minimum === undefined ? undefined : numericText(minimum),
+      max: max === undefined ? undefined : numericText(max),
+      draft(input) {
+        if (!input.trim()) {
+          const initial = proposal(clamp(0n))
+          return { decrease: initial, increase: initial }
+        }
+        const parsed = codec.parse(input)
+        // Disable both directions while the user corrects an invalid draft.
+        if (!parsed.ok) return {}
+        const current = units(parsed.value)
+        const down = clamp(current - increment)
+        const up = clamp(current + increment)
+        const now = numericText(parsed.value)
+        const formatted = codec.format(parsed.value)
+        return {
+          now,
+          text: now === formatted ? undefined : formatted,
+          decrease: down < current ? proposal(down) : undefined,
+          increase: up > current ? proposal(up) : undefined,
+        }
+      },
+    }
+  })
+  return codec
 }
 
 /** Read-only currency display of exact integer minor units. */
