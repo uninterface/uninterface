@@ -15,6 +15,7 @@
     type InputFrameOwner,
   } from '../input-frame/participation'
   import { useUiStrategyNode, provideStrategyView } from '../strategy/context'
+  import { focusControl } from './internal/focus'
   defineOptions({ inheritAttrs: false })
   const node = useUiStrategyNode('input-frame')
   provideStrategyView(node)
@@ -36,10 +37,7 @@
   const readonly = computed(() => Boolean(props.readonly))
   const view = ref<UiFocusHandle>()
   const focused = ref(false)
-  async function focus() {
-    if (binding.value.disabled) return false
-    return view.value?.focus() ?? null
-  }
+  const focus = () => focusControl(view, () => binding.value.disabled)
   const owner: InputFrameOwner = {
     field,
     bind: (disabled) => controlBinding(field.value, disabled),
@@ -93,7 +91,7 @@
     :label="field.label"
     :readonly="readonly"
     :dirty="field.field.dirty.value"
-    :focus-editor="async () => null"
+    :focus-editor="async () => false"
     @enter="enter"
     @leave="leave"
   >

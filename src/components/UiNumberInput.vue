@@ -10,6 +10,7 @@
   import { numberInputPolicy } from '../controls/number-codec'
   import { useMessages } from '../i18n/messages'
   import type { UiZOrderProps } from '../stacking/authoring'
+  import { focusControl } from './internal/focus'
 
   defineOptions({ inheritAttrs: false })
   const props = withDefaults(
@@ -33,7 +34,6 @@
   const context = inject(fieldKey)
   if (!context) throw new Error('UiNumberInput must be placed in UiField.')
   const frame = ref<InstanceType<typeof UiInputFrame>>()
-  defineExpose({ focus: () => frame.value?.focus() ?? false })
   const field = computed(() => context.value.field)
   const policy = computed(() =>
     numberInputPolicy(toRaw(fieldValidation(field.value).codec), props.step),
@@ -42,6 +42,7 @@
   const disabled = computed(
     () => controlBinding(context.value, props.disabled).disabled,
   )
+  defineExpose({ focus: () => focusControl(frame, () => disabled.value) })
   const messages = useMessages('numbers')
   const messagesReady = messages.ready
 

@@ -60,16 +60,20 @@ export function provideUiControlFrame(options: UiControlFrameOptions = {}) {
     ordered.sort(
       (a, b) => Number(b.invalid?.() ?? false) - Number(a.invalid?.() ?? false),
     )
+    let unverified = false
     for (const part of ordered) {
       if (options.disabled?.()) return false
-      if (
-        participants.has(part) &&
-        part.active() &&
-        (await part.focus()) === true
-      )
-        return true
+      if (!participants.has(part) || !part.active()) continue
+      const result = await part.focus()
+      if (options.disabled?.()) return false
+      if (!participants.has(part) || !part.active()) continue
+      if (result === true) return true
+      if (result === null) unverified = true
     }
-    return options.focusEditor?.() ?? null
+    const fallback = await options.focusEditor?.()
+    if (options.disabled?.()) return false
+    if (fallback === true) return true
+    return unverified || fallback === null ? null : false
   }
   return { focus, engaged }
 }

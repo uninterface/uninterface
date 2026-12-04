@@ -79,9 +79,9 @@ rendering path.
 
 ### UiFocusHandle
 
-`focus(): Promise<boolean | null>`. UiTextInput, UiCheckbox, UiSelect, UiRadioGroup, UiSegmentedSelect, UiCheckboxGroup and UiButton views must expose this handle and declare `control.focus.v1`. Follow the [shared focus contract](../../guides/controls.md#focus): verify the actual target after required rendering/scheduled work, resolve true/false for observed outcomes, use null only when an issued request cannot be verified, and reject unexpected errors. Disabled or unmounted targets resolve false. Focusing must not activate, toggle, change or open the control. Core exposes the handle through each public component; business compositions should not search backend DOM.
+`focus(): Promise<boolean | null>`. Views covered by [`control.focus.v1`](../../contracts/capability.md#control-focus) expose this handle. The [shared focus contract](../../guides/controls.md#focus) requires verifying the actual target after any required rendering or scheduled work. Resolve true or false for observed outcomes. A disabled, absent, or unmounted target resolves false. Use null only when an issued request cannot be verified, and reject unexpected errors. Focusing must not activate, toggle, change or open the control. Core delegates from the public component to the view.
 
-`focusUiTarget(target: () => HTMLElement | null | undefined, disabled: () => boolean): Promise<boolean | null>` is an optional backend utility. It waits for Vue updates, checks live disabled state and target connection, focuses the DOM target, waits for Vue updates again and verifies `:focus`. It returns true/false and propagates unexpected errors. Backends with additional scheduling or opaque widgets implement the handle themselves.
+`focusUiTarget(target: () => HTMLElement | null | undefined, disabled: () => boolean): Promise<boolean | null>` is an optional backend utility. It waits for Vue updates, checks live disabled state and target connection, and focuses the DOM target. After another update it verifies that the control is still enabled and the same target holds `:focus`. It returns true or false and propagates unexpected errors. Backends with additional scheduling or opaque widgets implement the handle themselves.
 
 
 ### useUiFallbackFocus

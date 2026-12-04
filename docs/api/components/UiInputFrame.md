@@ -36,7 +36,7 @@ Typed projection updates preserve live siblings, retain incomplete strings and s
 
 Emits focus once on entering the interaction and blur on departure when no owned popup retains engagement. Movement among editors/actions or an owned suggestion popup does not validate. Suggestion acceptance updates the draft without requesting whole-field validation; departure and Save/Apply use the existing owning policy. Pending validation is busy state, not an edit lock.
 
-The exposed `focus(): Promise<boolean | null>` prefers an attributed invalid editor, then an available registered editor. Empty-surface clicks follow the same route; actions retain activation/focus. Disabled targets are skipped. Disposed/deactivated participants release registration and popup engagement. See [common focus results](../../guides/controls.md#focus).
+The exposed `focus(): Promise<boolean | null>` prefers an attributed invalid editor, then an available registered editor. Empty-surface clicks follow the same route; actions retain activation/focus. Disabled targets are skipped. An empty or unmounted frame returns `false`. When no editor verifies success, the frame returns `null` only if a request was issued and its outcome remains unverified. Disposed/deactivated participants release registration and popup engagement. See [common focus results](../../guides/controls.md#focus).
 
 Disabling the frame removes its own focus target as well as disabling its editors/actions. It releases focus held inside the surface and clears focused/engaged presentation. Clicking or directly focusing a disabled surface cannot reactivate it. Readonly text remains focusable for inspection and selection.
 

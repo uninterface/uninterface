@@ -4,7 +4,7 @@ Binary setting editor. Import from `@uninterface/uninterface` in an application 
 
 ## API
 
-`disabled?: boolean` and `readonly?: boolean` default to false. Requires a surrounding UiField with boolean editing values; use a field codec for business values. No independent model, public events or slots. Exposes `focus(): Promise<boolean | null>`. Standard target attributes/listeners reach the control.
+`disabled?: boolean` and `readonly?: boolean` default to false. Requires a surrounding UiField with boolean editing values; use a field codec for business values. No independent model, public events or slots. Exposes the [shared focus handle](../../guides/controls.md#focus) and requires backend `control.focus.v1`. Standard target attributes/listeners reach the control.
 
 ```vue
 <UiField :field="enabled" label="Notifications"><UiSwitch /></UiField>

@@ -25,7 +25,7 @@ Implement a cooperating editor with `useUiControlFrameParticipant({ focus, inval
 
 ```ts
 const { frame, setEngaged } = useUiControlFrameParticipant({
-  focus: () => editor.value?.focus() ?? Promise.resolve(null),
+  focus: () => editor.value?.focus() ?? Promise.resolve(false),
   invalid: () => binding.value.invalid,
 })
 ```

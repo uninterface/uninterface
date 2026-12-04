@@ -391,10 +391,10 @@ export function useUiInputFrameParticipant(
     active = true
   })
   const surface = useUiControlFrameParticipant({
-    focus: () =>
-      editor && !binding.value.disabled
-        ? (options.focus?.() ?? Promise.resolve(null))
-        : Promise.resolve(null),
+    async focus() {
+      if (!editor || binding.value.disabled) return false
+      return options.focus?.() ?? false
+    },
     invalid: () => editor && binding.value.invalid,
   })
   const result: UiInputFrameParticipation = {

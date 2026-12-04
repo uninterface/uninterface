@@ -6,7 +6,9 @@ UiFileInput is an [input-styled control](../../contracts/input-styled-controls.m
 
 ## API
 
-Optional `file?: UiFileDescriptor<File> | null` with `update:file` supports v-model:file. Inside UiField, the field is the sole owner instead; do not supply file too. `disabled`, `readonly` default false; `accept?: string` and `capture?: "user" | "environment"` are chooser hints. `validateFile` returns string|null or a promise. Emits reject(issue). No public slots. Exposes the common asynchronous focus handle. Multiple and directory acquisition are rejected.
+Optional `file?: UiFileDescriptor<File> | null` with `update:file` supports v-model:file. Inside UiField, the field is the sole owner instead; do not supply file too. `disabled`, `readonly` default false; `accept?: string` and `capture?: "user" | "environment"` are chooser hints. `validateFile` returns string|null or a promise. Emits reject(issue). No public slots. Multiple and directory acquisition are rejected.
+
+The `input.file.v1` focus handle, `focus(): Promise<boolean | null>`, requests focus on the chooser without opening it. It returns the backend chooser's result when the view is available and resolves `null` when the chooser view is absent, including while its messages load or after unmount.
 
 ```vue
 <UiField :field="attachment" label="Attachment"><UiFileInput accept="image/*" /></UiField>

@@ -115,7 +115,7 @@ import TextView from '@uninterface/backend/UiTextInput.vue'
 defineOptions({ uiInputFrame: defineUiInputFrameContract({ role: 'editor' }) })
 const view = ref<UiFocusHandle>()
 const participation = useUiInputFrameParticipant({
-  focus: () => view.value?.focus() ?? Promise.resolve(null),
+  focus: () => view.value?.focus() ?? Promise.resolve(false),
 })
 if (!participation) throw new Error('ReferenceEditor requires UiInputFrame.')
 const input = participation

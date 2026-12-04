@@ -68,7 +68,7 @@ application requests the inline wrapper mode.
 
 ### Control focus
 
-`control.focus.v1` declares the asynchronous focus handle for UiTextInput, UiCheckbox, UiSelect, UiRadioGroup, UiCheckboxGroup and UiButton. Results, implementation obligations and acceptance checks are defined by the [common control API](../guides/controls.md#focus). Disabled handling remains part of each control's base interaction contract.
+`control.focus.v1` declares the asynchronous focus handle for UiButton, UiTextInput, UiCheckbox, UiSwitch, UiSelect, UiMultiSelect, UiRadioGroup, UiCheckboxGroup, UiSegmentedSelect and UiInputFrame. UiNumberInput uses the same guarantee through its frame and editor in both layouts. The [common focus API](../guides/controls.md#focus) defines the results, and the [backend reference](../api/backend/controls.md#uifocushandle) defines view obligations. The focus handles on temporal inputs, file inputs and upload regions belong to their respective component contracts. Disabled handling remains part of each control's base interaction contract.
 
 ### Optional strategy preferences
 

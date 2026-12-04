@@ -76,7 +76,7 @@ Call after mounting. If a composition conditionally renders an editor, wait for 
 
 ## Implementation and verification
 
-The backend capability `control.focus.v1` declares the asynchronous focus handle for all field editors and UiButton. Each component checks this requirement at runtime.
+The [`control.focus.v1` contract](../contracts/capability.md#control-focus) lists the controls that check the capability at runtime and the compositions that rely on it.
 
 Core combines restrictions, rejects user updates using live effective availability, and delegates focus. Backends reflect disabled state on the operable target, prevent disabled interaction, preserve accessible naming/description/state and visible keyboard focus, and expose the asynchronous focus handle. An editor and UiField must retain a single value owner. Target attributes and listeners follow the individual component contracts; do not override generated IDs, values or ARIA associations. See the [backend reference](../api/backend/README.md).
 

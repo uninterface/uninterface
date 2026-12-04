@@ -11,5 +11,5 @@ export async function focusUiTarget(
   if (!element || !element.isConnected) return false
   element.focus()
   await nextTick()
-  return !disabled() && element.matches(':focus')
+  return !disabled() && target() === element && element.matches(':focus')
 }
