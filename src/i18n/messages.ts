@@ -67,6 +67,7 @@ export interface UiMessages {
   tableFilterColumn: string
   tableFilterActive: string
   tableResizeColumn: string
+  /** @deprecated UiTable no longer uses this message. */
   tableSizeConstraint: string
   pageFirst: string
   pagePrevious: string

@@ -20,9 +20,9 @@ Acceptance: first SSR response and hydrated header order agree, no hydration war
 
 ## Column sizing and alignment
 
-Implemented on direct and bound declarations: preferredWidth, minWidth, spring, resizable and left/center/right align. Widths support explicit lengths or content measurement, including native cell insets. Defaults are 12em/3em/true/true/native. At least one spring column is required. Shared allocation and adjoining-boundary redistribution preserve total width and minima; horizontal scrolling requires explicit permission. The implemented impossible-fit fallback hides the mounted table behind a localized recoverable status while retaining drafts. This fallback is an implementation choice, not a previously selected user preference. Business authors supply responsive configurations that fit their actual controls.
+Direct and bound declarations support preferredWidth, minWidth, spring, resizable and left/center/right align. Widths support explicit lengths or content measurement, including native cell insets. Defaults are 12em/3em/true/true/native. At least one spring column is required. Shared allocation and adjoining-boundary redistribution preserve total width and minima. Horizontal scrolling requires explicit permission. When the columns cannot fit with horizontal scrolling disabled, the table area goes blank and drafts stay mounted. The sizing helper logs a warning on entry into that state. Business authors supply responsive configurations that fit their actual controls.
 
-See [the public sizing guide](../guides/table-columns.md) for ownership, defaults, units, keyboard/pointer interactions, width lifetime and backend obligations. Unit/DOM checks cover supporting backends; real-browser geometry remains unverified in the restricted development environment. Some native integrations can recreate editors during column reorder; consult backend documentation for identity limits. Sizing/alignment updates preserve editors.
+Some native integrations can recreate editors during column reorder. Consult backend documentation for identity limits. Sizing and alignment updates preserve editors. See the [column sizing guide](../guides/table-columns.md) for mechanics, diagnostics and verification.
 
 ## Header sorting and filtering
 

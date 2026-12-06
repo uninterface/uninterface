@@ -96,7 +96,7 @@ The tables list the English resource text. Braces such as `{count}`, `{page}`, `
 | `tableFilterColumn` | Filter {column} |
 | `tableFilterActive` | Filter {column} (active) |
 | `tableResizeColumn` | Resize {column} |
-| `tableSizeConstraint` | The table columns need more space. Enlarge this area or use a narrower column configuration. |
+| `tableSizeConstraint` | Deprecated. UiTable no longer uses this key. |
 
 ## Pagination
 

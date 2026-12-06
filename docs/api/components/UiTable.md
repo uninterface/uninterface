@@ -20,7 +20,7 @@ Sortable headers retain ordinary header typography and use native toolkit intera
 
 Verify a header cycles ascending, descending, absent with exactly one query each, respecting the declared single/multiple mode. Verify editor identity/drafts/focus after column reorder, selection shared with UiList, and child action isolation. [Presentation details](../../contracts/list-view-decisions.md) specify status, focus and continuation acceptance.
 
-[Column sizing and alignment](../../guides/table-columns.md) describes preferred/minimum widths, mandatory spring participation, pointer/keyboard boundary resizing and header/cell alignment. Horizontal scrolling requires explicit permission. If fixed widths plus spring minima cannot fit, the mounted table is temporarily hidden behind a recoverable localized status; it retains drafts until space returns. Authors must supply usable responsive widths for their content.
+[Column sizing and alignment](../../guides/table-columns.md) describes preferred/minimum widths, mandatory spring participation, pointer/keyboard boundary resizing and header/cell alignment. Horizontal scrolling requires explicit permission. If fixed widths plus spring minima cannot fit, the table is temporarily hidden and keeps its drafts. The table area is left blank. The shared sizing helper reports the details in English via `console.warn()` when the view enters this state.
 
 ## Height, scrolling and headers
 

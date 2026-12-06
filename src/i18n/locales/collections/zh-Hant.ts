@@ -54,7 +54,7 @@ export default {
   tableFilterColumn: '篩選{column}',
   tableFilterActive: '篩選{column}（已啟用）',
   tableResizeColumn: '調整{column}欄寬',
-  tableSizeConstraint: '表格欄需要更多空間。請擴大此區域或使用較窄的欄配置。',
+  tableSizeConstraint: '介面錯誤',
   listSortAction: '變更排序',
   pageFirst: '首頁',
   pagePrevious: '上一頁',

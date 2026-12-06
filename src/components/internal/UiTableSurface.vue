@@ -233,7 +233,7 @@
               : Promise.resolve(false),
         }
       }),
-      sizeConstraintLabel: messages.value.tableSizeConstraint,
+      sizeConstraintLabel: '',
       selectPageLabel: messages.value.listSelectPage,
       pageSelected: eligible.length > 0 && selected === eligible.length,
       pageMixed: selected > 0 && selected < eligible.length,

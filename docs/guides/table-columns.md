@@ -39,7 +39,7 @@ User widths belong to the mounted table view, keyed by column identity. Query ch
 
 ## Fitting and overflow
 
-Horizontal scrolling is disabled by default. Enable it explicitly with `scroll="horizontal"` or `scroll="both"`. Without permission to scroll, fixed allocations plus spring minima may be mathematically impossible to fit. The implemented fallback temporarily hides the mounted table and displays a localized recoverable status asking for more space or a narrower configuration. Drafts stay mounted and reappear when space returns; focus inside the table moves to its host before hiding. It does not silently reduce minima or enable scrolling. This is a constraint fallback, not an automatic mobile redesign; applications should supply a usable responsive configuration.
+Horizontal scrolling is disabled by default. Enable it explicitly with `scroll="horizontal"` or `scroll="both"`. When fixed allocations plus spring minima cannot fit without horizontal scrolling, the table temporarily hides and leaves its place blank. The shared sizing helper calls `console.warn()` in English once per transition into that state. The warning identifies the table and reports required and available widths. Drafts stay mounted and reappear when space returns. Focus inside the table moves to its host before hiding. Applications should supply a usable responsive configuration.
 
 When horizontal scrolling is allowed, the table can retain the required width inside its named scrollport. Long text wraps where possible. Opaque content still needs to respect its allocation; the library cannot infer suitable minima for arbitrary business controls.
 

@@ -386,8 +386,16 @@ export function useUiTableSizing(
   watch(
     fits,
     (value) => {
+      if (value) return
+      // Measurements may keep changing while the table is hidden.
+      const required = Math.ceil(allocation.value.total + selectionWidth.value)
+      console.warn(
+        `UiTable "${props.label}": The table columns need more space. Enlarge this area or use a narrower column configuration. ` +
+          `Required width: ${required} px. Available width: ${Math.floor(available.value)} px. Horizontal scrolling is disabled.`,
+      )
+
       const el = root.value
-      if (!value && el?.contains(el.ownerDocument.activeElement)) {
+      if (el?.contains(el.ownerDocument.activeElement)) {
         // Move focus before hiding the table; retained editors return when the allocation fits.
         if (!el.hasAttribute('tabindex')) el.tabIndex = -1
         el.focus({ preventScroll: true })

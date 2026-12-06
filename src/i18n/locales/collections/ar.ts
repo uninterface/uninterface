@@ -54,8 +54,7 @@ export default {
   tableFilterColumn: 'تصفية {column}',
   tableFilterActive: 'تصفية {column} (نشطة)',
   tableResizeColumn: 'تغيير عرض العمود {column}',
-  tableSizeConstraint:
-    'تحتاج أعمدة الجدول إلى مساحة أكبر. وسّع هذه المنطقة أو قلّل عرض الأعمدة.',
+  tableSizeConstraint: 'خطأ في واجهة المستخدم',
   listSortAction: 'تغيير الترتيب',
   pageFirst: 'الأولى',
   pagePrevious: 'السابقة',

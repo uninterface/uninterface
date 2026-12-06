@@ -79,6 +79,7 @@ export interface UiTableViewProps extends UiCollectionViewProps {
   /** Multiple rules in the whole source query, including non-rendered columns. */
   showSortPriority: boolean
   columns: readonly UiTableViewColumn[]
+  /** @deprecated The insufficient-width diagnostic is now console-only. */
   sizeConstraintLabel: string
   selectPageLabel: string
   pageSelected: boolean

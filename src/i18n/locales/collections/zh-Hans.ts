@@ -54,7 +54,7 @@ export default {
   tableFilterColumn: '筛选{column}',
   tableFilterActive: '筛选{column}（已启用）',
   tableResizeColumn: '调整{column}列宽',
-  tableSizeConstraint: '表格列需要更多空间。请扩大此区域或使用更窄的列配置。',
+  tableSizeConstraint: '界面错误',
   listSortAction: '更改排序',
   pageFirst: '首页',
   pagePrevious: '上一页',

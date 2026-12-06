@@ -63,7 +63,7 @@ The implemented explicit/fallback policy does not measure content to determine w
 
 Viewport changes always update the outer bound. Explicit author constraint changes apply live. Typing, validation messages, sorting, row counts and manual column resizing must not cause automatic width oscillation. Allocation changes preserve mounted content, focus and unfinished editor drafts.
 
-A viewport can be narrower than all required minima; no allocation algorithm can satisfy both constraints. Keep the modal within the available viewport, preserve its dismissal/actions, and let the content's explicit constrained-space policy apply. Horizontal scrolling must remain opt-in. A no-scroll table may display its recoverable insufficient-space status while retaining drafts, as the current table does. The modal must not silently enable scrolling, discard content or pretend every viewport can accommodate an arbitrary fixed configuration. Wider preferred sizing improves desktop use but does not replace responsive content design.
+When the viewport is narrower than the content's required minima, keep the modal within the viewport and preserve its dismissal and actions. Let the content's constrained-space policy apply. A table whose columns cannot fit with horizontal scrolling disabled leaves its area blank, retains drafts, and logs a warning. Horizontal scrolling remains an explicit table setting. Wider preferred sizing helps where the viewport has room. See [table fitting and overflow](../guides/table-columns.md#fitting-and-overflow).
 
 ## Invoice example and acceptance
 

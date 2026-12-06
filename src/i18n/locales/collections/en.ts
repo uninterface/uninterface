@@ -55,8 +55,7 @@ export default {
   tableFilterColumn: 'Filter {column}',
   tableFilterActive: 'Filter {column} (active)',
   tableResizeColumn: 'Resize {column}',
-  tableSizeConstraint:
-    'The table columns need more space. Enlarge this area or use a narrower column configuration.',
+  tableSizeConstraint: 'UI Error',
   listSortAction: 'Change sorting',
   pageFirst: 'First',
   pagePrevious: 'Previous',
