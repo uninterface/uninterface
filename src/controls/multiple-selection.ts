@@ -2,6 +2,18 @@ import type { UiSelectOption } from '../backend'
 
 export type UiMultiSelectValue = string[]
 
+/** Compare exact key membership, independent of order and repeated keys. */
+export function sameUiSelectionKeys(
+  left: readonly string[],
+  right: readonly string[],
+): boolean {
+  const leftKeys = new Set(left)
+  const rightKeys = new Set(right)
+  if (leftKeys.size !== rightKeys.size) return false
+  for (const key of leftKeys) if (!rightKeys.has(key)) return false
+  return true
+}
+
 export function multiSelectKeys(value: unknown): string[] {
   if (
     !Array.isArray(value) ||

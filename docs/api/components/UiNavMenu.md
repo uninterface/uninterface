@@ -28,10 +28,13 @@ Explicit sizes on custom slot artwork remain available.
 
 `end({ entry })` adds passive content at the logical end of each
 `vertical-tree` leaf row, including nested leaves. The slot receives a
-resolved leaf entry, with the same key and label as `entry`. Use it for a
-count or status. The content belongs to the same navigation target and
-contributes to its accessible description. Return empty content to omit it
-for a row. Keep links, buttons and other interactive content outside the slot.
+resolved leaf entry, with the same key and label as `entry`. Use compact,
+single-line content such as a plain count or short status. Uninterface sets
+no width limit for the slot. Keep the content short in every supported
+locale since it shares the row with the label. The content belongs to the
+same navigation target and contributes to its accessible description. Return
+empty content to omit it for a row. Keep links, buttons and other interactive
+content outside the slot.
 The slot requires `navigation.menu.end.v1` while `vertical-tree` is active.
 
 Plain text in the `entry` and `end` slots uses the same default row

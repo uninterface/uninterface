@@ -1,0 +1,3 @@
+# UiTreeNode
+
+A node contains a nonempty string `key`, a textual `label` (including reactive text sources), the typed business `item`, and optional [children](UiTreeSource.md). Keys are stable and unique throughout the hierarchy. In single selection, nodes without children are selectable by default, including nodes whose lazy children resolve to an empty list. Nodes with children opt in with `selectable: true`. In multiple selection, leaves and branches with eligible descendants are checkable by default. A node with `selectable: false` can still group or disclose checkable descendants. The optional `disabled` flag stops selection and disclosure for that node.

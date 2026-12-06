@@ -23,7 +23,7 @@ Distinguish “no records exist” from “no records match” when the owner kn
 </UiTable>
 ```
 
-The same `#empty` slot works on UiList and UiCollectionView. It replaces the entire empty content, so existing plain-text/custom slots remain valid. Literal labels here are illustrative; production business messages belong to application localization.
+The same `#empty` slot works on UiList, UiCollectionView and UiTree. It replaces the entire empty content, so existing plain-text/custom slots remain valid. In UiTree it applies to a successfully loaded empty root. A lazy branch with no children displays as a leaf. Literal labels here are illustrative; production business messages belong to application localization.
 
 ## Add content only when it helps the task
 
@@ -54,7 +54,7 @@ Backends map shared message, icon and action slots to compatible native empty-st
 
 The component is content-sized. It does not impose a fixed height, fill a page, add a frame or prescribe an illustration. A table/list owns placement within its data region. Use normal layouts to allocate space in a custom composition. Empty presentation does not introduce another scrolling region.
 
-Collections retain their elected status announcement; UiEmpty has no automatic role=status or live region. A custom dynamic host can supply its own announcement policy. Do not move focus to an empty message merely because results changed; ensure removing the last focused row leaves a meaningful focus destination.
+Collections retain their elected status announcement. UiTree announces root loading through its own status node and presents successful emptiness passively. Neither the default UiEmpty nor an authored tree `#empty` receives a live region from the tree. UiEmpty has no automatic role=status or live region. A custom dynamic host can supply its own announcement policy. Do not move focus to an empty message merely because results changed; ensure removing the last focused row leaves a meaningful focus destination.
 
 ## Observable acceptance
 

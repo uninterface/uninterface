@@ -836,3 +836,11 @@ export { useUiFloatingView } from './floatingView'
 export { useUiFormFocus, useUiFallbackFocus } from './formFocus'
 
 export { useUiTableAddRow } from './tableAddRow'
+
+export type {
+  UiTreeViewBinding,
+  UiTreeViewNode,
+  UiTreeViewStatus,
+  UiTreeViewSlots,
+} from '../tree/view'
+export { useUiTreeView } from '../tree/useTreeView'

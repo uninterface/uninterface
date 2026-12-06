@@ -144,6 +144,16 @@ export type {
 
 export type { UiMenuHostBindings } from './entries/menu'
 
+export { default as UiTree } from './components/UiTree.vue'
+export { createUiTreeControl } from './tree/control'
+export type {
+  UiTreeCollection,
+  UiTreeControl,
+  UiTreeNode,
+  UiTreeSource,
+} from './tree/control'
+export type { UiTreeNodeContext, UiTreeSlotProps } from './tree/view'
+
 export { default as UiStrategy } from './components/UiStrategy.vue'
 export { createUiStrategy, createUiStrategyQuery } from './strategy/definitions'
 export {
@@ -228,6 +238,7 @@ export type {
 export const UiMultiSelect = UiMultiSelectComponent as SelectWithInstance<
   typeof UiMultiSelectComponent
 >
+export { sameUiSelectionKeys } from './controls/multiple-selection'
 export type { UiMultiSelectValue } from './controls/multiple-selection'
 
 export { default as UiNotice } from './components/UiNotice.vue'

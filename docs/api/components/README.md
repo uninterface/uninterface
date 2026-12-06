@@ -63,6 +63,10 @@ Import these components from `@uninterface/uninterface`. Each reference covers b
 - [UiCollectionFilter](UiCollectionFilter.md)
 - [UiCollectionHeader](UiCollectionHeader.md)
 
+## Hierarchies
+
+- [UiTree](UiTree.md)
+
 ## Navigation and entries
 
 - [UiBreadcrumb](UiBreadcrumb.md) — manual breadcrumb declaration.
@@ -118,4 +122,3 @@ Import these components from `@uninterface/uninterface`. Each reference covers b
 - [UiIcon](UiIcon.md)
 
 [All API categories](../README.md)
-

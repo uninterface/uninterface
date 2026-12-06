@@ -24,6 +24,8 @@ Requires `empty.v1`. Core supplies localized fallback text; the backend supplies
 
 UiTable, UiList and UiCollectionView render this presentation automatically for successful empty results. Their `#empty` slots replace the whole empty content. Tables place it in the native empty area or a body row spanning the columns; lists/cards place it in their collection region. Loading and failures remain separate.
 
+UiTree uses the same default and `#empty` replacement for a successfully loaded empty root. The visible empty content stays passive, and root-loading announcements use a separate tree-owned status node. An empty lazy branch displays as a leaf.
+
 Verify fallback and custom content, locale changes, optional artwork, independent action activation, no default tab stop/live region, and empty/loading/error transitions. Check actual wrapping, dark mode, RTL and containment on the selected backend. See [empty-state guidance](../../guides/empty-states.md).
 
 ## Stacking

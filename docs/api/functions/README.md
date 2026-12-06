@@ -64,6 +64,11 @@ Control factories and composables from core, plus focused setup, localization, r
 - [createUiSearchFilterControl](createUiSearchFilterControl.md)
 - [useUiCollectionFilter](useUiCollectionFilter.md)
 
+## Hierarchies
+
+- [createUiTreeControl](createUiTreeControl.md)
+- [sameUiSelectionKeys](sameUiSelectionKeys.md) — Compare selected key membership regardless of order
+
 ## Navigation and entries
 
 - [createUiEntryControl](createUiEntryControl.md) — Asynchronous entry collections and selection

@@ -150,6 +150,15 @@ Type-only exports from core and its focused entry points. Each reference specifi
 - [UiSearchFilterDefinition](UiSearchFilterDefinition.md)
 - [UiSearchFilterEditorBinding](UiSearchFilterEditorBinding.md)
 
+## Hierarchies
+
+- [UiTreeCollection](UiTreeCollection.md)
+- [UiTreeControl](UiTreeControl.md)
+- [UiTreeNode](UiTreeNode.md)
+- [UiTreeSource](UiTreeSource.md)
+- [UiTreeNodeContext](UiTreeNodeContext.md)
+- [UiTreeSlotProps](UiTreeSlotProps.md)
+
 ## Navigation and entries
 
 - [UiBreadcrumbItem](UiBreadcrumbItem.md) — navigation destinations and bindings.

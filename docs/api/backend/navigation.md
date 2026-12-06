@@ -63,6 +63,7 @@ target's accessible description while preserving any entry description.
 Empty content takes no space. Keep the label column shrinkable and preserve
 native activation when the end content is clicked.
 
+Keep brief end content on one line and let it take its intrinsic width.
 Use the row label's default typography for unstyled end content, including
 font family, size, weight, line height and letter spacing. Apply the defaults
 to the slot's container so authored content can supply its own text styling.
@@ -213,3 +214,19 @@ The helper observes the anchor's owning window only while mounted/active with a 
 Backend views consume this point through their native floating reference or backend positioning mechanism. The backend owns flipping, collision margins, final viewport constraints, sizing and descendant positioning. Do not overwrite the original click point, remount the menu, close it or move focus merely to accommodate resize. Validate root and nested menus through shrinking/expanding viewports; DOM/state tests do not prove painted containment.
 
 
+
+## Inline trees
+
+Keep the source hierarchy, selection and disclosure under Core's ownership. Consume native-only attributes that enable toolkit reordering or filtering before forwarding attributes to the native tree. Preserve ordinary authored attributes and listeners on the tree surface.
+
+`UiTreeViewBinding<T>` supplies the hierarchy projection, visible order, selected and expanded state, field associations, and guarded selection and disclosure requests. The binding’s `describedBy` combines caller and field description IDs. Carry them to the tree and its rows, together with relevant row metadata and loading descriptions. `UiTreeViewNode<T>` adds loaded children, parent identity and visible branch loading state to the typed slot payload. `UiTreeViewStatus` identifies a loading root or branch. `UiTreeViewSlots<T>` provides internal `loading` and `feedback` slots. Place the loading slot on the affected row and the root-loading feedback slot outside the tree's composite role. Pass the IDs from `useUiTreeView` to associate loading descriptions with the affected rows. Use the projected `expandable` state for disclosure.
+
+When `binding.empty` is true, invoke the dedicated `empty` slot once outside the tree role. Core supplies the public `#empty` content or a localized UiEmpty default. Keep empty rendering separate from loading feedback and suppress any duplicate native empty copy or allocation. Successful emptiness is passive, with no tree-added status role, live region or focus target on the slot or its wrapper. Scope the tree's input guards to the tree surface so authored sibling actions can handle their own input. Root loading retains its own status node. An empty loaded branch has neither disclosure nor empty feedback.
+
+`useUiTreeView` coordinates focus recovery, the single tab stop and keyboard intent for the projected visible rows. Attach its root to the containing surface and the supplied ARIA attributes to the actual tree. Mark row content with the stable node key using `data-ui-tree-key`. The helper references the mounted end wrapper even when its content is empty, so an independently updated slot stays associated with the row. Backends own toolkit rendering, physical layout and native gesture translation. A user event reaches Core through the binding; toolkit result caches never replace the source.
+
+Align `#end` metadata to the logical end of the row's label area. Keep it on one line at its intrinsic width. When the tree has native trailing affordances, reserve the native trailing space on every row so metadata aligns across branches and leaves. Leave the space out when the tree has no trailing affordances. Empty reserved space is decorative and has no pointer target.
+
+Let the label shrink and ellipsize within the space left by the row controls and end metadata. Route label and row activation to `binding.activate(key)`. Use `binding.choose(key)` for checkbox selection and `binding.toggle(key, expanded)` for disclosure. This gives an unloaded lazy row one shared activation behavior in single selection while preserving native rendering.
+
+The core component emits load failures through its public `load-error` event. Applications handle feedback and retry through the hierarchy control.
