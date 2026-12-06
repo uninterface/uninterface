@@ -12,6 +12,7 @@
   import { uiBackend } from '@uninterface/backend'
   import { assertUiCapabilities } from '../backend/capabilities'
   import { focusControl } from './internal/focus'
+  import { editorAttributes } from './internal/editorAttributes'
   import type { UiFocusHandle, UiSelectOption } from '../backend'
   import type { UiEntryControl } from '../entries/control'
   import type { UiEntry } from '../entries/types'
@@ -232,7 +233,7 @@
       <template #host="{ host }">
         <SearchInput
           ref="view"
-          v-bind="{ ...$attrs, ...host }"
+          v-bind="{ ...editorAttributes($attrs), ...host }"
           :binding="binding"
           :value="searchText"
           type="text"
@@ -255,7 +256,7 @@
     <View
       v-else
       ref="view"
-      v-bind="$attrs"
+      v-bind="editorAttributes($attrs)"
       :binding="binding"
       :value="context.field.state.input"
       :options="options"

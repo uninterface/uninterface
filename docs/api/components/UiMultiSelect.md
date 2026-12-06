@@ -19,6 +19,10 @@ Compact UiMultiSelect picker presentations are [input-styled controls](../../con
 
 No public value/model prop or emitted change event; the field owns input and validation. A template ref exposes `focus(): Promise<boolean | null>` using the common focus contract. Attributes/listeners target the actual editor. Backend presentation is a compact composite picker, or a bounded native multiple listbox where documented by the selected backend. Clearing is integrated into the field footprint, without a separate action row. Interaction styling and selected-value treatment remain backend-owned. See the [presentation and testing guidance](../../guides/multiple-selection.md#backend-presentation-and-testing).
 
+Native `@focus` and `@blur` observe focus entering and leaving that editor.
+A composite picker may transfer focus between its trigger and its choices.
+Read the field state to observe membership changes across backends.
+
 Vue can infer the focus handle with `useTemplateRef`. For an explicitly typed ref, use `ref<InstanceType<typeof UiMultiSelect>>()`.
 
 A single level of grouped entries is supported; separators are omitted, while submenus and nested groups are errors. Entry selection scopes cannot compete with the field. Keys may be empty strings; they are not cancellation or placeholder sentinels.

@@ -4,6 +4,10 @@ A passive text label for a status, category or count. Import from `@uninterface/
 
 `color?: UiThemeColor` defaults to secondary. The default slot supplies its visible text; include the meaning in words, not color alone. Attributes target the badge root. No events, methods, dismissal, click action, automatic live role or overlay positioning are provided. Counts should include context in the surrounding text or label. Use UiButton for an action.
 
+A native root click listener can observe a pointer event. The listener preserves the native event and leaves the badge passive in sequential keyboard navigation.
+
+Toolkit attributes such as `closable` and `model-value` have no effect on dismissal or visibility. The author controls whether the badge is rendered.
+
 `variant?: UiBadgeVariant` selects `filled`, `soft`, or `outline` independently
 of color. Omit it for the backend's default treatment.
 

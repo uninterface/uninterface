@@ -268,7 +268,7 @@ export { assertUiCapabilities, uiCoreCapabilities } from './capabilities'
 export { useUiMenuView, useUiMenuPopup, useUiMenuIconColumn } from './menuView'
 export { useUiMenuPoint } from './menuPoint'
 
-export { syncUiTargetAttributes } from './targetAttributes'
+export { syncUiTargetAttributes, uiNativeAttributes } from './targetAttributes'
 
 export type { UiBackendIntegration } from '../setup/types'
 export type { UiBackendColorMode } from '../presentation/color-mode'

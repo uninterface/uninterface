@@ -41,6 +41,12 @@ Backends may render a native single select or a composite picker while fulfillin
 
 The component emits no public events. A template ref exposes `focus(): Promise<boolean | null>` with the [shared focus contract](../../guides/controls.md#focus). Focusing leaves the picker closed. Vue can infer the handle with `useTemplateRef`. For an explicitly typed ref, use `ref<InstanceType<typeof UiSelect>>()`. Native control attributes and listeners are forwarded to the selection target. Keep reserved field bindings intact. Core awaits field.set and validate after eligible changes, and validates on blur. Backends implement field naming, feedback, native keyboard behavior, disabled and busy states, and source status.
 
+Native `@focus` and `@blur` observe focus entering and leaving the selection
+target. A composite picker may transfer focus between its trigger and its
+choices. Read the field state to observe selection changes across backends.
+
+The selector accepts one entry key. Attributes such as `clearable`, `multiple` and `return-object` do not change its selection model. The field owner can deliberately change or reset the value.
+
 Verify an unknown selected key displays raw text and gains its label when loaded without changing the field value; verify idle, loading, failure and empty states inside the control; choosing a key updates the field; asynchronous failure/retry preserves selection; disabled and stale choices cannot be committed; and invalid required values follow field rules. See the [entry contract](../../contracts/entries.md).
 
 ## Custom option and selected-value content

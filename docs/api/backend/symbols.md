@@ -141,6 +141,7 @@ This index links to the authoritative contracts. For assembly and shared respons
 | createUiModalCssMotion | [Contract](overlays.md#createuimodalcssmotion) |
 | settleUiModalMotion | [Contract](overlays.md#settleuimodalmotion) |
 | syncUiTargetAttributes | [Contract](navigation.md#syncuitargetattributes) |
+| uiNativeAttributes | [Contract](navigation.md#uinativeattributes) |
 | useUiCollectionBadgeReorder | [Contract](collection-presentation.md#useuicollectionbadgereorder) |
 | useUiCollectionFooterCompact | [Contract](collections.md#useuicollectionfootercompact) |
 | useUiCollectionFooterLayout | [Contract](collections.md#useuicollectionfooterlayout) |

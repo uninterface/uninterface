@@ -68,6 +68,8 @@ Search is a single-line native input type, compatible with suggestions and ordin
 
 Reveal changes presentation only; the field value, dirty state, codec and submission ownership remain unchanged.
 
+Toolkit-only `show-password` and `clearable` attributes produce no additional editor actions. Use the password reveal options below. Native search input clearing follows the browser behavior described above.
+
 | Template property | Type | Meaning |
 |---|---|---|
 | password-reveal | boolean | Enables locally owned visibility; explicit false suppresses all reveal mechanisms |

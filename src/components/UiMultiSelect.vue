@@ -13,6 +13,7 @@
     reconcileMultiSelection,
   } from '../controls/multiple-selection'
   import { focusControl } from './internal/focus'
+  import { editorAttributes } from './internal/editorAttributes'
   import { useMessages } from '../i18n/messages'
   import type { UiEntryControl } from '../entries/control'
   import type { UiEntry } from '../entries/types'
@@ -187,7 +188,7 @@
   <View
     v-if="messagesReady && checkPresentation()"
     ref="view"
-    v-bind="{ ...$attrs, ...presentation }"
+    v-bind="{ ...editorAttributes($attrs), ...presentation }"
     @update="update"
     @clear="update([])"
     @request-load="requestLoad"

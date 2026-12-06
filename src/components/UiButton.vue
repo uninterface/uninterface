@@ -72,6 +72,15 @@
     'icon',
   ]
 
+  function buttonAttributes() {
+    // A caller-supplied role can replace the native button's accessible
+    // semantics without changing how it activates. Keep the view's role.
+    // https://www.w3.org/TR/html-aria/#el-button
+    return Object.fromEntries(
+      Object.entries(attrs).filter(([name]) => !/^[.^]?role$/i.test(name)),
+    )
+  }
+
   function viewProps(): UiButtonViewProps {
     if (slots.icon) assertUiCapabilities(uiBackend, ['button.icon.v1'])
     if (props.color !== undefined) assertThemeColor(uiBackend, props.color)
@@ -173,7 +182,7 @@
 <template>
   <View
     ref="view"
-    v-bind="{ ...attrs, ...viewProps() }"
+    v-bind="{ ...buttonAttributes(), ...viewProps() }"
     @click="click"
   >
     <slot />

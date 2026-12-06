@@ -15,6 +15,8 @@ It needs no UiPaginator, UiField or UiForm ancestor. Place it using an applicati
 
 Core supplies options, localization and live guards. The backend supplies its native selector, actual accessible naming and normal disabled/busy behavior. Pending requests, unavailable size changes and empty choice sets disable selection. Mount/remount and locale changes never load data; unmount never disposes the session. There is no second writable pagination model.
 
+The selector accepts one supported size. Attributes such as `clearable`, `multiple` and `return-object` do not add clearing, multiple selection or an object-valued selection model.
+
 Required capability: `paginator.size-select.v1`. Its ordinary control-surface height must match or be similar to UiPaginator buttons and UiPaginatorJumper; use the backend's native size/density facilities. Verify placement outside navigation, numeric value mapping, localized options, synchronized multiple borrowers, one reset/read per selection, live disabled guards and no lifecycle reads. Browser geometry acceptance is separate from DOM behavior.
 
 ## Stacking

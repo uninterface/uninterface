@@ -42,6 +42,8 @@ The icon variant visually hides the default-slot text while retaining it as the 
 
 Ordinary unbound buttons emit `click(event: MouseEvent)`; other standard target listeners and accessible-name attributes reach the actionable element. A template ref exposes `focus(): Promise<boolean | null>` with the [shared focus contract](../../guides/controls.md#focus). Disabled or loading buttons resolve false; focusing never activates the action. Loading retains the action label and adds backend-owned activity feedback; it also disables activation. Effective disabled is `loading || disabled`. Loading does not change the button type or track a returned promise. Clearing loading restores availability only if disabled is also false.
 
+UiButton supplies button semantics for ordinary, submit and reset actions. Caller-supplied `role` is ignored. Use `aria-label` or `aria-labelledby` to name the action. Attributes such as `href` or a toolkit-specific tag or destination have no navigation effect. Use [UiLink](UiLink.md) for navigation.
+
 Inside UiInputFrame, buttons automatically join its surface and restrictions. Under readonly, activation is blocked unless allowWhenReadonly is true; reset remains blocked. Use the opt-in for actions compatible with unchanged readonly values, such as copying or information. It does not authorize value mutation. Core rechecks activation; authors remain responsible for callback behavior. Outside a readonly frame, the prop has no availability effect. The backend supplies a contextual text-action default after explicit/strategy requests and keeps visible action focus.
 
 ## Control binding

@@ -29,6 +29,8 @@ received focus. It returns false if the link is disabled or unavailable.
 
 The binding owner handles application navigation. Ordinary same-window activation requests navigation; modifier/new-tab/download behavior stays native. Backends supply real anchor semantics and native link presentation. A disabled destination keeps its accessible name and link role, exposes its unavailable state, and has no active href. Pointer and keyboard activation do not request navigation.
 
+On an enabled native destination, listeners such as `@auxclick.once` observe the browser event on the anchor. An auxiliary click follows the browser's default behavior unless the listener cancels it.
+
 Core checks the anchor's `download` attribute and effective `target` at click
 time. An absent or empty target inherits the document's first `<base>` target
 when present. An explicit `_self` takes precedence over the document's target.

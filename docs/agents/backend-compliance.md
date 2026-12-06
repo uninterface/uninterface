@@ -218,6 +218,42 @@ capability must fail visibly when unavailable; it cannot be silently degraded.
 Build success, toolkit reputation and visual similarity alone are insufficient
 grounds for a compatibility claim.
 
+### Audit caller attributes at toolkit boundaries
+
+Review each public view, including direct HTML renderers and views that
+adapt a pinned toolkit. Follow caller attributes and listeners through the
+Core view, Vue's implicit inheritance,
+explicit bindings, intermediary components, and the rendered targets. Inspect
+runtime props, emitted events and listener-inferred behavior. Pay particular
+attention to attributes that can change the element, available actions, editor
+model, popup ownership, focus or dismissal.
+
+Check native focus and blur on the closed editor and during popup interaction.
+For UiSelect and UiMultiSelect, forward caller blur listeners (including
+Vue's explicit `on:blur` spelling) to the native editor. The view's
+`blur()` event reports focus exit to Core for validation.
+
+Record the authoring task, component, native target, intended handling, and
+evidence. Apply the same public contract across backends. Preserve meaningful
+native attributes and listeners on the target promised by the component.
+Filter any input that would take over a contract-owned role, state, or action,
+including a standard HTML attribute when it conflicts. Supply native toolkit
+configuration explicitly. [uiNativeAttributes](../api/backend/navigation.md#uinativeattributes)
+provides reusable DOM profiles. Compare the profile with the target and the
+public promise. For example, an advisory title belongs on the card root, an
+ordinary native listener can observe a badge pointer event, and a badge's
+passive contract excludes a toolkit close button.
+
+Pair each negative browser probe with a positive contract check. For a
+single-choice picker, supply the toolkit's multiple-selection attribute and
+verify the resulting control accepts one supported choice and updates its
+binding once. Check affected keyboard and focus paths and verify retained DOM
+attributes and listener modifiers. For a link with a native destination,
+verify that a middle-click listener can observe the browser event while
+ordinary link navigation still works. Revisit the inventory when a forwarding
+path or toolkit version changes. A source inventory helps locate review
+candidates. Record the outcomes from the assembled view separately.
+
 ## Scrolling and focus clearance
 
 - Keep ordinary content insets inside the clipping boundary. Do not rely on padding on a parent frame.

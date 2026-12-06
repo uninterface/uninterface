@@ -1,3 +1,68 @@
+// Start with common HTML global attributes. The adapter keeps control-specific
+// role, state and behavior explicit. https://html.spec.whatwg.org/multipage/dom.html#global-attributes
+const globalAttributes = new Set(
+  'accesskey class contenteditable dir draggable enterkeyhint hidden id inert inputmode itemid itemprop itemref itemscope itemtype lang part role slot spellcheck style tabindex title translate'.split(
+    ' ',
+  ),
+)
+const controlAttributes = {
+  root: new Set<string>(),
+  anchor: new Set(
+    'download hreflang ping referrerpolicy rel target type'.split(' '),
+  ),
+  button: new Set(
+    'autofocus form formaction formenctype formmethod formnovalidate formtarget name value'.split(
+      ' ',
+    ),
+  ),
+  form: new Set(
+    'accept-charset action autocomplete enctype method name novalidate rel target'.split(
+      ' ',
+    ),
+  ),
+  input: new Set(
+    'autocapitalize autocomplete autocorrect autofocus cols dirname form list maxlength minlength name pattern placeholder required rows size wrap'.split(
+      ' ',
+    ),
+  ),
+  select: new Set('autocomplete autofocus form name required'.split(' ')),
+} as const
+const nativeEvents = new Set(
+  (
+    'animationcancel animationend animationiteration animationstart auxclick beforeinput blur change click compositionend compositionstart compositionupdate contextmenu copy cut dblclick ' +
+    'drag dragend dragenter dragleave dragover dragstart drop focus focusin focusout gotpointercapture input invalid ' +
+    'keydown keypress keyup lostpointercapture mousedown mouseenter mouseleave mousemove mouseout mouseover mouseup ' +
+    'paste pointercancel pointerdown pointerenter pointerleave pointermove pointerout pointerover pointerup ' +
+    'reset scroll scrollend select selectionchange submit touchcancel touchend touchmove touchstart transitioncancel transitionend transitionrun transitionstart wheel'
+  ).split(' '),
+)
+
+/** Select the caller's DOM attributes before binding them to a toolkit view. */
+export function uiNativeAttributes(
+  attributes: Record<string, unknown>,
+  target: keyof typeof controlAttributes,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(attributes).filter(([key]) => {
+      if (/^on[^a-z]/.test(key)) {
+        const event = key
+          .slice(2)
+          .replace(/^:/, '')
+          .replace(/(?:Once|Capture|Passive)+$/, '')
+          .toLowerCase()
+        return nativeEvents.has(event)
+      }
+      const name = key.toLowerCase()
+      return (
+        globalAttributes.has(name) ||
+        controlAttributes[target].has(name) ||
+        name.startsWith('aria-') ||
+        name.startsWith('data-')
+      )
+    }),
+  )
+}
+
 /** Apply consumer attributes and Vue listeners to a toolkit's native target. */
 type Listener = {
   event: string

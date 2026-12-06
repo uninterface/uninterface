@@ -107,6 +107,12 @@ The helper only shares icon presence. Backends render native leading slots or eq
 
 It removes previously managed attributes/listeners that are absent, preserves Vue `Once`/`Capture`/`Passive` suffix semantics, updates handler values without rearming fired once listeners, and respects `stopImmediatePropagation` for handler arrays. `syncUiTargetAttributes(target, {})` releases managed attributes/listeners when an adapter retains a target past its own lifetime. Storage is weakly keyed by target. Do not use it to override a toolkit's own model/events; prefer supported native-target props where they preserve the contract. Unit coverage verifies listener phase/options, updates and removal; integration must additionally verify the actual rendered target.
 
+### uiNativeAttributes
+
+`uiNativeAttributes(attributes, target)` accepts a Vue attribute record and a target of `'root'`, `'anchor'`, `'button'`, `'form'`, `'input'`, or `'select'`. It returns a fresh record with common HTML attributes, including microdata, `data-*`, `aria-*`, and ordinary DOM listeners such as `auxclick`, with their Vue modifiers intact. The control target adds ordinary attributes for that control, such as anchor download metadata or text input length and textarea rows. The adapter owns the actual link destination and each component's model, state and actions.
+
+Disable implicit attribute inheritance when using this helper at a toolkit boundary. Supply controlled props explicitly after binding caller attributes. Review overlapping names against the pinned toolkit and route them to the promised native target. For example, a passive root's HTML `title` stays advisory even if the toolkit defines a title prop that renders a heading.
+
 
 ### UiLinkViewProps
 

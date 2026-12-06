@@ -16,6 +16,8 @@ The optional `icon` slot supplies a decorative, noninteractive icon and takes pr
 
 Default slot supplies rich message content; `actions` supplies ordinary business actions. Root attributes/listeners are forwarded, except role, aria-live and aria-atomic are set from announcement. For an unbound notice, the `dismiss` event has no payload and requests dismissal; it does not hide the notice. A bound notice dismisses its current delivery and then emits `dismiss`. There are no exposed methods. Dismissal acceptance, retry, loading and lifetime belong to the business composition. Do not pass toolkit-specific props through attributes.
 
+Supply actions through the slot or a feedback binding. An `actions` attribute has no effect on the rendered notice.
+
 ```vue
 <UiNotice
   v-if="showWarning"

@@ -18,6 +18,8 @@ No component-specific props, emitted events or exposed methods. The caller decid
 
 Attributes target the backend root. Slots preserve ordinary Vue content and interaction; child-component internals remain opaque. Localize business messages yourself. `emptyMessage` supplies the default text in English, Simplified Chinese, Traditional Chinese and Arabic, both standalone and inside collections.
 
+An HTML `title` remains advisory text on the root. Use the default slot for visible message content, the icon slot for artwork, and the actions slot for buttons. Toolkit-only content and action attributes are ignored.
+
 ## Responsibility and verification
 
 Requires `empty.v1`. Core supplies localized fallback text; the backend supplies presentation and compatible native empty-state integration. UiEmpty does not fetch, infer search/filter state, clear filters, block interaction, change focus or create a live announcement. The containing component owns visibility, allocation and any announcement. There is no compulsory illustration, title, action, fixed height or enclosing frame.
