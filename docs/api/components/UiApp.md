@@ -50,3 +50,23 @@ Use browser checks for available space, surface appearance and scrolling. DOM an
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`, `hosting`.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the application root. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+None.

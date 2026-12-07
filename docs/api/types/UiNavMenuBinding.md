@@ -11,6 +11,7 @@ export interface UiNavMenuBinding {
   readonly currentPath: readonly string[]
   readonly status: UiNavigationStatus
   readonly disabled: boolean
+  onLoadError: UiEntryControl['onLoadError']
   href(key: string): string | undefined
   request(key: string, event?: MouseEvent): Promise<UiNavigationResult>
   retry(): Promise<void>
@@ -20,3 +21,7 @@ export interface UiNavMenuBinding {
 ## Ownership and verification
 
 See the [navigation menu guide](../../guides/navigation-menus.md) for ownership, examples and acceptance checks. Verify shared current state, refused requests, lazy resolution and disposal independently of view mounting. Backends own native presentation and keyboard/focus behavior.
+
+## Load failures
+
+Subscribe with `onLoadError(handler)` and keep the returned unsubscribe function. The handler receives the Error and the typed context for each current failed attempt. This is the entry source stream. Breadcrumb metadata uses the navigation owner’s location context. [UiBranchLoadErrorContext](UiBranchLoadErrorContext.md)

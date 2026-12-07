@@ -17,3 +17,23 @@ The backend owns artwork, animation and control-size strategy fulfillment. The i
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Passive indicator. Attach interactions to the surrounding content or authored controls.
+
+## Strategies
+
+[`uiControlSize`](../../strategies/uiControlSize.md) targets `loading-indicator`. The backend resolves supported sizes and uses its default when no request applies.

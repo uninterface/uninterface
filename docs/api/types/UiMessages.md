@@ -12,7 +12,7 @@ createUiApplication(App, {
 
 The tables list the English resource text. Braces such as `{count}`, `{page}`, `{column}` and `{level}` identify message parameters, not literal wording for a completed announcement. See [localization](../../guides/localization-and-icons.md) and [uiEnglishMessages](../constants/uiEnglishMessages.md) for resource ownership and defaults. Built-in packs cover English, Simplified Chinese, Traditional Chinese and Arabic. Native toolkit wording comes from the selected backend's synchronized native pack; overriding a core fallback does not replace native resources.
 
-`uninterface.common` contains `ok` (“OK”), `cancel`, `close`, `retry`, `required`, `loadingIndicator`, `loading`, `emptyMessage`, and `clearSelection`. The remaining keys load with their [core feature packs](../../guides/localization-and-icons.md#built-in-message-packs).
+`uninterface.common` contains `ok` (“OK”), `cancel`, `close`, `retry`, `required`, `loadingIndicator`, `loading`, `emptyMessage`, `emptyNoMatch`, `emptyError`, and `clearSelection`. The remaining keys load with their [core feature packs](../../guides/localization-and-icons.md#built-in-message-packs).
 
 ## Floating controls
 
@@ -76,7 +76,7 @@ The tables list the English resource text. Braces such as `{count}`, `{page}`, `
 | `listRefreshing` | Refreshing items… |
 | `listAppending` | Loading more items… |
 | `listEmpty` | No items. |
-| `listAppendFailed` | More items could not be loaded. Previously loaded items are still shown. |
+| `listAppendFailed` | More items could not be loaded. |
 | `listFailed` | Items could not be loaded. |
 | `listRetainedFailed` | Items could not be loaded. Previous results are retained and may not match the requested filters or page. |
 | `listStale` | Results need refreshing. |
@@ -88,6 +88,8 @@ The tables list the English resource text. Braces such as `{count}`, `{page}`, `
 | `listSortAscending` | Ascending, priority {position} |
 | `listSortDescending` | Descending, priority {position} |
 | `listSortAction` | Change sorting |
+
+The shared empty-state presentation uses `emptyMessage`, `emptyNoMatch` and `emptyError`. Existing applications can still reference `listEmpty`, `listFailed` and `listRetainedFailed` in their own status content.
 
 ## Table interaction
 
@@ -180,6 +182,8 @@ The tables list the English resource text. Braces such as `{count}`, `{page}`, `
 |---|---|
 | `ok` | OK |
 | `emptyMessage` | No items. |
+| `emptyNoMatch` | No matching items. |
+| `emptyError` | Items could not be loaded. |
 | `cancel` | Cancel |
 | `clearSelection` | Clear selection |
 | `close` | Close |

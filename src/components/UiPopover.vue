@@ -1,4 +1,8 @@
 <script setup lang="ts" generic="T = void">
+  import {
+    withoutTargetAttributes,
+    withoutViewListeners,
+  } from './internal/view-listeners'
   import { provide, ref, useAttrs, useId, watchEffect } from 'vue'
   import { uiBackend } from '@uninterface/backend'
   import { assertUiCapabilities } from '../backend/capabilities'
@@ -87,8 +91,8 @@
   provide(availableHeightKey, ref(undefined))
   assertUiCapabilities(uiBackend, ['popover.v1'])
   function viewAttributes() {
-    const result = { ...attrs }
-    for (const key of [
+    const result = withoutViewListeners(attrs, ['cancel', 'failure'])
+    return withoutTargetAttributes(result, [
       'mode',
       'expanded',
       'binding',
@@ -97,11 +101,7 @@
       'role',
       'aria-modal',
       'aria-labelledby',
-      'onCancel',
-      'onFailure',
     ])
-      delete result[key]
-    return result
   }
   watchEffect(() => participant?.setEngaged(Boolean(session.value)))
   function Host(scope: Record<string, unknown>) {

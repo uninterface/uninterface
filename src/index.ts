@@ -101,6 +101,7 @@ export type {
   UiListResult,
   UiListPaginationResult,
   UiListState,
+  UiListLoadErrorContext,
   UiListBinding,
   UiListItemContext,
   UiPaginatorBinding,
@@ -422,6 +423,18 @@ export { default as UiLoadingRegion } from './components/UiLoadingRegion.vue'
 export type { UiLoadingSurface } from './loading/surface'
 
 export { default as UiEmpty } from './components/UiEmpty.vue'
+export type { UiEmptyCause } from './presentation/empty'
+export type {
+  UiBranchLoadErrorContext,
+  UiSearchLoadErrorContext,
+  UiLoadErrorHandler,
+} from './loading/load-error'
+export type { UiBreadcrumbLoadErrorContext } from './navigation/control'
+export {
+  createUiNotificationLoadErrorHandler,
+  createUiToastLoadErrorHandler,
+  type UiLoadErrorFeedbackOptions,
+} from './feedback/load-error'
 
 export { useUiZOrder, useUiStacking } from './stacking/public'
 export { UiZOrderError } from './stacking/model'
@@ -608,7 +621,8 @@ export type {
 export type {
   UiCollectionMessages,
   UiCollectionInfinitySlotProps,
-  UiCollectionErrorSlotProps,
+  UiCollectionEmptySlotProps,
+  UiCollectionInfinityErrorSlotProps,
 } from './collection/feedback'
 export type { UiCollectionPresentationOptions } from './collection/presentation'
 

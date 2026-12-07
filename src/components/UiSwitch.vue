@@ -16,6 +16,12 @@
   import { focusControl } from './internal/focus'
   import View from '@uninterface/backend/UiSwitch.vue'
   import { controlBinding, useField } from '../controls/context'
+  import {
+    describedEditorBinding,
+    fieldEditorAttributes,
+  } from './internal/editorAttributes'
+  import { withoutViewListeners } from './internal/view-listeners'
+  defineOptions({ inheritAttrs: false })
   const props = defineProps<
     UiZOrderProps & { disabled?: boolean; readonly?: boolean }
   >()
@@ -44,7 +50,20 @@
 <template>
   <View
     ref="view"
-    :binding="binding"
+    v-bind="
+      withoutViewListeners(
+        fieldEditorAttributes($attrs, [
+          'role',
+          'type',
+          'checked',
+          'indeterminate',
+          'aria-checked',
+          'aria-readonly',
+        ]),
+        ['update'],
+      )
+    "
+    :binding="describedEditorBinding(binding, $attrs)"
     :value="value"
     :readonly="readonly"
     @update="update"

@@ -6,22 +6,27 @@
   import type {
     UiCollectionMessages,
     UiCollectionInfinitySlotProps,
-    UiCollectionErrorSlotProps,
+    UiCollectionEmptySlotProps,
+    UiCollectionInfinityErrorSlotProps,
   } from '../collection/feedback'
   import { useZComponent } from '../stacking/runtime'
   import type { UiZOrderProps } from '../stacking/authoring'
 
   import { computed, defineComponent, type PropType, type VNode } from 'vue'
-  import CollectionError from './internal/UiCollectionError.vue'
   import UiEmpty from './UiEmpty.vue'
   import View from '@uninterface/backend/UiList.vue'
   import { uiBackend } from '@uninterface/backend'
   import { assertUiCapabilities } from '../backend/capabilities'
-  import type { UiListBinding, UiListItemContext } from '../bindings/list'
+  import type {
+    UiListBinding,
+    UiListItemContext,
+    UiListLoadErrorContext,
+  } from '../bindings/list'
   import { provideUiListItemState } from '../collection/listItemState'
   import type { UiListSlotProps } from '../bindings/table-column'
   import { useCollection } from './internal/collection'
   import { useUiStrategyNode, provideStrategyView } from '../strategy/context'
+  import { useLoadError } from './internal/load-error'
   defineOptions({ inheritAttrs: false })
   const props = defineProps<
     UiZOrderProps & {
@@ -37,12 +42,19 @@
       showSummary?: boolean
     }
   >()
+  const emit = defineEmits<{
+    'load-error': [error: Error, context: UiListLoadErrorContext<F, S>]
+  }>()
+  useLoadError<UiListLoadErrorContext<F, S>>(
+    () => props.binding,
+    (error, context) => emit('load-error', error, context),
+  )
   defineSlots<{
     default?(props: UiListSlotProps<T>): VNode[]
-    empty?(): VNode[]
+    empty?(props: UiCollectionEmptySlotProps): VNode[]
     'infinity-loading'?(props: UiCollectionInfinitySlotProps): VNode[]
     'infinity-complete'?(props: UiCollectionInfinitySlotProps): VNode[]
-    error?(props: UiCollectionErrorSlotProps): VNode[]
+    'infinity-error'?(props: UiCollectionInfinityErrorSlotProps): VNode[]
   }>()
   provideStrategyView(useUiStrategyNode('list'))
   provideUiListItemState()
@@ -92,7 +104,7 @@
     },
   })
   assertUiCapabilities(uiBackend, [
-    'list.view.v1',
+    'list.view.v2',
     'empty.v1',
     'loading.region.v1',
   ])
@@ -157,20 +169,20 @@
         v-bind="values"
       />
     </template>
-    <template #empty>
-      <slot name="empty"><UiEmpty /></slot>
-    </template>
-    <template #error="values">
+    <template #empty="{ cause }">
       <slot
-        name="error"
+        name="empty"
+        :cause="cause"
+      >
+        <UiEmpty :cause="cause" />
+      </slot>
+    </template>
+    <template #infinity-error="values">
+      <slot
+        name="infinity-error"
         v-bind="values"
       >
-        <CollectionError
-          :retry="values.retry"
-          :can-retry="values.canRetry"
-          :message="view.message"
-          :retry-label="view.retryLabel"
-        />
+        <span>{{ view.message }}</span>
       </slot>
     </template>
   </View>

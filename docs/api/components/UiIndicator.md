@@ -128,3 +128,23 @@ dots and counts, zero and capped states, directional corners, theme contrast,
 keyboard activation, retained focus and changing descriptions. See
 [UiIndicatorBinding](../types/UiIndicatorBinding.md) and [stacking](../../guides/dynamic-z-order.md)
 for `zOrder`.
+
+## Props
+
+`zOrder`, `binding`, `count`, `max`, `visible`, `placement`, `color`, `label`.
+
+## Slots
+
+`host`.
+
+## Events
+
+None.
+
+## Native listeners
+
+The scoped host supplies the interaction element. The marker has no independent action or listener contract.
+
+## Strategies
+
+None.

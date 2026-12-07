@@ -2,7 +2,7 @@
 
 `UiTable` presents a [UiListBinding](../types/UiListBinding.md) through business-declared columns. Import from `@uninterface/uninterface`. It uses the same session as UiList; there is no second table controller or toolkit data authority.
 
-Required props: `binding: UiListBinding<T, F, S>` and `aria-label: string`. `height`, `scroll`, `infinite`, `empty` and `error` follow [UiList](UiList.md). Table naming targets the table; scroll-region naming targets its actual scrollport. Arbitrary cells remain ordinary table content, including forms and actions; spreadsheet/grid keyboard behavior is not implied.
+Required props: `binding: UiListBinding<T, F, S>` and `aria-label: string`. `height`, `scroll` and `infinite` follow [UiList](UiList.md). See [Slots](#slots) for main-area emptiness and continuation recovery. Table naming targets the table; scroll-region naming targets its actual scrollport. Arbitrary cells remain ordinary table content, including forms and actions; spreadsheet/grid keyboard behavior is not implied.
 
 The default slot contains synchronous [UiTableColumn](UiTableColumn.md) declarations, directly or through reusable business components. Conditional/keyed declarations and reactive labels are intended to preserve keyed cell/editor identity. Native reorder limitations remain in some adapters; consult backend table documentation before relying on editor retention during reorder (see the sizing guide). Column registration is local to this view and cleaned up on removal. Async/Suspense and teleported declarations are unsupported. Changing binding identity requires keyed remount.
 
@@ -37,7 +37,7 @@ Full height does not prescribe a fixed number of pixels/rem. The layout owns the
 
 ## Footer and summaries
 
-The optional `#footer="{ count }"` slot receives the number of accepted rows in this view (not the remote total). It renders outside the row scrollport below the table and remains visible in a bounded full-height allocation, including during horizontal scrolling. Use UiLayout to arrange a count and independent actions; this is ordinary content, not a toolbar or table data row. Footer content preserves its component identity during row updates.
+The optional `#footer="{ count }"` slot receives the number of accepted rows in this view. The remote total comes from the result metadata. During a failed initial or replacement read, `count` is `undefined`. Render result-derived count content only when `count !== undefined`. The footer stays mounted through pending reads, failure and recovery so independent actions retain their state and focus. It renders outside the row scrollport below the table and remains visible in a bounded full-height allocation, including during horizontal scrolling. Use UiLayout to arrange a count and independent actions as ordinary content.
 
 Successful nonempty tables are quiet by default. `showSummary?: boolean` (default false) opts into the localized loaded-item summary when no custom footer is supplied. A custom footer replaces that visible summary. Loading, uninitialized, empty, stale and error feedback, explicit infinite-source completion, retry/continuation controls and the elected accessibility announcement remain independent; hiding the ready summary does not hide those states. A paginator or business footer can supply an appropriate count without duplicate text.
 
@@ -47,7 +47,7 @@ Verify footer count after add/remove, action availability during submission, no 
 
 `loading?: boolean` adds an external loading condition to the binding. Initial/replacement reads mask the visible data viewport; false never overrides binding loading. Appending shows a continuation indicator without blocking accepted rows. The mask blocks pointer/keyboard interaction and releases on completion. The owner remains responsible for ending external loading on failure or cancellation. See [loading](../../guides/loading.md) for surface ownership, native backend integration and verification.
 
-With `infinite`, continuation loading, append failure/Retry and completion follow
+With `infinite`, continuation loading, append failure and completion follow
 accepted records inside the scrolling table body, before any creation row and
 summary. They scroll with records; they are not pinned after the summary. Keep
 the elected accessible announcement outside masked content. Verify this order
@@ -57,7 +57,7 @@ automatic continuation row.
 
 Successful empty results default to [UiEmpty](UiEmpty.md); `#empty` replaces the whole presentation. See [empty-state guidance](../../guides/empty-states.md) for messages, actions and ownership.
 
-Read failures default to UiNotice with Retry in its actions slot: initial failures in the data area, replacement failures above retained results outside row scrolling, and append failures at the continuation point. The existing `#error` slot replaces this content without changing placement. See [read failures and recovery](../../guides/lists.md#read-failures-and-recovery).
+Read failures follow the [collection recovery policy](../../guides/lists.md#read-failures-and-recovery). The source retains accepted data and selection while the failed main result area presents the error cause. Failed append keeps rows visible.
 
 ## Stacking
 
@@ -105,6 +105,34 @@ Optional `messages?: UiCollectionMessages` supplies per-view `listAppending`/`li
 
 Slots `#infinity-loading` and `#infinity-complete` receive [UiCollectionInfinitySlotProps](../types/UiCollectionInfinitySlotProps.md): `{ message, loadedCount }`. They replace inline message content while retaining the backend indicator, spacing, continuation placement and independent observation sentinel. Loading applies only to infinite appends; completion requires an idle, nonempty, successful, non-stale infinite result with no more source records. Initial/refresh masks, empty results and errors retain their separate paths. Slots absent or returning empty Vue content use default wording; neither is used in manual mode. `showSummary` does not suppress infinite completion.
 
-`#error` additionally receives `placement: 'initial' | 'replacement' | 'append'`; existing `error`, `retry` and `canRetry` retain their meanings. See [UiCollectionMessages](../types/UiCollectionMessages.md), [UiCollectionErrorSlotProps](../types/UiCollectionErrorSlotProps.md), and the [shared authoring example, ownership and verification](../../guides/collection-views.md#infinite-continuation-content). Slot content is not used to infer announcement text; do not add duplicate live regions or start reads during rendering.
 
 For an immediate editable-child workflow, [collection editor coordination](../../guides/collection-editors.md) supplies the addRow binding, keyed Remove bindings and view-local focus registration. The business factory still owns new-record defaults and identity. The table's existing add-row presentation and focusAddRow API are unchanged.
+
+## Props
+
+`zOrder`, `binding`, `addRow`, `addRowLabel`, `ariaLabel`, `height`, `scroll`, `loading`, `infinite`, `messages`, `showSummary`, `summaryScope`, `summaryLabel`, `summaryData`, `summarySource`.
+
+## Slots
+
+`#empty="{ cause }"` overrides the main empty presentation, including
+failed initial and replacement reads. `#infinity-error="{ error, retry, canRetry }"`
+overrides failed continuation. `#infinity-loading` and `#infinity-complete`
+receive `message` and `loadedCount`. See [continuation content](../../guides/collection-views.md#infinite-continuation-content).
+
+`default`, `footer`, `empty`, `infinity-error`, `infinity-loading`, `infinity-complete`.
+
+## Events
+
+- `load-error` `(error: Error, context)` reports each current failed read of the attached list. [UiListLoadErrorContext](../types/UiListLoadErrorContext.md) contains the placement and immutable requested query, including any failed cursor. [Recovery and ownership](../../guides/lists.md#read-failures-and-recovery)
+
+## Native listeners
+
+Listeners address the collection surface exposed by the backend. For bounded scrolling, observe `scroll` only on the actual scrollport. A toolkit table can own a separate internal viewport. Attach record actions to authored cell or card content.
+
+## Strategies
+
+The built-in add-row action delegates to [UiButton](UiButton.md#strategies). Authored cell and filter content uses its own strategy scope.
+
+## Template refs
+
+`focusAddRow(): Promise<boolean | null>` focuses the current mounted add-row action. A missing or unavailable action returns `false`. See [focus results](../../guides/controls.md#focus).

@@ -1,4 +1,5 @@
 import type { UiListItemContext, UiListKey } from '../bindings/list'
+import type { UiEmptyCause } from '../presentation/empty'
 
 export interface UiCollectionRow {
   key: UiListKey
@@ -31,14 +32,14 @@ export interface UiCollectionViewProps {
   loading: boolean
   appending: boolean
   empty: boolean
+  emptyCause?: UiEmptyCause
   failed: boolean
   failurePlacement?: 'initial' | 'replacement' | 'append'
-  error: unknown
+  error: Error | null
   message: string
   showSummary?: boolean
   summary?: boolean
   announcement: string
-  retryLabel: string
   canRetry: boolean
   retry(): Promise<boolean>
   /** Core-resolved terminal feedback; excludes empty, stale, busy and failed states. */

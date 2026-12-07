@@ -9,3 +9,23 @@ Backend owns label/value arrangement and responsive stacking; authors supply no 
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the list surface. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+None.

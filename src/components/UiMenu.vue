@@ -15,6 +15,9 @@
   import { assertUiCapabilities } from '../backend/capabilities'
   import type { UiEntryControl } from '../entries/control'
   import { useEntryView } from '../entries/view'
+  import type { UiBranchLoadErrorContext } from '../loading/load-error'
+  import { useLoadError } from './internal/load-error'
+  import { withoutViewListeners } from './internal/view-listeners'
   defineOptions({ inheritAttrs: false })
   const props = withDefaults(
     defineProps<
@@ -26,8 +29,15 @@
     >(),
     { mode: 'inline' },
   )
-  const emit = defineEmits<{ activate: [key: string] }>()
-  assertUiCapabilities(uiBackend, ['menu.v1'])
+  const emit = defineEmits<{
+    activate: [key: string]
+    'load-error': [error: Error, context: UiBranchLoadErrorContext]
+  }>()
+  useLoadError<UiBranchLoadErrorContext>(
+    () => props.control,
+    (error, context) => emit('load-error', error, context),
+  )
+  assertUiCapabilities(uiBackend, ['menu.v2'])
   const slots = defineSlots<{
     host?(bindings: UiMenuHostBindings): any
     entry?(scope: {
@@ -67,7 +77,8 @@
     }
   })
   watch(open, (value) => {
-    if (!value) view.collapse()
+    if (value) return view.loadOpened()
+    view.collapse()
   })
   watch(
     () => props.mode,
@@ -77,6 +88,7 @@
     },
   )
   function activate(key: string) {
+    if (props.control.disposed) return
     if (!props.control.choose(key)) return
     if (!props.control.selectionFor(key)) {
       open.value = false
@@ -88,13 +100,12 @@
 <template>
   <View
     v-if="view.messagesReady.value"
-    v-bind="$attrs"
+    v-bind="withoutViewListeners($attrs, ['open', 'close', 'expand', 'retry'])"
     :binding="binding"
     @open="open = true"
     @close="open = false"
     @activate="activate"
     @expand="view.expand"
-    @retry="view.retry"
   >
     <template #entry="scope">
       <component

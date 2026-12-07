@@ -5,6 +5,7 @@
 
   import {
     defineComponent,
+    getCurrentInstance,
     h,
     inject,
     ref,
@@ -37,15 +38,26 @@
       default?: () => VNode[]
       icon?: () => VNode[]
     }>,
-    setup(props, { slots, attrs, expose }) {
+    emits: {
+      click: (_event: MouseEvent) => true,
+    },
+    setup(props, { slots, attrs, emit, expose }) {
       useZComponent()
       useUiZView({ self: true })
       const preference = inject(collectionButtonPresentation, undefined)
       if (!preference)
         throw new Error('UiCollectionButton requires UiCollectionView.')
       const button = ref<InstanceType<typeof UiButton>>()
-      expose({ focus: () => button.value?.focus() })
+      const instance = getCurrentInstance()!
+      expose({ focus: () => button.value?.focus() ?? Promise.resolve(false) })
       return () => {
+        if (
+          props.binding &&
+          (instance.vnode.props?.onClick || instance.vnode.props?.onClickOnce)
+        )
+          throw new Error(
+            'UiCollectionButton: binding owns activation; do not also supply a click handler.',
+          )
         for (const name of ['variant', 'defaultVariant'] as const) {
           const value = props[name]
           if (
@@ -72,6 +84,9 @@
           {
             ...attrs,
             ...buttonProps,
+            ...(props.binding
+              ? {}
+              : { onClick: (event: MouseEvent) => emit('click', event) }),
             ref: button,
             iconOnly: mode === 'icon' && hasIcon,
             defaultVariant:

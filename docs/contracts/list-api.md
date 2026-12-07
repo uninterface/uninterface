@@ -74,7 +74,7 @@ UiList owns keyed iteration and list-item semantics; its default slot supplies `
 
 UiList supports vertical and grid arrangements by exact column count or preferred minimum width, fitting responsively to one column in narrow allocations. Props, bounded scrolling and automatic continuation follow [list/table allocation](list-view-decisions.md#listtable-allocation-and-continuation) and the [UiList reference](../api/components/UiList.md). Virtualization is separate.
 
-Pending/empty/error/stale presentation must distinguish absent data from successful empty results and preserve retained-query meaning. Selected `#empty` and `#error` payloads and retry behavior are specified in [state/focus](list-view-decisions.md#state-slots-announcements-and-focus). Selection controls must preserve nested actions/editor focus; supplying selection or activation must not make arbitrary item content activate both operations.
+Pending/empty/error/stale presentation must distinguish absent data from successful empty results and preserve retained-query meaning. The `#empty` and `#infinity-error` payloads and retry behavior are specified in [state/focus](list-view-decisions.md#state-slots-announcements-and-focus). Selection controls must preserve nested actions/editor focus; supplying selection or activation must not make arbitrary item content activate both operations.
 
 A responsive composition may switch table/list or mount both over one binding. Borrowing never loads, resets or disposes. Backends own markup, toolkit integration, focus and styling. An ordinary table containing editors is not automatically an ARIA spreadsheet grid.
 
@@ -105,6 +105,8 @@ The producer facet is [UiPaginatorBinding](../api/types/UiPaginatorBinding.md). 
 Implemented filter/sort/size transitions restart position in one read. Relative navigation is guarded while pending; supported absolute numbered intent can supersede it. Failed intent remains retryable with its accepted records labeled separately. Source-expired cursor errors require explicit retry/restart rather than reinterpretation.
 
 Known remote mutations beyond a new last page mark reconciliation required; no unseen replacement row or total is invented. Local source refresh can recompute and clamp. These control choices do not determine focus movement or announcement policy.
+
+For a control-dispatched write, placement and totals belong to the accepted query at the point of dispatch, after pending observers and the eligibility recheck. A different accepted query at completion receives unknown reconciliation. [Item-action contract](../api/types/UiListControl.md)
 
 ### Control and view example
 

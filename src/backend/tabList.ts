@@ -12,6 +12,7 @@ import {
   type ComponentPublicInstance,
 } from 'vue'
 import type { UiTabsViewProps } from './index'
+import { syncUiTargetAttributes } from './targetAttributes'
 
 /** Optional backend interaction helper; markup and focus presentation stay with each view. */
 export function useUiTabList(props: UiTabsViewProps) {
@@ -112,13 +113,11 @@ export function useUiNativeTabList(
   const root = ref<HTMLElement>()
   const interaction = useUiTabList(props)
   let observer: MutationObserver | undefined
-  const previousAttributes = new WeakMap<HTMLElement, Set<string>>()
   const decorations = new WeakMap<
     HTMLElement,
     {
       classes: string[]
       styles: string[]
-      events: [string, EventListener, boolean][]
     }
   >()
   function decorate(
@@ -128,9 +127,6 @@ export function useUiNativeTabList(
     const previous = decorations.get(element)
     previous?.classes.forEach((name) => element.classList.remove(name))
     previous?.styles.forEach((name) => element.style.removeProperty(name))
-    previous?.events.forEach(([name, handler, capture]) =>
-      element.removeEventListener(name, handler, capture),
-    )
     const classes = normalizeClass(attributes.class)
       .split(/\s+/)
       .filter(Boolean)
@@ -157,18 +153,7 @@ export function useUiNativeTabList(
         declaration.getPropertyPriority(name),
       )
     }
-    const events: [string, EventListener, boolean][] = []
-    for (const [name, value] of Object.entries(attributes)) {
-      if (!/^on[A-Z]/.test(name)) continue
-      const capture = name.endsWith('Capture')
-      const event = name.slice(2, capture ? -7 : undefined).toLowerCase()
-      for (const handler of Array.isArray(value) ? value : [value])
-        if (typeof handler === 'function') {
-          element.addEventListener(event, handler as EventListener, capture)
-          events.push([event, handler as EventListener, capture])
-        }
-    }
-    decorations.set(element, { classes, styles, events })
+    decorations.set(element, { classes, styles })
   }
   function sync() {
     const list = root.value?.querySelector<HTMLElement>('[role="tablist"]')
@@ -183,18 +168,16 @@ export function useUiNativeTabList(
       if (!element) return
       interaction.setElement(item.key, element)
       if (!options.nativeAttributes) decorate(element, item.attributes)
-      const attributes = Object.entries(item.attributes).filter(
-        ([name, value]) =>
-          !name.startsWith('on') &&
-          !['class', 'style', 'ref'].includes(name) &&
-          value != null,
+      syncUiTargetAttributes(
+        element,
+        options.nativeAttributes
+          ? Object.fromEntries(
+              Object.entries(item.attributes).filter(
+                ([key]) => !/^on[^a-z]/.test(key),
+              ),
+            )
+          : item.attributes,
       )
-      const names = new Set(attributes.map(([name]) => name))
-      for (const name of previousAttributes.get(element) ?? [])
-        if (!names.has(name)) element.removeAttribute(name)
-      for (const [name, value] of attributes)
-        element.setAttribute(name, String(value))
-      previousAttributes.set(element, names)
       element.id = item.tabId
       element.setAttribute('aria-controls', item.panelId)
       element.setAttribute('aria-selected', String(item.selected))

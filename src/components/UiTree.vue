@@ -18,11 +18,9 @@
   import { requireUiText } from '../text/source'
   import { useZComponent } from '../stacking/runtime'
   import { provideStrategyView, useUiStrategyNode } from '../strategy/context'
-  import {
-    listenForTreeLoadErrors,
-    type UiTreeCollection,
-    type UiTreeControl,
-  } from '../tree/control'
+  import type { UiTreeCollection, UiTreeControl } from '../tree/control'
+  import type { UiBranchLoadErrorContext } from '../loading/load-error'
+  import { useLoadError } from './internal/load-error'
   import { resolveTreeChecks } from '../tree/selection'
   import type {
     UiTreeSlotProps,
@@ -48,17 +46,11 @@
   }>()
   const emit = defineEmits<{
     'update:expandedKeys': [value: readonly string[]]
-    'load-error': [error: Error, key?: string]
+    'load-error': [error: Error, context: UiBranchLoadErrorContext]
   }>()
-  watch(
+  useLoadError<UiBranchLoadErrorContext>(
     () => props.control,
-    (control, _, onCleanup) =>
-      onCleanup(
-        listenForTreeLoadErrors(control, (error, key) =>
-          emit('load-error', error, key),
-        ),
-      ),
-    { immediate: true, flush: 'sync' },
+    (error, context) => emit('load-error', error, context),
   )
   const model = defineModel<SelectionValue>()
   defineSlots<{
@@ -199,7 +191,11 @@
             ? undefined
             : props.control.collection(node.key)
         const hasChildren = Boolean(childrenSource?.nodes.length)
-        const leaf = !childrenSource || (childrenSource.loaded && !hasChildren)
+        const leaf =
+          !childrenSource ||
+          (childrenSource.loaded &&
+            !hasChildren &&
+            childrenSource.status === 'ready')
         const expandable = !leaf
         const checkState = checks.value?.state(node.key)
         const context = {
@@ -316,7 +312,7 @@
       context.expandable &&
       !props.control.collection(key).loaded
     )
-      toggle(key, true)
+      toggle(key, !context.expanded)
     else if (context.selectable) choose(key)
     else if (context.expandable) toggle(key, !context.expanded)
   }
@@ -344,6 +340,20 @@
     for (const node of projection.value.visible)
       if (node.context.expanded && !node.context.disabled)
         void props.control.load(node.context.key)
+  })
+  watch(expanded, (keys, previous) => {
+    if (!mounted.value || disabled.value) return
+    const control = props.control
+    for (const key of keys) {
+      if (previous.includes(key)) continue
+      const node = projection.value.known.get(key)
+      if (
+        node?.context.expandable &&
+        !node.context.disabled &&
+        control.collection(key).status === 'error'
+      )
+        void control.refresh(key)
+    }
   })
   const binding = computed<UiTreeViewBinding<T>>(() => ({
     ...projection.value,

@@ -18,7 +18,7 @@ Use field/column summary slots to summarize a business collection. Uninterface s
 </UiCollectionView>
 ```
 
-`sumAmounts` and `money` are application functions. Import `UiLoadingIndicator` from `@uninterface/uninterface` alongside the collection components. This example keeps the accepted total visible with a leading backend-owned indicator whenever status is not ready; ready values have no indicator. This is the composition's presentation policy, not automatic summary calculation or a change to status semantics: stale/unavailable can persist after a failed request, and the collection's error/retry presentation still explains that failure. Core supplies no automatic sum, count, currency rule or aggregation schema. Localize labels and state descriptions. Summary slots are optional; their presence activates the summary, independently of showSummary (the existing loaded-count text). Removing all summary declarations removes its presentation and computation.
+`sumAmounts` and `money` are application functions. Import `UiLoadingIndicator` from `@uninterface/uninterface` alongside the collection components. This example keeps the accepted total visible with a leading backend-owned indicator whenever status is not ready; ready values have no indicator. This is the composition's presentation policy, not automatic summary calculation or a change to status semantics: stale/unavailable can persist after a failed request, and the collection's failure presentation still explains that failure. Core supplies no automatic sum, count, currency rule or aggregation schema. Localize labels and state descriptions. Summary slots are optional; their presence activates the summary, independently of showSummary (the existing loaded-count text). Removing all summary declarations removes its presentation and computation.
 
 ## Record access and scope
 
@@ -55,7 +55,7 @@ Cards render one compact collection-wide summary surface outside the record grid
 
 ## Observable checks
 
-For infinite tables, loading/completion and append-retry feedback follow the last
+For infinite tables, loading/completion and append-failure feedback follow the last
 data row before the summary. Scroll to the end and verify that continuation is
 visible above the pinned summary, with one accessible announcement and retained
 accepted rows. Infinite mode requires a bounded vertical scrollport; manual

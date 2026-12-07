@@ -16,12 +16,12 @@
   const props = defineProps<UiZOrderProps & FileInputProps>()
   const emit = defineEmits<{
     'update:file': [file: UiFileDescriptor<File> | null]
-    reject: [issue: string]
+    'file-rejected': [issue: string]
   }>()
   const view = ref<UiFocusHandle>(),
     messages = useMessages('files')
   const state = useFileInput(props, emit)
-  defineExpose({ focus: () => view.value?.focus() ?? Promise.resolve(null) })
+  defineExpose({ focus: () => view.value?.focus() ?? Promise.resolve(false) })
   provideStrategyView(useUiStrategyNode('file-editor'))
   assertUiCapabilities(uiBackend, ['input.file.v1'])
   const messagesReady = messages.ready

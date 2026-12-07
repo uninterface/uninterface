@@ -2,6 +2,8 @@
 
 Import from `@uninterface/uninterface`. Requires application icon/localization setup and backend capability `icon.catalogue.v1`.
 
+## Props
+
 | Prop | Contract |
 | --- | --- |
 | `name: UiIconName` | Required semantic catalogue key. Unknown names throw. |
@@ -26,3 +28,19 @@ Acceptance: every required name renders on every backend, decorative icons are h
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Slots
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+No interactive target. Attach actions to the named enclosing button or link.
+
+## Strategies
+
+None.

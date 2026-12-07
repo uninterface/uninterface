@@ -8,6 +8,8 @@ Navigation destinations and bindings: `UiBreadcrumbsBinding` is exported from `@
 export interface UiBreadcrumbsBinding {
   readonly items: readonly UiBreadcrumbItem[]
   readonly status?: UiNavigationStatus
+  readonly error?: Error | null
+  onLoadError?(handler: UiLoadErrorHandler<UiBreadcrumbLoadErrorContext>): () => void
   retry?(): Promise<void>
 }
 ```
@@ -21,3 +23,7 @@ See the [navigation destinations and bindings guide](../../guides/navigation-and
 ## Observable verification
 
 Verify ordinary activation requests navigation without committing current, modified clicks remain native, and the breadcrumb path ends at the current location.
+
+## Load failures
+
+Asynchronous producers expose the current metadata failure as `error` and provide `onLoadError(handler)` to report failed attempts. The subscription returns an unsubscribe function. Static locations and manual trails have no remote metadata requests. [UiBreadcrumbLoadErrorContext](UiBreadcrumbLoadErrorContext.md)

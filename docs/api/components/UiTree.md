@@ -25,6 +25,8 @@ Browse a hierarchy and select one or more entries inline. Create the source with
 />
 ```
 
+## Props
+
 | Prop | Meaning |
 |---|---|
 | `control` | Shared hierarchy with keyed nodes and direct-child collections. |
@@ -38,23 +40,21 @@ When switching `selection`, supply the matching model value in the same update w
 
 ## Events
 
-| Event | Handler arguments | When it fires |
-|---|---|---|
-| `load-error` | `(error: Error, key?: string)` | Once per failed load or refresh on the attached control, including application-triggered refreshes. `key` identifies the branch, or is `undefined` for a root load. |
-| `update:expandedKeys` | `(keys: readonly string[])` | When the tree requests an expansion change. Use `v-model:expanded-keys` to accept the requested keys. |
-
-`load-error` passes through an `Error` thrown by the source, including its subclass. Other thrown values are wrapped in an `Error` with the original value as `cause`. Events report attempts that fail while the control is attached. Cancelled and superseded attempts are ignored. If several trees share a control, handle feedback in one owning view to avoid duplicate notifications.
+- `update:modelValue` `(value: string | null)` in single mode or `(value: string[])` in multiple mode. An eligible standalone choice requests the new value. Deferred branch resolution can complete a pending check. Field mode writes its draft.
+- `update:expandedKeys` `(keys: readonly string[])` reports a changed expansion request. Use `v-model:expanded-keys` to accept it. In local mode the mounted view writes the keys first.
+- `load-error` `(error: Error, context)` reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts)
 
 ### Application-owned error feedback
 
 ```vue
 <UiTree
   :control="directory"
+  label="Departments"
   @load-error="onLoadError"
 />
 ```
 
-Handle `load-error` to present a failure in the application's chosen surface, such as a [notification](../functions/createUiNotificationTarget.md). A Retry action calls `directory.refresh(key)` using the event key. The application owns error presentation, dismissal, replacement, and whether to retry when a branch reopens.
+Handle `load-error` to present a failure in the application's chosen surface, such as a [notification](../functions/createUiNotificationTarget.md). A Retry action calls `directory.refresh(context.parentKey)`. The application owns error presentation, dismissal and replacement. Reopening an eligible failed branch retries it when expansion takes effect.
 
 ## Selection and presentation
 
@@ -78,7 +78,7 @@ Use `#end` for compact, single-line metadata such as a plain count or short stat
 
 Arrow keys move through visible nodes and disclose or collapse branches. Home, End and type-ahead move focus. Enter or Space toggles selection on an eligible node or expands or collapses a nonselectable branch. In multiple selection, activating a mixed checkbox checks the remaining eligible descendants. If every eligible descendant is already checked, activation clears them. The disclosure control works independently of selection. Tab enters and leaves the tree as one composite. A component ref exposes the shared `focus()` method. The view borrows the source and does not dispose it on unmount. Requires `tree.inline.v1`, `loading.indicator.v1`, `empty.v1` and `control.focus.v1`.
 
-In single selection, clicking the label of an unloaded lazy branch or pressing Enter or Space opens it and requests its children. The current selection stays in place while it loads. After a successful load, activating the row selects or clears it if the row is selectable. A loaded branch with children can use `selectable: true`, and a successful empty result is selectable by default. Use the disclosure control or the arrow keys to open and close a selectable branch independently.
+In single selection, clicking the label of a lazy branch or pressing Enter or Space toggles its expansion until its first successful load. Opening it requests its children, and reopening it after a failure retries the request. These interactions preserve the current selection. After a successful load, activating the row selects or clears it if the row is selectable. A loaded branch with children can use `selectable: true`, and a successful empty result is selectable by default. Use the disclosure control or the arrow keys to open and close a selectable branch independently.
 
 An open branch shows the backend's loading indicator next to its label while children load. Its status is associated with the affected row. A root request shows a labeled indicator in one tree-owned status node outside the tree role. Closing a pending branch keeps the request running and caches its result without reopening the branch.
 
@@ -93,3 +93,19 @@ A successfully loaded empty root shows the localized [UiEmpty](UiEmpty.md) defau
 ```
 
 An empty branch displays as a leaf and does not invoke `#empty`. Use the control's `refresh(key)` to reload the branch if its children may have changed.
+
+## Slots
+
+`default`, `icon`, `end`, `empty`.
+
+## Native listeners
+
+Native listeners address the tree root. Its navigation keys, selection and disclosure are managed. Custom row content uses its own supported listener targets. `aria-describedby` augments generated descriptions.
+
+## Strategies
+
+[`uiControlSize`](../../strategies/uiControlSize.md) targets `selection-editor`. The backend resolves supported sizes and uses its default when no request applies. Built-in busy indicators resolve their own size at `loading-indicator`.
+
+## Template refs
+
+`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

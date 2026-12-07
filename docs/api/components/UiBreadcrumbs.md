@@ -24,8 +24,28 @@ See the [hierarchical location trail guide](../../guides/navigation-and-tooltips
 
 Verify the final item has aria-current=page, preceding links retain their destinations, duplicate keys fail, and binding/manual ownership cannot be mixed.
 
-Entry-based navigation bindings also support text-only intermediate crumbs and loading/missing/error feedback. Failed resolution exposes Retry. A nonfinal key-only destination renders an operable button; the final crumb remains current text. No prior endpoint is presented as current while new metadata is unresolved. See [navigation menus](../../guides/navigation-menus.md).
+Entry-based navigation bindings support text-only intermediate crumbs and loading, missing and error status. The application can call `binding.retry()` when the binding supplies it. A nonfinal key-only destination renders an operable button. The final crumb represents the current location, and an unresolved location displays only information valid for that location. See [navigation menus](../../guides/navigation-menus.md#lazy-paths-and-breadcrumbs).
 
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`, `binding`, `ariaLabel`.
+
+## Slots
+
+`default`.
+
+## Events
+
+- `load-error` `(error: Error, context: UiBreadcrumbLoadErrorContext)` reports current failed resolution from the attached asynchronous navigation binding. `context.locationKey` identifies the requested location. Manual breadcrumbs have no source events. [Navigation recovery](../../guides/navigation-menus.md#lazy-paths-and-breadcrumbs)
+
+## Native listeners
+
+Native root listeners address the navigation landmark. Put step-specific listeners on manual UiBreadcrumb declarations. Use the navigation binding for path state.
+
+## Strategies
+
+None.

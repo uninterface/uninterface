@@ -1,11 +1,12 @@
-import {
-  computed,
-  shallowReactive,
-  shallowReadonly,
-  shallowRef,
-  toRaw,
-} from 'vue'
+import { shallowReactive, shallowReadonly } from 'vue'
+import { createUiAtomicSnapshot } from '../state/atomic-snapshot'
 import { requireUiText, type UiTextSource } from '../text/source'
+import {
+  createLoadErrorListeners,
+  normalizeLoadError,
+  type UiBranchLoadErrorContext,
+  type UiLoadErrorHandler,
+} from '../loading/load-error'
 
 export interface UiTreeNode<T> {
   readonly key: string
@@ -36,170 +37,299 @@ export interface UiTreeControl<T> {
   describe(key: string): UiTreeNode<T> | undefined
   load(parentKey?: string): Promise<void>
   refresh(parentKey?: string): Promise<void>
+  onLoadError(handler: UiLoadErrorHandler<UiBranchLoadErrorContext>): () => void
   dispose(): void
 }
 
-interface Branch<T> {
-  source: UiTreeSource<T>
-  state: { -readonly [K in keyof UiTreeCollection<T>]: UiTreeCollection<T>[K] }
-  request?: { abort: AbortController; promise: Promise<void> }
+interface TreeRequest {
+  abort: AbortController
+  promise: Promise<void>
 }
 
-type LoadErrorListener = (error: Error, key?: string) => void
-const loadErrorListeners = new WeakMap<object, Set<LoadErrorListener>>()
+interface Branch<T> {
+  identity: object
+  source: UiTreeSource<T>
+  collection: UiTreeCollection<T>
+  request?: TreeRequest
+}
 
-export function listenForTreeLoadErrors<T>(
-  control: UiTreeControl<T>,
-  listener: LoadErrorListener,
-) {
-  const listeners = loadErrorListeners.get(toRaw(control))
-  listeners?.add(listener)
-  return () => listeners?.delete(listener)
+interface TreeState<T> {
+  disposed: boolean
+  branches: ReadonlyMap<string | undefined, Branch<T>>
+  nodes: ReadonlyMap<string, UiTreeNode<T>>
+  descriptions: ReadonlyMap<string, UiTreeNode<T>>
 }
 
 export function createUiTreeControl<T>(
   source: UiTreeSource<T>,
 ): UiTreeControl<T> {
-  const disposed = shallowRef(false)
-  const branches = shallowReactive(new Map<string | undefined, Branch<T>>())
-  const descriptions = shallowReactive(new Map<string, UiTreeNode<T>>())
-  const listeners = new Set<LoadErrorListener>()
+  const errors = createLoadErrorListeners<UiBranchLoadErrorContext>()
+  const handles = new WeakMap<object, UiTreeCollection<T>>()
+  const retired = new WeakMap<object, UiTreeCollection<T>>()
 
   function makeBranch(source: UiTreeSource<T>): Branch<T> {
     const loaded = typeof source !== 'function'
     return {
+      identity: {},
       source,
-      state: shallowReactive({
+      collection: {
         nodes: loaded ? source : [],
         loaded,
         status: loaded ? 'ready' : 'idle',
         error: null,
-      }),
+      },
     }
   }
-  branches.set(undefined, makeBranch(source))
 
-  function index(replacement?: {
-    key: string | undefined
-    nodes: readonly UiTreeNode<T>[]
-  }) {
-    const nodesByKey = new Map<string, UiTreeNode<T>>()
-    function walk(nodes: readonly UiTreeNode<T>[]) {
-      if (!Array.isArray(nodes))
-        throw new Error('Tree source must return an array.')
-      for (const node of nodes) {
-        if (!node || typeof node.key !== 'string' || !node.key)
-          throw new Error('Tree nodes require a nonempty string key.')
-        if (nodesByKey.has(node.key))
+  // Labels can execute application code. Validate newly supplied definitions
+  // before reading the current hierarchy for the structural commit.
+  function validateLabels(
+    nodes: readonly UiTreeNode<T>[],
+    ancestors = new Set<object>(),
+  ) {
+    if (!Array.isArray(nodes))
+      throw new Error('Tree source must return an array.')
+    if (ancestors.has(nodes)) throw new Error('Cyclic tree source.')
+    ancestors.add(nodes)
+    for (const node of nodes) {
+      if (!node || typeof node.key !== 'string' || !node.key)
+        throw new Error('Tree nodes require a nonempty string key.')
+      requireUiText(node.label, `Tree node ${node.key} requires a label.`)
+      if (node.children !== undefined && typeof node.children !== 'function')
+        validateLabels(node.children, ancestors)
+    }
+    ancestors.delete(nodes)
+  }
+
+  function reconcile(
+    state: Readonly<TreeState<T>>,
+    key: string | undefined,
+    replacement: Branch<T>,
+    retiring: TreeRequest[],
+  ): TreeState<T> {
+    const root =
+      key === undefined ? replacement : state.branches.get(undefined)!
+    const branches = new Map<string | undefined, Branch<T>>([[undefined, root]])
+    const nodes = new Map<string, UiTreeNode<T>>()
+    const descriptions = new Map(state.descriptions)
+    function walk(branch: Branch<T>) {
+      for (const node of branch.collection.nodes) {
+        if (nodes.has(node.key))
           throw new Error(`Duplicate or cyclic tree node: ${node.key}`)
-        requireUiText(node.label, `Tree node ${node.key} requires a label.`)
-        nodesByKey.set(node.key, node)
+        nodes.set(node.key, node)
+        descriptions.set(node.key, node)
         if (node.children === undefined) continue
-        if (replacement && replacement.key === node.key) {
-          walk(replacement.nodes)
-          continue
-        }
-        const cached = branches.get(node.key)
-        if (cached && cached.source === node.children) walk(cached.state.nodes)
-        else if (typeof node.children !== 'function') walk(node.children)
+        const existing =
+          node.key === key ? replacement : state.branches.get(node.key)
+        const child =
+          existing?.source === node.children
+            ? existing
+            : makeBranch(node.children)
+        branches.set(node.key, child)
+        walk(child)
       }
     }
-    walk(
-      replacement && replacement.key === undefined
-        ? replacement.nodes
-        : branches.get(undefined)!.state.nodes,
-    )
-    return nodesByKey
-  }
-
-  function reconcile(nodes: Map<string, UiTreeNode<T>>) {
-    for (const [key, node] of nodes) descriptions.set(key, node)
-    for (const [key, branch] of branches) {
-      if (key !== undefined && nodes.get(key)?.children !== branch.source) {
-        branch.request?.abort.abort()
-        branches.delete(key)
-      }
+    walk(root)
+    // Save the last accepted contents for handles borrowed before retirement.
+    // These private writes follow all fallible structural validation.
+    for (const [branchKey, branch] of state.branches) {
+      if (branches.get(branchKey)?.identity === branch.identity) continue
+      if (branch.request) retiring.push(branch.request)
+      retired.set(branch.identity, settled(branch))
     }
+    return { ...state, branches, nodes, descriptions }
   }
 
-  const nodes = computed(() => index())
-  reconcile(nodes.value)
-  function branchFor(key?: string) {
-    const existing = branches.get(key)
-    if (existing) return existing
-    const children =
-      key === undefined ? undefined : nodes.value.get(key)?.children
-    if (children === undefined) throw new Error(`Unknown tree branch: ${key}`)
-    const branch = makeBranch(children)
-    branches.set(key, branch)
+  function settled(branch: Branch<T>): UiTreeCollection<T> {
+    const { collection } = branch
+    return branch.request
+      ? { ...collection, status: collection.loaded ? 'ready' : 'idle' }
+      : collection
+  }
+
+  const root = makeBranch(source)
+  validateLabels(root.collection.nodes)
+  const state = createUiAtomicSnapshot(
+    reconcile(
+      {
+        disposed: false,
+        branches: new Map(),
+        nodes: new Map(),
+        descriptions: new Map(),
+      },
+      undefined,
+      root,
+      [],
+    ),
+  )
+
+  function branchFor(snapshot: Readonly<TreeState<T>>, key?: string) {
+    const branch = snapshot.branches.get(key)
+    if (!branch) throw new Error(`Unknown tree branch: ${key}`)
     return branch
   }
 
+  function collection(key?: string): UiTreeCollection<T> {
+    const branch = branchFor(state.read(), key)
+    const identity = branch.identity
+    const existing = handles.get(identity)
+    if (existing) return existing
+    function read() {
+      const current = state.read().branches.get(key)
+      return current?.identity === identity
+        ? current.collection
+        : retired.get(identity)!
+    }
+    const handle = shallowReadonly(
+      shallowReactive({
+        get nodes() {
+          return read().nodes
+        },
+        get loaded() {
+          return read().loaded
+        },
+        get status() {
+          return read().status
+        },
+        get error() {
+          return read().error
+        },
+      }),
+    )
+    handles.set(identity, handle)
+    return handle
+  }
+
   function run(key: string | undefined, refresh: boolean): Promise<void> {
-    if (disposed.value) return Promise.resolve()
-    const branch = branchFor(key)
+    const snapshot = state.read()
+    if (snapshot.disposed) return Promise.resolve()
+    const branch = branchFor(snapshot, key)
     if (!refresh) {
       if (branch.request) return branch.request.promise
-      if (branch.state.status !== 'idle') return Promise.resolve()
+      if (branch.collection.status !== 'idle') return Promise.resolve()
     }
-    if (typeof branch.source !== 'function') return Promise.resolve()
     const source = branch.source
-    branch.request?.abort.abort()
+    if (typeof source !== 'function') return Promise.resolve()
     const abort = new AbortController()
-    branch.state.status = branch.state.loaded ? 'refreshing' : 'loading'
-    branch.state.error = null
-    const current = () => !disposed.value && !abort.signal.aborted
+    const owns = (current: Readonly<TreeState<T>>) =>
+      !current.disposed && current.branches.get(key)?.request === request
+    function fail(thrown: unknown) {
+      const error = normalizeLoadError(thrown, 'Tree source failed to load.')
+      state.commit(
+        (current) => {
+          if (!owns(current)) return
+          const active = branchFor(current, key)
+          const failed: Branch<T> = {
+            ...active,
+            request: undefined,
+            collection: { ...active.collection, status: 'error', error },
+          }
+          return {
+            ...current,
+            branches: new Map(current.branches).set(key, failed),
+          }
+        },
+        () =>
+          errors.publish(
+            error,
+            Object.freeze(key === undefined ? {} : { parentKey: key }),
+          ),
+      )
+    }
     const promise = Promise.resolve().then(async () => {
-      if (!current()) return
-      let failure: Error | undefined
+      if (!owns(state.read())) return
+      let nodes: readonly UiTreeNode<T>[]
       try {
-        const result = await source({ signal: abort.signal })
-        if (!current()) return
-        const next = index({ key, nodes: result })
-        branch.state.nodes = result
-        branch.state.loaded = true
-        reconcile(next)
-        branch.state.status = 'ready'
+        nodes = await source({ signal: abort.signal })
+        if (!owns(state.read())) return
+        validateLabels(nodes)
       } catch (error) {
-        if (!current()) return
-        failure =
-          error instanceof Error
-            ? error
-            : new Error('Tree source failed to load.', { cause: error })
-        branch.state.error = failure
-        branch.state.status = 'error'
-      } finally {
-        if (current()) branch.request = undefined
+        fail(error)
+        return
       }
-      if (failure && current()) {
-        for (const listener of [...listeners]) listener(failure, key)
-      }
+
+      const retiring: TreeRequest[] = []
+      let invalid: { error: unknown } | undefined
+      state.commit(
+        (current) => {
+          if (!owns(current)) return
+          const active = branchFor(current, key)
+          try {
+            return reconcile(
+              current,
+              key,
+              {
+                ...active,
+                request: undefined,
+                collection: {
+                  nodes,
+                  loaded: true,
+                  status: 'ready',
+                  error: null,
+                },
+              },
+              retiring,
+            )
+          } catch (error) {
+            invalid = { error }
+          }
+        },
+        () => {
+          for (const retired of retiring) retired.abort.abort()
+        },
+      )
+      if (invalid) fail(invalid.error)
     })
-    branch.request = { abort, promise }
+    const request = { abort, promise }
+    const pending: Branch<T> = {
+      ...branch,
+      request,
+      collection: {
+        ...branch.collection,
+        status: branch.collection.loaded ? 'refreshing' : 'loading',
+        error: null,
+      },
+    }
+    state.commit(
+      (current) => ({
+        ...current,
+        branches: new Map(current.branches).set(key, pending),
+      }),
+      () => branch.request?.abort.abort(),
+    )
     return promise
   }
 
-  const control: UiTreeControl<T> = {
+  return {
     get disposed() {
-      return disposed.value
+      return state.read().disposed
     },
-    collection: (key) => shallowReadonly(branchFor(key).state),
-    find: (key) => nodes.value.get(key),
-    describe: (key) => descriptions.get(key),
+    collection,
+    find: (key) => state.read().nodes.get(key),
+    describe: (key) => state.read().descriptions.get(key),
     load: (key) => run(key, false),
     refresh: (key) => run(key, true),
+    onLoadError: errors.subscribe,
     dispose() {
-      if (disposed.value) return
-      disposed.value = true
-      listeners.clear()
-      for (const branch of branches.values()) {
-        if (!branch.request) continue
-        branch.request.abort.abort()
-        branch.request = undefined
-        branch.state.status = branch.state.loaded ? 'ready' : 'idle'
-      }
+      state.commit(
+        (current) => {
+          if (current.disposed) return
+          const branches = new Map(current.branches)
+          for (const [key, branch] of current.branches)
+            if (branch.request)
+              branches.set(key, {
+                ...branch,
+                request: undefined,
+                collection: settled(branch),
+              })
+          return { ...current, disposed: true, branches }
+        },
+        (previous) => {
+          errors.clear()
+          for (const branch of previous.branches.values())
+            branch.request?.abort.abort()
+        },
+      )
     },
   }
-  loadErrorListeners.set(control, listeners)
-  return control
 }

@@ -23,3 +23,24 @@ Verify removing one key retains all others, disabled removal is blocked, and dup
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`, `files`, `removable`, `disabled`.
+
+## Slots
+
+`default`.
+
+## Events
+
+- `remove` `(file: UiFileDescriptor)` reports an eligible removal request before the array update.
+- `update:files` `(files: UiFileDescriptor[])` requests the filtered array. The parent supplies the authoritative list and owns persistence.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the file collection surface. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+None.

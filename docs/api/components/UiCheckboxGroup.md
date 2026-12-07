@@ -8,6 +8,8 @@ Edits membership in a set of choices in one field. Import from `@uninterface/uni
 </UiField>
 ```
 
+## Props
+
 | Prop | Default | Meaning |
 | --- | --- | --- |
 | `control: UiEntryControl` | Required | Business-owned static or asynchronous choice source |
@@ -15,7 +17,7 @@ Edits membership in a set of choices in one field. Import from `@uninterface/uni
 | `autoLoad?: boolean` | true | Load on initial mount, source replacement while enabled, or enabling autoLoad |
 | `orientation?: 'vertical' \| 'horizontal'` | vertical | Vertical choices or horizontal wrapping flow; backend owns spacing |
 
-No slots or public emitted events. No competing value/model props. Observe/change the field control. Flat item entries supply key, label, description and disabled state; structural groups/separators/submenus are rejected. Rich content falls back to text, and navigation metadata does not activate links. Entry selection scopes cannot compete with the field.
+The field control owns the selected value. Use [`load-error`](#events) to observe failed source attempts. Flat item entries supply key, label, description and disabled state; structural groups/separators/submenus are rejected. Rich content falls back to text, and navigation metadata does not activate links. Entry selection scopes cannot compete with the field.
 
 Tab visits each enabled checkbox; Space toggles only that member. Empty selection is []; duplicate keys are rejected. Membership is unordered. Configure the field comparison described in the guide so reordered equivalent membership is clean.
 
@@ -39,3 +41,22 @@ Failed submission uses the same option-first focus policy without changing selec
 
 Labels and group headings remain visible even under `uiFieldLabels('hidden')`. Individual option labels stay beside their controls. Standalone checkbox/switch labels are adjacent except with the explicitly selected separated arrangement. [uiCheckablePresentation](../../strategies/uiCheckablePresentation.md) selects flushed, control-aligned or separated placement; omission uses `adapt`. Backends own native markup, responsive stacking and logical-direction alignment. Changes preserve the control, value, focus and label activation. See the [shared principles](../../guides/design-principles.md#checkable-control-labels).
 
+## Slots
+
+None.
+
+## Events
+
+- `load-error` `(error: Error, context)` reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts)
+
+## Native listeners
+
+Ordinary bubbling listeners target the rendered group. The managed options own Tab order and selection. Observe the field draft for membership changes and use `focusout` for a DOM focus departure that bubbles through the group.
+
+## Strategies
+
+[`uiControlSize`](../../strategies/uiControlSize.md) targets `selection-editor`. The backend resolves supported sizes and uses its default when no request applies. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).
+
+## Template refs
+
+`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

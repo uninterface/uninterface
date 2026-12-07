@@ -72,3 +72,23 @@ DOM checks cover both presentations, default Tile, MIME families/fallback, byte-
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`, `file`, `alt`, `presentation`, `thumbnail`.
+
+## Slots
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the file preview surface. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+None.

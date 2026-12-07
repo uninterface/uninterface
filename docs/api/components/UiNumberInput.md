@@ -2,6 +2,8 @@
 
 An editable number with increment and decrement actions. Import from `@uninterface/uninterface`. Place it inside a [UiField](UiField.md) whose [field control](../functions/createUiFieldControl.md) uses [createUiNumberCodec](../functions/createUiNumberCodec.md). The same field owns typed and stepped drafts, validation, reset and submission.
 
+## Props
+
 | Prop | Meaning |
 |---|---|
 | `step` | Positive amount to add or subtract in the codec's value units. Defaults to 1. Must fit the codec's precision. For `scale: 2`, a step of 25 changes the displayed value by 0.25. |
@@ -24,3 +26,23 @@ The codec's bounds, sign constraint, and precision must allow at least one value
 The editor exposes spinbutton semantics, localized action names, the current parsed value when available, configured bounds, and the field's name, help and errors. Use a Core version that exports `UiNumberInput` and a backend that provides `input.number.v1` for both placements. Both placements rely on the backend's [`control.focus.v1`](../../contracts/capability.md#control-focus) capability through the existing input-frame, text-input and button views. Glyphs, value alignment and styling belong to the backend.
 
 See [Edit numbers and monetary amounts](../../guides/number-and-money.md#add-step-actions) for an example. Verify keyboard and pointer changes, invalid draft retention, exact localized steps, both boundaries, reset and submitted values. Check the accessible name and value and live changes to readonly and disabled.
+
+## Slots
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+Listeners target the actual text editor with spinbutton semantics. It forwards the native events described for [UiTextInput](UiTextInput.md#native-listeners). Preventing an unmodified ArrowUp/ArrowDown event cancels the corresponding step. The frame and step buttons retain independent targets.
+
+## Strategies
+
+Delegates [`uiControlSize`](../../strategies/uiControlSize.md) to its built-in `input-frame`, `text-editor` and step `button` participants. Step buttons use their explicit text variant and internal width restrictions. Associated field details follow [UiField](UiField.md#strategies).
+
+## Template refs
+
+`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

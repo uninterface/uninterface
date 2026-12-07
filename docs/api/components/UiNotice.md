@@ -2,6 +2,8 @@
 
 An inline message with meaning independent of announcement urgency. Import from `@uninterface/uninterface`.
 
+## Props
+
 | Prop | Default | Meaning |
 |---|---|---|
 | `binding?: UiNoticeBinding` | Omitted | Route target projection; inactive binding renders no view |
@@ -49,3 +51,19 @@ For a row led by a text action, supporting backends align its leading content wi
 ## Routed feedback
 
 `binding` accepts `target.bindings.notice` from createUiFeedbackTarget. Current delivered content supplies message/details/actions and presentation defaults; explicit notice props override corresponding defaults. Bound `dismissible` is honored when the local prop is absent. Default and actions slots receive `{ feedback }` and replace generated content/actions; icon behavior is unchanged. Core renders actual UiButtons for action descriptors. An inactive binding renders no view and releases direct core layout allocation without disposing the target. Unmount/remount preserves externally owned delivery state. Requires backend notice.binding.v1 in addition to existing notice capabilities. See [feedback routing](../../guides/feedback-routing.md) for lifecycle, reset, focus, localization and initial-announcement limits.
+
+## Slots
+
+`icon`, `default`, `actions`.
+
+## Events
+
+- `dismiss` `()` requests dismissal in standalone mode. Bound mode dismisses the current delivery before notifying.
+
+## Native listeners
+
+Ordinary listeners on the notice surface observe native events that reach it. Actions in its slot or binding and the dismissal event have their own routes.
+
+## Strategies
+
+Bound delivery actions use [UiButton](UiButton.md#strategies) strategies at their `button` nodes. Notice variant follows its explicit prop or delivery.

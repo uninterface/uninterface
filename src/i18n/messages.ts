@@ -29,6 +29,8 @@ export interface UiMessages {
   listRefreshing: string
   listAppending: string
   emptyMessage: string
+  emptyNoMatch: string
+  emptyError: string
   listEmpty: string
   listFailed: string
   listAppendFailed: string

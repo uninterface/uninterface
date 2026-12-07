@@ -10,6 +10,7 @@
 | `bindings.paginator`, `pagination` | Same optional [UiPaginatorBinding](UiPaginatorBinding.md); absent without pagination |
 | `refresh(): Promise<boolean>` | Load the requested window; accumulation restarts at the initial cursor |
 | `retry(): Promise<boolean>` | Retry the last failed read, including its append/replace intent; false without one or while unavailable |
+| `onLoadError(handler: UiLoadErrorHandler<UiListLoadErrorContext<F, S>>): () => void` | Subscribe to current failed reads |
 | `setQuery({ filters?, sort? }): Promise<boolean>` | Replace supplied query parts, restart position and issue one read |
 | `setCurrent(key: UiListKey \| undefined): void` | Publish the confirmed current item by key. Pass undefined to clear it. The key may be outside the accepted result. |
 | `select(key, selected): boolean` | Require enabled selection; new selection requires an eligible accepted item; existing unloaded keys may be deselected |
@@ -19,6 +20,14 @@
 | `dispose(): void` | Idempotently reject late publication, disable bindings and release transient bookkeeping; retain the accepted display |
 
 Reads resolve true only when accepted; mutations resolve true after their confirmed result is incorporated. Source/mutation failure, supersession, disposal during a request, restrictions and duplicate pending actions resolve false. Invalid configuration/query/unsupported owner operations throw or reject. An update must return an upsert with the requested key; removal must confirm the requested key. Create may return a canonical new identity. Temporary child-editor identity reconciliation remains outside this control.
+
+Read transitions publish the requested query, read status and request ownership together. Accepted results and cursor continuation state are published coherently, including when an abort listener or synchronous Vue observer starts another read. A synchronous local source can publish its result in the initiating turn.
+
+Item actions own a pending slot per key, independently of reads. After pending publication, the control checks session availability and uses the latest accepted item to check item eligibility. If the owner was disposed, the item was removed, permission was revoked, or the accepted result changes during the check, the operation is skipped and the action releases its slot. Placement and counts returned by a write apply to the accepted query at dispatch. A different query receives unknown reconciliation.
+
+If Vue propagates an exception from a synchronous pending observer to the control, the action releases the key and rejects before invoking the operation. Vue's default production behavior can handle the exception internally. In that case the action proceeds if its normal eligibility and ownership checks pass. Use an eligibility callback to refuse a business operation. [Vue production error handling](https://vuejs.org/api/application.html#app-config-throwunhandlederrorinproduction)
+
+Successful writes publish the reconciled result and release pending together. On an operation failure the item context publishes its error with pending cleared, so a synchronous observer can retry immediately.
 
 Owner operations after disposal throw/reject. Binding read retries/query requests/continuations and button activation become inert; paginator owner-like absolute operations reject after disposal. Disposal does not undo persistence already dispatched. `applyConfirmed` is an owner notification, so it may incorporate an already saved result while user interaction is disabled.
 
@@ -32,3 +41,7 @@ or invoke the item action.
 These are presentation observations, not query-active flags or permissions. They become false for cards/list-only presentations, before client mount, after deactivation/unmount, or after control disposal. A disabled table still has the capabilities. They react to conditional declarations and never fetch data. With multiple views of the same binding, each flag is true when **any** mounted, active table provides that control; they do not select a particular view. CSS-only hiding and insufficient-width fallback are not visibility detection. Unmount/deactivate a view that should cease contributing. Independently owned controls remain isolated.
 
 Use these flags to omit only controls that your business composition knows have header equivalents. Keep cross-column, special and unrepresented filters available. See [column filtering](../../guides/column-filtering.md) for the shared-query pattern and lifecycle limits.
+
+## Load failures
+
+Subscribe with `onLoadError(handler)` and keep the returned unsubscribe function. The handler receives the Error and the typed context for each current failed attempt. [UiListLoadErrorContext](UiListLoadErrorContext.md)

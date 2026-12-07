@@ -1,4 +1,5 @@
 import type { UiMessages } from '../i18n/messages'
+import type { UiEmptyCause } from '../presentation/empty'
 
 /** Per-view wording; application localization supplies omitted keys. */
 export type UiCollectionMessages = Partial<
@@ -12,10 +13,13 @@ export interface UiCollectionInfinitySlotProps {
   loadedCount: number
 }
 
-/** Read failure context; recovery remains owned by the collection binding. */
-export interface UiCollectionErrorSlotProps {
-  error: unknown
-  placement: 'initial' | 'replacement' | 'append'
+export interface UiCollectionEmptySlotProps {
+  cause: UiEmptyCause
+}
+
+/** Failed continuation context; recovery repeats the failed cursor and query. */
+export interface UiCollectionInfinityErrorSlotProps {
+  error: Error
   retry(): Promise<boolean>
   canRetry: boolean
 }

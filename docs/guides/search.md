@@ -45,3 +45,13 @@ An exact insertion-text match is omitted in the factory's text-input binding. A 
 The provider receives AbortSignal and should stop unnecessary work when aborted. Even an uncooperative provider cannot commit stale results. Each query intent immediately invalidates the previous candidate objects before debounce begins. `syncQuery` synchronizes accepted/programmatic text without searching; `refresh` explicitly issues a request. `clear` clears query/results. The business owner calls `dispose` at the end of the session; removing a borrowing view does not dispose it. Use separate controls for independent queries.
 
 Observable checks: type two queries and resolve them out of order; only the latest candidates remain actionable. Test disabled candidates, no results, failure/retry, IME composition, Arrow/Enter/Escape navigation and retained selected values. Physical popup geometry, IME and keyboard acceptance require browser execution.
+
+## Failures and retry
+
+`UiSuggestions`, searchable `UiSelect` and `UiTextInput` with suggestions
+report `load-error(error, { query })` while borrowing the binding. A shared
+owner can use `binding.onLoadError(handler)` instead. The failed query comes
+from the request. A changed query supersedes previous work. Press Enter
+deliberately in the failed suggestion surface to retry the current query,
+or call `binding.refresh()` from application recovery. The selected field
+value stays independent of searching. See [failure handling](loading.md#handle-failed-source-attempts).

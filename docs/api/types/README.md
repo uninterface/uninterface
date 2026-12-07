@@ -89,7 +89,6 @@ Type-only exports from core and its focused entry points. Each reference specifi
 
 - [UiCollectionMessages](UiCollectionMessages.md) — Per-view continuation wording
 - [UiCollectionInfinitySlotProps](UiCollectionInfinitySlotProps.md) — Infinite loading/completion content context
-- [UiCollectionErrorSlotProps](UiCollectionErrorSlotProps.md) — Failed-read placement and recovery context
 
 - [UiCollectionPanelAdaptation](UiCollectionPanelAdaptation.md)
 - [UiEntryCollection](UiEntryCollection.md) — Observable source state and results
@@ -346,3 +345,15 @@ Type-only exports from core and its focused entry points. Each reference specifi
 - [UiCollectionEditorRow](UiCollectionEditorRow.md)
 - [UiCollectionEditorView](UiCollectionEditorView.md)
 - [UiCollectionEditorViewOptions](UiCollectionEditorViewOptions.md)
+
+## Source failures
+
+- [UiBranchLoadErrorContext](UiBranchLoadErrorContext.md)
+- [UiBreadcrumbLoadErrorContext](UiBreadcrumbLoadErrorContext.md)
+- [UiSearchLoadErrorContext](UiSearchLoadErrorContext.md)
+- [UiListLoadErrorContext](UiListLoadErrorContext.md)
+- [UiLoadErrorHandler](UiLoadErrorHandler.md)
+- [UiEmptyCause](UiEmptyCause.md)
+- [UiCollectionEmptySlotProps](UiCollectionEmptySlotProps.md)
+- [UiCollectionInfinityErrorSlotProps](UiCollectionInfinityErrorSlotProps.md)
+- [UiLoadErrorFeedbackOptions](UiLoadErrorFeedbackOptions.md)

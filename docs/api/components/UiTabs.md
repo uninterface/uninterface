@@ -2,6 +2,8 @@
 
 Presents an in-page tab bar. Content is declared separately with [UiTabPanel](UiTabPanel.md), and selection is coordinated through a [UiTabsBinding](../types/UiTabsBinding.md). Import from `@uninterface/uninterface`.
 
+## Props
+
 | Prop | Meaning |
 |---|---|
 | `binding: UiTabsBinding` | Required, stable selection owner and association identity |
@@ -21,3 +23,19 @@ Verify rich labels, native selected presentation, controlled denial, keyboard/RT
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Listeners observe DOM events that reach the outer element around the tablist. Native `select` listeners receive a DOM event at that outer element. The binding receives tab activation requests. The adapter owns tab focus and semantics.
+
+## Strategies
+
+None.

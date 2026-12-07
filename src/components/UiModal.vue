@@ -1,4 +1,8 @@
 <script setup lang="ts" generic="T">
+  import {
+    withoutTargetAttributes,
+    withoutViewListeners,
+  } from './internal/view-listeners'
   import { provideZModal } from '../stacking/overlays'
   import type { UiZOrderProps } from '../stacking/authoring'
 
@@ -68,19 +72,16 @@
     if (props.bodyScroll === 'content')
       assertUiCapabilities(uiBackend, ['modal.content-scroll.v1'])
     validateModalWidth(props)
-    const result = { ...attrs }
+    const result = withoutViewListeners(attrs, ['cancel'])
     // The named modal and internal lifecycle events are resolved inputs, not
     // competing consumer attribute channels.
-    for (const name of [
+    return withoutTargetAttributes(result, [
       'role',
       'aria-modal',
       'aria-label',
       'aria-labelledby',
       'aria-describedby',
-      'onCancel',
     ])
-      delete result[name]
-    return result
   }
   const messages = useMessages()
   // Content-sized frames own their body scrolling. They cannot offer a measured

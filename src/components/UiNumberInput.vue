@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, inject, ref, toRaw } from 'vue'
+  import { computed, inject, provide, ref, toRaw } from 'vue'
   import { uiBackend } from '@uninterface/backend'
   import UiButton from './UiButton.vue'
   import UiInputFrame from './UiInputFrame.vue'
@@ -11,6 +11,8 @@
   import { useMessages } from '../i18n/messages'
   import type { UiZOrderProps } from '../stacking/authoring'
   import { focusControl } from './internal/focus'
+  import { withoutTargetAttributes } from './internal/view-listeners'
+  import { textEditorRoleKey } from './internal/editorAttributes'
 
   defineOptions({ inheritAttrs: false })
   const props = withDefaults(
@@ -45,6 +47,7 @@
   defineExpose({ focus: () => focusControl(frame, () => disabled.value) })
   const messages = useMessages('numbers')
   const messagesReady = messages.ready
+  provide(textEditorRoleKey, 'spinbutton')
 
   function step(direction: 'decrease' | 'increase', focus = false) {
     if (disabled.value || props.readonly) return
@@ -83,8 +86,16 @@
     :z-order="zOrder"
   >
     <UiTextInput
-      v-bind="$attrs"
-      role="spinbutton"
+      v-bind="
+        withoutTargetAttributes($attrs, [
+          'role',
+          'aria-readonly',
+          'aria-valuemin',
+          'aria-valuemax',
+          'aria-valuenow',
+          'aria-valuetext',
+        ])
+      "
       inputmode="decimal"
       :aria-readonly="readonly || undefined"
       :aria-valuemin="policy.min"

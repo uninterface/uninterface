@@ -37,6 +37,10 @@ const nativeEvents = new Set(
   ).split(' '),
 )
 
+export function uiTargetAttributeName(key: string) {
+  return key.replace(/^[.^]/, '').toLowerCase()
+}
+
 /** Select the caller's DOM attributes before binding them to a toolkit view. */
 export function uiNativeAttributes(
   attributes: Record<string, unknown>,
@@ -52,7 +56,7 @@ export function uiNativeAttributes(
           .toLowerCase()
         return nativeEvents.has(event)
       }
-      const name = key.toLowerCase()
+      const name = uiTargetAttributeName(key)
       return (
         globalAttributes.has(name) ||
         controlAttributes[target].has(name) ||
@@ -80,8 +84,11 @@ export function syncUiTargetAttributes(
   attributes: Record<string, unknown>,
 ) {
   const old = previous.get(target)
+  const nativeNames = new Set(
+    Object.keys(attributes).map(uiTargetAttributeName),
+  )
   for (const name of old?.names ?? [])
-    if (!(name in attributes)) target.removeAttribute(name)
+    if (!nativeNames.has(name)) target.removeAttribute(name)
   const names = new Set<string>()
   const listeners = old?.listeners ?? new Map<string, Listener>()
   for (const [name, listener] of listeners) {
@@ -93,12 +100,13 @@ export function syncUiTargetAttributes(
     )
     listeners.delete(name)
   }
-  for (const [name, value] of Object.entries(attributes)) {
+  for (const [key, value] of Object.entries(attributes)) {
+    const name = /^on[^a-z]/.test(key) ? key : uiTargetAttributeName(key)
     // Class/style describe the toolkit surface and are applied by the view.
     if (['class', 'style', 'value', 'checked'].includes(name)) continue
     if (/^on[^a-z]/.test(name)) {
       if (value == null) continue
-      const existing = listeners.get(name)
+      const existing = listeners.get(key)
       if (existing) {
         // Keep the invoker so updates do not re-arm an already fired once listener.
         existing.value = value
@@ -139,7 +147,7 @@ export function syncUiTargetAttributes(
         },
       }
       target.addEventListener(event, listener.invoke, options)
-      listeners.set(name, listener)
+      listeners.set(key, listener)
       continue
     }
     names.add(name)

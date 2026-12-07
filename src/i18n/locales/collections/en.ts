@@ -39,8 +39,7 @@ export default {
   listRefreshing: 'Refreshing items…',
   listAppending: 'Loading more items…',
   listEmpty: 'No items.',
-  listAppendFailed:
-    'More items could not be loaded. Previously loaded items are still shown.',
+  listAppendFailed: 'More items could not be loaded.',
   listFailed: 'Items could not be loaded.',
   listRetainedFailed:
     'Items could not be loaded. Previous results are retained and may not match the requested filters or page.',

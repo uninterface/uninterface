@@ -6,12 +6,21 @@ Exported from `@uninterface/uninterface`. The entry-control overload of createUi
 
 ```ts
 export interface UiNavigationMenuControl extends UiNavigationControl {
-  readonly bindings: UiNavigationControl['bindings'] & { readonly navMenu: UiNavMenuBinding }
+  onLoadError(handler: UiLoadErrorHandler<UiBreadcrumbLoadErrorContext>): () => void
+  readonly bindings: UiNavigationControl['bindings'] & {
+    readonly navMenu: UiNavMenuBinding
+    readonly breadcrumbs: UiBreadcrumbsBinding & {
+      readonly error: Error | null
+      onLoadError(handler: UiLoadErrorHandler<UiBreadcrumbLoadErrorContext>): () => void
+    }
+  }
 }
-
-/** Find only known entries: never search an unloaded branch by fetching it. */
 ```
 
 ## Ownership and verification
 
 See the [navigation menu guide](../../guides/navigation-menus.md) for ownership, examples and acceptance checks. Verify shared current state, refused requests, lazy resolution and disposal independently of view mounting. Backends own native presentation and keyboard/focus behavior.
+
+## Load failures
+
+Use `onLoadError(handler)` on the control or its breadcrumb binding to observe current location metadata failures. Both subscriptions return an unsubscribe function. Use the [menu binding](UiNavMenuBinding.md#load-failures) for entry-source failures. [UiBreadcrumbLoadErrorContext](UiBreadcrumbLoadErrorContext.md)

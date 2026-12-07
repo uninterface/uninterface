@@ -27,7 +27,6 @@
   import Priority from '../../collection/panels/CollectionSortPriority.vue'
   import Filter from './UiTableFilter.vue'
   import { reportColumnPresentation } from '../../table/presentation'
-  import CollectionError from './UiCollectionError.vue'
   import UiEmpty from '../UiEmpty.vue'
   import View from '@uninterface/backend/UiTable.vue'
   import { uiBackend } from '@uninterface/backend'
@@ -102,7 +101,7 @@
   })
   const messages = useMessages('collections')
   assertUiCapabilities(uiBackend, [
-    'table.view.v1',
+    'table.view.v2',
     'empty.v1',
     'loading.region.v1',
     'table.column-sizing.v1',
@@ -169,24 +168,25 @@
     return {
       ...collection.value,
       addRow: Boolean(creation()),
-      dataSummary: summary.value
-        ? {
-            label: summary.value.label,
-            labelColumnSpan: Math.max(
-              1,
-              declarations.value.findIndex((column) =>
-                Boolean(column.summarySlot),
+      dataSummary:
+        summary.value && collection.value.emptyCause !== 'error'
+          ? {
+              label: summary.value.label,
+              labelColumnSpan: Math.max(
+                1,
+                declarations.value.findIndex((column) =>
+                  Boolean(column.summarySlot),
+                ),
               ),
-            ),
-            status: summary.value.status,
-            columns: declarations.value
-              .filter((column) => column.summarySlot)
-              .map((column) => ({
-                key: column.columnKey,
-                label: column.label ?? column.columnKey,
-              })),
-          }
-        : undefined,
+              status: summary.value.status,
+              columns: declarations.value
+                .filter((column) => column.summarySlot)
+                .map((column) => ({
+                  key: column.columnKey,
+                  label: column.label ?? column.columnKey,
+                })),
+            }
+          : undefined,
       showSortPriority: props.binding.state.query.sort.length > 1,
       columns: declarations.value.map((column) => {
         const index = props.binding.state.query.sort.findIndex(
@@ -295,11 +295,16 @@
     >
       <slot
         name="footer"
-        :count="collection.rows.length"
+        :count="
+          view.failurePlacement === 'initial' ||
+          view.failurePlacement === 'replacement'
+            ? undefined
+            : view.rows.length
+        "
       />
     </template>
     <template
-      v-if="summary"
+      v-if="view.dataSummary && summary"
       #summary-cell="{ column }"
     >
       <div
@@ -373,20 +378,20 @@
         v-bind="values"
       />
     </template>
-    <template #empty>
-      <slot name="empty"><UiEmpty /></slot>
-    </template>
-    <template #error="values">
+    <template #empty="{ cause }">
       <slot
-        name="error"
+        name="empty"
+        :cause="cause"
+      >
+        <UiEmpty :cause="cause" />
+      </slot>
+    </template>
+    <template #infinity-error="values">
+      <slot
+        name="infinity-error"
         v-bind="values"
       >
-        <CollectionError
-          :retry="values.retry"
-          :can-retry="values.canRetry"
-          :message="view.message"
-          :retry-label="view.retryLabel"
-        />
+        <span>{{ view.message }}</span>
       </slot>
     </template>
   </View>

@@ -25,7 +25,7 @@ All types below are exported from `@uninterface/uninterface/backend`. They are d
 
 ### UiEntryStatusViewBinding
 
-`pending`, `failed`, localized `message`, and `retryLabel`. Render status distinctly from business entries. Menu and navigation views expose retry when failed; UiSelect receives the collection state (`idle`, `loading`, `refreshing`, `ready`, `error`), pending and message, and leaves recovery actions to business source controls. Never infer source state from localized text. Do not fetch or publish competing result state.
+`pending`, `failed` and localized `message`. Render passive failure status distinctly from business entries. Core handles when to retry; UiSelect receives the collection state (`idle`, `loading`, `refreshing`, `ready`, `error`), pending and message, and leaves recovery actions to business source controls. Never infer source state from localized text. Do not fetch or publish competing result state.
 
 
 ### UiEntryViewNode
@@ -35,12 +35,12 @@ All types below are exported from `@uninterface/uninterface/backend`. They are d
 
 ### UiMenuViewBinding
 
-`entries`, `status`, `label`, `mode: 'inline' | 'popup'`, `open`. UiMenu.vue receives `binding` and emits open(), close(), activate(key), expand(key, open), retry(parentKey?). Slots are entry({ entry }), icon({ entry, icon }) and host(UiMenuHostBindings). Backends forward the host slot without supplying its button/target. Generate buttonTrigger/contextTrigger DOM-event and ARIA bindings using the shared open state; the actual event currentTarget supplies anchor and focus return, and a contextual pointer event supplies its location. Keyboard context requests anchor to their own target. Concrete DOM, popup placement, keyboard focus and indicators belong to the backend. Supply contextTrigger focus presentation through its opaque class; match backend theme conventions, preserve forced-colors visibility, and scope styling to the bound element rather than its descendants. On KeepAlive deactivation, close any floating surface and release global listeners, invalidate pending opening work, and avoid restoring focus to the inactive page. Core resets popup open state; backends do not dispose entry controls. See the entry contract for all required interactions.
+`entries`, `status`, `label`, `mode: 'inline' | 'popup'`, `open`. UiMenu.vue receives `binding` and emits open(), close(), activate(key), expand(key, open). Slots are entry({ entry }), icon({ entry, icon }) and host(UiMenuHostBindings). Backends forward the host slot without supplying its button/target. Generate buttonTrigger/contextTrigger DOM-event and ARIA bindings using the shared open state; the actual event currentTarget supplies anchor and focus return, and a contextual pointer event supplies its location. Keyboard context requests anchor to their own target. Concrete DOM, popup placement, keyboard focus and indicators belong to the backend. Supply contextTrigger focus presentation through its opaque class; match backend theme conventions, preserve forced-colors visibility, and scope styling to the bound element rather than its descendants. On KeepAlive deactivation, close any floating surface and release global listeners, invalidate pending opening work, and avoid restoring focus to the inactive page. Core resets popup open state; backends do not dispose entry controls. See the entry contract for all required interactions.
 
 
 ### UiNavMenuViewBinding
 
-`entries`, `status`, `label`, `presentation`, optional `boundary`. UiNavMenu.vue receives binding and emits activate(key), expand(key, open) and retry(parentKey?). Slots are entry/icon. Render the selected navigation presentation with native toolkit keyboard/focus behavior. Invoke node.request(event) once when supplied; otherwise emit activate. Hrefs retain native modified-link operations. Current ancestry never forces a transient popup open. Persistent branches expand in flow. Drawer hosting is outside UiNavMenu. Routing remains application-owned. See the navigation presentation obligations below.
+`entries`, `status`, `label`, `presentation`, optional `boundary`. UiNavMenu.vue receives binding and emits activate(key), expand(key, open). Slots are entry/icon. Render the selected navigation presentation with native toolkit keyboard/focus behavior. Invoke node.request(event) once when supplied; otherwise emit activate. Hrefs retain native modified-link operations. Current ancestry never forces a transient popup open. Persistent branches expand in flow. Drawer hosting is outside UiNavMenu. Routing remains application-owned. See the navigation presentation obligations below.
 
 Register the actual navigation surface and its owned popups through `useUiMenuPopup`, directly or via `useUiNavigationPresentation`. Core uses this registration to implement `UiNavMenu.ownsTarget()` across teleports, including during responsive focus handoffs. Keep unrelated menus out of that scope and release targets as their views unmount.
 
@@ -78,7 +78,7 @@ binding directly instead.
 
 ### useUiMenuView
 
-Optional backend-authoring composable for command-menu interaction. Call it once in a backend view's setup with a reactive `() => UiMenuViewBinding` getter and its typed `open`, `close`, `activate`, `expand(key, open)` and `retry(key?)` emitter.
+Optional backend-authoring composable for command-menu interaction. Call it once in a backend view's setup with a reactive `() => UiMenuViewBinding` getter and its typed `open`, `close`, `activate` and `expand(key, open)` emitter.
 
 It returns `host` and `surface` DOM refs, an `id`, reactive `anchor` and pointer `point`, `hostBindings`, and `first`, `close`, `activated`, `expanded` and `keyboard` operations. The view binds `host` to its host container and `surface` to its current command surface, applies `id` to the named menu, forwards `hostBindings` through the host slot, and routes item activation/expansion through the returned operations. The binding remains authoritative: these operations request changes rather than maintaining a second menu model.
 
@@ -111,7 +111,7 @@ It removes previously managed attributes/listeners that are absent, preserves Vu
 
 `uiNativeAttributes(attributes, target)` accepts a Vue attribute record and a target of `'root'`, `'anchor'`, `'button'`, `'form'`, `'input'`, or `'select'`. It returns a fresh record with common HTML attributes, including microdata, `data-*`, `aria-*`, and ordinary DOM listeners such as `auxclick`, with their Vue modifiers intact. The control target adds ordinary attributes for that control, such as anchor download metadata or text input length and textarea rows. The adapter owns the actual link destination and each component's model, state and actions.
 
-Disable implicit attribute inheritance when using this helper at a toolkit boundary. Supply controlled props explicitly after binding caller attributes. Review overlapping names against the pinned toolkit and route them to the promised native target. For example, a passive root's HTML `title` stays advisory even if the toolkit defines a title prop that renders a heading.
+Disable implicit attribute inheritance when using this helper at a toolkit boundary. Supply controlled props explicitly after binding caller attributes. Apply the component's ownership rules to the resulting record, including ARIA and focus-related inputs. Review overlapping names against the pinned toolkit and route permitted inputs to the promised native target. For example, a passive root's HTML `title` stays advisory even if the toolkit defines a title prop that renders a heading. See the [caller attribute and listener guidelines](../../agents/backend-compliance.md#audit-caller-attributes-at-toolkit-boundaries).
 
 
 ### UiLinkViewProps
@@ -169,7 +169,6 @@ Core's binding listener and its cleanup.
 ```ts
 export interface UiBreadcrumbsViewProps {
   status?: UiEntryStatusViewBinding
-  retry?(): void
  label: string
  items: readonly {
    key: string
@@ -188,7 +187,7 @@ export interface UiBreadcrumbsViewProps {
 
 Render leading icons and forward entry/icon slots at every depth, including groups. Current ancestors use the toolkit's active treatment without receiving aria-current. Persistent branches use native in-flow disclosure/list behavior; transient branches use native floating behavior. Never infer a confirmed destination from a click.
 
-`UiBreadcrumbsViewProps` adds optional status/retry and per-item actionable. Text-only ancestors stay text; key-only actionable ancestors need keyboard-operable buttons; hrefs remain links. Render localized status without a fabricated trail and retry for failed metadata. Root/nav landmark and live-region markup stay backend-owned.
+`UiBreadcrumbsViewProps` adds optional status and per-item actionable. Text-only ancestors stay text; key-only actionable ancestors need keyboard-operable buttons; hrefs remain links. Render localized status for the current location and leave recovery actions to the application. Root/nav landmark and live-region markup stay backend-owned.
 
 
 ### useUiNavigationPresentation
@@ -233,6 +232,11 @@ When `binding.empty` is true, invoke the dedicated `empty` slot once outside the
 
 Align `#end` metadata to the logical end of the row's label area. Keep it on one line at its intrinsic width. When the tree has native trailing affordances, reserve the native trailing space on every row so metadata aligns across branches and leaves. Leave the space out when the tree has no trailing affordances. Empty reserved space is decorative and has no pointer target.
 
-Let the label shrink and ellipsize within the space left by the row controls and end metadata. Route label and row activation to `binding.activate(key)`. Use `binding.choose(key)` for checkbox selection and `binding.toggle(key, expanded)` for disclosure. This gives an unloaded lazy row one shared activation behavior in single selection while preserving native rendering.
+Let the label shrink and ellipsize within the space left by the row controls and end metadata. Route label and row activation to `binding.activate(key)`. Use `binding.choose(key)` for checkbox selection and `binding.toggle(key, expanded)` for disclosure. In single selection, Core toggles a lazy row's expansion on label activation until its first successful load.
 
 The core component emits load failures through its public `load-error` event. Applications handle feedback and retry through the hierarchy control.
+
+Menu source status is passive on failure. Popup opening and accepted disclosure
+requests let Core decide when to read or retry. Breadcrumb views present the
+current binding's status and trail. Recovery actions are supplied by the
+application.

@@ -1,6 +1,6 @@
 # createUiNavigationDrawerControl
 
-Coordinate navigation with an owned modal drawer without prescribing a component tree. Import from `@uninterface/uninterface`. Requires core `navigation.drawer-control.v1`; its views require `drawer.v1`, `navigation.menu.v1` and the capabilities used by their trigger.
+Coordinate navigation with an owned modal drawer without prescribing a component tree. Import from `@uninterface/uninterface`. Requires core `navigation.drawer-control.v1`; its views require `drawer.v1`, `navigation.menu.v2` and the capabilities used by their trigger.
 
 ```ts
 function createUiNavigationDrawerControl(

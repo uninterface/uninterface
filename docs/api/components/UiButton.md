@@ -12,6 +12,8 @@ Import from `@uninterface/uninterface`. Place in an application initialized with
 
 ## API
 
+## Props
+
 | Prop | Type | Default | Meaning |
 |---|---|---|---|
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Ordinary action, submit, or reset the containing form; omit with a binding |
@@ -97,3 +99,23 @@ Inside UiInputFrame, inherited disabled state also prevents activation. Readonly
 Follow the [button action guidance](../../guides/button-actions.md): danger for destructive/removal actions, success/danger for explicit Yes/No decisions, primary/filled for an ordinary standalone or principal action, and primary/neutral for its companion. Destructive meaning takes precedence over an affirmative answer. These are composition choices using the existing independent props; bindings and omitted backend defaults do not infer action roles.
 
 Neutral is a variant, not a new theme color: use color="primary" variant="neutral" for a companion such as Cancel. It retains a visible neutral boundary and label at rest, while the requested color informs interaction feedback. It does not mean secondary, disabled or icon-only. Exact colors and interaction-state treatments are backend-owned. Continue using danger/outline or danger/filled for destructive actions so their warning color is visible without hover.
+
+## Slots
+
+`default`, `icon`.
+
+## Events
+
+- `click` `(event: MouseEvent)` runs once for an available unbound action with the original event. `preventDefault()` cancels a native submit or reset. A bound action uses its binding, including native form dispatch when applicable.
+
+## Native listeners
+
+Ordinary pointer and keyboard listeners target the native button. Use the declared `click` event for unbound activation and an action binding for bound activation. Core owns the button role, type and availability.
+
+## Strategies
+
+At `button`, [`uiControlSize`](../../strategies/uiControlSize.md), [`uiButtonVariant`](../../strategies/uiButtonVariant.md), [`uiButtonWidth`](../../strategies/uiButtonWidth.md) address presentation and supported width. An explicit `variant` takes precedence. Width is subject to the surrounding allocation and button content mode.
+
+## Template refs
+
+`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

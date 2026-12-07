@@ -10,6 +10,7 @@ export interface UiNavigationControl {
     link(key: string): UiLinkBinding
     readonly breadcrumbs: UiBreadcrumbsBinding
   }
+  onLoadError?(handler: UiLoadErrorHandler<UiBreadcrumbLoadErrorContext>): () => void
   dispose(): void
 }
 ```
@@ -23,3 +24,7 @@ See the [navigation destinations and bindings guide](../../guides/navigation-and
 ## Observable verification
 
 Verify ordinary activation requests navigation without committing current, modified clicks remain native, and the breadcrumb path ends at the current location.
+
+## Load failures
+
+Async navigation exposes `onLoadError(handler)` and returns an unsubscribe function. Static locations and manual trails have no remote metadata requests. [UiBreadcrumbLoadErrorContext](UiBreadcrumbLoadErrorContext.md)

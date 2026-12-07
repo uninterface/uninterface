@@ -51,8 +51,10 @@ export interface UiFeedbackSendOptions {
   /** A per-delivery Vue slot. Called only while the item is presented. */
   content?: (context: UiFeedbackContentContext) => VNodeChild
 }
-export interface UiFloatingFeedbackTarget {
-  readonly kind: 'toast' | 'notification'
+export interface UiFloatingFeedbackTarget<
+  K extends 'toast' | 'notification' = 'toast' | 'notification',
+> {
+  readonly kind: K
   readonly state: {
     readonly items: readonly UiFloatingFeedbackHandle[]
     readonly queued: number

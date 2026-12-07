@@ -2,6 +2,8 @@
 
 A labeled expandable content region. Import from `@uninterface/uninterface`. Expansion belongs either to the caller's boolean v-model or to a target-specific binding. It does not imply a document heading or a visually joined accordion group.
 
+## Props
+
 | Prop | Default | Meaning |
 |---|---|---|
 | `label?: string` | — | Nonempty visible toggle text when no summary slot is supplied |
@@ -42,3 +44,19 @@ Verify controlled denial, disabled and live owner changes, summary naming/scoped
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Slots
+
+`summary`, `default`.
+
+## Events
+
+- `update:modelValue` `(expanded: boolean)` requests a different expansion when enabled. The supplied prop remains authoritative. Bound disclosure uses the binding.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the disclosure container. Use authored descendants for element-specific behavior. The managed summary owns activation and expansion.
+
+## Strategies
+
+None.

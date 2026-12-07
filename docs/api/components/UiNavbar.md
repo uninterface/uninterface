@@ -19,7 +19,9 @@ Present application branding, navigation links and related actions as a navigati
 
 ## API
 
-No component-specific props, custom events, or instance methods are defined. Standard attributes and listeners target the navigation landmark. Use `aria-label` or `aria-labelledby` to name it, particularly when a page has several navigation regions; the component does not invent an English name.
+Standard attributes and listeners target the navigation landmark. Surrounding layout scopes own stacking for the navbar and its content. Use `aria-label` or `aria-labelledby` to name it, particularly when a page has several navigation regions; the component does not invent an English name.
+
+## Slots
 
 | Slot | Meaning |
 |---|---|
@@ -55,10 +57,22 @@ Browser and manual checks are needed for appearance, visible focus and accessibi
 
 UiNavbar supplies a themed boundary on its adjoining edge (bottom by default) and adopts the boundary of same-axis UiNavMenu descendants. In an explicitly designated, framed UiRegionLayout navigation region, that region can own the outer edge instead. Menus with a different axis are not adopted, and their explicitly chosen presentation is unchanged. Native active indicators remain distinct from the frame separator. The bar aligns menu rows with branding/actions as its height changes; concrete dimensions remain native. See the [navigation guide](../../guides/navigation-menus.md#navigation-boundaries-and-top-bars).
 
-## Stacking
-
-`zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
 ## Field peers
 
 Direct field peers in the actions region anchor at block-start; a taller editor or feedback must not vertically recenter neighboring field labels. Bare actions retain native centering. Native integrated labels remain integrated. See [field alignment](../../guides/field-alignment.md) for wrapped labels, mixed presentations and opaque composition boundaries.
+
+## Props
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the navigation landmark. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+None.

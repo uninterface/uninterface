@@ -84,6 +84,23 @@ export function useCollection(props: CollectionProps) {
     shared.hosts.delete(host)
   })
   const messages = useMessages('collections')
+  const failurePlacement = computed(() => {
+    const { error, failedRead, result } = props.binding.state
+    if (error !== null)
+      return failedRead ?? (result ? 'replacement' : 'initial')
+  })
+  const hidingResult = computed(
+    () =>
+      failurePlacement.value === 'initial' ||
+      failurePlacement.value === 'replacement',
+  )
+  const emptyCause = computed(() => {
+    const { activity, result } = props.binding.state
+    if (props.loading || activity !== 'idle') return
+    if (hidingResult.value) return 'error'
+    if (result && !props.binding.items.length && !failurePlacement.value)
+      return result.emptyCause ?? 'no-data'
+  })
   const infinityComplete = computed(() => {
     const state = props.binding.state
     return Boolean(
@@ -101,18 +118,15 @@ export function useCollection(props: CollectionProps) {
     const m = messages.value
     if (props.loading) return m.loadingIndicator
     if (state.error !== null)
-      return state.failedRead === 'append'
-        ? m.listAppendFailed
-        : state.result
-          ? m.listRetainedFailed
-          : m.listFailed
+      return state.failedRead === 'append' ? m.listAppendFailed : m.emptyError
     if (state.activity === 'appending')
       return props.messages?.listAppending ?? m.listAppending
     if (state.activity === 'refreshing') return m.listRefreshing
     if (state.activity === 'loading') return m.listLoading
     if (state.stale) return m.listStale
     if (!state.result) return m.listNotLoaded
-    if (!state.result.items.length) return m.emptyMessage
+    if (!state.result.items.length)
+      return emptyCause.value === 'no-match' ? m.emptyNoMatch : m.emptyMessage
     if (infinityComplete.value)
       return props.messages?.listComplete ?? m.listComplete
     return m.listLoaded.replace('{count}', String(state.result.items.length))
@@ -123,7 +137,8 @@ export function useCollection(props: CollectionProps) {
       host.announcement = ''
       return
     }
-    const text = message.value
+    // Failure text is visible and applications can choose their announcement.
+    const text = failurePlacement.value ? '' : message.value
     if (shared.lastMessage !== text) {
       shared.lastMessage = text
       host.announcement = text
@@ -211,7 +226,7 @@ export function useCollection(props: CollectionProps) {
         editor && toRaw(editor.binding) === initial
           ? (request) => editor.recoverFocus(request)
           : undefined,
-      rows: binding.items.map((item, index) => {
+      rows: (hidingResult.value ? [] : binding.items).map((item, index) => {
         const key = binding.itemKey(item)
         return {
           item,
@@ -238,17 +253,10 @@ export function useCollection(props: CollectionProps) {
         state.activity === 'loading' ||
         state.activity === 'refreshing',
       appending: state.activity === 'appending',
-      empty:
-        state.error === null &&
-        !props.loading &&
-        state.activity === 'idle' &&
-        Boolean(state.result) &&
-        binding.items.length === 0,
+      empty: emptyCause.value !== undefined,
+      emptyCause: emptyCause.value,
       failed: state.error !== null,
-      failurePlacement:
-        state.error !== null
-          ? (state.failedRead ?? (state.result ? 'replacement' : 'initial'))
-          : undefined,
+      failurePlacement: failurePlacement.value,
       error: state.error,
       message: message.value,
       summary:
@@ -260,7 +268,6 @@ export function useCollection(props: CollectionProps) {
         !(props.infinite && !binding.hasMore),
       showSummary: props.showSummary === true,
       announcement: host.announcement,
-      retryLabel: messages.value.retry,
       canRetry: binding.canRetry,
       retry: () => binding.retry(),
       infinityComplete: infinityComplete.value,

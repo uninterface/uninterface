@@ -11,7 +11,8 @@
   import type {
     UiCollectionMessages,
     UiCollectionInfinitySlotProps,
-    UiCollectionErrorSlotProps,
+    UiCollectionEmptySlotProps,
+    UiCollectionInfinityErrorSlotProps,
   } from '../collection/feedback'
   import type {
     UiCollectionSummaryScope,
@@ -23,11 +24,12 @@
 
   import { onMounted, ref } from 'vue'
   import type { VNode } from 'vue'
-  import type { UiListBinding } from '../bindings/list'
+  import type { UiListBinding, UiListLoadErrorContext } from '../bindings/list'
   import type { UiButtonBinding } from '../bindings/button'
   import { useTableColumns } from './internal/table-columns'
   import Surface from './internal/UiTableSurface.vue'
   import { useUiStrategyNode, provideStrategyView } from '../strategy/context'
+  import { useLoadError } from './internal/load-error'
   defineOptions({ inheritAttrs: false })
   const props = withDefaults(
     defineProps<
@@ -50,13 +52,20 @@
     >(),
     { showSummary: undefined },
   )
+  const emit = defineEmits<{
+    'load-error': [error: Error, context: UiListLoadErrorContext<F, S>]
+  }>()
+  useLoadError<UiListLoadErrorContext<F, S>>(
+    () => props.binding,
+    (error, context) => emit('load-error', error, context),
+  )
   defineSlots<{
     default?(): VNode[]
-    footer?(props: { count: number }): VNode[]
-    empty?(): VNode[]
+    footer?(props: { count: number | undefined }): VNode[]
+    empty?(props: UiCollectionEmptySlotProps): VNode[]
     'infinity-loading'?(props: UiCollectionInfinitySlotProps): VNode[]
     'infinity-complete'?(props: UiCollectionInfinitySlotProps): VNode[]
-    error?(props: UiCollectionErrorSlotProps): VNode[]
+    'infinity-error'?(props: UiCollectionInfinityErrorSlotProps): VNode[]
   }>()
   provideStrategyView(useUiStrategyNode('table'))
   const columns = useTableColumns(() => props.binding)
@@ -93,16 +102,19 @@
     </template>
     <template
       v-if="$slots.empty"
-      #empty
-    >
-      <slot name="empty" />
-    </template>
-    <template
-      v-if="$slots.error"
-      #error="values"
+      #empty="values"
     >
       <slot
-        name="error"
+        name="empty"
+        v-bind="values"
+      />
+    </template>
+    <template
+      v-if="$slots['infinity-error']"
+      #infinity-error="values"
+    >
+      <slot
+        name="infinity-error"
         v-bind="values"
       />
     </template>

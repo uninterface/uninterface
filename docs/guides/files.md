@@ -161,3 +161,13 @@ An indeterminate indicator omits `aria-valuenow`. Its animated segment shows act
 Unit tests cover atomic admission, cancellation/stale completions, reset, form participation, retry and typed delivery. All-backend DOM checks cover internal/external optional functions, preview cleanup, one Cancel, service handoff, focus and view remount. Browser checks measure full region/neighbor geometry across states and widths; execution is distinct from authored coverage. Native presentation mappings and limitations are in the [contract](../contracts/upload-region.md#backend-fulfillment).
 
 Verify retained and service transitions, cancellation/retry, delivery failure, optional progress/preview and permission locks. At each backend's minimum and ordinary allocations, inspect the complete upload frame and its actions for stable size, no scrolling and no clipping. Check image contain/stretch and broken-image behavior, file Tile/Row and thumbnail fallback, full accessible names and bounded ellipsis. Companion preview rendering must not edit, validate or duplicate form participation. Repeat with relevant locale, theme, viewport and zoom settings; DOM checks establish wiring, not rendered geometry.
+
+## Observe candidate rejection
+
+[UiFileInput](../api/components/UiFileInput.md) reports `file-rejected(issue)`
+with its display string for the current acquisition in standalone and field
+mode. The existing file remains selected. [UiUploadRegion](../api/components/UiUploadRegion.md) reports
+`file-rejected(issue)` with a [UiUploadIssue](../api/types/UiUploadIssue.md)
+for an active chooser or drop that the binding rejects. For a binding operation
+called by the application, use its [outcome](../api/types/UiUploadOutcome.md).
+Transfer or delivery failures stay on the workflow's state and recovery paths.

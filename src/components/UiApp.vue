@@ -12,6 +12,8 @@
   import { assertUiCapabilities } from '../backend/capabilities'
   import { availableHeightKey, type UiAppHosting } from '../layout/hosting'
 
+  import { withoutViewListeners } from './internal/view-listeners'
+  defineOptions({ inheritAttrs: false })
   const props = withDefaults(
     defineProps<UiZOrderProps & { hosting?: UiAppHosting }>(),
     {
@@ -33,6 +35,7 @@
 
 <template>
   <View
+    v-bind="withoutViewListeners($attrs, ['available-height'])"
     :hosting="hosting"
     @available-height="availableHeight = $event"
   >

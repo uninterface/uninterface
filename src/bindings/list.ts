@@ -1,4 +1,6 @@
 import type { UiButtonBinding } from './button'
+import type { UiLoadErrorHandler } from '../loading/load-error'
+import type { UiEmptyCause } from '../presentation/empty'
 
 /** Source capabilities, optionally narrowed by its business integration. */
 export interface UiListSorting<S extends string = string> {
@@ -56,6 +58,16 @@ export interface UiListResult<T> {
   /** Complete matching collection, as opposed to a window or partial result. */
   readonly complete: boolean
   readonly pagination?: UiListPaginationResult
+  /** Supply no-match when the source knows a search or filter found no matches. */
+  readonly emptyCause?: Exclude<UiEmptyCause, 'error'>
+}
+
+export interface UiListLoadErrorContext<
+  F = Record<string, unknown>,
+  S extends string = string,
+> {
+  readonly placement: 'initial' | 'replacement' | 'append'
+  readonly query: UiListQuery<F, S>
 }
 
 export interface UiListState<
@@ -67,8 +79,8 @@ export interface UiListState<
   readonly result?: UiListResult<T> & { readonly query: UiListQuery<F, S> }
   readonly activity: 'idle' | 'loading' | 'refreshing' | 'appending'
   /** Current failed read; absent when no failure or unspecified by a custom producer. */
-  readonly failedRead?: 'initial' | 'replacement' | 'append'
-  readonly error: unknown | null
+  readonly failedRead?: UiListLoadErrorContext<F, S>['placement']
+  readonly error: Error | null
   readonly stale: boolean
   readonly disposed: boolean
   readonly currentKey?: UiListKey
@@ -110,6 +122,9 @@ export interface UiListBinding<
   readonly canLoadMore: boolean
   readonly hasMore: boolean
   readonly canRetry: boolean
+  onLoadError(
+    handler: UiLoadErrorHandler<UiListLoadErrorContext<F, S>>,
+  ): () => void
   itemKey(item: T): UiListKey
   context(key: UiListKey): UiListItemContext<T>
   setQuery(
@@ -121,7 +136,7 @@ export interface UiListBinding<
   loadMore(): Promise<boolean>
 }
 
-export interface UiPaginatorBinding {
+export interface UiPaginatorBinding<F = any, S extends string = string> {
   readonly target: 'paginator'
   readonly kind: 'numbered' | 'cursor'
   readonly requested: NonNullable<UiListQuery['pagination']>
@@ -132,7 +147,11 @@ export interface UiPaginatorBinding {
   readonly pageSizes: readonly number[]
   readonly pending: boolean
   readonly disabled: boolean
-  readonly error: unknown | null
+  readonly error: Error | null
+  readonly failedRead?: UiListLoadErrorContext<F, S>['placement']
+  onLoadError(
+    handler: UiLoadErrorHandler<UiListLoadErrorContext<F, S>>,
+  ): () => void
   readonly canNext: boolean
   readonly canPrevious: boolean
   readonly canFirst: boolean

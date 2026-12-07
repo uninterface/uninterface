@@ -17,6 +17,7 @@
   import { uiBackend } from '@uninterface/backend'
   import { assertUiCapabilities } from '../backend/capabilities'
   import type {
+    UiBreadcrumbLoadErrorContext,
     UiBreadcrumbsBinding,
     UiLinkBinding,
   } from '../navigation/control'
@@ -25,6 +26,8 @@
   import UiBreadcrumb from './UiBreadcrumb.vue'
   import { useMessages } from '../i18n/messages'
   import { useUiStrategyNode, provideStrategyView } from '../strategy/context'
+  import { useLoadError } from './internal/load-error'
+  import { withoutViewListeners } from './internal/view-listeners'
   export default defineComponent({
     name: 'UiBreadcrumbs',
     inheritAttrs: false,
@@ -33,11 +36,24 @@
       binding: Object as PropType<UiBreadcrumbsBinding>,
       ariaLabel: String,
     },
-    setup(props, { slots, attrs }) {
+    emits: {
+      'load-error': (_error: Error, _context: UiBreadcrumbLoadErrorContext) =>
+        true,
+    },
+    setup(props, { slots, attrs, emit }) {
+      useLoadError<UiBreadcrumbLoadErrorContext>(
+        () => {
+          const binding = props.binding
+          return binding?.onLoadError
+            ? { onLoadError: (handler) => binding.onLoadError!(handler) }
+            : undefined
+        },
+        (error, context) => emit('load-error', error, context),
+      )
       const z = useZComponent()
       const zDeclarations = useZDeclarations(z.binding)
       const messages = useMessages('entries')
-      assertUiCapabilities(uiBackend, ['breadcrumbs.v1'])
+      assertUiCapabilities(uiBackend, ['breadcrumbs.v2'])
       provideStrategyView(useUiStrategyNode('breadcrumbs'))
       function declarations(nodes: VNode[]): VNode[] {
         return nodes.flatMap((node) => {
@@ -121,14 +137,13 @@
         return h(
           View,
           {
-            ...attrs,
+            ...withoutViewListeners(attrs, ['retry']),
             label: props.ariaLabel ?? messages.value.location,
             items: viewItems,
             status: props.binding?.status
               ? {
                   pending: props.binding.status === 'loading',
                   failed: props.binding.status === 'error',
-                  retryLabel: messages.value.retry,
                   message:
                     props.binding.status === 'loading'
                       ? messages.value.loading
@@ -139,7 +154,6 @@
                           : '',
                 }
               : undefined,
-            retry: props.binding?.retry,
           },
           {
             default: ({

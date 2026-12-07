@@ -1,7 +1,12 @@
-import { resolveUiText } from '../text/source'
-import { computed, shallowRef } from 'vue'
-import { createUiEntryControl } from '../entries/control'
-import type { UiEntry } from '../entries/types'
+import { requireUiText } from '../text/source'
+import { computed } from 'vue'
+import { createUiAtomicSnapshot } from '../state/atomic-snapshot'
+import {
+  createLoadErrorListeners,
+  normalizeLoadError,
+  type UiLoadErrorHandler,
+  type UiSearchLoadErrorContext,
+} from '../loading/load-error'
 
 export interface UiSearchResult<T = unknown> {
   readonly key: string
@@ -22,7 +27,8 @@ export interface UiSearchBinding<T = unknown> {
     | 'ready'
     | 'error'
     | 'disposed'
-  readonly error: unknown
+  readonly error: Error | null
+  onLoadError(handler: UiLoadErrorHandler<UiSearchLoadErrorContext>): () => void
   setQuery(query: string): void
   /** Synchronize programmatic/accepted text without issuing a search. */
   syncQuery(query: string): void
@@ -67,114 +73,186 @@ export function createUiSearchControl<T>(
     minLength < 0
   )
     throw new Error('Invalid search debounce/minimum length.')
-  const query = shallowRef(''),
-    waiting = shallowRef(false),
-    disposed = shallowRef(false)
-  const payloads = new WeakMap<object, UiSearchResult<T>>()
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const entries = createUiEntryControl(async (request) => {
-    const items = await provider(request)
-    if (request.signal.aborted) return []
-    return items.map((item) => {
-      const key = options.key(item),
-        label = options.label(item),
-        disabled = Boolean(options.disabled?.(item))
-      const entry: UiEntry = { key, label, disabled }
-      const ranges = options.matchRanges?.(item)
-      const matchRanges = ranges?.map(([start, end]) =>
-        Object.freeze([start, end] as const),
-      )
-      payloads.set(
-        entry,
-        Object.freeze({
-          key,
-          label,
-          disabled,
-          item,
-          ...(matchRanges && { matchRanges: Object.freeze(matchRanges) }),
-        }),
-      )
-      return entry
-    })
+  interface Request {
+    abort: AbortController
+    timer?: ReturnType<typeof setTimeout>
+  }
+  const empty: readonly UiSearchResult<T>[] = Object.freeze([])
+  const state = createUiAtomicSnapshot<{
+    query: string
+    status: UiSearchBinding<T>['status']
+    results: readonly UiSearchResult<T>[]
+    error: Error | null
+    descriptions: ReadonlyMap<string, string>
+    request?: Request
+  }>({
+    query: '',
+    status: 'idle',
+    results: empty,
+    error: null,
+    descriptions: new Map(),
   })
-  const collection = entries.collection()
-  const results = computed(() =>
-    collection.status === 'ready' && !waiting.value && !disposed.value
-      ? collection.entries.map((entry) => payloads.get(entry)!)
-      : [],
-  )
-  const status = computed(() =>
-    disposed.value
-      ? 'disposed'
-      : waiting.value
-        ? 'waiting'
-        : collection.status === 'refreshing'
-          ? 'loading'
-          : collection.status,
-  )
-  function invalidate() {
-    if (timer) clearTimeout(timer)
-    timer = undefined
-    waiting.value = false
-    entries.clear()
+  const errors = createLoadErrorListeners<UiSearchLoadErrorContext>()
+  const onLoadError = errors.subscribe
+
+  function cancel(request?: Request) {
+    if (request?.timer !== undefined) clearTimeout(request.timer)
+    request?.abort.abort()
   }
   function alive() {
-    if (disposed.value) throw new Error('Search control is disposed.')
+    const current = state.read()
+    if (current.status === 'disposed')
+      throw new Error('Search control is disposed.')
+    return current
+  }
+  async function read(query: string, request: Request) {
+    if (state.read().request !== request) return
+    const fail = (thrown: unknown) => {
+      const error = normalizeLoadError(thrown, 'Search source failed to load.')
+      state.commit(
+        (current) =>
+          current.request === request
+            ? { ...current, request: undefined, status: 'error', error }
+            : undefined,
+        () => errors.publish(error, Object.freeze({ query })),
+      )
+    }
+    let results: readonly UiSearchResult<T>[]
+    try {
+      const items = await provider({ query, signal: request.abort.signal })
+      if (state.read().request !== request) return
+      results = Object.freeze(
+        items.map((item) => {
+          const key = options.key(item)
+          const label = options.label(item)
+          const disabled = Boolean(options.disabled?.(item))
+          const ranges = options.matchRanges?.(item)
+          const matchRanges = ranges?.map(([start, end]) =>
+            Object.freeze([start, end] as const),
+          )
+          return Object.freeze({
+            key,
+            label,
+            disabled,
+            item,
+            ...(matchRanges && { matchRanges: Object.freeze(matchRanges) }),
+          })
+        }),
+      )
+    } catch (error) {
+      fail(error)
+      return
+    }
+    if (state.read().request !== request) return
+    try {
+      const keys = new Set<string>()
+      for (const { key, label } of results) {
+        if (typeof key !== 'string')
+          throw new Error('Every entry requires a string key.')
+        if (keys.has(key)) throw new Error(`Duplicate entry key: ${key}`)
+        keys.add(key)
+        requireUiText(label, `Entry ${key} requires a text label.`)
+      }
+    } catch (error) {
+      if (state.read().request !== request) return
+      fail(error)
+      throw error
+    }
+    state.commit((current) => {
+      if (current.request !== request) return
+      const descriptions = new Map(current.descriptions)
+      for (const result of results) descriptions.set(result.key, result.label)
+      return {
+        ...current,
+        status: 'ready',
+        request: undefined,
+        results,
+        descriptions,
+      }
+    })
+  }
+  function change(query: string, mode: 'idle' | 'search' | 'refresh') {
+    alive()
+    const request: Request | undefined =
+      mode !== 'idle' && query.length >= minLength
+        ? { abort: new AbortController() }
+        : undefined
+    const waiting = mode === 'search' && delay > 0
+    let started: Promise<void> | undefined
+    state.commit(
+      (current) => ({
+        ...current,
+        query,
+        status: request ? (waiting ? 'waiting' : 'loading') : 'idle',
+        results: empty,
+        error: null,
+        request,
+      }),
+      (previous) => {
+        cancel(previous.request)
+        if (!request || state.read().request !== request) return
+        if (!waiting) {
+          started = read(query, request)
+          // The request can fail even if the initiating watcher threw.
+          void started.catch(() => {})
+          return
+        }
+        request.timer = setTimeout(() => {
+          request.timer = undefined
+          state.commit(
+            (current) =>
+              current.request === request
+                ? { ...current, status: 'loading' }
+                : undefined,
+            () => {
+              void read(query, request).catch(() => {})
+            },
+          )
+        }, delay)
+      },
+    )
+    return started
   }
   async function refresh() {
-    alive()
-    invalidate()
-    if (query.value.length < minLength) return
-    await entries.search(query.value)
+    await change(alive().query, 'refresh')
   }
   const binding: UiSearchBinding<T> = {
+    onLoadError,
     get query() {
-      return query.value
+      return state.read().query
     },
     get results() {
-      return results.value
+      return state.read().results
     },
     get status() {
-      return status.value
+      return state.read().status
     },
     get error() {
-      return collection.error
+      return state.read().error
     },
     setQuery(value) {
-      alive()
-      query.value = value
-      invalidate()
-      if (value.length < minLength) return
-      if (delay === 0) {
-        void entries.search(value).catch(() => {})
-        return
-      }
-      waiting.value = true
-      timer = setTimeout(() => {
-        timer = undefined
-        waiting.value = false
-        void entries.search(query.value).catch(() => {})
-      }, delay)
+      void change(value, 'search')?.catch(() => {})
     },
     syncQuery(value) {
-      alive()
-      query.value = value
-      invalidate()
+      change(value, 'idle')
     },
     refresh,
     isCurrent(result) {
+      const current = state.read()
       return (
-        status.value === 'ready' &&
-        results.value.includes(result) &&
+        current.status === 'ready' &&
+        current.results.includes(result) &&
         !result.disabled &&
-        !options.disabled?.(result.item)
+        !options.disabled?.(result.item) &&
+        state.read() === current
       )
     },
     describe(key) {
-      return resolveUiText(entries.describe(key)?.label)
+      return state.read().descriptions.get(key)
     },
   }
   return {
+    onLoadError,
     get query() {
       return binding.query
     },
@@ -202,6 +280,7 @@ export function createUiSearchControl<T>(
           ),
         )
         return {
+          onLoadError,
           get query() {
             return binding.query
           },
@@ -228,15 +307,25 @@ export function createUiSearchControl<T>(
       },
     },
     clear() {
-      alive()
-      query.value = ''
-      invalidate()
+      change('', 'idle')
     },
     dispose() {
-      if (disposed.value) return
-      invalidate()
-      disposed.value = true
-      entries.dispose()
+      state.commit(
+        (current) =>
+          current.status === 'disposed'
+            ? undefined
+            : {
+                ...current,
+                status: 'disposed',
+                request: undefined,
+                results: empty,
+                error: null,
+              },
+        (previous) => {
+          errors.clear()
+          cancel(previous.request)
+        },
+      )
     },
   }
 }

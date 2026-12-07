@@ -12,6 +12,8 @@ export const corePackKeys = {
     'loadingIndicator',
     'loading',
     'emptyMessage',
+    'emptyNoMatch',
+    'emptyError',
     'clearSelection',
   ],
   floating: ['floatingMove', 'floatingPosition'],

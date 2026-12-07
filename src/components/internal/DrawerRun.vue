@@ -1,4 +1,8 @@
 <script setup lang="ts" generic="T = void">
+  import {
+    withoutTargetAttributes,
+    withoutViewListeners,
+  } from './view-listeners'
   import { provide, ref, useAttrs, useId, useSlots, watchEffect } from 'vue'
   import { uiBackend } from '@uninterface/backend'
   import { assertUiCapabilities } from '../../backend/capabilities'
@@ -58,8 +62,12 @@
   provide(availableHeightKey, ref(undefined))
   assertUiCapabilities(uiBackend, ['drawer.v1'])
   function viewAttributes() {
-    const result = { ...attrs }
-    for (const key of [
+    const result = withoutViewListeners(attrs, [
+      'cancel',
+      'failure',
+      'update:expanded',
+    ])
+    return withoutTargetAttributes(result, [
       'mode',
       'expanded',
       'binding',
@@ -68,11 +76,7 @@
       'role',
       'aria-modal',
       'aria-labelledby',
-      'onCancel',
-      'onFailure',
     ])
-      delete result[key]
-    return result
   }
   watchEffect(() => {
     if (!(props.title?.trim() || String(attrs['aria-label'] ?? '').trim()))

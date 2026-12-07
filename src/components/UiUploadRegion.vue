@@ -14,6 +14,10 @@
     watchEffect,
     onMounted,
     nextTick,
+    onScopeDispose,
+    onActivated,
+    onDeactivated,
+    watch,
   } from 'vue'
   import View from '@uninterface/backend/UiUploadRegion.vue'
   import { uiBackend } from '@uninterface/backend'
@@ -22,6 +26,7 @@
   import type {
     UiUploadRegionProps,
     UiUploadRegionAction,
+    UiUploadIssue,
   } from '../files/region-types'
   import { uploadRegionField } from '../files/region'
   import { fieldKey, controlBinding } from '../controls/context'
@@ -39,6 +44,24 @@
       preview: undefined,
     },
   )
+  const emit = defineEmits<{ 'file-rejected': [issue: UiUploadIssue] }>()
+  let active = true
+  let attachment = 0
+  watch(
+    () => props.binding,
+    () => attachment++,
+    { flush: 'sync' },
+  )
+  onScopeDispose(() => {
+    active = false
+  })
+  onActivated(() => {
+    active = true
+  })
+  onDeactivated(() => {
+    active = false
+    attachment++
+  })
   const view = ref<UiFocusHandle>(),
     id = useId(),
     attrs = useAttrs(),
@@ -113,7 +136,8 @@
           validating: props.binding.busy,
         },
   )
-  const available = () => !fieldBinding.value.disabled && !props.readonly
+  const available = () =>
+    active && !fieldBinding.value.disabled && !props.readonly
   const previewFile = computed(() =>
     (props.preview ?? props.binding.role === 'retained')
       ? props.binding.file
@@ -210,13 +234,23 @@
           },
         })),
       async select(files, revision) {
-        await props.binding.acquire(files, { revision, available })
+        const version = attachment
+        const current = () =>
+          props.binding === b && version === attachment && available()
+        if (!current()) return
+        const outcome = await b.acquire(files, { revision, available: current })
+        if (
+          outcome.status === 'rejected' &&
+          current() &&
+          b.phase !== 'disposed'
+        )
+          emit('file-rejected', outcome.issue)
       },
     }
   })
   provideStrategyView(useUiStrategyNode('upload-region'))
   assertUiCapabilities(uiBackend, ['upload.region.v3', 'progress.bar.v1'])
-  defineExpose({ focus: () => view.value?.focus() ?? Promise.resolve(null) })
+  defineExpose({ focus: () => view.value?.focus() ?? Promise.resolve(false) })
   const messagesReady = messages.ready
 </script>
 <template>

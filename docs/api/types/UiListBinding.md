@@ -18,6 +18,7 @@
 | `hasMore`, `canLoadMore` | Accumulation continuation existence versus current ability to request it |
 | `loadMore()` | `Promise<boolean>`; accumulated next chunk only, never an initial load or automatic failure retry |
 | `canRetry`, `retry()` | Current read retry availability and `Promise<boolean>` request |
+| `onLoadError(handler: UiLoadErrorHandler<UiListLoadErrorContext<F, S>>): () => void` | Subscribe to current failed reads |
 
 No `dispose` or mount-load operation is exposed. Views must not infer another source call from mounting, copy the result into another authoritative store or process it again. A custom producer must implement the same ownership, immutability, failure and synchronous duplicate-guard guarantees; structural typing does not establish its conformance.
 
@@ -31,3 +32,7 @@ observations reactively. UiList keeps one context for each mounted row and
 forwards reads and requests to the binding's latest context for that key.
 
 `sorting: UiListSorting<S>` exposes the immutable source capability, including when no keys are allowed. Views offer only declared keys and obey single/multiple cardinality. Custom producers must enforce it in setQuery as well. See [source capability](UiListSorting.md).
+
+## Load failures
+
+Subscribe with `onLoadError(handler)` and keep the returned unsubscribe function. The handler receives the Error and the typed context for each current failed attempt. [UiListLoadErrorContext](UiListLoadErrorContext.md)

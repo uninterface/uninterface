@@ -77,3 +77,19 @@ Exercise direction, wrapping, alignment and conditional item participation in a 
 ## Layout density
 
 [uiLayoutDensity](../../strategies/uiLayoutDensity.md) requests numeric peer spacing (-1 compact, 0 backend default, 1 spacious). It changes separation, including documented backend removal of surplus direct-item row whitespace, while preserving native control surfaces/hit targets, typography and content insets. No strategy or conflict retains the original backend default. Scope and query barriers apply to nested layouts; see the [usage guide](../../guides/layout-density.md) for local grouping and observable checks.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Native listeners on the wrapper observe DOM events that reach it. Observe `scroll` on the scrollport that owns the configured scrolling axis. For independently scrolling children, attach the listener to the child’s actual scrollport.
+
+## Strategies
+
+[`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) targets `layout`. The allocation follows the backend’s default density when no request applies.

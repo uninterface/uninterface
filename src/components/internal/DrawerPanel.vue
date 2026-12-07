@@ -1,5 +1,9 @@
 <script setup lang="ts">
   import {
+    withoutTargetAttributes,
+    withoutViewListeners,
+  } from './view-listeners'
+  import {
     computed,
     getCurrentInstance,
     onActivated,
@@ -114,17 +118,18 @@
     if (props.closeOn.includes(reason)) requestExpanded(false)
   }
   function viewAttributes() {
-    const result = { ...attrs }
-    for (const key of [
+    const result = withoutViewListeners(attrs, [
+      'cancel',
+      'failure',
+      'update:expanded',
+    ])
+    return withoutTargetAttributes(result, [
       'mode',
       'control',
       'role',
       'aria-modal',
       'aria-labelledby',
-      'onCancel',
     ])
-      delete result[key]
-    return result
   }
   watchEffect(() => {
     if (!(props.title?.trim() || String(attrs['aria-label'] ?? '').trim()))

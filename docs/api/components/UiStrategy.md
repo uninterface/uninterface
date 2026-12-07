@@ -9,6 +9,8 @@ A renderless logical attachment boundary for presentation strategies. Import fro
 </UiStrategy>
 ```
 
+## Props
+
 | Prop | Type | Default | Meaning |
 |---|---|---|---|
 | `use` | `UiStrategyDeclaration` or readonly array | Omitted | Local declarations |
@@ -25,3 +27,19 @@ See the [usage guide](../../guides/strategies.md) for common/custom authoring ex
 ## Stacking
 
 `zOrder?: UiZOrder` describes outward stacking. Its renderless scope projects onto its rendered roots without adding a layout wrapper. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope, lifetime, pending refs and observable overlap checks. Core owns order; the backend owns rendering targets.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+None. This declaration has no native listener target. Attach observations to the rendered host or authored slot content.
+
+## Strategies
+
+The boundary provides `use` declarations and `block` barriers to logical descendants. Resolve priorities, limits and fallbacks using the [shared strategy contract](../../contracts/strategy.md#logical-scope-and-limits).

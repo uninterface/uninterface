@@ -31,6 +31,7 @@ For each claimed feature, record:
 | Shared rule | Business meaning, authoritative control state and applicable capability identifiers. |
 | Native facility | Toolkit component family, composition, services, styles and defaults that fulfill it, with exact dependency versions and source or official documentation references. |
 | Translation | How state, interactions, feedback and lifecycle cross the adapter boundary. |
+| Caller inputs | Documented native targets, permitted inputs and component-owned behavior. [Attribute and listener guidance](#audit-caller-attributes-at-toolkit-boundaries) |
 | Integration assumptions | Document baseline, theme/locale context, teleport destination, focus ownership and setup requirements. |
 | Adaptation | The specific mismatch or missing native facility, the smallest supplement needed, and its upgrade risk. |
 | Acceptance | Observable scenarios, applicable tests, visual comparisons and known limits. |
@@ -220,39 +221,44 @@ grounds for a compatibility claim.
 
 ### Audit caller attributes at toolkit boundaries
 
-Review each public view, including direct HTML renderers and views that
-adapt a pinned toolkit. Follow caller attributes and listeners through the
-Core view, Vue's implicit inheritance,
-explicit bindings, intermediary components, and the rendered targets. Inspect
-runtime props, emitted events and listener-inferred behavior. Pay particular
-attention to attributes that can change the element, available actions, editor
-model, popup ownership, focus or dismissal.
+**Forward a native input when it has a useful, portable effect on the
+component's documented target and preserves the component's contract.**
+Filter inputs that conflict with contract-owned semantics or behavior,
+including standard HTML and ARIA. Decide by component, mode, and target.
+Apply the rule to direct HTML renderers too.
 
-Check native focus and blur on the closed editor and during popup interaction.
-For UiSelect and UiMultiSelect, forward caller blur listeners (including
-Vue's explicit `on:blur` spelling) to the native editor. The view's
-`blur()` event reports focus exit to Core for validation.
+| Input | Decision |
+| --- | --- |
+| Native metadata or observation | Preserve advisory `title` and `itemprop` on a card root. Deliver `@auxclick.once` on an enabled link's anchor with the original browser event and cancellation behavior. |
+| Role or state | A button owns its role. A picker derives `aria-disabled` and popup state from its behavior. A direct link can take caller `aria-current`. A bound link derives it from its binding. |
+| Names and descriptions | Allow caller naming where documented. An editor keeps its field label and validation associations. Where supplemental `aria-describedby` is supported, keep generated help and error references alongside the caller's references. |
+| Focus and Tab order | Keep the component's keyboard and focus behavior. A passive badge stays out of the Tab sequence. Allow caller `tabindex` only where the contract gives the application control of focus on that target. |
+| Toolkit props and private callbacks | Use the public component API for new actions, state, or content. Filter a toolkit's `multiple` on a single-choice picker and `closable` on a passive badge. Route supported DOM listeners that share a name with a private callback to the DOM target. For example, an editor's native `@blur` carries a `FocusEvent` while the view's validation signal follows its own contract. |
 
-Record the authoring task, component, native target, intended handling, and
-evidence. Apply the same public contract across backends. Preserve meaningful
-native attributes and listeners on the target promised by the component.
-Filter any input that would take over a contract-owned role, state, or action,
-including a standard HTML attribute when it conflicts. Supply native toolkit
-configuration explicitly. [uiNativeAttributes](../api/backend/navigation.md#uinativeattributes)
-provides reusable DOM profiles. Compare the profile with the target and the
-public promise. For example, an advisory title belongs on the card root, an
-ordinary native listener can observe a badge pointer event, and a badge's
-passive contract excludes a toolkit close button.
+Core defines shared ownership and protects it where the public component
+forwards to its view. Adapters handle HTML and toolkit name collisions,
+choose the actual DOM target, and supply toolkit configuration explicitly.
+Review implicit inheritance and every explicit binding across wrappers.
+Apply the same ownership decision to Vue's ordinary, `.attr`, and `.prop`
+spellings and to `data-*` keys that an implementation reads as
+configuration. Use [uiNativeAttributes](../api/backend/navigation.md#uinativeattributes)
+as a starting point for routing. The component contract determines which
+attributes are allowed. Document the destination and any mode-specific
+exceptions, including modes without a native target. A new effect that
+changes component semantics needs a shared contract before an adapter exposes it.
 
-Pair each negative browser probe with a positive contract check. For a
-single-choice picker, supply the toolkit's multiple-selection attribute and
-verify the resulting control accepts one supported choice and updates its
-binding once. Check affected keyboard and focus paths and verify retained DOM
-attributes and listener modifiers. For a link with a native destination,
-verify that a middle-click listener can observe the browser event while
-ordinary link navigation still works. Revisit the inventory when a forwarding
-path or toolkit version changes. A source inventory helps locate review
-candidates. Record the outcomes from the assembled view separately.
+Native event availability follows the documented target. A native select
+can deliver browser `change` on commit. Use the documented component or
+control route to observe selection across native and composite modes.
+
+Verify both sides in the assembled component. A conflicting `multiple`
+must leave a single-choice picker that accepts one choice and updates its
+binding once. A preserved listener must receive the actual event on the
+documented target, with applicable modifiers and default actions intact.
+For pickers, exercise focus and blur with the popup closed and during popup
+transitions. Record the provider and toolkit versions, target, and observed
+result. Use source inventories to locate changes and browser tests to
+verify outcomes. Repeat the relevant checks when routing or the toolkit changes.
 
 ## Scrolling and focus clearance
 

@@ -28,10 +28,20 @@
       throw new Error('UiPaginator requires a paginator binding.')
     if (!props.ariaLabel?.trim())
       throw new Error('UiPaginator requires a meaningful aria-label.')
+    // The navigator uses accepted bounds even while the result area hides rows.
+    const accepted = b.accepted
+    const pageCount = b.pageCount
+    const hasPage = accepted !== undefined && pageCount !== 0
     const page =
-      b.accepted?.kind === 'numbered' && b.pageCount !== 0
-        ? b.accepted.number
-        : undefined
+      hasPage && accepted.kind === 'numbered' ? accepted.number : undefined
+    const canFirst =
+      hasPage &&
+      b.canFirst &&
+      !b.pending &&
+      (page !== undefined
+        ? page > 1
+        : accepted.kind === 'cursor' &&
+          (accepted.cursor !== null || b.error !== null))
     return {
       label: props.ariaLabel,
       pending: b.pending,
@@ -41,28 +51,21 @@
       lastLabel: m.pageLast,
       pageLabel:
         page === undefined ? '' : m.pageNumber.replace('{page}', String(page)),
-      canFirst:
-        b.canFirst &&
-        !b.pending &&
-        (page !== undefined
-          ? page > 1
-          : b.accepted?.kind === 'cursor'
-            ? b.accepted.cursor !== null || b.error !== null
-            : b.error !== null),
+      canFirst,
       canLast:
         b.canJump &&
         !b.pending &&
         page !== undefined &&
-        b.pageCount !== undefined &&
-        page < b.pageCount,
-      canPrevious: b.canPrevious,
-      canNext: b.canNext,
-      canJump: b.canJump && b.accepted !== undefined && b.pageCount !== 0,
+        pageCount !== undefined &&
+        page < pageCount,
+      canPrevious: hasPage && b.canPrevious,
+      canNext: hasPage && b.canNext,
+      canJump: hasPage && b.canJump,
       page,
-      pageCount: b.pageCount,
+      pageCount,
       total: b.total,
-      acceptedPageSize: b.accepted?.size ?? b.requested.size,
-      first: () => (b.pending ? Promise.resolve(false) : b.first()),
+      acceptedPageSize: accepted?.size ?? b.requested.size,
+      first: () => (canFirst ? b.first() : Promise.resolve(false)),
       previous: () => b.previous(),
       next: () => b.next(),
       last: () =>

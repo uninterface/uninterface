@@ -9,5 +9,7 @@ export default {
   loadingIndicator: '正在加载…',
   loading: '正在处理',
   emptyMessage: '没有项目。',
+  emptyNoMatch: '没有匹配的项目。',
+  emptyError: '无法加载项目。',
   clearSelection: '清除选择',
 } satisfies CorePack<'common'>

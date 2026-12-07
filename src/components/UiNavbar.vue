@@ -1,7 +1,4 @@
 <script lang="ts">
-  import { useZComponent } from '../stacking/runtime'
-  import { zOrderProps } from '../stacking/props'
-
   import { defineComponent, h, type SlotsType, type VNode } from 'vue'
   import { computed, inject, provide, type PropType } from 'vue'
   import {

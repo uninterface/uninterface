@@ -9,3 +9,23 @@ Business code owns localized formatting, redaction and missing-value wording. No
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`, `label`.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the rendered item surface. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+None.

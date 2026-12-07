@@ -13,6 +13,9 @@
   } from '../search/suggestionContent'
   import { useMessages } from '../i18n/messages'
   import { useUiStrategyNode, provideStrategyView } from '../strategy/context'
+  import type { UiSearchLoadErrorContext } from '../loading/load-error'
+  import { useLoadError } from './internal/load-error'
+  defineOptions({ inheritAttrs: false })
   const props = defineProps<
     UiZOrderProps & {
       binding: UiSearchBinding<T>
@@ -20,7 +23,14 @@
       disabled?: boolean
     }
   >()
-  const emit = defineEmits<{ accept: [item: T] }>()
+  const emit = defineEmits<{
+    accept: [item: T]
+    'load-error': [error: Error, context: UiSearchLoadErrorContext]
+  }>()
+  useLoadError<UiSearchLoadErrorContext>(
+    () => props.binding,
+    (error, context) => emit('load-error', error, context),
+  )
   defineSlots<{
     host(props: { host: Record<string, unknown> }): any
     suggestion(props: SuggestionSlotProps<T>): any

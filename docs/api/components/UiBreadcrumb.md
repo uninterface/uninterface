@@ -25,3 +25,27 @@ Verify declaration order, current-page text, and an explicit error outside UiBre
 `zOrder?: UiZOrder` describes outward stacking. The declaration host projects this identity onto its rendered tab or breadcrumb target. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope, lifetime, pending refs and observable overlap checks. Core owns order; the backend owns rendering targets.
 
 Declaration refs expose a stable stacking identity (`zHandle`), not a mounted component DOM API. Their ordering parent/layer belongs to the declaration host and cannot be overridden.
+
+## Props
+
+`zOrder`, `href`, `binding`, `disabled`.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+A projected declaration with no independent DOM root. Supported native link listeners attach to the link rendered by UiBreadcrumbs. Current or disabled steps have no navigation behavior.
+
+## Strategies
+
+None.
+
+## Template refs
+
+The projected declaration exposes `zHandle` while owned by its host. See [stacking identity](../../guides/dynamic-z-order.md).

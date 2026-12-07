@@ -25,3 +25,23 @@ Verify focus and hover open it, Escape closes it, disabled suppresses it, and ho
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
 The outward declaration concerns the host/trigger composition. A tooltip owned directly by a modal paints above the body and below the modal header and footer. A tooltip anchored in either section opens toward the body. A tooltip inside a popup inherits that popup’s ordering and respects the modal’s available area. Outside a modal, the tooltip uses its enclosing popup’s scope or the owning Surface’s Floating layer.
+
+## Props
+
+`zOrder`, `text`, `visible`, `disabled`, `trigger`, `placement`.
+
+## Slots
+
+`host`, `default`.
+
+## Events
+
+- `update:visible` `(visible: boolean)` requests visibility on an eligible trigger. Local mode writes before notifying. Controlled visibility follows the supplied value.
+
+## Native listeners
+
+None on UiTooltip itself. Attach native observations to the authored host and combine them with the trigger binding. Use the visibility event for the logical tooltip.
+
+## Strategies
+
+None.

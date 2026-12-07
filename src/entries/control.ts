@@ -1,5 +1,12 @@
 import { requireUiText } from '../text/source'
 import { shallowReactive, shallowReadonly } from 'vue'
+import { createUiAtomicSnapshot } from '../state/atomic-snapshot'
+import {
+  createLoadErrorListeners,
+  normalizeLoadError,
+  type UiBranchLoadErrorContext,
+  type UiLoadErrorHandler,
+} from '../loading/load-error'
 import type {
   UiEntry,
   UiEntryCollection,
@@ -8,24 +15,34 @@ import type {
 } from './types'
 
 type Item<P> = Exclude<UiEntry<P>, { kind: 'separator' }>
-interface Branch<P> {
-  source: UiEntrySource<P>
-  state: {
-    entries: readonly UiEntry<P>[]
-    status: UiEntryCollection<P>['status']
-    error: unknown
-    query: string
-  }
-  abort?: AbortController
-  revision: number
-  loaded: boolean
-  pending?: Promise<void>
+interface EntryRequest {
+  abort: AbortController
+  promise: Promise<void>
 }
+
+interface Branch<P> {
+  identity: object
+  source: UiEntrySource<P>
+  state: UiEntryCollection<P>
+  loaded: boolean
+  request?: EntryRequest
+}
+
+interface EntryState<P> {
+  disposed: boolean
+  branches: ReadonlyMap<string | undefined, Branch<P>>
+  entries: ReadonlyMap<string, UiEntry<P>>
+  descriptions: ReadonlyMap<string, Item<P>>
+  selections: ReadonlyMap<string, readonly string[]>
+}
+
 export interface UiEntryControl<P = unknown> {
+  readonly disposed: boolean
   collection(parentKey?: string): UiEntryCollection<P>
   load(parentKey?: string): Promise<void>
   clear(parentKey?: string): void
   refresh(parentKey?: string): Promise<void>
+  onLoadError(handler: UiLoadErrorHandler<UiBranchLoadErrorContext>): () => void
   search(query: string): Promise<void>
   find(key: string): UiEntry<P> | undefined
   describe(key: string): Item<P> | undefined
@@ -42,9 +59,9 @@ export function createUiEntryControl<P = unknown>(
     selection?: readonly UiEntrySelection[]
   } = {},
 ): UiEntryControl<P> {
-  let disposed = false
-  const branches = shallowReactive(new Map<string | undefined, Branch<P>>())
-  const descriptions = shallowReactive(new Map<string, Item<P>>())
+  const errors = createLoadErrorListeners<UiBranchLoadErrorContext>()
+  const handles = new WeakMap<object, UiEntryCollection<P>>()
+  const detached = new WeakMap<object, UiEntryCollection<P>>()
   const scopes = (options.selection ?? []).map((scope) =>
     Object.freeze({
       ...scope,
@@ -53,7 +70,7 @@ export function createUiEntryControl<P = unknown>(
         scope.selectedKeys && Object.freeze([...scope.selectedKeys]),
     }),
   )
-  const selections = shallowReactive(new Map<string, readonly string[]>())
+  const selections = new Map<string, readonly string[]>()
   const occupied = new Set<string>()
   for (const scope of scopes) {
     if (
@@ -74,184 +91,281 @@ export function createUiEntryControl<P = unknown>(
     selections.set(scope.key, [])
   }
   function alive() {
-    if (disposed) throw new Error('Entry control is disposed.')
+    const current = state.read()
+    if (current.disposed) throw new Error('Entry control is disposed.')
+    return current
   }
   function makeBranch(source: UiEntrySource<P>): Branch<P> {
+    const loaded = typeof source !== 'function'
     return {
+      identity: {},
       source,
-      revision: 0,
-      loaded: typeof source !== 'function',
-      state: shallowReactive({
-        entries: typeof source === 'function' ? [] : source,
-        status: typeof source === 'function' ? 'idle' : 'ready',
+      loaded,
+      state: {
+        entries: loaded ? source : [],
+        status: loaded ? 'ready' : 'idle',
         error: null,
         query: '',
-      }),
-    }
-  }
-  branches.set(undefined, makeBranch(source))
-  function walk(
-    entries: readonly UiEntry<P>[],
-    visit: (entry: UiEntry<P>) => void,
-  ) {
-    for (const entry of entries) {
-      visit(entry)
-      if (entry.kind === 'group') walk(entry.entries, visit)
-      if (entry.kind === 'submenu') {
-        const branch = branches.get(entry.key)
-        if (branch?.source === entry.children) walk(branch.state.entries, visit)
-        else if (typeof entry.children !== 'function')
-          walk(entry.children, visit)
-      }
+      },
     }
   }
   function validate(
-    root: readonly UiEntry<P>[],
-    replacement?: { key: string | undefined; entries: readonly UiEntry<P>[] },
+    entries: readonly UiEntry<P>[],
+    ancestors = new Set<object>(),
   ) {
-    const keys = new Set<string>()
-    const ancestors = new Set<object>()
-    function scan(entries: readonly UiEntry<P>[]) {
-      if (!Array.isArray(entries))
-        throw new Error('Entry source must return an array.')
-      if (ancestors.has(entries)) throw new Error('Cyclic entry structure.')
-      ancestors.add(entries)
-      for (const entry of entries) {
-        if (!entry || typeof entry.key !== 'string')
-          throw new Error('Every entry requires a string key.')
-        if (keys.has(entry.key))
+    if (!Array.isArray(entries))
+      throw new Error('Entry source must return an array.')
+    if (ancestors.has(entries)) throw new Error('Cyclic entry structure.')
+    ancestors.add(entries)
+    for (const entry of entries) {
+      if (!entry || typeof entry.key !== 'string')
+        throw new Error('Every entry requires a string key.')
+      if (
+        'href' in entry &&
+        entry.href &&
+        /^(?:javascript|data|vbscript):/i.test(
+          entry.href.replace(/[\s\u0000-\u001f]/g, ''),
+        )
+      )
+        throw new Error('Unsafe navigation URL.')
+      if (
+        ![undefined, 'item', 'submenu', 'group', 'separator'].includes(
+          entry.kind,
+        )
+      )
+        throw new Error('Unknown entry kind.')
+      if (entry.kind !== 'separator')
+        requireUiText(entry.label, `Entry ${entry.key} requires a text label.`)
+      if (entry.kind === 'group') validate(entry.entries, ancestors)
+      if (entry.kind === 'submenu' && typeof entry.children !== 'function')
+        validate(entry.children, ancestors)
+    }
+    ancestors.delete(entries)
+  }
+  function settled(branch: Branch<P>): UiEntryCollection<P> {
+    return branch.request
+      ? { ...branch.state, status: branch.loaded ? 'ready' : 'idle' }
+      : branch.state
+  }
+
+  function reconcile(
+    current: Readonly<EntryState<P>>,
+    key: string | undefined,
+    replacement: Branch<P>,
+    retiring: EntryRequest[],
+  ): EntryState<P> {
+    const root =
+      key === undefined ? replacement : current.branches.get(undefined)!
+    const branches = new Map<string | undefined, Branch<P>>([[undefined, root]])
+    const entries = new Map<string, UiEntry<P>>()
+    const descriptions = new Map(current.descriptions)
+    function walk(definitions: readonly UiEntry<P>[]) {
+      for (const entry of definitions) {
+        if (entries.has(entry.key))
           throw new Error(`Duplicate entry key: ${entry.key}`)
-        keys.add(entry.key)
-        if (
-          'href' in entry &&
-          entry.href &&
-          /^(?:javascript|data|vbscript):/i.test(
-            entry.href.replace(/[\s\u0000-\u001f]/g, ''),
-          )
-        )
-          throw new Error('Unsafe navigation URL.')
-        if (
-          ![undefined, 'item', 'submenu', 'group', 'separator'].includes(
-            entry.kind,
-          )
-        )
-          throw new Error('Unknown entry kind.')
-        if (entry.kind !== 'separator')
-          requireUiText(
-            entry.label,
-            `Entry ${entry.key} requires a text label.`,
-          )
-        if (entry.kind === 'group') scan(entry.entries)
+        entries.set(entry.key, entry)
+        if (entry.kind !== 'separator') descriptions.set(entry.key, entry)
+        if (entry.kind === 'group') walk(entry.entries)
         if (entry.kind === 'submenu') {
-          if (replacement && replacement.key === entry.key)
-            scan(replacement.entries)
-          else {
-            const cached = branches.get(entry.key)
-            if (cached && cached.source === entry.children)
-              scan(cached.state.entries)
-            else if (typeof entry.children !== 'function') scan(entry.children)
-          }
+          const existing =
+            entry.key === key ? replacement : current.branches.get(entry.key)
+          const child =
+            existing?.source === entry.children
+              ? existing
+              : makeBranch(entry.children)
+          branches.set(entry.key, child)
+          walk(child.state.entries)
         }
       }
-      ancestors.delete(entries)
     }
-    scan(
-      replacement && replacement.key === undefined ? replacement.entries : root,
-    )
-  }
-  function reconcile() {
-    const live = new Map<string, UiEntrySource<P>>()
-    walk(branches.get(undefined)!.state.entries, (entry) => {
-      if (entry.kind !== 'separator') descriptions.set(entry.key, entry)
-      if (entry.kind === 'submenu') live.set(entry.key, entry.children)
-    })
-    for (const [key, branch] of branches) {
-      if (key !== undefined && live.get(key) !== branch.source) {
-        branch.abort?.abort()
-        branch.revision++
-        branches.delete(key)
-      }
+    walk(root.state.entries)
+    for (const [branchKey, branch] of current.branches) {
+      if (branches.get(branchKey)?.identity === branch.identity) continue
+      if (branch.request) retiring.push(branch.request)
+      detached.set(branch.identity, settled(branch))
     }
+    return { ...current, branches, entries, descriptions }
   }
-  validate(branches.get(undefined)!.state.entries)
-  reconcile()
-  function find(key: string) {
-    let result: UiEntry<P> | undefined
-    walk(branches.get(undefined)!.state.entries, (entry) => {
-      if (entry.key === key) result = entry
-    })
-    return result
-  }
-  function branchFor(key?: string) {
-    const existing = branches.get(key)
-    if (existing) return existing
-    const entry = key === undefined ? undefined : find(key)
-    if (entry?.kind !== 'submenu') throw new Error(`Unknown submenu: ${key}`)
-    const branch = makeBranch(entry.children)
-    branches.set(key, branch)
+
+  const root = makeBranch(source)
+  validate(root.state.entries)
+  const state = createUiAtomicSnapshot(
+    reconcile(
+      {
+        disposed: false,
+        branches: new Map(),
+        entries: new Map(),
+        descriptions: new Map(),
+        selections,
+      },
+      undefined,
+      root,
+      [],
+    ),
+  )
+
+  function branchFor(current: Readonly<EntryState<P>>, key?: string) {
+    const branch = current.branches.get(key)
+    if (!branch) throw new Error(`Unknown submenu: ${key}`)
     return branch
   }
+  function collection(key?: string) {
+    const { identity } = branchFor(state.read(), key)
+    const existing = handles.get(identity)
+    if (existing) return existing
+    function read() {
+      const branch = state.read().branches.get(key)
+      return branch?.identity === identity
+        ? branch.state
+        : detached.get(identity)!
+    }
+    const handle = shallowReadonly(
+      shallowReactive({
+        get entries() {
+          return read().entries
+        },
+        get status() {
+          return read().status
+        },
+        get error() {
+          return read().error
+        },
+        get query() {
+          return read().query
+        },
+      }),
+    )
+    handles.set(identity, handle)
+    return handle
+  }
+
   function run(
     key: string | undefined,
     force: boolean,
     query?: string,
   ): Promise<void> {
-    alive()
-    const branch = branchFor(key)
-    if (!force && branch.pending) return branch.pending
+    const snapshot = alive()
+    const branch = branchFor(snapshot, key)
+    if (!force && branch.request) return branch.request.promise
     if (!force && branch.state.status === 'ready') return Promise.resolve()
-    branch.abort?.abort()
     const abort = new AbortController()
-    branch.abort = abort
-    const revision = ++branch.revision
-    const sameQuery = query === undefined || query === branch.state.query
-    if (query !== undefined) branch.state.query = query
-    if (!sameQuery) {
-      branch.state.entries = []
-      branch.loaded = false
-      reconcile()
+    let resolve!: () => void
+    let reject!: (error: unknown) => void
+    const promise = new Promise<void>((done, failed) => {
+      resolve = done
+      reject = failed
+    })
+    void promise.catch(() => {})
+    const request = { abort, promise }
+    const owns = (current: Readonly<EntryState<P>>) =>
+      !current.disposed && current.branches.get(key)?.request === request
+    const requestedQuery = query ?? branch.state.query
+    const changed = requestedQuery !== branch.state.query
+    const loaded = !changed && branch.loaded
+    const pending: Branch<P> = {
+      ...branch,
+      loaded,
+      request,
+      state: {
+        entries: changed ? [] : branch.state.entries,
+        status: loaded ? 'refreshing' : 'loading',
+        error: null,
+        query: requestedQuery,
+      },
     }
-    branch.state.status = branch.loaded ? 'refreshing' : 'loading'
-    branch.state.error = null
-    const current = () =>
-      !disposed && branch.revision === revision && !abort.signal.aborted
-    const task = (async () => {
+    function fail(thrown: unknown) {
+      const error = normalizeLoadError(thrown, 'Entry source failed to load.')
+      return state.commit(
+        (current) => {
+          if (!owns(current)) return
+          const active = branchFor(current, key)
+          const failure: Branch<P> = {
+            ...active,
+            request: undefined,
+            state: { ...active.state, status: 'error', error },
+          }
+          return {
+            ...current,
+            branches: new Map(current.branches).set(key, failure),
+          }
+        },
+        () =>
+          errors.publish(
+            error,
+            Object.freeze(key === undefined ? {} : { parentKey: key }),
+          ),
+      )
+    }
+    async function execute() {
+      if (!owns(state.read())) return
       let entries: readonly UiEntry<P>[]
       try {
         entries =
           typeof branch.source === 'function'
             ? await branch.source({
                 signal: abort.signal,
-                query: branch.state.query,
+                query: requestedQuery,
               })
             : branch.source
       } catch (error) {
-        if (current()) {
-          branch.state.error = error
-          branch.state.status = 'error'
-        }
+        fail(error)
         return
       }
-      if (!current()) return
+      if (!owns(state.read())) return
       try {
-        validate(branches.get(undefined)!.state.entries, { key, entries })
-        branch.state.entries = entries
-        branch.state.status = 'ready'
-        branch.loaded = true
-        reconcile()
+        validate(entries)
       } catch (error) {
-        branch.state.error = error
-        branch.state.status = 'error'
-        throw error
+        if (fail(error)) throw error
+        return
       }
-    })()
-    branch.pending = task
-    void task
-      .finally(() => {
-        if (branch.revision === revision) branch.pending = undefined
-      })
-      .catch(() => {})
-    return task
+      const retiring: EntryRequest[] = []
+      let invalid: { error: unknown } | undefined
+      state.commit(
+        (current) => {
+          if (!owns(current)) return
+          const active = branchFor(current, key)
+          try {
+            return reconcile(
+              current,
+              key,
+              {
+                ...active,
+                loaded: true,
+                request: undefined,
+                state: {
+                  entries,
+                  status: 'ready',
+                  error: null,
+                  query: requestedQuery,
+                },
+              },
+              retiring,
+            )
+          } catch (error) {
+            invalid = { error }
+          }
+        },
+        () => {
+          for (const old of retiring) old.abort.abort()
+        },
+      )
+      if (invalid && fail(invalid.error)) throw invalid.error
+    }
+    const retiring = branch.request ? [branch.request] : []
+    state.commit(
+      (current) =>
+        changed
+          ? reconcile(current, key, pending, retiring)
+          : {
+              ...current,
+              branches: new Map(current.branches).set(key, pending),
+            },
+      () => {
+        for (const old of retiring) old.abort.abort()
+        void execute().then(resolve, reject)
+      },
+    )
+    return promise
   }
   function selectionFor(key: string) {
     return scopes.find((scope) => !scope.keys || scope.keys.includes(key))
@@ -270,26 +384,40 @@ export function createUiEntryControl<P = unknown>(
       throw new Error('Selected keys must belong to their scope.')
     if (scope.mode === 'single' && unique.length > 1)
       throw new Error('Single selection accepts at most one key.')
-    selections.set(scopeKey, Object.freeze(unique))
+    state.commit((current) => ({
+      ...current,
+      selections: new Map(current.selections).set(
+        scopeKey,
+        Object.freeze(unique),
+      ),
+    }))
   }
   for (const scope of scopes)
     setSelectedKeys(scope.key, scope.selectedKeys ?? [])
   return {
-    collection: (key) => shallowReadonly(branchFor(key).state),
+    get disposed() {
+      return state.read().disposed
+    },
+    collection,
     load: (key) => run(key, false),
     clear(key) {
-      alive()
-      const branch = branchFor(key)
-      branch.abort?.abort()
-      branch.revision++
-      branch.pending = undefined
-      branch.loaded = false
-      branch.state.entries = []
-      branch.state.status = 'idle'
-      branch.state.error = null
-      reconcile()
+      const branch = branchFor(alive(), key)
+      const retiring = branch.request ? [branch.request] : []
+      const cleared: Branch<P> = {
+        ...branch,
+        loaded: false,
+        request: undefined,
+        state: { ...branch.state, entries: [], status: 'idle', error: null },
+      }
+      state.commit(
+        (current) => reconcile(current, key, cleared, retiring),
+        () => {
+          for (const old of retiring) old.abort.abort()
+        },
+      )
     },
     refresh: (key) => run(key, true),
+    onLoadError: errors.subscribe,
     search: (query) => {
       if (typeof source !== 'function')
         throw new Error(
@@ -297,23 +425,23 @@ export function createUiEntryControl<P = unknown>(
         )
       return run(undefined, true, query)
     },
-    find,
-    describe: (key) => descriptions.get(key),
+    find: (key) => state.read().entries.get(key),
+    describe: (key) => state.read().descriptions.get(key),
     selectionFor,
     selectedKeys: (key) => {
-      const value = selections.get(key)
+      const value = state.read().selections.get(key)
       if (!value) throw new Error(`Unknown selection scope: ${key}`)
       return value
     },
     setSelectedKeys,
     choose(key) {
-      alive()
-      const entry = find(key)
+      const current = alive()
+      const entry = current.entries.get(key)
       if (!entry || (entry.kind && entry.kind !== 'item') || entry.disabled)
         return false
       const scope = selectionFor(key)
       if (scope) {
-        const selected = selections.get(scope.key)!
+        const selected = current.selections.get(scope.key)!
         setSelectedKeys(
           scope.key,
           scope.mode === 'single'
@@ -326,12 +454,28 @@ export function createUiEntryControl<P = unknown>(
       return true
     },
     dispose() {
-      disposed = true
-      for (const branch of branches.values()) {
-        branch.abort?.abort()
-        branch.revision++
-        branch.state.status = branch.loaded ? 'ready' : 'idle'
-      }
+      state.commit(
+        (current) => {
+          if (current.disposed) return
+          const branches = new Map(current.branches)
+          for (const [key, branch] of branches) {
+            branches.set(key, {
+              ...branch,
+              request: undefined,
+              state: {
+                ...settled(branch),
+                status: branch.loaded ? 'ready' : 'idle',
+              },
+            })
+          }
+          return { ...current, disposed: true, branches }
+        },
+        (previous) => {
+          errors.clear()
+          for (const branch of previous.branches.values())
+            branch.request?.abort.abort()
+        },
+      )
     },
   }
 }

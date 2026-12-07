@@ -12,6 +12,7 @@
     computed,
     nextTick,
     onBeforeUnmount,
+    onDeactivated,
     provide,
     ref,
     useId,
@@ -26,6 +27,8 @@
   import { UiFormSubmissionStateError } from '../controls/submission-error'
   import type { UiFormViewHandle } from '../backend'
   import View from '@uninterface/backend/UiForm.vue'
+  import { withoutViewListeners } from './internal/view-listeners'
+  defineOptions({ inheritAttrs: false })
   const props = defineProps<
     UiZOrderProps & {
       id?: string
@@ -81,6 +84,9 @@
   onBeforeUnmount(() => {
     recovery++
   })
+  onDeactivated(() => {
+    recovery++
+  })
   async function submit() {
     if (props.control.state.pending) return
     const version = ++recovery
@@ -91,6 +97,8 @@
       // The control has recorded the outcome. Native events have no awaiting caller.
       if (error instanceof UiFormSubmissionStateError) return
       if (
+        version === recovery &&
+        control === props.control &&
         props.control.state.error === error &&
         props.control.state.validity === 'invalid'
       ) {
@@ -116,6 +124,7 @@
 <template>
   <View
     ref="view"
+    v-bind="withoutViewListeners($attrs, ['submit', 'reset'])"
     :binding="{
       id: registeredId(),
       label,

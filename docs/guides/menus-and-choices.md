@@ -48,8 +48,18 @@ UiMenu mode describes only inline or popup presentation. Popup hosts supply thei
 
 UiSelect loads its source automatically by default. Use `:auto-load="false"` to defer loading until pointer/keyboard selection intent or an explicit call to the entry control's `load()`. Calling `clear()` unloads candidates and invalidates pending requests without clearing the field or its known label. Do not reproduce loading, error, or selected-value state in the business composition.
 
-The collapsed select displays the chosen label or a hidden placeholder. Unloaded, loading, failed and empty-source status appears inside the opened picker. Native selects use disabled options; composite pickers use native loading/status areas and wording where available. The select remains openable unless the field itself is disabled. A business source control can request recovery with `control.load()` or `control.refresh()`; UiSelect has no recovery button, and reopening a failed list does not automatically retry. Source messages never become field values or validation errors.
+The collapsed select displays the chosen label or a hidden placeholder. Unloaded, loading, failed and empty-source status appears inside the opened picker. Native selects use disabled options; composite pickers use native loading/status areas and wording where available. The select remains openable unless the field itself is disabled. Opening a failed picker or submenu again retries on the accepted opening. Plain native pickers use pointer or keyboard selection intent. Focus alone does not start a request. A business source owner can also call `control.refresh(parentKey)`. Menus and pickers keep recovery actions with the application. Use `load-error(error, { parentKey })` or the entry control subscription, with an empty context for root failures. Source messages never become field values or validation errors.
 
 Use a controllable source in your test. Select a candidate, start another request, clear the source and then complete the old request. Verify that the old results are discarded and that both clearing and a later failed load preserve the selected value.
 
 For dynamic text in reusable definitions, use [UiTextSource and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.
+
+## React to a user selection
+
+Use `@selection-change` on [UiSelect](../api/components/UiSelect.md) or
+[UiMultiSelect](../api/components/UiMultiSelect.md) when a dependent workflow
+should run only after a person changes the draft. The handler receives the
+new and previous keys after the write. In a department/project editor this
+lets a person changing the department clear the project while loading a saved
+record can still assign both keys together. Observe the field instead when
+the workflow needs programmatic writes, resets or validation outcomes.

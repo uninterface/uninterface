@@ -39,7 +39,7 @@ export default {
   listRefreshing: '正在重新整理項目…',
   listAppending: '正在載入更多項目…',
   listEmpty: '沒有項目。',
-  listAppendFailed: '無法載入更多項目。已載入的項目仍然顯示。',
+  listAppendFailed: '無法載入更多項目。',
   listFailed: '無法載入項目。',
   listRetainedFailed:
     '無法載入項目。已保留之前的結果，可能與要求的篩選條件或頁碼不符。',

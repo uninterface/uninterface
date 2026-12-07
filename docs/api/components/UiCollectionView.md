@@ -6,9 +6,9 @@ Presents one business collection as a table or selectable cards using shared fie
 
 Required props: `binding`, `ariaLabel` (Vue `aria-label`). Optional `presentation` is `table` (default), `cards-full-width`, or `cards-grid`. Optional `actionPresentation` is `text` (default), `icon+text`, or `icon`. Optional `cardActionPlacement` is `footer` (default) or `top-end`; it affects cards only and leaves table actions in their column. Optional `presentationOptions: UiCollectionPresentationOptions` (Vue `presentation-options`) supplies card-grid minimum/maximum preferences. Omission or `{}` uses bounded backend defaults; an explicit minimum without a maximum enables unrestricted growth. See [the complete options reference](../types/UiCollectionPresentationOptions.md). Cards-grid adapts to the offered container width, including parent resizing without a viewport change; no business-side resize listener is needed. Choose automatic desktop/mobile presentation with `useUiResponsive` in the business composition.
 
-`height`, `scroll`, `infinite`, `showSummary`, `empty` and `error` follow [UiList](UiList.md). Full height requires a bounded parent, enables vertical scrolling and pins table headers. Horizontal overflow remains explicit. `infinite?: boolean` defaults to false and requires an accumulation binding with full height. It enables automatic continuation for tables and both card presentations; it does not change the source pagination kind. Continuation is triggered by scrolling, including keyboard scrolling of the named viewport; no Load more button is shown. Explicit Retry and terminal feedback remain available. Numbered-page controls belong outside this mode. See the [infinite collection example](../../guides/collection-views.md#infinite-loading-in-tables-and-cards). Table and card accessible names target the semantic table/list; scroll naming targets the actual viewport.
+`height`, `scroll`, `infinite` and `showSummary` follow [UiList](UiList.md). Full height requires a bounded parent, enables vertical scrolling and pins table headers. Horizontal overflow remains explicit. `infinite?: boolean` defaults to false and requires an accumulation binding with full height. It enables automatic continuation for tables and both card presentations; it does not change the source pagination kind. Continuation is triggered by scrolling, including keyboard scrolling of the named viewport; no Load more button is shown. Explicit Retry and terminal feedback remain available. Numbered-page controls belong outside this mode. See the [infinite collection example](../../guides/collection-views.md#infinite-loading-in-tables-and-cards). Table and card accessible names target the semantic table/list; scroll naming targets the actual viewport.
 
-The default slot contains synchronous [UiCollectionField](UiCollectionField.md) declarations. `#actions="{ item, context }"` contains [UiCollectionButton](UiCollectionButton.md) declarations and optional ordinary content. The view automatically supplies a table actions column or the chosen card action region; use conditions to omit unavailable actions and bindings/local disabled for temporary restrictions. The actions heading is localized by core. No action key is required. `empty` and `error` have the same slot contracts as UiList.
+The default slot contains synchronous [UiCollectionField](UiCollectionField.md) declarations. `#actions="{ item, context }"` contains [UiCollectionButton](UiCollectionButton.md) declarations and optional ordinary content. The view automatically supplies a table actions column or the chosen card action region; use conditions to omit unavailable actions and bindings/local disabled for temporary restrictions. The actions heading is localized by core. No action key is required. The [empty and continuation slots](#slots) follow UiList.
 
 Fields and actions accept ordinary Vue composition, keyed loops and reusable synchronous business components. Field keys must be unique/stable; changing a binding or field key requires a deliberate keyed remount. Async/Suspense or teleported field declarations are unsupported. The table requires at least one spring field. The reserved internal column key `__collection_actions` cannot be used as a field key.
 
@@ -30,7 +30,7 @@ See [Collection views](../../guides/collection-views.md) for examples, placement
 
 Successful empty results default to [UiEmpty](UiEmpty.md); `#empty` replaces the whole presentation. See [empty-state guidance](../../guides/empty-states.md) for messages, actions and ownership.
 
-Read failures default to UiNotice with Retry in its actions slot: initial failures in the data area, replacement failures above retained results outside row scrolling, and append failures at the continuation point. The existing `#error` slot replaces this content without changing placement. See [read failures and recovery](../../guides/lists.md#read-failures-and-recovery).
+Read failures follow the [collection recovery policy](../../guides/lists.md#read-failures-and-recovery). The source retains accepted data and selection while the failed main result area presents the error cause. Failed append keeps rows visible.
 
 ## Stacking
 
@@ -58,4 +58,27 @@ Optional `messages?: UiCollectionMessages` supplies per-view `listAppending`/`li
 
 Slots `#infinity-loading` and `#infinity-complete` receive [UiCollectionInfinitySlotProps](../types/UiCollectionInfinitySlotProps.md): `{ message, loadedCount }`. They replace inline message content while retaining the backend indicator, spacing, continuation placement and independent observation sentinel. Loading applies only to infinite appends; completion requires an idle, nonempty, successful, non-stale infinite result with no more source records. Initial/refresh masks, empty results and errors retain their separate paths. Slots absent or returning empty Vue content use default wording; neither is used in manual mode. `showSummary` does not suppress infinite completion.
 
-`#error` additionally receives `placement: 'initial' | 'replacement' | 'append'`; existing `error`, `retry` and `canRetry` retain their meanings. See [UiCollectionMessages](../types/UiCollectionMessages.md), [UiCollectionErrorSlotProps](../types/UiCollectionErrorSlotProps.md), and the [shared authoring example, ownership and verification](../../guides/collection-views.md#infinite-continuation-content). Slot content is not used to infer announcement text; do not add duplicate live regions or start reads during rendering.
+## Props
+
+`zOrder`, `binding`, `ariaLabel`, `presentation`, `presentationOptions`, `actionPresentation`, `cardActionPlacement`, `height`, `scroll`, `loading`, `infinite`, `messages`, `showSummary`, `summaryScope`, `summaryLabel`, `summaryData`, `summarySource`.
+
+## Slots
+
+`#empty="{ cause }"` overrides the main empty presentation, including
+failed initial and replacement reads. `#infinity-error="{ error, retry, canRetry }"`
+overrides failed continuation. `#infinity-loading` and `#infinity-complete`
+receive `message` and `loadedCount`. See [continuation content](../../guides/collection-views.md#infinite-continuation-content).
+
+`default`, `actions`, `empty`, `infinity-error`, `infinity-loading`, `infinity-complete`.
+
+## Events
+
+- `load-error` `(error: Error, context)` reports each current failed read of the attached list. [UiListLoadErrorContext](../types/UiListLoadErrorContext.md) contains the placement and immutable requested query, including any failed cursor. [Recovery and ownership](../../guides/lists.md#read-failures-and-recovery)
+
+## Native listeners
+
+Listeners address the collection surface exposed by the backend. For bounded scrolling, observe `scroll` only on the actual scrollport. A toolkit table can own a separate internal viewport. Attach record actions to authored cell or card content.
+
+## Strategies
+
+Authored [UiCollectionButton](UiCollectionButton.md#strategies) actions resolve their own strategies in projected records. Record cards delegate hierarchy and card treatment to [UiCard](UiCard.md#strategies) at `card`. The summary card uses its separate summary treatment. Table-specific authored controls resolve at their own logical targets.

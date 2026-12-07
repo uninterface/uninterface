@@ -51,7 +51,7 @@ Native wording stays native. Core loading text is a manual-presentation fallback
 
 ### Built-in message packs
 
-`uninterface.common` is the core startup pack. It contains `ok`, `cancel`, `close`, `retry`, `required`, `loadingIndicator`, `loading`, `emptyMessage`, and `clearSelection`. Core loads the active language's additional packs when a view or validation issue needs them.
+`uninterface.common` is the core startup pack. It contains `ok`, `cancel`, `close`, `retry`, `required`, `loadingIndicator`, `loading`, `emptyMessage`, `emptyNoMatch`, `emptyError`, and `clearSelection`. Core loads the active language's additional packs when a view or validation issue needs them.
 
 | Namespace | Messages |
 | --- | --- |

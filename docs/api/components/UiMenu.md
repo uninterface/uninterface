@@ -1,6 +1,6 @@
 # UiMenu
 
-Presents commands and selectable choices from a shared entry control. Import from `@uninterface/uninterface`; requires application localization for statuses and backend capability `menu.v1`.
+Presents commands and selectable choices from a shared entry control. Import from `@uninterface/uninterface`; requires application localization for statuses and backend capability `menu.v2`.
 
 ```vue
 <UiMenu :control="commands" mode="popup" aria-label="Record commands" @activate="runCommand">
@@ -44,7 +44,7 @@ Both bindings refer to one popup session. Their handlers receive the actual DOM 
 
 Each view maintains its own open/submenu session. Closing a popup resets its open submenus. Supplied control lifetime and selection remain business-owned; view unmounting does not dispose it. Initial loading is requested automatically, with pending/error/empty states and retry. KeepAlive deactivation closes floating surfaces and releases global listeners without focusing inactive content; reactivation leaves popups closed while retaining control state.
 
-The included backends show a text-style **Retry** button with localized failure feedback. It participates in command-menu keyboard navigation and reloads the failed collection in place.
+The menu displays localized failure status. Reopening the popup or a failed submenu retries its source. In an inline menu, recover a failed root with `control.refresh()`. The application can choose feedback and explicit recovery through [load-error](#events).
 
 `entry({ entry })` and `icon({ entry, icon })` slots render non-interactive entry content and resolve semantic icons. Entry slot overrides entry.render; both fall back to the text label. Declared icons use UiIcon and the application catalogue by default; the optional icon slot overrides that rendering. There are no exposed imperative methods or externally controlled open-state props.
 
@@ -56,7 +56,7 @@ Verify host-authored UiButton/native targets, matching expanded/control attribut
 
 Floating surfaces may use native browser facilities or toolkit overlays. Backend setup documents required browser APIs; no hosting mechanism or fixed numeric z-index is part of the business contract. General mobile stacked-submenu navigation and hover opening are not implemented; reference submenus use keyboard/click opening and viewport-clamped, direction-aware placement.
 
-Native toolkit menu components may supply item, submenu and keyboard presentation. Core owns source state and selection scopes; the backend translates them rather than replacing native features with styled imitation elements. Where the toolkit lacks async menus, the backend adds status and retry presentation. Generated core loading wording is a fallback; native loading wording and localization take precedence when available.
+Native toolkit menu components may supply item, submenu and keyboard presentation. Core owns source state and selection scopes. Where the toolkit lacks async menus, the backend renders a passive status. Generated core loading wording is a fallback for native loading wording and localization.
 
 Mixed icon entries align labels within each vertical level or popup surface: if any sibling (including entries within groups) has an icon, all siblings receive the same leading column. Missing icons leave empty, aria-hidden space; all-icon-free surfaces omit it. Submenus establish their own columns. Horizontal navigation retains per-item icon/label spacing. Authors supply no placeholder icons or spacing; native dimensions and RTL placement remain backend-owned. See the [navigation menu guide](../../guides/navigation-menus.md#presentation).
 
@@ -65,3 +65,24 @@ Mixed icon entries align labels within each vertical level or popup surface: if 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
 The outward declaration concerns the host/trigger composition. Its owned popup is separately registered in the owning Surface’s Floating layer; moving the host does not change that automatic attachment.
+
+## Props
+
+`zOrder`, `control`, `mode`, `ariaLabel`.
+
+## Slots
+
+`icon`, `host`, `entry`.
+
+## Events
+
+- `activate` `(key: string)` reports an eligible command after the entry control accepts the interaction. Ordinary commands close a popup and selection-scope commands keep it open.
+- `load-error` `(error: Error, context)` reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts)
+
+## Native listeners
+
+Inline listeners address the menu surface where supported. In popup mode author the native trigger and context target in `#host` using its scoped bindings. Menu activation and source events use the component contract.
+
+## Strategies
+
+None.

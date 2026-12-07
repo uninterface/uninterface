@@ -21,10 +21,10 @@ import type {
   UiFloatingFeedbackTarget,
 } from './floating-types'
 
-function create(
-  kind: 'toast' | 'notification',
+function create<K extends 'toast' | 'notification'>(
+  kind: K,
   options: UiFeedbackTargetOptions,
-): UiFloatingFeedbackTarget {
+): UiFloatingFeedbackTarget<K> {
   const instance = getCurrentInstance()
   const registry = inject(feedbackRegistryKey, undefined)
   if (!instance || !registry)
@@ -85,18 +85,28 @@ function create(
     },
   })
   let release: (() => void) | undefined
-  const target: UiFloatingFeedbackTarget = Object.freeze({
+  let active = true
+  const target: UiFloatingFeedbackTarget<K> = Object.freeze({
     kind,
     state: queue.target.state,
     reset: queue.target.reset,
     dispose() {
+      active = false
       queue.target.dispose()
       release?.()
       release = undefined
     },
   })
   // Public wrapper has the same driver, with presentation cleanup on disposal.
-  feedbackTargets.set(target, feedbackTargets.get(queue.target)!)
+  const messages = useMessages()
+  feedbackTargets.set(target, {
+    ...feedbackTargets.get(queue.target)!,
+    isActive: () => active,
+    loadErrorText: () => ({
+      message: messages.value.emptyError,
+      retry: messages.value.retry,
+    }),
+  })
   release = registry.add(Context, target.dispose)
   onScopeDispose(target.dispose)
   return target
@@ -104,11 +114,11 @@ function create(
 import { feedbackTargets } from './driver'
 export function createUiToastTarget(
   options: UiFeedbackTargetOptions = {},
-): UiFloatingFeedbackTarget {
+): UiFloatingFeedbackTarget<'toast'> {
   return create('toast', options)
 }
 export function createUiNotificationTarget(
   options: UiFeedbackTargetOptions = {},
-): UiFloatingFeedbackTarget {
+): UiFloatingFeedbackTarget<'notification'> {
   return create('notification', options)
 }

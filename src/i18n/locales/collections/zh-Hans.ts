@@ -39,7 +39,7 @@ export default {
   listRefreshing: '正在刷新项目…',
   listAppending: '正在加载更多项目…',
   listEmpty: '没有项目。',
-  listAppendFailed: '无法加载更多项目。已加载的项目仍然显示。',
+  listAppendFailed: '无法加载更多项目。',
   listFailed: '无法加载项目。',
   listRetainedFailed:
     '无法加载项目。已保留之前的结果，可能与请求的筛选条件或页码不符。',

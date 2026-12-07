@@ -33,3 +33,23 @@ Verify visible file identity above progress or failure in separate progress and 
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`, `binding`, `cancel`, `retry`, `announcement`.
+
+## Slots
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary observations belong to the visible progress surface where the backend forwards them. Cancel and Retry are actions owned by the binding. The view can render no surface while inactive.
+
+## Strategies
+
+None.

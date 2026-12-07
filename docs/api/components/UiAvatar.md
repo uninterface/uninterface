@@ -4,6 +4,8 @@ Show a person's or organization's identity in a stable square footprint. Import
 from `@uninterface/uninterface`. The avatar can appear beside an identity label
 or carry the name on its own.
 
+## Props
+
 | Prop | Default | Meaning |
 | --- | --- | --- |
 | `src?: string` | — | Image URL. Empty or missing input shows the fallback. |
@@ -82,3 +84,19 @@ from the identity record or let the avatar show its default glyph.
 
 `zOrder?: UiZOrder` requests outward stacking. See
 [dynamic stacking](../../guides/dynamic-z-order.md).
+
+## Slots
+
+`fallback`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the avatar root, which can contain an image or fallback. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+[`uiControlSize`](../../strategies/uiControlSize.md) targets `avatar`. An explicit `size` takes precedence. Without an applicable request the backend uses its configured default.

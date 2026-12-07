@@ -88,3 +88,25 @@ Announcement urgency remains independent of severity. Arrival never moves focus.
 Verify replacement and stale-handle isolation, route-scoped versus target-wide reset, accepted native form reset, pending-reset rejection, disposal and pre-mount delivery. Change language without reviving dismissed content; hide/remount the borrowing view without losing or recreating the delivery. Exercise bound/manual actions, loading/disabled guards, slots, focus handoff and empty layout allocation. DOM tests verify state and semantic wiring across supporting backends; real announcement behavior, keyboard focus paint and narrow/RTL geometry require browser/assistive-technology checks.
 
 For fixed message structure, prefer `feedback.send({ message: () => t("save.failed"), actions: [{ key: "retry", label: () => t("retry"), onClick: retry }] })`. Individual title/message/detail/action-label functions are resolved by UiNotice; its default/actions slots receive resolved feedback text. Binding.current retains source definitions. See [text sources](text-sources.md) for lifecycle, consumer obligations and observable checks.
+
+## Source failure handlers
+
+Create one destination per application or page using
+[`createUiNotificationTarget`](../api/functions/createUiNotificationTarget.md) or
+[`createUiToastTarget`](../api/functions/createUiToastTarget.md). Pass it to the matching
+[notification](../api/functions/createUiNotificationLoadErrorHandler.md) or
+[toast](../api/functions/createUiToastLoadErrorHandler.md) handler factory. Different
+handlers can share the destination. Its options govern duration, placement and queuing.
+The default message follows the target's application locale. Set `message` to a
+string or reactive text source for a workflow-specific message.
+
+The optional `retry(error, context)` factory can return a recovery operation for that
+attempt. Its `isCurrent()` checks that the source, location or branch and failed attempt
+are still current. The handler checks it before rendering availability and again on
+activation, along with the delivery lifetime and pending state. Return `undefined`
+for an attempt without a Retry action. Keep diagnostic error details in the application.
+
+Each handler owns a route. Disposal dismisses only that route's deliveries. A handler
+created in a Vue effect scope disposes with the scope. Outside a scope, call
+`handler.dispose()` when done. The destination itself belongs to its creating scope.
+See the [tree example](loading.md#handle-failed-source-attempts).

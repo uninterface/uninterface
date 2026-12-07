@@ -97,3 +97,23 @@ Close/Escape operation, focus return and retained position after reopening.
 Core owns preference validation, active lifetime, strategy role `floating` and shared stacking. Backend views own markup, focus, geometry, hit targets, safe-area/visual-viewport updates and movement presentation. The host stays inside its logical Surface: a page launcher cannot overtake a later modal Surface. Backends register the actual floating root without independent counters or top-layer promotion. Ordinary SSR renders the host without browser geometry; client mount activates placement.
 
 Verify LTR/RTL and all four edges, click versus drag, pointer cancellation, controlled denial, keyboard/range movement, viewport and unit resizing, zoom/keyboard bounds, modal ordering and cleanup on deactivation/unmount. DOM checks establish wiring; browser geometry and assistive-technology acceptance are separate.
+
+## Props
+
+`zOrder`, `edge`, `draggable`, `hidden`, `initialPosition`, `position`.
+
+## Slots
+
+`default`.
+
+## Events
+
+- `update:position` `(position: number)` reports a completed eligible move. The supplied prop stays authoritative. The local mode stores its preference before emitting. Live drag geometry belongs to the view.
+
+## Native listeners
+
+Native listeners address the floating surface. Pointer drag mechanics belong to the view. Use a slotted action for its own click and the position event for a completed move.
+
+## Strategies
+
+None.

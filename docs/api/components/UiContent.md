@@ -17,6 +17,8 @@ The parent must supply a definite height for this example. See [scrolling conten
 
 Props are [UiContentProps](../types/UiContentProps.md):
 
+## Props
+
 | Prop | Values | Default and meaning |
 |---|---|---|
 | `inset` | `default`, `compact`, `spacious`, `none` | Omission uses the theme's ordinary inset. Compact uses a smaller positive inset and spacious uses a larger inset, on all sides. None makes the content flush with this host. |
@@ -73,3 +75,18 @@ Unit checks cover options and invalid combinations. In a browser, verify that co
 
 When this is the sole direct root of a vertically resizable UiRegionLayout allocation, content height contributes the measured natural minimum. Full-height scrolling content contributes insets/borders plus one line of viewport height. The arrangement reconciles constraints and supplies whole-arrangement scrolling when necessary. This integration does not inspect opaque descendants or change horizontal resizing. See [vertical resize ownership and checks](../../guides/layout-framing.md#vertical-resizing-and-content-height).
 
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Native listeners on the wrapper observe DOM events that reach it. Observe `scroll` on the scrollport that owns the configured scrolling axis. For independently scrolling children, attach the listener to the child’s actual scrollport.
+
+## Strategies
+
+None.

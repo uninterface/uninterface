@@ -2,6 +2,8 @@
 
 An independent page-size selector borrowing an existing [UiPaginatorBinding](../types/UiPaginatorBinding.md). Import from `@uninterface/uninterface`.
 
+## Props
+
 | Prop | Meaning |
 |---|---|
 | `binding` | Required paginator binding; the session owns choices and requests |
@@ -22,3 +24,19 @@ Required capability: `paginator.size-select.v1`. Its ordinary control-surface he
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Slots
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+Use the paginator binding for page-size requests and results. The native picker or composite trigger owns its focus and keyboard behavior.
+
+## Strategies
+
+None.

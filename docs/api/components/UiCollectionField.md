@@ -30,3 +30,22 @@ Core registers fields synchronously and preserves keyed identity on declaration 
 
 Optional #summary receives UiCollectionSummaryContext<T, D>: records(), scope, coverage, status, label and provided. The component's fourth generic D types summaryData; explicitly annotate direct declarations for typed payloads. The business slot selects the operation and formatting. Presence activates its owning collection/table summary. No item context, selection or editing operation is supplied. Field/column identity and alignment coordinate presentation. See [summary ownership, examples and checks](../../guides/collection-summaries.md).
 
+## Props
+
+`zOrder`, `fieldKey`, `label`, `role`, `cardPlacement`, `cardPlacementOrder`, `sortBy`, `filterBy`, `filterActive`, `preferredWidth`, `minWidth`, `spring`, `resizable`, `align`.
+
+## Slots
+
+`default`, `summary`, `card`, `filter`.
+
+## Events
+
+None.
+
+## Native listeners
+
+None. This declaration has no native listener target. Attach observations to the rendered host or authored slot content.
+
+## Strategies
+
+None.

@@ -15,6 +15,8 @@ Import from `@uninterface/uninterface`, in an application initialized with `crea
 
 The `field` prop accepts a [UiFieldControl](../types/UiFieldControl.md) created directly by [createUiFieldControl](../functions/createUiFieldControl.md), or obtained from a form's `fields` collection. In the current API, [createUiFormControl](../functions/createUiFormControl.md) establishes participation through that explicit collection. Nesting a field under `UiForm` does not register it, and rendering it elsewhere does not remove it from the collection. A standalone field retains its parsing, validation, and baseline operations; the business composition decides how its value is used or persisted.
 
+## Props
+
 | Prop | Type | Default | Meaning |
 |---|---|---|---|
 | `field` | `UiFieldControl<any, any>` | Required | Editing/validation control |
@@ -49,3 +51,19 @@ A grouped field may also contain [UiPreviewRegion](UiPreviewRegion.md), a border
 ## Alignment
 
 The backend coordinates labels and control surfaces under the [field alignment discipline](../../guides/field-alignment.md). Above labels share the control allocation's logical start; beside labels anchor to the first text/interaction row. Taller editors and feedback grow downward. Business consumers do not supply offset CSS.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Listeners on the field surface receive ordinary DOM events that bubble to it. Use the editor’s own target for input focus and blur. The field owns the label and generated help/error associations.
+
+## Strategies
+
+At `field`, [`uiControlSize`](../../strategies/uiControlSize.md), [`uiFieldLabels`](../../strategies/uiFieldLabels.md), [`uiRequiredAnnotations`](../../strategies/uiRequiredAnnotations.md), [`uiFieldHelp`](../../strategies/uiFieldHelp.md), [`uiValidationFailure`](../../strategies/uiValidationFailure.md), [`uiCheckablePresentation`](../../strategies/uiCheckablePresentation.md) control applicable label, required indicator, help, validation and checkable arrangement. The resolved treatment follows the field mode and backend support.

@@ -1,6 +1,6 @@
 # UiNavMenu
 
-Navigation from an entry collection, with confirmed current state. Import from `@uninterface/uninterface`; requires `navigation.menu.v1` and a nonempty `aria-label`.
+Navigation from an entry collection, with confirmed current state. Import from `@uninterface/uninterface`; requires `navigation.menu.v2` and a nonempty `aria-label`.
 
 ```vue
 <UiNavMenu :binding="navigation.bindings.navMenu"
@@ -84,3 +84,31 @@ Root navigation supplies a themed boundary toward adjacent content. UiNavbar ado
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`, `binding`, `control`, `modelValue`, `ariaLabel`, `presentation`, `width`, `expandedKeys`.
+
+## Slots
+
+`icon`, `end`, `entry`.
+
+## Events
+
+- `activate` `(key: string)` requests manual navigation for an available ordinary item. The parent confirms current location. Bound mode uses the navigation binding.
+- `update:expandedKeys` `(keys: readonly string[])` requests persistent tree expansion after disclosure or automatic current-path reveal. The supplied keys determine which transitions take effect. Use `v-model:expanded-keys`.
+- `load-error` `(error: Error, context)` reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts)
+
+Reopening or re-expanding a failed eligible branch retries it. A new controlled expansion takes effect when the supplied model accepts it. Root recovery uses the entry control's `refresh()`.
+
+## Native listeners
+
+Root listeners address the navigation surface. Floating branches can have separate DOM ancestry. Use the menu’s component events and bindings for activation and disclosure.
+
+## Strategies
+
+None.
+
+## Template refs
+
+`ownsTarget(target: Node | null): boolean` checks whether the mounted navigation surface or its registered popup surfaces contain the target. Use it for responsive focus handoff.

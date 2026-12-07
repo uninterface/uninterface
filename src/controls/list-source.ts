@@ -19,8 +19,8 @@ export function createUiLocalListSource<
     for (const sort of query.sort)
       if (!options.compare?.[sort.key])
         throw new Error(`Unsupported local sort: ${sort.key}`)
-    const items = options
-      .items()
+    const sourceItems = options.items()
+    const items = sourceItems
       .filter(
         (item) => !options.matches || options.matches(item, query.filters),
       )
@@ -37,8 +37,12 @@ export function createUiLocalListSource<
         }
         return left.index - right.index
       })
+    const matchedNothing = sourceItems.length > 0 && items.length === 0
+    const empty = matchedNothing
+      ? { emptyCause: 'no-match' as const }
+      : undefined
     if (!pagination)
-      return { items: items.map(({ item }) => item), complete: true }
+      return { items: items.map(({ item }) => item), complete: true, ...empty }
     const total = items.length
     const number = Math.min(
       pagination.number,
@@ -50,6 +54,7 @@ export function createUiLocalListSource<
         .slice(start, start + pagination.size)
         .map(({ item }) => item),
       complete: total <= pagination.size,
+      ...empty,
       pagination: { kind: 'numbered', number, size: pagination.size, total },
     }
   }

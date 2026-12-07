@@ -6,6 +6,8 @@ Arranges collection query controls, actions and optional information. Import fro
 
 All five slots are optional and unscoped. Their names describe purpose, not fixed positions.
 
+## Slots
+
 | Slot | Content and ownership |
 | --- | --- |
 | `search` | Primary keyword search, available while panels collapse |
@@ -13,6 +15,8 @@ All five slots are optional and unscoped. Their names describe purpose, not fixe
 | `filters` | External UiCollectionFilter views or custom filter editors |
 | `sort` | Sorting editor and any associated information |
 | `info` | Optional business information, for example a selected count |
+
+## Props
 
 | Prop | Meaning |
 | --- | --- |
@@ -76,3 +80,15 @@ See the [selection reference](../../guides/collection-presentation.md#content-su
 See the [header guide](../../guides/collection-header.md), [header adaptations](../../guides/header-adaptations.md), and [view context](../types/UiCollectionHeaderViewContext.md) for ownership and customization.
 
 Use `collectionFilterBadges` with `filterBindings` for badge filters in either header adaptation, and `collectionSortBadges` as `sortPanel` for sort badges. Both are actual view implementations, with passive badge bodies. See [collection badges](../../guides/collection-badges.md).
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the header surface. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+[`uiCollectionHeaderPresentation`](../../strategies/uiCollectionHeaderPresentation.md) targets `collection-header`. Defaults select the ordinary wide row and narrow expandable treatment.

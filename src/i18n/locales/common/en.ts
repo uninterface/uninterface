@@ -9,5 +9,7 @@ export default {
   loadingIndicator: 'Loading…',
   loading: 'In progress',
   emptyMessage: 'No items.',
+  emptyNoMatch: 'No matching items.',
+  emptyError: 'Items could not be loaded.',
   clearSelection: 'Clear selection',
 } satisfies CorePack<'common'>

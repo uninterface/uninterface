@@ -6,6 +6,8 @@ Arranges collection information and pagination controls according to the selecte
 
 The four named slots are optional, unscoped, and contain ordinary Vue content:
 
+## Slots
+
 | Slot | Intended content |
 | --- | --- |
 | `info` | Result range/total, a passive selected count, or other business information |
@@ -65,3 +67,19 @@ Supporting controls can also use native compact presentation. Their last measure
 The layout depends on the container offer, not a mobile breakpoint. Its wide sequence and ordinary row alignment follow the backend's documented presentation; the compact jumper → pagination pair is end-aligned.
 
 The same keyed slot components stay mounted during allocation. Reading and Tab order match actual row order. A retained focused editor and its selection survive movement without a resize-induced commit. Custom slot internals are measured as content, not interpreted. The footer responds to container width, participation, content and font changes; it is not tied to a device breakpoint.
+
+## Props
+
+`zOrder`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the footer surface when slot content is present. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+None.

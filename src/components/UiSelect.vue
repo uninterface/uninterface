@@ -3,7 +3,14 @@
   import { useZComponent } from '../stacking/runtime'
   import type { UiZOrderProps } from '../stacking/authoring'
   import { useUiStrategyNode, provideStrategyView } from '../strategy/context'
-  import { computed, ref, watch } from 'vue'
+  import {
+    computed,
+    mergeProps,
+    ref,
+    watch,
+    onScopeDispose,
+    onDeactivated,
+  } from 'vue'
   import UiSuggestions from './UiSuggestions.vue'
   import SearchInput from '@uninterface/backend/UiTextInput.vue'
   import type { UiSearchBinding } from '../search/control'
@@ -12,12 +19,20 @@
   import { uiBackend } from '@uninterface/backend'
   import { assertUiCapabilities } from '../backend/capabilities'
   import { focusControl } from './internal/focus'
-  import { editorAttributes } from './internal/editorAttributes'
+  import {
+    describedEditorBinding,
+    pickerAttributes,
+  } from './internal/editorAttributes'
   import type { UiFocusHandle, UiSelectOption } from '../backend'
   import type { UiEntryControl } from '../entries/control'
   import type { UiEntry } from '../entries/types'
   import { controlBinding, useField } from '../controls/context'
   import { useMessages } from '../i18n/messages'
+  import type {
+    UiBranchLoadErrorContext,
+    UiSearchLoadErrorContext,
+  } from '../loading/load-error'
+  import { useLoadError } from './internal/load-error'
 
   useZComponent()
   provideStrategyView(useUiStrategyNode('selection-editor'))
@@ -44,6 +59,21 @@
     option?(props: ValueDisplay & { selected: boolean; disabled: boolean }): any
     value?(props: ValueDisplay): any
   }>()
+  const emit = defineEmits<{
+    'selection-change': [key: string, previousKey: string]
+    'load-error': [
+      error: Error,
+      context: UiBranchLoadErrorContext | UiSearchLoadErrorContext,
+    ]
+  }>()
+  useLoadError<UiBranchLoadErrorContext>(
+    () => props.control,
+    (error, context) => emit('load-error', error, context),
+  )
+  useLoadError<UiSearchLoadErrorContext>(
+    () => props.search,
+    (error, context) => emit('load-error', error, context),
+  )
   assertUiCapabilities(uiBackend, [
     'control.focus.v1',
     'input.select.single.v1',
@@ -68,8 +98,18 @@
     { immediate: true },
   )
   const context = useField()
+  let attachment = 0
+  onScopeDispose(() => attachment++)
+  onDeactivated(() => attachment++)
   const view = ref<UiFocusHandle>()
-  const binding = computed(() => controlBinding(context.value, props.disabled))
+  const binding = computed(() =>
+    controlBinding(
+      context.value,
+      props.disabled ||
+        props.control?.disposed ||
+        props.search?.status === 'disposed',
+    ),
+  )
   defineExpose({
     focus: () => focusControl(view, () => binding.value.disabled),
   })
@@ -77,7 +117,13 @@
   watch(
     () => [props.control, props.autoLoad] as const,
     ([control, autoLoad]) => {
-      if (autoLoad && control) return control.load()
+      if (
+        autoLoad &&
+        control &&
+        !control.disposed &&
+        control.collection().status === 'idle'
+      )
+        return control.load()
     },
     { immediate: true },
   )
@@ -172,21 +218,42 @@
             : state.status === 'error'
               ? messages.value.entriesFailed
               : state.status === 'ready' && !candidates.value.length
-                ? messages.value.entriesEmpty
+                ? state.query
+                  ? messages.value.emptyNoMatch
+                  : messages.value.entriesEmpty
                 : '',
     }
   })
-  async function update(value: string) {
+  function update(value: string) {
     if (binding.value.disabled || collection.value.status !== 'ready') return
     const option = options.value.find((candidate) => candidate.value === value)
     if (!option || option.disabled || option.hidden) return
-    const field = context.value.field
-    await field.set(value)
-    await field.validate()
+    return changeSelection(value)
   }
   function requestLoad() {
-    if (binding.value.disabled || collection.value.status !== 'idle') return
-    return props.control?.load()
+    if (binding.value.disabled) return
+    if (collection.value.status === 'error') return props.control?.refresh()
+    if (collection.value.status === 'idle') return props.control?.load()
+  }
+  async function changeSelection(value: string) {
+    const field = context.value.field
+    const previous = field.state.input as string
+    if (previous === value) return
+    const source = props.search ?? props.control
+    const version = attachment
+    const revision = field.state.revision + 1
+    const write = field.set(value)
+    if (field.state.revision === revision && field.state.input === value)
+      emit('selection-change', value, previous)
+    await write
+    if (
+      version === attachment &&
+      context.value.field === field &&
+      (props.search ?? props.control) === source &&
+      field.state.revision === revision &&
+      !binding.value.disabled
+    )
+      await field.validate()
   }
   const searchText = ref('')
   function restoreSearchText() {
@@ -203,15 +270,13 @@
     restoreSearchText,
     { immediate: true },
   )
-  async function chooseSearch(item: unknown) {
+  function chooseSearch(item: unknown) {
     const search = props.search
     const found = search?.results.find((result) => result.item === item)
     if (!found || !search?.isCurrent(found) || binding.value.disabled) return
-    const field = context.value.field
     searchText.value = found.label
     search.syncQuery(found.label)
-    await field.set(found.key)
-    await field.validate()
+    return changeSelection(found.key)
   }
   function searchBlur() {
     restoreSearchText()
@@ -233,8 +298,8 @@
       <template #host="{ host }">
         <SearchInput
           ref="view"
-          v-bind="{ ...editorAttributes($attrs), ...host }"
-          :binding="binding"
+          v-bind="mergeProps(pickerAttributes($attrs), host)"
+          :binding="describedEditorBinding(binding, $attrs)"
           :value="searchText"
           type="text"
           inputmode="text"
@@ -256,8 +321,8 @@
     <View
       v-else
       ref="view"
-      v-bind="editorAttributes($attrs)"
-      :binding="binding"
+      v-bind="pickerAttributes($attrs)"
+      :binding="describedEditorBinding(binding, $attrs)"
       :value="context.field.state.input"
       :options="options"
       :available="collection.status === 'ready' && candidates.length > 0"

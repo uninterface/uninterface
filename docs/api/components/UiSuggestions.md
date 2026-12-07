@@ -35,3 +35,24 @@ The empty message describes a query that returned no matches. If text completion
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
 The outward declaration concerns the host/trigger composition. Its owned popup is separately registered in the owning Surface’s Floating layer; moving the host does not change that automatic attachment.
+
+## Props
+
+`zOrder`, `binding`, `engagement`, `disabled`.
+
+## Slots
+
+`host`, `suggestion`.
+
+## Events
+
+- `accept` `(item: T)` reports an enabled, current candidate after the binding verifies eligibility. The host owner applies the item.
+- `load-error` `(error: Error, context)` reports each current failed search or refresh on the attached search binding. [UiSearchLoadErrorContext](../types/UiSearchLoadErrorContext.md) contains the requested query. [Search recovery](../../guides/search.md#failures-and-retry)
+
+## Native listeners
+
+None on UiSuggestions itself. Use the scoped `host` binding on the authored editor for native input, keyboard and focus interaction. Select candidates with the declared acceptance event.
+
+## Strategies
+
+None.

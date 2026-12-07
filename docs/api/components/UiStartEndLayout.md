@@ -43,3 +43,23 @@ It preserves the same full-width allocation and start/end behavior.
 Declare `layout.start-end.v1`, `layout.linear.v1`, `layout.reactive.v1`,
 `layout.wrap.v1` and `layout.align.v2`. The component uses the backend
 [UiLayout view](../backend/layout.md#uilayoutviewbinding).
+
+## Props
+
+`zOrder`, `zParts`, `inline`.
+
+## Slots
+
+`start`, `end`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the layout root. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+[`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) targets `layout`. The allocation follows the backend’s default density when no request applies.

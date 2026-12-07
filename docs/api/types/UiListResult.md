@@ -19,3 +19,6 @@ The controller copies and freezes accepted membership and metadata, preserving e
 Cursor accumulation reconciles overlaps by key and reports the combined projection. Its traversal/completeness rules are explained in [the list guide](../../guides/lists.md#accumulate-continuation-results); a terminal cursor is not by itself proof that a non-null initial route covered the whole collection.
 
 Sources own domain validation and filtering/sorting/paging. Views render accepted items once. Verify successful empty versus absent/failed result, retained object identity, duplicate failure and atomic metadata publication.
+
+Use `emptyCause: 'no-match'` when the source knows its search or filter returned no matching records.
+With no cause supplied, a successful zero-item result uses `no-data`.

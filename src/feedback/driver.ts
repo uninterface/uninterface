@@ -1,5 +1,7 @@
 import type { UiFeedbackHandle, UiFeedbackMessageSource } from './routing'
 export interface FeedbackDriver {
+  loadErrorText?(): { message: string; retry: string }
+  isActive?(): boolean
   send(
     owner: symbol,
     source: UiFeedbackMessageSource,

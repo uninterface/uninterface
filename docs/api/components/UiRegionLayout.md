@@ -42,6 +42,8 @@ Existing regions are keyed by their names. Removing start or end and changing di
 
 The public type is [UiRegionLayoutProps](../types/UiRegionLayoutProps.md). Ordinary Vue expressions, computed objects, or control-produced bindings can supply props through `v-bind`; there are no detector, token, or control dependencies.
 
+## Props
+
 | Prop | Values | Default and meaning |
 |---|---|---|
 | `navigationRegion` | `start`, `end` | Omitted; designate the whole supporting allocation as navigation, coordinate its adjoining boundary and orient UiNavbar to its side or top/bottom placement; ordinary arrangements only |
@@ -130,3 +132,15 @@ Navigation regions request separators by default unless an agreed uiLayoutFramin
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
 `zParts?: UiZParts` orders owned allocations using `start`, `main`, `end` names. Shorthand maps and entry lists normalize identically. Keyed identities survive moves; indices follow current source order. Wrapper and child declarations remain distinct.
+
+## Events
+
+None.
+
+## Native listeners
+
+Native listeners on the wrapper observe DOM events that reach it. Observe `scroll` on the scrollport that owns the configured scrolling axis. For independently scrolling children, attach the listener to the child’s actual scrollport.
+
+## Strategies
+
+[`uiLayoutFraming`](../../strategies/uiLayoutFraming.md) targets `region-layout`. Authored child layouts can resolve their own density.

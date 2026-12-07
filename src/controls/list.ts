@@ -1,11 +1,18 @@
-import { shallowRef, toRaw } from 'vue'
+import { toRaw } from 'vue'
+import { createUiAtomicSnapshot } from '../state/atomic-snapshot'
 import { hasColumnPresentation } from '../table/presentation'
 import type { UiButtonBinding } from '../bindings/button'
+import {
+  createLoadErrorListeners,
+  normalizeLoadError,
+  type UiLoadErrorHandler,
+} from '../loading/load-error'
 import type {
   UiListBinding,
   UiListSorting,
   UiListItemContext,
   UiListKey,
+  UiListLoadErrorContext,
   UiListPaginationResult,
   UiListQuery,
   UiListResult,
@@ -83,9 +90,12 @@ export interface UiListControl<
   readonly state: UiListState<T, F, S>
   readonly bindings: {
     readonly list: UiListBinding<T, F, S>
-    readonly paginator?: UiPaginatorBinding
+    readonly paginator?: UiPaginatorBinding<F, S>
   }
-  readonly pagination?: UiPaginatorBinding
+  readonly pagination?: UiPaginatorBinding<F, S>
+  onLoadError(
+    handler: UiLoadErrorHandler<UiListLoadErrorContext<F, S>>,
+  ): () => void
   refresh(): Promise<boolean>
   retry(): Promise<boolean>
   setQuery(
@@ -252,7 +262,21 @@ export function createUiListControl<
         throw new Error(`Unsupported source sort key: ${sort.key}`)
     return snapshot(query)
   }
-  const current = shallowRef<UiListState<T, F, S>>({
+  type Read = { abort: AbortController }
+  type FailedRead = { query: UiListQuery<F, S>; append: boolean }
+  type Action = 'create' | 'update' | 'remove' | 'activate'
+  type ItemAction =
+    | { kind: Action; pending: true; error: null }
+    | { kind: Action; pending: false; error: unknown }
+  type ActionAttempt = { key: UiListKey; action: ItemAction }
+  type Snapshot = UiListState<T, F, S> & {
+    generation: number
+    request?: Read
+    failed?: FailedRead
+    continuations: ReadonlySet<string | null>
+    actions: ReadonlyMap<UiListKey, ItemAction>
+  }
+  const current = createUiAtomicSnapshot<Snapshot>({
     query: querySnapshot({ ...options.query, pagination: initialPagination() }),
     activity: 'idle',
     error: null,
@@ -260,38 +284,41 @@ export function createUiListControl<
     stale: false,
     disposed: false,
     selectedKeys: Object.freeze([]),
+    generation: 0,
+    continuations: new Set(),
+    actions: new Map(),
   })
   const state: UiListState<T, F, S> = Object.freeze({
     get query() {
-      return current.value.query
+      return current.read().query
     },
     get result() {
-      return current.value.result
+      return current.read().result
     },
     get failedRead() {
-      return current.value.failedRead
+      return current.read().failedRead
     },
     get activity() {
-      return current.value.activity
+      return current.read().activity
     },
     get error() {
-      return current.value.error
+      return current.read().error
     },
     get stale() {
-      return current.value.stale
+      return current.read().stale
     },
     get disposed() {
-      return current.value.disposed
+      return current.read().disposed
     },
     get currentKey() {
-      return current.value.currentKey
+      return current.read().currentKey
     },
     get selectedKeys() {
-      return current.value.selectedKeys
+      return current.read().selectedKeys
     },
   })
   function publish(patch: Partial<UiListState<T, F, S>>) {
-    current.value = { ...current.value, ...patch }
+    current.commit((state) => ({ ...state, ...patch }))
   }
   function assertAlive() {
     if (state.disposed) throw new Error('List control has been disposed.')
@@ -307,7 +334,8 @@ export function createUiListControl<
     assertKey(key)
     return key
   }
-  const find = (key: UiListKey) => items().find((item) => keyOf(item) === key)
+  const find = (key: UiListKey, values = items()) =>
+    values.find((item) => keyOf(item) === key)
   function validateItems(values: readonly T[]) {
     if (!Array.isArray(values))
       throw new Error('List source items must be an array.')
@@ -323,6 +351,14 @@ export function createUiListControl<
   function validateResult(result: UiListResult<T>, query: UiListQuery<F, S>) {
     if (typeof result.complete !== 'boolean')
       throw new Error('List source must declare result completeness.')
+    if (
+      result.emptyCause !== undefined &&
+      result.emptyCause !== 'no-data' &&
+      result.emptyCause !== 'no-match'
+    )
+      throw new Error(
+        'A successful list result can only report no-data or no-match.',
+      )
     const values = validateItems(result.items)
     const page = result.pagination
     if (page?.kind !== query.pagination?.kind)
@@ -384,66 +420,98 @@ export function createUiListControl<
       )
         throw new Error('Complete result must contain all matching items.')
     }
-    const acceptedQuery = querySnapshot({
-      ...query,
-      pagination:
-        page?.kind === 'numbered'
-          ? { kind: 'numbered', number: page.number, size: page.size }
-          : query.pagination,
-    })
+    const acceptedQuery =
+      page?.kind === 'numbered' &&
+      query.pagination?.kind === 'numbered' &&
+      page.number !== query.pagination.number
+        ? querySnapshot({
+            ...query,
+            pagination: {
+              kind: 'numbered',
+              number: page.number,
+              size: page.size,
+            },
+          })
+        : query
     return Object.freeze({
       items: values,
       complete: result.complete,
       pagination: page && Object.freeze({ ...page }),
+      ...(values.length === 0 &&
+        result.emptyCause !== undefined && {
+          emptyCause: result.emptyCause,
+        }),
       query: acceptedQuery,
     })
   }
-  let revision = 0
-  const generation = shallowRef(0)
-  let abort: AbortController | undefined
-  let failed: { query: UiListQuery<F, S>; append: boolean } | undefined
-  let continuations = new Set<string | null>()
-  function invalidateRead() {
-    revision++
-    abort?.abort()
-    abort = undefined
-  }
+  const errors = createLoadErrorListeners<UiListLoadErrorContext<F, S>>()
   async function read(
     query: UiListQuery<F, S>,
     append = false,
   ): Promise<boolean> {
     assertAlive()
-    if (disabled()) return false
-    invalidateRead()
-    if (!append) generation.value++
-    const version = revision
-    const cancellation = new AbortController()
-    abort = cancellation
-    failed = undefined
-    publish({
-      query,
-      activity: append ? 'appending' : state.result ? 'refreshing' : 'loading',
-      error: null,
-      failedRead: undefined,
-    })
+    if (disabled() || state.disposed) return false
+    const request: Read = { abort: new AbortController() }
+    let started: Promise<boolean> | undefined
+    current.commit(
+      (snapshot) => ({
+        ...snapshot,
+        request,
+        generation: snapshot.generation + (append ? 0 : 1),
+        failed: undefined,
+        query,
+        activity: append
+          ? 'appending'
+          : snapshot.result
+            ? 'refreshing'
+            : 'loading',
+        error: null,
+        failedRead: undefined,
+      }),
+      (previous) => {
+        previous.request?.abort.abort()
+        started = completeRead(query, append, request)
+        // A pending observer may have thrown even though the read started.
+        void started.catch(() => {})
+      },
+    )
+    return started ?? false
+  }
+
+  async function completeRead(
+    query: UiListQuery<F, S>,
+    append: boolean,
+    request: Read,
+  ): Promise<boolean> {
+    if (current.read().request !== request) return false
+
+    let result
+    let nextContinuations: ReadonlySet<string | null> = new Set()
     try {
-      const response = options.source(query, { signal: cancellation.signal })
-      // A synchronous local projection finishes in this turn. Unconditionally
-      // awaiting it exposes a loading frame to Vue, making retained editors
-      // inert and triggering blur/codec normalization on every keystroke.
+      const response = options.source(query, { signal: request.abort.signal })
+      // A synchronous local source commits before Vue can render a pending
+      // frame and make a retained editor inert.
       const reply =
         response && 'then' in response && typeof response.then === 'function'
           ? await response
           : (response as UiListResult<T>)
-      if (version !== revision || state.disposed) return false
-      let result = validateResult(reply, query)
+      const snapshot = current.read()
+      if (snapshot.request !== request) return false
+      result = validateResult(reply, query)
       if (accumulating && result.pagination?.kind === 'cursor') {
-        const used = append ? new Set(continuations) : new Set<string | null>()
+        const used = append
+          ? new Set(snapshot.continuations)
+          : new Set<string | null>()
         used.add(result.pagination.cursor)
         if (result.pagination.next !== null && used.has(result.pagination.next))
           throw new Error('Cursor continuation repeated without progress.')
         if (append) {
-          const accepted = new Map(items().map((item) => [keyOf(item), item]))
+          const accepted = new Map(
+            (snapshot.result?.items ?? empty).map((item) => [
+              keyOf(item),
+              item,
+            ]),
+          )
           const before = accepted.size
           for (const item of result.items) accepted.set(keyOf(item), item)
           if (accepted.size === before && result.pagination.next !== null)
@@ -471,33 +539,46 @@ export function createUiListControl<
                 ? config?.kind === 'cursor' && config.initialCursor == null
                 : result.pagination.total === result.items.length),
           })
-        continuations = used
-      } else continuations.clear()
-      publish({
+        nextContinuations = used
+      }
+    } catch (thrown) {
+      const error = normalizeLoadError(thrown, 'List source failed.')
+      let placement: UiListLoadErrorContext<F, S>['placement']
+      current.commit(
+        (snapshot) => {
+          if (snapshot.request !== request) return
+          placement = append
+            ? 'append'
+            : snapshot.result
+              ? 'replacement'
+              : 'initial'
+          return {
+            ...snapshot,
+            request: undefined,
+            failed: { query, append },
+            activity: 'idle',
+            error,
+            failedRead: placement,
+            stale: Boolean(snapshot.result),
+          }
+        },
+        () => errors.publish(error, Object.freeze({ placement, query })),
+      )
+      return false
+    }
+    return current.commit((snapshot) => {
+      if (snapshot.request !== request) return
+      return {
+        ...snapshot,
         result,
+        continuations: nextContinuations,
+        request: undefined,
         activity: 'idle',
         error: null,
         failedRead: undefined,
         stale: false,
-      })
-      return true
-    } catch (error) {
-      if (version !== revision || state.disposed) return false
-      failed = { query, append }
-      publish({
-        activity: 'idle',
-        error: error ?? new Error('List source failed.'),
-        failedRead: append
-          ? 'append'
-          : state.result
-            ? 'replacement'
-            : 'initial',
-        stale: Boolean(state.result),
-      })
-      return false
-    } finally {
-      if (version === revision) abort = undefined
-    }
+      }
+    })
   }
   async function refresh() {
     assertAlive()
@@ -511,6 +592,7 @@ export function createUiListControl<
   }
   async function retry() {
     assertAlive()
+    const { failed } = current.read()
     if (!failed || pending() || disabled()) return false
     return read(failed.query, failed.append)
   }
@@ -552,11 +634,10 @@ export function createUiListControl<
     publish({ selectedKeys: Object.freeze([...keys]) })
     return true
   }
-  function applyConfirmed(change: UiListChange<T>) {
-    assertAlive()
+  function prepareConfirmed(change: UiListChange<T>) {
+    const previous = state.result
     const key = change.kind === 'upsert' ? keyOf(change.item) : change.key
     assertKey(key)
-    const previous = state.result
     let result = previous
     const known = change.reconciliation !== 'unknown'
     if (change.reconciliation !== 'unknown') {
@@ -634,78 +715,167 @@ export function createUiListControl<
           (page?.total === undefined || page.total === values.length),
       })
     }
-    const interruptedQuery =
-      pending() &&
-      previous !== undefined &&
-      !sameSnapshot(previous.query, state.query)
-    invalidateRead()
-    failed = undefined
     const outsideBounds =
       result?.pagination?.kind === 'numbered' &&
       result.pagination.total !== undefined &&
       result.pagination.number >
         Math.max(1, Math.ceil(result.pagination.total / result.pagination.size))
-    publish({
-      result,
-      activity: 'idle',
-      error: null,
-      failedRead: undefined,
-      stale:
-        !known || !previous || state.stale || interruptedQuery || outsideBounds,
-      ...(change.kind === 'remove'
-        ? {
-            currentKey: state.currentKey === key ? undefined : state.currentKey,
-            selectedKeys: Object.freeze(
-              state.selectedKeys.filter((candidate) => candidate !== key),
-            ),
-          }
-        : {}),
-    })
+    if (state.result !== previous)
+      throw new Error('Accepted list results changed during reconciliation.')
+    return { previous, result, known, outsideBounds, key, kind: change.kind }
   }
-  type Action = 'create' | 'update' | 'remove' | 'activate'
-  const actions = shallowRef(
-    new Map<
-      UiListKey,
-      { kind: Action; pending: boolean; error: unknown | null }
-    >(),
-  )
-  function setAction(
-    key: UiListKey,
-    value: { kind: Action; pending: boolean; error: unknown | null },
+  function publishConfirmed(
+    prepared: ReturnType<typeof prepareConfirmed>,
+    attempt?: ActionAttempt,
   ) {
-    actions.value = new Map(actions.value).set(key, value)
+    const { previous, result, known, outsideBounds, key, kind } = prepared
+    return current.commit(
+      (snapshot) => {
+        if (snapshot.disposed || (attempt && !ownsAction(snapshot, attempt)))
+          return
+        const interruptedQuery =
+          snapshot.activity !== 'idle' &&
+          previous !== undefined &&
+          !sameSnapshot(previous.query, snapshot.query)
+        return {
+          ...snapshot,
+          request: undefined,
+          failed: undefined,
+          result,
+          activity: 'idle',
+          error: null,
+          failedRead: undefined,
+          stale:
+            !known ||
+            !previous ||
+            snapshot.stale ||
+            interruptedQuery ||
+            outsideBounds,
+          actions: attempt
+            ? completedActions(snapshot, attempt, null)
+            : snapshot.actions,
+          ...(kind === 'remove'
+            ? {
+                currentKey:
+                  snapshot.currentKey === key ? undefined : snapshot.currentKey,
+                selectedKeys: Object.freeze(
+                  snapshot.selectedKeys.filter(
+                    (candidate) => candidate !== key,
+                  ),
+                ),
+              }
+            : {}),
+        }
+      },
+      (snapshot) => snapshot.request?.abort.abort(),
+    )
   }
-  async function mutate(
-    kind: 'create' | 'update' | 'remove' | 'activate',
-    key: UiListKey,
-    item?: T,
+  function applyConfirmed(change: UiListChange<T>) {
+    assertAlive()
+    publishConfirmed(prepareConfirmed(change))
+  }
+  function ownsAction(snapshot: Readonly<Snapshot>, attempt: ActionAttempt) {
+    return (
+      !snapshot.disposed && snapshot.actions.get(attempt.key) === attempt.action
+    )
+  }
+  function completedActions(
+    snapshot: Readonly<Snapshot>,
+    attempt: ActionAttempt,
+    error: unknown,
   ) {
+    const actions = new Map(snapshot.actions)
+    if (error === null) actions.delete(attempt.key)
+    else
+      actions.set(attempt.key, {
+        kind: attempt.action.kind,
+        pending: false,
+        error,
+      })
+    return actions
+  }
+  function settleAction(attempt: ActionAttempt, error: unknown) {
+    return current.commit((snapshot) =>
+      ownsAction(snapshot, attempt)
+        ? { ...snapshot, actions: completedActions(snapshot, attempt, error) }
+        : undefined,
+    )
+  }
+  function eligibleAction(kind: Action, key: UiListKey) {
+    const { disposed, result } = current.read()
+    if (disposed || options.disabled?.()) return
+    if (kind === 'create') return { result, item: undefined }
+
+    const item = find(key, result?.items ?? empty)
+    if (item === undefined || options.itemDisabled?.(item)) return
+    if (kind === 'remove' && options.removable?.(item) === false) return
+    if (kind === 'activate' && options.activatable?.(item) === false) return
+    return { result, item }
+  }
+  async function mutate(kind: Action, key: UiListKey, item?: T) {
     assertAlive()
     const operation = options[kind]
     if (!operation) throw new Error(`List ${kind} operation is not configured.`)
-    if (disabled() || actions.value.get(key)?.pending) return false
-    const accepted = find(key)
-    if (
-      kind !== 'create' &&
-      (accepted === undefined || options.itemDisabled?.(accepted))
-    )
-      return false
-    if (kind === 'remove' && options.removable?.(accepted!) === false)
-      return false
-    if (kind === 'activate' && options.activatable?.(accepted!) === false)
-      return false
-    const mutationQuery = state.result?.query
-    setAction(key, { kind, pending: true, error: null })
+    if (current.read().actions.get(key)?.pending) return false
+    const initial = eligibleAction(kind, key)
+    if (!initial) return false
+    const attempt: ActionAttempt = {
+      key,
+      action: { kind, pending: true, error: null },
+    }
+    let eligible: ReturnType<typeof eligibleAction>
     try {
-      if (kind === 'activate') await options.activate!(accepted!)
+      const started = current.commit((snapshot) => {
+        if (
+          snapshot.disposed ||
+          snapshot.actions.get(key)?.pending ||
+          snapshot.result !== initial.result
+        )
+          return
+        return {
+          ...snapshot,
+          actions: new Map(snapshot.actions).set(key, attempt.action),
+        }
+      })
+      if (!started || !ownsAction(current.read(), attempt)) return false
+      eligible = eligibleAction(kind, key)
+    } catch (error) {
+      // Publication or a permission check can propagate an exception after
+      // pending is installed. Release only our slot before propagating it.
+      try {
+        settleAction(attempt, null)
+      } finally {
+        throw error
+      }
+    }
+    // Pending observers can change the item or its permissions. Permission
+    // callbacks can reenter too, so verify what they checked before dispatch.
+    const dispatch = current.read()
+    if (
+      !eligible ||
+      !ownsAction(dispatch, attempt) ||
+      dispatch.result !== eligible.result
+    ) {
+      settleAction(attempt, null)
+      return false
+    }
+
+    const dispatchQuery = dispatch.result?.query
+    let prepared: ReturnType<typeof prepareConfirmed> | undefined
+    try {
+      // Use the captured callback so reading options cannot reenter between
+      // the final ownership check and the business operation.
+      if (kind === 'activate')
+        await Reflect.apply(operation, options, [eligible.item])
       else {
-        const change =
-          kind === 'create'
-            ? await options.create!(item!)
-            : kind === 'update'
-              ? await options.update!(key, item!)
-              : await options.remove!(key)
-        if (state.disposed) return false
+        const args =
+          kind === 'create' ? [item] : kind === 'update' ? [key, item] : [key]
+        const change: UiListChange<T> = await Reflect.apply(
+          operation,
+          options,
+          args,
+        )
+        if (!ownsAction(current.read(), attempt)) return false
         if (
           kind === 'remove' &&
           (change.kind !== 'remove' || change.key !== key)
@@ -718,24 +888,21 @@ export function createUiListControl<
           throw new Error('Update result must preserve item identity.')
         // Placement/count knowledge belongs to the query active at dispatch.
         // A later query must not inherit reconciliation for a different window.
-        applyConfirmed(
-          sameSnapshot(mutationQuery, state.result?.query)
+        prepared = prepareConfirmed(
+          sameSnapshot(dispatchQuery, state.result?.query)
             ? change
             : { ...change, reconciliation: 'unknown' },
         )
       }
-      if (state.disposed) return false
-      setAction(key, { kind, pending: false, error: null })
-      return true
     } catch (error) {
-      if (!state.disposed)
-        setAction(key, {
-          kind,
-          pending: false,
-          error: error ?? new Error('List operation failed.'),
-        })
+      settleAction(attempt, error ?? new Error('List operation failed.'))
       return false
     }
+    // Settlement observers can start another action immediately. Successful
+    // mutations publish the reconciled items and release ownership together.
+    return prepared
+      ? publishConfirmed(prepared, attempt)
+      : settleAction(attempt, null)
   }
   const contexts = new Map<UiListKey, UiListItemContext<T>>()
   function context(key: UiListKey) {
@@ -748,25 +915,19 @@ export function createUiListControl<
         target: 'button',
         type: 'button',
         get disabled() {
-          const item = find(key)
           return (
-            disabled() ||
-            actions.value.get(key)?.pending === true ||
-            item === undefined ||
-            options.itemDisabled?.(item) === true ||
-            (kind === 'remove'
-              ? options.removable?.(item)
-              : options.activatable?.(item)) === false
+            current.read().actions.get(key)?.pending === true ||
+            !eligibleAction(kind, key)
           )
         },
         get loading() {
-          const action = actions.value.get(key)
+          const action = current.read().actions.get(key)
           return (
             !state.disposed && action?.pending === true && action.kind === kind
           )
         },
         async activate() {
-          if (!binding.disabled) await mutate(kind, key)
+          if (!state.disposed) await mutate(kind, key)
         },
       })
       return binding
@@ -801,10 +962,10 @@ export function createUiListControl<
         )
       },
       get pending() {
-        return !state.disposed && actions.value.get(key)?.pending === true
+        return current.read().actions.get(key)?.pending === true
       },
       get error() {
-        return actions.value.get(key)?.error ?? null
+        return current.read().actions.get(key)?.error ?? null
       },
       bindings: Object.freeze({
         removeButton: button('remove'),
@@ -840,10 +1001,11 @@ export function createUiListControl<
       accumulating,
     )
   }
-  const paginator: UiPaginatorBinding | undefined =
+  const paginator: UiPaginatorBinding<F, S> | undefined =
     config &&
     Object.freeze({
       target: 'paginator' as const,
+      onLoadError: errors.subscribe,
       kind: config.kind,
       get requested() {
         return state.query.pagination!
@@ -887,6 +1049,9 @@ export function createUiListControl<
       },
       get error() {
         return state.error
+      },
+      get failedRead() {
+        return state.failedRead
       },
       get canNext() {
         return navigationReady() && hasNext()
@@ -973,10 +1138,11 @@ export function createUiListControl<
     })
   const list: UiListBinding<T, F, S> = Object.freeze({
     target: 'list',
+    onLoadError: errors.subscribe,
     sorting,
     continuation: accumulating ? 'accumulate' : 'none',
     get generation() {
-      return generation.value
+      return current.read().generation
     },
     state,
     get items() {
@@ -995,7 +1161,7 @@ export function createUiListControl<
       return accumulating && hasNext()
     },
     get canRetry() {
-      return !disabled() && !pending() && Boolean(failed)
+      return !disabled() && !pending() && Boolean(current.read().failed)
     },
     itemKey: keyOf,
     context,
@@ -1029,6 +1195,7 @@ export function createUiListControl<
   })
   return Object.freeze({
     state,
+    onLoadError: errors.subscribe,
     get hasColumnSort() {
       return !state.disposed && hasColumnPresentation(list, 'sort')
     },
@@ -1052,12 +1219,22 @@ export function createUiListControl<
     remove: (key: UiListKey) => mutate('remove', key),
     dispose() {
       if (state.disposed) return
-      invalidateRead()
-      failed = undefined
-      continuations.clear()
-      contexts.clear()
-      actions.value = new Map()
-      publish({ disposed: true, activity: 'idle' })
+      current.commit(
+        (snapshot) => ({
+          ...snapshot,
+          disposed: true,
+          activity: 'idle',
+          request: undefined,
+          failed: undefined,
+          continuations: new Set(),
+          actions: new Map(),
+        }),
+        (previous) => {
+          errors.clear()
+          contexts.clear()
+          previous.request?.abort.abort()
+        },
+      )
     },
   })
 }

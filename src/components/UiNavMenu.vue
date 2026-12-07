@@ -24,6 +24,9 @@
     UiNavMenuPresentation,
   } from '../navigation/menu'
   import { useEntryView } from '../entries/view'
+  import type { UiBranchLoadErrorContext } from '../loading/load-error'
+  import { useLoadError } from './internal/load-error'
+  import { withoutViewListeners } from './internal/view-listeners'
   defineOptions({ inheritAttrs: false })
   const surfaces = useUiMenuPopup()
   defineExpose({ ownsTarget: surfaces.contains })
@@ -45,8 +48,9 @@
   const emit = defineEmits<{
     activate: [key: string]
     'update:expandedKeys': [keys: readonly string[]]
+    'load-error': [error: Error, context: UiBranchLoadErrorContext]
   }>()
-  assertUiCapabilities(uiBackend, ['navigation.menu.v1'])
+  assertUiCapabilities(uiBackend, ['navigation.menu.v2'])
   const slots = useSlots()
   defineSlots<{
     entry?(scope: {
@@ -71,6 +75,10 @@
     return props.binding?.control ?? props.control!
   })
   const current = () => props.binding?.currentKey ?? props.modelValue
+  useLoadError<UiBranchLoadErrorContext>(
+    () => props.binding ?? control.value,
+    (error, context) => emit('load-error', error, context),
+  )
   const persistent = () => props.presentation === 'vertical-tree'
   const view = useEntryView(() => control.value, slots, true, current, {
     persistent,
@@ -80,7 +88,7 @@
     },
     currentPath: () => props.binding?.currentPath,
     href: (key) => props.binding?.href(key),
-    disabled: () => Boolean(props.binding?.disabled),
+    disabled: () => control.value.disposed || Boolean(props.binding?.disabled),
     request: (key, event) => {
       void activate(key, event)
     },
@@ -149,6 +157,7 @@
       !entry ||
       (entry.kind && entry.kind !== 'item') ||
       entry.disabled ||
+      control.value.disposed ||
       props.binding?.disabled
     ) {
       event?.preventDefault()
@@ -171,11 +180,10 @@
 <template>
   <View
     v-if="view.messagesReady.value"
-    v-bind="$attrs"
+    v-bind="withoutViewListeners($attrs, ['expand', 'retry'])"
     :binding="viewBinding()"
     @activate="activate"
     @expand="view.expand"
-    @retry="view.retry"
   >
     <template #entry="scope">
       <component

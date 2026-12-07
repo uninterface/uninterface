@@ -13,6 +13,7 @@
   import { useUiStrategyNode, provideStrategyView } from '../strategy/context'
   import { provideUiLinkState } from '../navigation/linkState'
   import { focusUiTarget } from '../backend/focus'
+  import { uiTargetAttributeName } from '../backend/targetAttributes'
   defineOptions({ inheritAttrs: false })
   const props = defineProps<
     UiZOrderProps & {
@@ -39,10 +40,10 @@
     const hasDestination = activeHref.value !== undefined
     const forwarded: Record<string, unknown> = Object.create(null)
     for (const [name, value] of Object.entries(attrs)) {
-      const attribute = name.toLowerCase()
+      const attribute = uiTargetAttributeName(name)
       const isDestinationAttribute = destinationAttributes.has(attribute)
       if (
-        attribute === 'aria-disabled' ||
+        ['aria-disabled', 'role', 'href', 'tabindex'].includes(attribute) ||
         (props.binding && attribute === 'aria-current') ||
         (!hasDestination && isDestinationAttribute)
       )
@@ -95,10 +96,9 @@
     if (buttonRole.value) return 'button'
     // An anchor loses its implicit link role when href is removed.
     // https://www.w3.org/TR/html-aria/#el-a-no-href
-    return (
-      (attrs.role as string | undefined) ??
-      (disabled.value && destination.value !== undefined ? 'link' : undefined)
-    )
+    return disabled.value && destination.value !== undefined
+      ? 'link'
+      : undefined
   })
   const current = computed(() => {
     if (props.binding) return props.binding.current
@@ -139,7 +139,13 @@
     v-bind="viewProps()"
     :role="role"
     :tabindex="
-      buttonRole ? (disabled ? -1 : 0) : (attrs.tabindex as number | undefined)
+      disabled
+        ? -1
+        : buttonRole
+          ? 0
+          : ((attrs.tabindex ?? attrs['^tabindex'] ?? attrs['.tabindex']) as
+              | number
+              | undefined)
     "
     @keydown="
       (event: KeyboardEvent) => {

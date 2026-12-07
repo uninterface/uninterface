@@ -7,6 +7,11 @@ import {
   type UiNavigationStatus,
 } from './menu'
 import { ref, computed, type MaybeRefOrGetter, toValue } from 'vue'
+import type { UiLoadErrorHandler } from '../loading/load-error'
+
+export interface UiBreadcrumbLoadErrorContext {
+  readonly locationKey: string
+}
 
 /** A projection of application navigation, not a competing router. */
 export interface UiLinkBinding {
@@ -24,6 +29,10 @@ export interface UiBreadcrumbItem {
 export interface UiBreadcrumbsBinding {
   readonly items: readonly UiBreadcrumbItem[]
   readonly status?: UiNavigationStatus
+  readonly error?: Error | null
+  onLoadError?(
+    handler: UiLoadErrorHandler<UiBreadcrumbLoadErrorContext>,
+  ): () => void
   retry?(): Promise<void>
 }
 export interface UiNavigationLocation {
@@ -43,6 +52,9 @@ export interface UiNavigationControl {
     link(key: string): UiLinkBinding
     readonly breadcrumbs: UiBreadcrumbsBinding
   }
+  onLoadError?(
+    handler: UiLoadErrorHandler<UiBreadcrumbLoadErrorContext>,
+  ): () => void
   dispose(): void
 }
 export function createUiNavigationControl(

@@ -4,6 +4,8 @@ Composes one field-owned value into a coherent input surface containing ordinary
 
 Import from `@uninterface/uninterface`, inside UiField and an application initialized with createUiApplication. Requires backend `input.frame.v1`, `input.frame.cooperation.v1` and `control.focus.v1`. Use an ordinary UiField for a single string editor and `group` for several named projections. See the [usage and extension guide](../../guides/input-frames.md).
 
+## Props
+
 | Prop | Type | Default | Meaning |
 |---|---|---|---|
 | disabled | boolean | false | Tightens field availability for admitted editors and actions |
@@ -47,3 +49,24 @@ Core owns value coordination, admission, restrictions and validation timing. Bac
 In horizontal `UiLayout align="baseline"` rows, the frame exports its first editable text baseline through the field/form composition. Leading icons, spacers and actions must not replace that reference. Above-labelled fields still expose their label row. See [field alignment](../../guides/field-alignment.md#selectable-peer-baseline-alignment).
 
 Verify scalar and projection updates, malformed text, unique names/IDs, readonly opt-in precedence, native submit/reset association, conditional identity, popup engagement/isolation and cleanup. Inspect sizes, narrow widths, RTL, themes, native search clearing, selection and IME in real browsers. DOM and SSR checks do not establish visual or assistive-technology acceptance.
+
+## Slots
+
+`leading`, `default`, `trailing`.
+
+## Events
+
+- `focus` `()` reports entering the logical area.
+- `blur` `()` reports leaving before blur validation. Moving among participants stays within the frame. The events carry no DOM event.
+
+## Native listeners
+
+Attributes address the frame surface. Use `focusin` or `focusout` there for descendant DOM events, `focus` and `blur` on the editor for native focus, or the declared frame events for logical entry and departure.
+
+## Strategies
+
+[`uiControlSize`](../../strategies/uiControlSize.md) targets `input-frame`. The backend resolves supported sizes and uses its default when no request applies. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).
+
+## Template refs
+
+`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

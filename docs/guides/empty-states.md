@@ -8,7 +8,7 @@ Use [UiEmpty](../api/components/UiEmpty.md) when a successfully available view h
 <UiEmpty />
 ```
 
-The default is localized “No items.” It does not add an illustration, action or heading. UiTable, UiList and UiCollectionView already use this presentation for successful zero-item results. Do not add a second empty message alongside them or use an empty message while a read is pending or failed.
+The default is localized “No items.” It does not add an illustration, action or heading. UiTable, UiList and UiCollectionView already use this presentation for successful zero-item results. Their data area uses the same footprint with an error cause after a failed main read. Pending reads use their loading presentation.
 
 Distinguish “no records exist” from “no records match” when the owner knows that distinction. Base a query-specific message on the accepted query/result, rather than unsubmitted search text. Neither UiEmpty nor a collection view can infer what arbitrary business filters mean.
 
@@ -64,3 +64,14 @@ Collections retain their elected status announcement. UiTree announces root load
 - Table empty content is inside the table's data area and spans the columns. Selection columns and table headers remain coherent.
 - Optional actions activate once with ordinary button availability and keyboard behavior. No action, illustration, tab stop or live announcement is added by default.
 - Check long messages, narrow containers, localized actions, RTL and dark mode in a browser. DOM coverage establishes wiring and state transitions, not geometry or assistive-technology acceptance.
+
+## Choose the cause
+
+The default `no-data` displays “No items.” Use `no-match` for a known
+successful search or filter that returned no matches, and `error` for a
+failed load that leaves the area without usable results. Their defaults
+are “No matching items.” and “Items could not be loaded.” respectively.
+The localized label is passive. The source keeps the actual error. The
+application can add actions or feedback at a chosen location. See
+[UiEmpty](../api/components/UiEmpty.md) and
+[handling source failures](loading.md#handle-failed-source-attempts).

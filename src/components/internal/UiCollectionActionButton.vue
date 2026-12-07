@@ -13,7 +13,7 @@
     computed(() => ({ ...props })),
   )
   const button = ref<InstanceType<typeof UiButton>>()
-  defineExpose({ focus: () => button.value?.focus() })
+  defineExpose({ focus: () => button.value?.focus() ?? Promise.resolve(false) })
 </script>
 <template>
   <UiButton

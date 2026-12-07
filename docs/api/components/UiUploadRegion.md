@@ -10,6 +10,8 @@ A visibly framed single-file acquisition region with backend-owned internal pres
 
 ## API
 
+## Props
+
 | Prop | Default | Meaning |
 |---|---|---|
 | `binding: UiUploadRegionBinding` | Required | Acquisition/association owner; no v-model:file or upload-controller combination |
@@ -22,7 +24,7 @@ A visibly framed single-file acquisition region with backend-owned internal pres
 | `boundary?: 'input' \| 'dotted'` | `'input'` | Match the backend's ordinary input frame or explicitly request a dotted perimeter |
 | `extent?: compact or regular or large or fill` | regular | Stable requested allocation, distinct from control density |
 
-Requires backend `upload.region.v3` and `progress.bar.v1`. No public slots or workflow events. Exposes the existing `focus(): Promise<boolean | null>` handle. UiField supplies label/feedback integration; standalone usage supplies an accessible name through aria-label/aria-labelledby. A non-group UiField must match the factory binding's destination. Custom producers must preserve the same ownership contract. Multiple-file/directory acquisition and legacy model/controller props fail explicitly.
+Requires backend `upload.region.v3` and `progress.bar.v1`. Use [`file-rejected`](#events) to observe chooser or drop rejection and the workflow binding to observe transfer or delivery outcomes. Exposes the existing `focus(): Promise<boolean | null>` handle. UiField supplies label/feedback integration; standalone usage supplies an accessible name through aria-label/aria-labelledby. A non-group UiField must match the factory binding's destination. Custom producers must preserve the same ownership contract. Multiple-file/directory acquisition and legacy model/controller props fail explicitly.
 
 Tab reaches available chooser/actions directly, without an extra stop on the named group. The group remains a programmatic fallback when no action can accept focus. Backends may show ordinary area-chooser focus on the complete upload surface; separate recovery actions retain their own indicators. Enter and Space activate the chooser once.
 
@@ -51,3 +53,23 @@ The retained preview is centered relative to the complete region. Removal uses a
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Slots
+
+None.
+
+## Events
+
+- `file-rejected` `(issue: UiUploadIssue)` reports each current chooser or drop rejection after the binding publishes the issue. Programmatic calls return their outcome. Blocked, cancelled, superseded and failed transfers have their own outcomes. [Acquisition guide](../../guides/files.md#observe-candidate-rejection)
+
+## Native listeners
+
+The visible drop surface can supply bubbling pointer observation where supported. Chooser and drop acquisition go through the binding. Use the component event for a rejected candidate and the binding for transfer outcomes.
+
+## Strategies
+
+[`uiControlSize`](../../strategies/uiControlSize.md) targets `upload-region`. Adapters that consume the query map it to their presentation and document the mapping. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).
+
+## Template refs
+
+`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

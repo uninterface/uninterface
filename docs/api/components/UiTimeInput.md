@@ -25,3 +25,27 @@ Verify text and picker edits share validation, reset restores the baseline, expl
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`, `binding`, `disabled`, `readonly`, `presentation`.
+
+## Slots
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+Single and range presentations use backend-specific segment, picker and popup targets. Use the binding for edits and the ref for focus. Attach listeners to authored surrounding content when a workflow needs a stable DOM target.
+
+## Strategies
+
+[`uiControlSize`](../../strategies/uiControlSize.md) can affect the composed editor at `time-editor` where the adapter consumes it. Native picker internals and field feedback follow their respective presentation contracts.
+
+## Template refs
+
+`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

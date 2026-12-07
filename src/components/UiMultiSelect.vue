@@ -2,7 +2,7 @@
   import { requireUiText, resolveUiText } from '../text/source'
   import { useZComponent } from '../stacking/runtime'
   import type { UiZOrderProps } from '../stacking/authoring'
-  import { computed, ref, watch } from 'vue'
+  import { computed, ref, watch, onScopeDispose, onDeactivated } from 'vue'
   import View from '@uninterface/backend/UiMultiSelect.vue'
   import { uiBackend } from '@uninterface/backend'
   import { assertUiCapabilities } from '../backend/capabilities'
@@ -13,8 +13,13 @@
     reconcileMultiSelection,
   } from '../controls/multiple-selection'
   import { focusControl } from './internal/focus'
-  import { editorAttributes } from './internal/editorAttributes'
+  import {
+    describedEditorBinding,
+    pickerAttributes,
+  } from './internal/editorAttributes'
   import { useMessages } from '../i18n/messages'
+  import type { UiBranchLoadErrorContext } from '../loading/load-error'
+  import { useLoadError } from './internal/load-error'
   import type { UiEntryControl } from '../entries/control'
   import type { UiEntry } from '../entries/types'
   import type {
@@ -49,6 +54,17 @@
     option?(props: ValueDisplay & { selected: boolean; disabled: boolean }): any
     value?(props: ValueDisplay): any
   }>()
+  const emit = defineEmits<{
+    'selection-change': [
+      keys: readonly string[],
+      previousKeys: readonly string[],
+    ]
+    'load-error': [error: Error, context: UiBranchLoadErrorContext]
+  }>()
+  useLoadError<UiBranchLoadErrorContext>(
+    () => props.control,
+    (error, context) => emit('load-error', error, context),
+  )
   function checkPresentation() {
     if (slots.option || slots.value)
       assertUiCapabilities(uiBackend, ['input.select.multiple.v2'])
@@ -62,9 +78,14 @@
   }
   provideStrategyView(useUiStrategyNode('selection-editor'))
   const field = useField()
+  let attachment = 0
+  onScopeDispose(() => attachment++)
+  onDeactivated(() => attachment++)
   const messages = useMessages('entries')
   const view = ref<UiFocusHandle>()
-  const binding = computed(() => controlBinding(field.value, props.disabled))
+  const binding = computed(() =>
+    controlBinding(field.value, props.disabled || props.control.disposed),
+  )
   const value = computed(() => multiSelectKeys(field.value.field.state.input))
   const collection = computed(() => props.control.collection())
   const candidates = computed(() => {
@@ -109,7 +130,12 @@
   watch(
     () => [props.control, props.autoLoad] as const,
     ([control, autoLoad]) => {
-      if (autoLoad) return control.load()
+      if (
+        autoLoad &&
+        !control.disposed &&
+        control.collection().status === 'idle'
+      )
+        return control.load()
     },
     { immediate: true },
   )
@@ -154,7 +180,9 @@
               : state === 'error'
                 ? messages.value.entriesFailed
                 : !candidates.value.length
-                  ? messages.value.entriesEmpty
+                  ? collection.value.query
+                    ? messages.value.emptyNoMatch
+                    : messages.value.entriesEmpty
                   : '',
       },
     }
@@ -169,12 +197,26 @@
     )
       return
     const control = field.value.field
-    await control.set(next)
-    await control.validate()
+    const source = props.control
+    const version = attachment
+    const revision = control.state.revision + 1
+    const write = control.set(next)
+    if (control.state.revision === revision)
+      emit('selection-change', [...next], [...current])
+    await write
+    if (
+      version === attachment &&
+      field.value.field === control &&
+      props.control === source &&
+      control.state.revision === revision &&
+      !binding.value.disabled
+    )
+      await control.validate()
   }
   function requestLoad() {
-    if (!binding.value.disabled && collection.value.status === 'idle')
-      return props.control.load()
+    if (binding.value.disabled) return
+    if (collection.value.status === 'error') return props.control.refresh()
+    if (collection.value.status === 'idle') return props.control.load()
   }
   function blur() {
     if (!binding.value.disabled) return field.value.field.validate()
@@ -188,7 +230,8 @@
   <View
     v-if="messagesReady && checkPresentation()"
     ref="view"
-    v-bind="{ ...editorAttributes($attrs), ...presentation }"
+    v-bind="{ ...pickerAttributes($attrs), ...presentation }"
+    :binding="describedEditorBinding(binding, $attrs)"
     @update="update"
     @clear="update([])"
     @request-load="requestLoad"

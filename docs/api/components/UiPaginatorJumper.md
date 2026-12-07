@@ -2,6 +2,8 @@
 
 An independent page-number input borrowing an existing [UiPaginatorBinding](../types/UiPaginatorBinding.md). Import from `@uninterface/uninterface`.
 
+## Props
+
 | Prop | Meaning |
 |---|---|
 | `binding` | Required paginator binding |
@@ -32,3 +34,19 @@ Required capability: `paginator.jumper.v1`. Verify standalone placement, no typi
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Slots
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+The jumper manages Enter and blur. Observe accepted page state through the binding. A backend may use a wrapped numeric editor.
+
+## Strategies
+
+[`uiValidationFailure`](../../strategies/uiValidationFailure.md) targets `paginator-jumper`. The default uses anchored feedback where supported. See the strategy reference for inline and suppressed alternatives.

@@ -165,6 +165,7 @@ export function createUiNavigationDrawerControl(
       return disposed || navigation.disabled
     },
     href: (key) => navigation.href(key),
+    onLoadError: (handler) => navigation.onLoadError(handler),
     request,
     retry: () => navigation.retry(),
   }

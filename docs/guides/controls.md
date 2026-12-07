@@ -87,3 +87,30 @@ Verify each editor with local, UiField and control-level disabling, including si
 UiTextInput additionally supports `readonly`, `type="password"` and `multiline`; see its reference for combinations and target behavior. Readonly permits focus, selection and copying while rejecting user edits; it does not exclude the field from validation or submission, and business control operations retain their normal behavior. UiCheckbox, UiSelect and UiButton have no readonly contract. Autofocus is not a shared guaranteed prop. Date/time editors need not use text-specific options.
 
 UiRadioGroup and UiCheckboxGroup also support disabled and the shared focus handle. See [choice groups](choice-groups.md) for group focus entry, async choices and codec mapping. UiCheckbox supports explicitly enabled tristate values; ordinary activation resolves the third value rather than cycling through it.
+
+## Component events and native listeners
+
+Use a component's **Events** section to find typed Vue notifications and model
+updates. A notification reports an interaction or outcome at the documented
+point in the operation. A model update requests a value from its owner. An
+owner can decline a request by leaving the supplied prop unchanged. For an
+owner operation that can run without a view, use its binding, callback, promise
+or subscription.
+
+Use **Native listeners** to find the DOM target. For example, observe
+`@blur` on a text editor for its `FocusEvent`; observe `@blur` on
+[UiInputFrame](../api/components/UiInputFrame.md) for departure from its
+logical interaction area. The frame event has no argument. A native listener
+receives the original browser event. Read `currentTarget` while the
+listener is running. Vue's `.once`, `.capture`, `.passive` and key
+modifiers apply at the documented native target. A passive listener cannot
+cancel the default. For `.prevent` on a managed interaction, check the
+component reference for cancellation behavior.
+
+Supply meaningful native names, description references and metadata on the
+documented target. Components retain their generated associations, required
+role, availability and managed Tab order. For a slotted host, attach listeners
+to the element you authored and combine them with the scoped trigger or editor
+bindings. For teleported surfaces, use their supported local slots and owner
+events. For scroll observation, identify the component that owns the actual
+scrollport.

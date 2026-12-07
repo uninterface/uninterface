@@ -10,6 +10,8 @@ UiTextInput is an [input-styled control](../../contracts/input-styled-controls.m
 
 Import from `@uninterface/uninterface`. Must be inside [UiField](UiField.md), in an application initialized with `createUiApplication`. Use a field whose editing representation is a string, such as a string field or an amount field with a string codec.
 
+## Props
+
 | Prop | Type | Default | Meaning |
 |---|---|---|---|
 | `type` | `'text' \| 'password' \| 'search'` | `'text'` | Ordinary or masked single-line text; password mode does not encrypt or otherwise protect stored values |
@@ -21,8 +23,8 @@ Import from `@uninterface/uninterface`. Must be inside [UiField](UiField.md), in
 | `disabled` | `boolean` | `false` | Additional editing restriction; see [common control API](../../guides/controls.md) |
 | `inputmode` | `'text' \| 'decimal'` | `'text'` | Input-method hint |
 | `autocomplete` | `string` | `'off'` | Browser autocomplete purpose/token |
-
-The implemented API has no slots or component-specific public emitted events. Standard input-target attributes/listeners, including `@keydown.enter.prevent`, are forwarded. Do not override the field's generated `id`, value, disabled state, or ARIA associations. A template ref exposes `focus(): Promise<boolean | null>`. See the [common control API](../../guides/controls.md#focus) for results, timing, errors and disabled behavior. This handle works even if the backend adds wrapper elements.
+| `suggestions` | `UiTextSuggestionsBinding` | Omitted | Single-line text or search completion source |
+| `passwordReveal`, `passwordRevealed`, `passwordRevealShortcut` | See [Password reveal](#password-reveal) | Omitted | Enable the reveal action, control visibility, or configure the shortcut |
 
 Core writes reported text via `field.set`. On blur it awaits `field.validate()`, applying codec parse-and-format before publishing validation feedback. Automatic checks of an already checked field update feedback while preserving the text as typed. Malformed input stays available for correction; formatting a parseable draft does not establish a new baseline. The backend receives a value and accessibility/availability binding, displays the text without coercing it, and reports edits/blur. It owns the native input or equivalent component, DOM event translation, naming/description wiring, visible focus, and the focus handle. It must not parse business values or start a competing validation engine.
 
@@ -97,3 +99,24 @@ The search control's text-input binding omits candidates whose insertion text ex
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Slots
+
+`suggestion`.
+
+## Events
+
+- `update:passwordRevealed` `(value: boolean)` reports an eligible password action or shortcut. Use `v-model:password-revealed` to control visibility. Local mode writes before emitting. Text edits use the field draft.
+- `load-error` `(error: Error, context)` reports each current failed search or refresh on the attached search binding. [UiSearchLoadErrorContext](../types/UiSearchLoadErrorContext.md) contains the requested query. [Search recovery](../../guides/search.md#failures-and-retry)
+
+## Native listeners
+
+`input`, `keydown`, `focus` and `blur` target the actual input or textarea, including the editor in a frame and the suggestion host input. The focus events deliver the original `FocusEvent`. Authored description IDs are combined with the field associations. The field owns value, ID, validation and availability. Native blur observation is independent of validation.
+
+## Strategies
+
+[`uiControlSize`](../../strategies/uiControlSize.md) targets `text-editor`. The backend resolves supported sizes and uses its default when no request applies. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).
+
+## Template refs
+
+`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

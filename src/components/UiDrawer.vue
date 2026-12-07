@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="T = void">
   import { provideZModal } from '../stacking/overlays'
   import { useZComponent } from '../stacking/runtime'
-  import { useAttrs, useSlots, watchEffect } from 'vue'
+  import { getCurrentInstance, useAttrs, useSlots, watchEffect } from 'vue'
   import DrawerRun from './internal/DrawerRun.vue'
   import DrawerPanel from './internal/DrawerPanel.vue'
   import type {
@@ -36,6 +36,21 @@
   else useZComponent()
   const attrs = useAttrs()
   const slots = useSlots()
+  const instance = getCurrentInstance()!
+  const emit = defineEmits<{ 'update:expanded': [expanded: boolean] }>()
+  function panelListeners() {
+    const handlers = instance.vnode.props
+    const hasListener =
+      handlers?.['onUpdate:expanded'] || handlers?.['onUpdate:expandedOnce']
+    if (hasListener && (props.binding || props.mode === 'modal'))
+      throw new Error('UiDrawer: a binding or modal run owns expansion.')
+    return props.binding || props.mode === 'modal'
+      ? {}
+      : {
+          'onUpdate:expanded': (expanded: boolean) =>
+            emit('update:expanded', expanded),
+        }
+  }
   const initialMode = props.mode
   watchEffect(() => {
     assertUiCapabilities(uiBackend, [
@@ -57,7 +72,6 @@
       (!props.control ||
         props.binding ||
         props.expanded !== undefined ||
-        attrs['onUpdate:expanded'] ||
         props.lazy !== undefined ||
         props.disabled !== undefined)
     )
@@ -71,7 +85,7 @@
 <template>
   <DrawerRun
     v-if="mode === 'modal'"
-    v-bind="{ ...attrs, ...props }"
+    v-bind="{ ...attrs, ...props, ...panelListeners() }"
     :control="control!"
   >
     <template
@@ -86,7 +100,12 @@
   </DrawerRun>
   <DrawerPanel
     v-else
-    v-bind="{ ...attrs, ...props, mode: mode as 'panel' | 'docked' }"
+    v-bind="{
+      ...attrs,
+      ...props,
+      ...panelListeners(),
+      mode: mode as 'panel' | 'docked',
+    }"
   >
     <template
       v-for="(_, name) in slots"

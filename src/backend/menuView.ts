@@ -104,7 +104,6 @@ export function useUiMenuView(
     (event: 'close'): void
     (event: 'activate', key: string): void
     (event: 'expand', key: string, open: boolean): void
-    (event: 'retry', key?: string): void
   },
   options: {
     nativeInteraction?: (event?: KeyboardEvent) => boolean

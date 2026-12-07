@@ -10,7 +10,8 @@ export interface UiSearchBinding<T = unknown> {
  readonly results: readonly UiSearchResult<T>[]
  readonly hasMatches?: boolean
  readonly status: 'idle'|'waiting'|'loading'|'ready'|'error'|'disposed'
- readonly error: unknown
+ readonly error: Error | null
+ onLoadError(handler: UiLoadErrorHandler<UiSearchLoadErrorContext>): () => void
  setQuery(query: string): void
  /** Synchronize programmatic/accepted text without issuing a search. */
  syncQuery(query: string): void
@@ -31,3 +32,7 @@ See the [search and candidate acceptance guide](../../guides/search.md) for usag
 ## Observable verification
 
 Verify out-of-order responses cannot replace newer results, disabled candidates cannot be accepted, and accepted text does not start another search.
+
+## Load failures
+
+Subscribe with `onLoadError(handler)` and keep the returned unsubscribe function. The handler receives the Error and the typed context for each current failed attempt. [UiSearchLoadErrorContext](UiSearchLoadErrorContext.md)

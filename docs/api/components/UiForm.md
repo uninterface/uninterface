@@ -20,6 +20,8 @@ Connects an editing session to a business save operation. The business supplies 
 
 Import from `@uninterface/uninterface`, in an application initialized with `createUiApplication`.
 
+## Props
+
 | Prop | Type | Required | Meaning |
 |---|---|---|---|
 | `id` | `string` | No | Native form ID; generated when omitted. Supply a document-unique, nonempty ID without whitespace when external buttons target this form |
@@ -88,3 +90,19 @@ For hidden collection fields, use [editable-collection recovery](../../guides/ed
 `height="full"` makes the form an allocation boundary for one explicit layout root, for example a `UiLayout height="full"` with content-sized Reference, a remaining-space line table and supporting feedback/actions. It changes allocation, not validation, field ownership, native submission or styling. Requires `form.height.v1`.
 
 The host must provide a bounded offer, such as a modal with `bodyScroll="content"`. The form does not invent viewport height, inspect arbitrary descendants or allocate multiple direct children as fields. Keep default content height for ordinary document-flow forms. The author owns the layout's scrolling decision and ensures supporting regions/actions remain reachable. Verify form association, invalid focus, pending locks, retained drafts and long-row scrolling; native geometry requires a browser.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Metadata and ordinary bubbled events address the form root. Submit and reset belong to the managed form interaction. Use `save`, `accept`, form state and the action bindings. Unbound native submit/reset buttons can cancel the browser default from their own click listener.
+
+## Strategies
+
+Child [UiField](UiField.md#strategies) surfaces resolve their own presentation strategies within the logical form scope.

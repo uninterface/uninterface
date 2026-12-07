@@ -8,6 +8,8 @@ Selects one field value from a small set of joined, always-visible choices. Impo
 </UiField>
 ```
 
+## Props
+
 | Prop | Default | Meaning |
 | --- | --- | --- |
 | `control: UiEntryControl` | Required | Owner-supplied flat static or asynchronous choices |
@@ -16,7 +18,7 @@ Selects one field value from a small set of joined, always-visible choices. Impo
 | `orientation?: 'horizontal' \| 'vertical'` | horizontal | Joined segments along the specified axis |
 | `zOrder?: UiZOrder` | — | Shared outward stacking specification |
 
-Raw field input is `string | undefined`; a codec may translate it to typed business data. An empty string is a legitimate key. Undefined means no selection. Re-activating the selected segment does not clear it. No model/value props, slots or public emitted events compete with the field owner. Entries supply key, label, optional description and disabled state; nested structures and entry-owned selection scopes are rejected. Rich entry content uses its text fallback.
+Raw field input is `string | undefined`; a codec may translate it to typed business data. An empty string is a legitimate key. Undefined means no selection. Re-activating the selected segment does not clear it. The field owns the selected value. Use [`load-error`](#events) to observe failed source attempts. Entries supply key, label, optional description and disabled state; nested structures and entry-owned selection scopes are rejected. Rich entry content uses its text fallback.
 
 A template ref exposes `focus(): Promise<boolean | null>`. Focus goes to the selected enabled option, otherwise the first enabled option, otherwise the named group/status container. Disabled views cannot be focused through this handle. Attributes and listeners target the group rather than every option.
 
@@ -41,3 +43,22 @@ Clicking the field label focuses the selected enabled segment, then the first en
 
 Wrap UiSegmentedSelect in an ordinary UiField without `group`. UiRadioGroup and UiCheckboxGroup still require it. Verify omission works, explicit group is rejected, and changing label strategies retains editor identity and selection. See the [usage guide](../../guides/segmented-selection.md).
 
+## Slots
+
+None.
+
+## Events
+
+- `load-error` `(error: Error, context)` reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts)
+
+## Native listeners
+
+Ordinary bubbling listeners target the group. The adapter retains radio semantics, roving focus and option selection. Observe the field for draft changes.
+
+## Strategies
+
+[`uiControlSize`](../../strategies/uiControlSize.md) targets `selection-editor`. The backend resolves supported sizes and uses its default when no request applies. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).
+
+## Template refs
+
+`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

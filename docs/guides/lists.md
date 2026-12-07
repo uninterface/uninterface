@@ -81,13 +81,15 @@ Append failure preserves all records and the failed cursor. Automatic `loadMore(
 
 Completion of traversal is distinct from claiming a complete matching collection. A non-null initial cursor may start partway through a source. The result is marked complete at the terminal chunk only when its accumulated length equals a known total, or traversal began at the null initial cursor with an unknown total. There is no automatic item eviction or virtualization.
 
-Set the boolean `infinite` prop on UiCollectionView, UiList or UiTable in a bounded vertical scroll allocation. Its backend reports actual near-end/visibility observations; core allows at most three successful automatic chunks per near-end episode. Genuine scroll gestures (including keyboard scrolling), resize or threshold reentry renew the budget, while visibility changes and remounting do not. Infinite views have no Load more action. Their named scrollport is keyboard-operable; End, Page Down and equivalent scrolling gestures can request continuation even at an underfilled boundary. Failures still require explicit Retry. No UiPaginator is needed. Verify actual scrolling geometry, retained reading position and keyboard continuation in the consuming application.
+Set the boolean `infinite` prop on UiCollectionView, UiList or UiTable in a bounded vertical scroll allocation. Its backend reports actual near-end/visibility observations; core allows at most three successful automatic chunks per near-end episode. Genuine scroll gestures (including keyboard scrolling), resize or threshold reentry renew the budget, while visibility changes and remounting do not. Infinite views have no Load more action. Their named scrollport is keyboard-operable; End, Page Down and equivalent scrolling gestures can request continuation even at an underfilled boundary. Continuation resumes after an explicit retry from the owning application. No UiPaginator is needed. Verify actual scrolling geometry, retained reading position and keyboard continuation in the consuming application.
 
 ## Keep selection and item actions separate
 
 Selection is optional and stores string or finite numeric keys. It survives paging, filtering and same-key replacement. `selectPage` changes only eligible accepted keys and requires multiple selection. Unloaded keys cannot be newly selected; existing retained keys can be deselected. Confirmed removal clears that key. Business eligibility and item/session restrictions are live callbacks.
 
 `bindings.list.context(key)` supplies the current accepted item, selected state, permissions, pending/error observations and optional `UiButtonBinding` actions. Its remove button invokes the configured operation and owns duplicate guards, loading and error state. Retrying an item operation means invoking its action again; list `retry()` retries a read. Activation, selection and removal are separate; none makes the whole row implicitly interactive. Item restrictions govern controller interactions, not arbitrary links or content inside a business item.
+
+The control rechecks eligibility after it publishes pending. Return the business decision from `disabled`, `itemDisabled`, `removable` or `activatable` as applicable. Eligibility callbacks can run more than once for one intent. Use them as predicates. [Item-action contract](../api/types/UiListControl.md)
 
 ```ts
 const saved = await saveOrder(draft)
@@ -101,6 +103,8 @@ orders.applyConfirmed({
 Use that assertion only when the business integration knows membership and order remain correct. Known insertion requires an index; exclusion is explicit. A membership change to a result with a known total requires an authoritative new total. Page overflow is rejected; use unknown reconciliation and refresh when a complete replacement window is needed. [UiListChange](../api/types/UiListChange.md) defines these cases.
 
 With `reconciliation: 'unknown'`, an existing canonical record can replace its old value, but a new record is not inserted at a guessed position. Confirmed removal hides the known key. The result becomes stale, totals/offset knowledge is cleared, and the owner decides when to refresh. Neither route silently refetches. Confirmed updates invalidate older reads even when those reads ignore cancellation.
+
+For operations dispatched by the control, known placement and totals apply to the accepted query at dispatch. When the accepted query at completion differs, the control uses unknown reconciliation.
 
 ## Verify ownership and outcomes
 
@@ -135,7 +139,7 @@ Define fields and actions once with UiCollectionField and UiCollectionButton, th
 
 Use known reconciliation only when the service can describe the accepted window. A same-key edit or insertion into a partially filled last page can update without refetching. If unseen rows are needed to describe the result, use unknown reconciliation and offer Refresh. Known deletion can leave a shorter accepted page until refreshed. Selection follows stable keys through record replacement and presentation changes.
 
-For cursor accumulation, give the collection a bounded body and use the `infinite` prop. Scroll near the end with pointer, touch and keyboard and verify that the view requests continuation with no paginator or invented total. A failed append retains accepted rows and exposes Retry. Terminal metadata stops automatic loading. Confirmed writes can invalidate cursor positions, requiring a fresh query. Hiding the view pauses observation while the owner retains its session.
+For cursor accumulation, give the collection a bounded body and use the `infinite` prop. Scroll near the end with pointer, touch and keyboard and verify that the view requests continuation with no paginator or invented total. A failed append retains accepted rows and offers application-authored recovery through the continuation slot or owner. Terminal metadata stops automatic loading. Confirmed writes can invalidate cursor positions, requiring a fresh query. Hiding the view pauses observation while the owner retains its session.
 
 For a paged collection that opens an editor, keep search and pagination in the outer list. Successful save can refresh that query so membership, counts and visible records reflect the accepted result. Failure keeps the editor and its draft open. Verify that a record that no longer matches the current filter leaves the results after refresh. See [editable collections](editable-collections.md) for full-draft ownership and [editing in modals](form-modals.md) for save and dismissal policy.
 
@@ -190,23 +194,37 @@ Observable checks: use enough rows to exceed the allocation; the bounded collect
 
 ## Read failures and recovery
 
-UiTable, UiList and UiCollectionView supply an error UiNotice by default, with Retry in its actions slot. A source failure is not an empty result.
+UiList, UiTable and UiCollectionView use `#empty="{ cause }"` for a
+failed initial read or replacement, including a same-query refresh. The
+cause is `error`. The requested query stays selected and the view hides
+previous rows and counts. The control keeps the last accepted snapshot,
+selection and independent editor drafts. An explicit read of a previous
+query can show its records again. UiPaginator continues to use the last
+accepted page and bounds for navigation. Keep the result count in the
+application's information area hidden while the main read has failed.
+In the [table footer](../api/components/UiTable.md#footer-and-summaries),
+show count content only when the slot supplies a defined `count`.
+Independent footer actions remain mounted.
 
-| Failed operation | Presentation |
-|---|---|
-| Initial read, before any accepted result | Error notice in the data area; tables use the native empty area or a spanning body row. Do not show UiEmpty. |
-| Replacement read: refresh, search, sorting or page change | Notice above retained results, outside the row scrollport. Explain that previous results remain and may not match the requested filters/page. |
-| Append/load more | Notice after retained items at the continuation point. Existing items stay usable. |
+A failed append keeps accepted records and scroll position. The view
+shows localized continuation feedback or renders `#infinity-error`.
+Automatic continuation stops until recovery. Call `retry()` to repeat the
+failed query and cursor. A new read clears the current failure. A
+successful read that has zero records uses `no-data` unless the source
+supplies `emptyCause: 'no-match'` based on the actual search or filter.
 
-For bounded collections, the replacement notice consumes supporting space within the allocation and the rows receive the remainder. The notice does not cover rows or scroll away with them. Backends preserve separate horizontal/vertical scroll policies and native fixed headers. Append recovery uses a native append area or equivalent region following retained rows.
+Use the owner's `onLoadError` or a view's `@load-error` to handle a failure
+per attempt. Both receive the Error and `{ placement, query }` with the frozen
+requested query. List and paginator bindings share the same owner events.
+A custom list binding supplies a subscription and `state.failedRead` to
+distinguish append from replacement after remount. Row-operation failures
+remain on the item context.
 
-Retry repeats the failed query and read mode; it does not infer a new query from current search-editor text. The control rejects duplicate requests synchronously and clears the previous failure when a new read begins. Initial/replacement retry uses the normal loading mask, while append retry uses continuation activity. Success removes the failure; another rejection presents it again. A failed replacement retains the accepted result and its pagination metadata. Custom binding producers should supply `state.failedRead` to distinguish append from replacement failures, including after view remount; unspecified failures fall back to initial/replacement based on accepted-result presence.
-
-The default notice is not dismissible. Hiding it could make retained results appear current. Its message is localized and safe; raw service errors are not rendered or forwarded to DOM attributes. Collection announcements retain one elected owner, so the default notice has announcement=off. When a focused recovery control disappears for retry or refresh, backend mechanics move focus to the collection's semantic table/list target before removal; an unrelated focus destination is not disturbed. Loading can temporarily take focus within its region and restores a meaningful target afterward.
-
-Use `#error="{ error, placement, retry, canRetry }"` only for business-specific wording or recovery. It replaces the notice content at the same operation-dependent location; `placement` is `'initial'`, `'replacement'` or `'append'`. Adapt private errors to safe messages, keep recovery actions within UiNotice's actions slot, honor canRetry, and avoid duplicating the collection announcement. Row-action failures are a separate item-level concern; they do not replace the collection read notice.
-
-Observable checks: exercise initial, replacement and append failure, including remount after failure; confirm one notice with one Retry per view, retained row identity, exact failed-query retry and pending guards. Verify focused Retry removal, no focus stealing, custom error slots and no private error leakage. Check bounded scrolling, action wrapping, narrow/RTL layouts and native table placement in a browser; DOM tests alone do not establish geometry or assistive-technology acceptance.
+Verify initial, replacement and append failures and same-query refresh.
+Check hidden records and counts, retained drafts and selection, exact
+retry identity, recovered focus, and the absence of private error details.
+See [source failure handling](loading.md#handle-failed-source-attempts)
+and [continuation content](collection-views.md#infinite-continuation-content).
 
 ### Declare user sorting
 

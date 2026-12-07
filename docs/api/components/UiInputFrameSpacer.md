@@ -12,3 +12,23 @@ Both names share the frame backend view. Flexible editors grow before any
 remaining inline space is assigned to the spacer. It adds no tab stop or
 accessible object and never edits or validates the owning field. See the
 [input-frame guide](../../guides/input-frames.md) for examples and verification.
+
+## Props
+
+`zOrder`.
+
+## Slots
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+None. This declaration has no native listener target. Attach observations to the rendered host or authored slot content.
+
+## Strategies
+
+None.

@@ -21,3 +21,23 @@ The backend may flip the preferred side and constrain size/position to the visua
 There is no v-model open owner. Lifecycle hooks belong inside control.run(), ordinarily encapsulated in a reusable business component exposing a simple async method. Content mounts once per presented run and unmounts before teardown. Caller-owned controls can retain data beyond that lifetime. All enabled dismissal routes use the same beforeClose policy; completion and explicit cancellation remain available independently of closeOn. Teardown/deactivation interrupts the run.
 
 Verify connected/separate anchors, name and ARIA relationships, trigger reactivation without duplicate runs, all outcomes, denied dismissal, stale callbacks, modal versus nonmodal operation, nested child popups/dialogs and focus return. DOM tests cover supporting backends; actual placement, clipping, keyboard navigation and zoom require browser acceptance.
+
+## Props
+
+`zOrder`, `control`, `title`, `closeOn`, `modal`, `placement`, `align`.
+
+## Slots
+
+`host`, `actions`, `footer`, `default`, `header-extra`.
+
+## Events
+
+None.
+
+## Native listeners
+
+The authored host owns trigger listeners. Attach content interaction to elements inside the popup slots. Lifecycle and cancellation use the run control.
+
+## Strategies
+
+None.

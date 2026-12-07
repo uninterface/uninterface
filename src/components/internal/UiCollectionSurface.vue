@@ -6,7 +6,6 @@
   } from '../../collection/summary'
   import { ZDeclarationBinding } from '../../stacking/forward'
   import { computed, defineComponent, type PropType, type Slot } from 'vue'
-  import CollectionError from './UiCollectionError.vue'
   import UiEmpty from '../UiEmpty.vue'
   import View from '@uninterface/backend/UiCollectionView.vue'
   import { uiBackend } from '@uninterface/backend'
@@ -38,7 +37,7 @@
     }
   >()
   assertUiCapabilities(uiBackend, [
-    'collection.view.v1',
+    'collection.view.v2',
     'empty.v1',
     'loading.region.v1',
   ])
@@ -214,15 +213,21 @@
           v-bind="values"
         />
       </template>
-      <template #empty>
-        <slot name="empty"><UiEmpty /></slot>
-      </template>
       <template
-        v-if="$slots.error"
-        #error="values"
+        v-if="$slots.empty"
+        #empty="values"
       >
         <slot
-          name="error"
+          name="empty"
+          v-bind="values"
+        />
+      </template>
+      <template
+        v-if="$slots['infinity-error']"
+        #infinity-error="values"
+      >
+        <slot
+          name="infinity-error"
           v-bind="values"
         />
       </template>
@@ -236,7 +241,7 @@
           v-bind="{ ...$attrs, ...view }"
           :grid="mode === 'cards-grid'"
           :presentation-options="props.presentationOptions"
-          :data-summary="summaryView"
+          :data-summary="view.emptyCause === 'error' ? undefined : summaryView"
         >
           <template
             v-if="summary"
@@ -285,20 +290,20 @@
               v-bind="values"
             />
           </template>
-          <template #empty>
-            <slot name="empty"><UiEmpty /></slot>
-          </template>
-          <template #error="values">
+          <template #empty="{ cause }">
             <slot
-              name="error"
+              name="empty"
+              :cause="cause"
+            >
+              <UiEmpty :cause="cause" />
+            </slot>
+          </template>
+          <template #infinity-error="values">
+            <slot
+              name="infinity-error"
               v-bind="values"
             >
-              <CollectionError
-                :retry="values.retry"
-                :can-retry="values.canRetry"
-                :message="view.message"
-                :retry-label="view.retryLabel"
-              />
+              <span>{{ view.message }}</span>
             </slot>
           </template>
         </View>

@@ -19,6 +19,8 @@
   import { assertUiCapabilities } from '../backend/capabilities'
   import {
     computed,
+    inject,
+    mergeProps,
     ref,
     watch,
     watchEffect,
@@ -30,6 +32,15 @@
   import { useMessagesWhen } from '../i18n/messages'
   import UiSuggestions from './UiSuggestions.vue'
   import type { UiTextSuggestionsBinding } from '../search/control'
+  import type { UiSearchLoadErrorContext } from '../loading/load-error'
+  import { useLoadError } from './internal/load-error'
+  import {
+    describedEditorBinding,
+    editorAttributes,
+    fieldEditorAttributes,
+    pickerAttributes,
+    textEditorRoleKey,
+  } from './internal/editorAttributes'
   import type { SuggestionSlotProps } from '../search/suggestionContent'
   import View from '@uninterface/backend/UiTextInput.vue'
   import type { UiFocusHandle } from '../backend'
@@ -64,7 +75,14 @@
   defineSlots<{
     suggestion(props: SuggestionSlotProps<any>): any
   }>()
-  const emit = defineEmits<{ 'update:passwordRevealed': [value: boolean] }>()
+  const emit = defineEmits<{
+    'update:passwordRevealed': [value: boolean]
+    'load-error': [error: Error, context: UiSearchLoadErrorContext]
+  }>()
+  useLoadError<UiSearchLoadErrorContext>(
+    () => props.suggestions,
+    (error, context) => emit('load-error', error, context),
+  )
   const localRevealed = ref(false)
   const revealEnabled = computed(
     () =>
@@ -145,6 +163,7 @@
     focus: () => focusControl(view, () => binding.value.disabled),
   })
   const context = participant ? undefined : useField()
+  const editorRole = inject(textEditorRoleKey, undefined)
   const binding = computed(
     () =>
       participant?.binding.value ??
@@ -300,14 +319,24 @@
     <template #host="{ host }">
       <View
         v-if="validMode"
-        v-bind="{ ...$attrs, ...host }"
+        v-bind="
+          mergeProps(
+            pickerAttributes(
+              fieldEditorAttributes($attrs, ['type', 'readonly']),
+            ),
+            host,
+          )
+        "
         ref="view"
-        :binding="binding"
+        :binding="describedEditorBinding(binding, $attrs)"
         :value="value"
         :frame="participant?.frame"
         :min-width-characters="minWidthCharacters"
         :max-width-characters="maxWidthCharacters"
-        :description-binding="participant?.descriptionBinding.value"
+        :description-binding="
+          participant &&
+          describedEditorBinding(participant.descriptionBinding.value, $attrs)
+        "
         :aria-label="participant?.label.value"
         :inputmode="inputmode"
         :autocomplete="autocomplete"
@@ -331,14 +360,23 @@
   </UiSuggestions>
   <View
     v-else-if="validMode"
-    v-bind="$attrs"
+    v-bind="
+      editorAttributes(
+        fieldEditorAttributes($attrs, ['role', 'value', 'type', 'readonly']),
+        ['update'],
+      )
+    "
     ref="view"
-    :binding="binding"
+    :role="editorRole"
+    :binding="describedEditorBinding(binding, $attrs)"
     :value="value"
     :frame="participant?.frame"
     :min-width-characters="minWidthCharacters"
     :max-width-characters="maxWidthCharacters"
-    :description-binding="participant?.descriptionBinding.value"
+    :description-binding="
+      participant &&
+      describedEditorBinding(participant.descriptionBinding.value, $attrs)
+    "
     :aria-label="participant?.label.value"
     :inputmode="inputmode"
     :autocomplete="autocomplete"

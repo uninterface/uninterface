@@ -33,3 +33,23 @@ framing](../../guides/layout-framing.md) for shared region boundaries. The nativ
 Declare `layout.separator.v1` in addition to the containing layout's
 capabilities. The supplied browser views place the line after calculating the
 peer geometry.
+
+## Props
+
+None.
+
+## Slots
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+None. This declaration has no native listener target. Attach observations to the rendered host or authored slot content.
+
+## Strategies
+
+None.

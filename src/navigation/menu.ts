@@ -13,10 +13,16 @@ import type { UiEntryControl } from '../entries/control'
 import type { UiEntry } from '../entries/types'
 import type {
   UiBreadcrumbItem,
+  UiBreadcrumbLoadErrorContext,
   UiBreadcrumbsBinding,
   UiLinkBinding,
   UiNavigationControl,
 } from './control'
+import {
+  createLoadErrorListeners,
+  normalizeLoadError,
+  type UiLoadErrorHandler,
+} from '../loading/load-error'
 
 export type UiNavigationResult =
   | { status: 'completed' | 'unchanged' | 'blocked' | 'cancelled' }
@@ -62,13 +68,23 @@ export interface UiNavMenuBinding {
   readonly currentPath: readonly string[]
   readonly status: UiNavigationStatus
   readonly disabled: boolean
+  onLoadError: UiEntryControl['onLoadError']
   href(key: string): string | undefined
   request(key: string, event?: MouseEvent): Promise<UiNavigationResult>
   retry(): Promise<void>
 }
 export interface UiNavigationMenuControl extends UiNavigationControl {
+  onLoadError(
+    handler: UiLoadErrorHandler<UiBreadcrumbLoadErrorContext>,
+  ): () => void
   readonly bindings: UiNavigationControl['bindings'] & {
     readonly navMenu: UiNavMenuBinding
+    readonly breadcrumbs: UiBreadcrumbsBinding & {
+      readonly error: Error | null
+      onLoadError(
+        handler: UiLoadErrorHandler<UiBreadcrumbLoadErrorContext>,
+      ): () => void
+    }
   }
 }
 
@@ -114,6 +130,8 @@ export function createMenuNavigationControl(
   const disposed = ref(false)
   const current = computed(() => toValue(options.driver.current))
   const status = ref<UiNavigationStatus>('idle')
+  const failure = shallowRef<Error | null>(null)
+  const errors = createLoadErrorListeners<UiBreadcrumbLoadErrorContext>()
   const path = shallowRef<readonly string[]>([])
   const customCrumbs = shallowRef<readonly UiNavigationCrumb[]>()
   const retryVersion = ref(0)
@@ -217,12 +235,13 @@ export function createMenuNavigationControl(
   scope.run(() => {
     watch(
       [current, retryVersion, sourceSignature],
-      ([key], _, cleanup) => {
+      ([key, attempt], previous, cleanup) => {
         if (disposed.value) return
         const active = (resolution = new AbortController())
         cleanup(() => active.abort())
         path.value = []
         customCrumbs.value = undefined
+        failure.value = null
         if (key === undefined) {
           status.value = 'idle'
           return
@@ -230,10 +249,45 @@ export function createMenuNavigationControl(
         status.value = 'loading'
         const alive = () =>
           !active.signal.aborted && !disposed.value && current.value === key
+        function fail(thrown: unknown, notify = true) {
+          if (!alive()) return
+          const error = normalizeLoadError(
+            thrown,
+            'Location information could not be loaded.',
+          )
+          resolution = undefined
+          failure.value = error
+          status.value = 'error'
+          if (notify && alive())
+            errors.publish(error, Object.freeze({ locationKey: key! }))
+        }
+        const retrying = attempt !== previous?.[1] && attempt > 0
+        async function readEntries(parentKey?: string) {
+          const collection = control.collection(parentKey)
+          if (collection.status === 'error' && !retrying) {
+            fail(collection.error, false)
+            return false
+          }
+          try {
+            await (collection.status === 'error'
+              ? control.refresh(parentKey)
+              : control.load(parentKey))
+          } catch (error) {
+            // The entry owner publishes this attempt. Expose the location's
+            // resulting status without publishing the same failure again.
+            fail(error, false)
+            return false
+          }
+          if (!alive()) return false
+          if (collection.status === 'error') {
+            fail(collection.error, false)
+            return false
+          }
+          return true
+        }
         pending = (async () => {
           try {
-            await control.load()
-            if (!alive()) return
+            if (!(await readEntries()) || !alive()) return
             let route =
               navigationPath(control, key) ??
               (!options.resolvePath && resolvedHint?.key === key
@@ -264,10 +318,8 @@ export function createMenuNavigationControl(
                     'Navigation path does not match the entry hierarchy.',
                   )
                 if (i < route.length - 1) {
-                  await control.load(item.key)
-                  if (!alive()) return
+                  if (!(await readEntries(item.key)) || !alive()) return
                   const branch = control.collection(item.key)
-                  if (branch.status === 'error') throw branch.error
                   entries = branch.entries
                 }
               }
@@ -293,14 +345,10 @@ export function createMenuNavigationControl(
             if (route) resolvedHint = { key, route: [...route] }
             path.value = Object.freeze(route ?? [])
             customCrumbs.value = crumbs
-            status.value =
-              route || crumbs
-                ? 'ready'
-                : control.collection().status === 'error'
-                  ? 'error'
-                  : 'missing'
-          } catch {
-            if (alive()) status.value = 'error'
+            resolution = undefined
+            status.value = route || crumbs ? 'ready' : 'missing'
+          } catch (error) {
+            fail(error)
           }
         })()
       },
@@ -341,7 +389,11 @@ export function createMenuNavigationControl(
         : []
     })
   })
-  const breadcrumbs: UiBreadcrumbsBinding = {
+  const breadcrumbs: UiNavigationMenuControl['bindings']['breadcrumbs'] = {
+    onLoadError: errors.subscribe,
+    get error() {
+      return failure.value
+    },
     get items() {
       return items.value
     },
@@ -351,11 +403,13 @@ export function createMenuNavigationControl(
     retry,
   }
   return {
+    onLoadError: errors.subscribe,
     bindings: {
       link,
       breadcrumbs,
       navMenu: {
         control,
+        onLoadError: (handler) => control.onLoadError(handler),
         get currentKey() {
           return current.value
         },
@@ -378,6 +432,7 @@ export function createMenuNavigationControl(
       resolution?.abort()
       request?.abort()
       scope.stop()
+      errors.clear()
     },
   }
 }

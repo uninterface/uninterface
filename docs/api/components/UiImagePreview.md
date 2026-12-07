@@ -4,6 +4,8 @@ Show only an image within its allocated bounds. Import from `@uninterface/uninte
 
 ## API
 
+## Props
+
 | Prop | Default | Meaning |
 |---|---|---|
 | `file: UiFileDescriptor` | Required | Source descriptor; previewUrl, contentUrl, then a locally owned Blob URL |
@@ -47,3 +49,19 @@ DOM tests cover image-only content, contain/stretch mapping, supplied dimensions
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Slots
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the preview frame that encloses the image or fallback. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+None.

@@ -121,3 +121,8 @@ Control factories and composables from core, plus focused setup, localization, r
 
 - [createUiCollectionEditorControl](createUiCollectionEditorControl.md)
 - [useUiCollectionEditor](useUiCollectionEditor.md)
+
+## Source failure handlers
+
+- [createUiNotificationLoadErrorHandler](createUiNotificationLoadErrorHandler.md)
+- [createUiToastLoadErrorHandler](createUiToastLoadErrorHandler.md)

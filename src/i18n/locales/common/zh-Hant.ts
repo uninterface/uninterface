@@ -9,5 +9,7 @@ export default {
   loadingIndicator: '正在載入…',
   loading: '正在處理',
   emptyMessage: '沒有項目。',
+  emptyNoMatch: '沒有相符的項目。',
+  emptyError: '無法載入項目。',
   clearSelection: '清除選取',
 } satisfies CorePack<'common'>

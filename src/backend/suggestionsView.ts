@@ -83,7 +83,13 @@ export function useUiSuggestionsView(props: UiSuggestionsViewProps) {
     active.value = -1
   }
   function key(event: KeyboardEvent) {
-    if (props.disabled || composing || event.isComposing) return
+    if (
+      event.defaultPrevented ||
+      props.disabled ||
+      composing ||
+      event.isComposing
+    )
+      return
     if (event.key === 'Escape' && opened.value) {
       event.preventDefault()
       event.stopPropagation()

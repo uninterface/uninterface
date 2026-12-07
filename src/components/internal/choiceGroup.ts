@@ -29,7 +29,10 @@ export function useChoiceGroup(
       throw new Error(
         'UiSegmentedSelect requires an ordinary UiField without group.',
       )
-    return controlBinding(context.value, props.disabled)
+    return controlBinding(
+      context.value,
+      props.disabled || props.control.disposed,
+    )
   })
   const selected = computed(() =>
     choiceKeys(context.value.field.state.input, multiple),
@@ -49,7 +52,12 @@ export function useChoiceGroup(
   watch(
     () => [props.control, props.autoLoad] as const,
     ([control, autoLoad]) => {
-      if (autoLoad !== false) return control.load()
+      if (
+        autoLoad !== false &&
+        !control.disposed &&
+        control.collection().status === 'idle'
+      )
+        return control.load()
     },
     { immediate: true },
   )

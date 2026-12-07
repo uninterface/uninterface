@@ -22,6 +22,8 @@
     assertCollapsibleBinding,
     type UiCollapsibleBinding,
   } from '../bindings/collapsible'
+  import { withoutViewListeners } from './internal/view-listeners'
+  defineOptions({ inheritAttrs: false })
   const props = withDefaults(
     defineProps<
       UiZOrderProps & {
@@ -89,7 +91,10 @@
 </script>
 <template>
   <View
-    v-bind="resolved()"
+    v-bind="{
+      ...withoutViewListeners($attrs, ['update:expanded']),
+      ...resolved(),
+    }"
     :trigger-id="`${id}-trigger`"
     :panel-id="`${id}-panel`"
     :mounted="mounted"

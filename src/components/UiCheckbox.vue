@@ -16,6 +16,12 @@
   import { focusControl } from './internal/focus'
   import View from '@uninterface/backend/UiCheckbox.vue'
   import { controlBinding, useField } from '../controls/context'
+  import {
+    describedEditorBinding,
+    fieldEditorAttributes,
+  } from './internal/editorAttributes'
+  import { withoutViewListeners } from './internal/view-listeners'
+  defineOptions({ inheritAttrs: false })
   const props = withDefaults(
     defineProps<
       UiZOrderProps & {
@@ -66,7 +72,20 @@
 <template>
   <View
     ref="view"
-    :binding="binding"
+    v-bind="
+      withoutViewListeners(
+        fieldEditorAttributes($attrs, [
+          'role',
+          'type',
+          'checked',
+          'indeterminate',
+          'aria-checked',
+          'aria-readonly',
+        ]),
+        ['update'],
+      )
+    "
+    :binding="describedEditorBinding(binding, $attrs)"
     :value="value"
     @update="update"
   />

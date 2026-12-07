@@ -23,3 +23,23 @@ Verify mask boundaries, pointer/keyboard blocking, scroll and resize, preserved 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
 Its view registers the actual loading overlay against the explicit loading-surface host, including when teleported. The core supplies local ordering; the backend supplies geometry and appearance.
+
+## Props
+
+`zOrder`, `surface`, `loading`.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+The loading mask has no consumer interaction target. Use the authored content surface for listeners. The loading condition owns availability.
+
+## Strategies
+
+Plain, Bootstrap, Nuxt UI and Vuetify render a backend indicator that queries [`uiControlSize`](../../strategies/uiControlSize.md) on the `loading-region` node. Element Plus uses its native loading service for the default indicator. An authored UiLoadingIndicator in the default slot resolves size at its own `loading-indicator` node.

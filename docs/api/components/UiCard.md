@@ -86,3 +86,23 @@ context remains available to business content inside the card through
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`, `loading`, `level`, `color`.
+
+## Slots
+
+`layout`, `default`, `header`, `title`, `description`, `footer`, `top-end`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary root listeners address the bounded card surface. Advisory `title`, including `.attr`, belongs to the root. Use slot content for visible titles and actions.
+
+## Strategies
+
+[`uiHierarchyLevel`](../../strategies/uiHierarchyLevel.md) and [`uiCardPresentation`](../../strategies/uiCardPresentation.md) target `card`. An explicit `level` wins over the hierarchy strategy. Each level uses the configured treatment where no scoped preference applies.

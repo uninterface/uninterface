@@ -6,7 +6,7 @@ Required props are `binding: UiListBinding<T, F, S>` and `aria-label: string`. O
 
 `scroll` defaults to `none`; `horizontal` or `both` explicitly permits horizontal scrolling. With full height, `none`/omission resolves to vertical scrolling and `horizontal` resolves to both axes. Explicit `vertical`/`both` requires full height. Thus bounded height always enables vertical scrolling, independently of horizontal permission. Backends manage `overflow-x` and `overflow-y` separately: no implicit horizontal scrolling and no vertical scrollbar in content-height mode. Optional `infinite` requires an accumulation binding and full height; no explicit vertical scroll prop is needed.
 
-The default slot receives `{ item: T, context: UiListItemContext<T> }`. `empty` replaces successful-empty content. `error` receives `{ error, placement, retry, canRetry }`; do not expose private service messages without adaptation. Slots never receive an accessor-derived `value`.
+The default slot receives `{ item: T, context: UiListItemContext<T> }`. See [Slots](#slots) for main-area emptiness and continuation recovery. Slots never receive an accessor-derived `value`.
 
 ```vue
 <UiList :binding="orders.bindings.list" aria-label="Orders" column-width="18rem">
@@ -38,7 +38,7 @@ When selection is enabled, the supporting backends place the native checkbox in 
 
 Successful empty results default to [UiEmpty](UiEmpty.md); `#empty` replaces the whole presentation. See [empty-state guidance](../../guides/empty-states.md) for messages, actions and ownership.
 
-Read failures default to UiNotice with Retry in its actions slot: initial failures in the data area, replacement failures above retained results outside row scrolling, and append failures at the continuation point. The existing `#error` slot replaces this content without changing placement. See [read failures and recovery](../../guides/lists.md#read-failures-and-recovery).
+Read failures follow the [collection recovery policy](../../guides/lists.md#read-failures-and-recovery). The source retains accepted data and selection while the failed main result area presents the error cause. Failed append keeps rows visible.
 
 ## Stacking
 
@@ -50,4 +50,27 @@ Optional `messages?: UiCollectionMessages` supplies per-view `listAppending`/`li
 
 Slots `#infinity-loading` and `#infinity-complete` receive [UiCollectionInfinitySlotProps](../types/UiCollectionInfinitySlotProps.md): `{ message, loadedCount }`. They replace inline message content while retaining the backend indicator, spacing, continuation placement and independent observation sentinel. Loading applies only to infinite appends; completion requires an idle, nonempty, successful, non-stale infinite result with no more source records. Initial/refresh masks, empty results and errors retain their separate paths. Slots absent or returning empty Vue content use default wording; neither is used in manual mode. `showSummary` does not suppress infinite completion.
 
-`#error` additionally receives `placement: 'initial' | 'replacement' | 'append'`; existing `error`, `retry` and `canRetry` retain their meanings. See [UiCollectionMessages](../types/UiCollectionMessages.md), [UiCollectionErrorSlotProps](../types/UiCollectionErrorSlotProps.md), and the [shared authoring example, ownership and verification](../../guides/collection-views.md#infinite-continuation-content). Slot content is not used to infer announcement text; do not add duplicate live regions or start reads during rendering.
+## Props
+
+`zOrder`, `binding`, `ariaLabel`, `columns`, `columnWidth`, `height`, `scroll`, `loading`, `infinite`, `messages`, `showSummary`.
+
+## Slots
+
+`#empty="{ cause }"` overrides the main empty presentation, including
+failed initial and replacement reads. `#infinity-error="{ error, retry, canRetry }"`
+overrides failed continuation. `#infinity-loading` and `#infinity-complete`
+receive `message` and `loadedCount`. See [continuation content](../../guides/collection-views.md#infinite-continuation-content).
+
+`default`, `infinity-loading`, `infinity-complete`, `empty`, `infinity-error`.
+
+## Events
+
+- `load-error` `(error: Error, context)` reports each current failed read of the attached list. [UiListLoadErrorContext](../types/UiListLoadErrorContext.md) contains the placement and immutable requested query, including any failed cursor. [Recovery and ownership](../../guides/lists.md#read-failures-and-recovery)
+
+## Native listeners
+
+Listeners address the collection surface exposed by the backend. For bounded scrolling, observe `scroll` only on the actual scrollport. A toolkit table can own a separate internal viewport. Attach record actions to authored cell or card content.
+
+## Strategies
+
+None.

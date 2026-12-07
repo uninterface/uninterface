@@ -45,3 +45,23 @@ the backend's ordinary size.
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`, `color`, `variant`.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Pointer listeners observe the passive marker, with the original event. A caller role or tabindex cannot turn it into an action or a Tab stop. Compose a named interactive element when activation is required.
+
+## Strategies
+
+[`uiControlSize`](../../strategies/uiControlSize.md) targets `badge`. The backend resolves supported sizes and uses its default when no request applies.

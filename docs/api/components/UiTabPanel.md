@@ -2,6 +2,8 @@
 
 A separately placed, retained content boundary coordinated with a tab bar. Import from `@uninterface/uninterface`.
 
+## Props
+
 | Prop | Default | Meaning |
 |---|---|---|
 | `binding: UiTabPanelBinding` | Required | Stable owner/key association, normally `tabs.bindings.panel('details')` |
@@ -21,3 +23,19 @@ Verify retained input identity/value, lazy mount count, eager-to-lazy changes, r
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the panel surface while visible. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+None.

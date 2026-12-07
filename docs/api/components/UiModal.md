@@ -2,6 +2,8 @@
 
 Hosts a named blocking interaction driven by a factory-created [UiModalControl](../types/UiModalControl.md). Import from `@uninterface/uninterface`. See the [modal guide](../../guides/modals.md) for ownership, usage and verification, and [form-integrated modals](../../guides/form-modals.md) for the recommended create/edit composition.
 
+## Props
+
 | Prop | Default | Meaning |
 |---|---|---|
 | `control: UiModalControl<T>` | Required | One authoritative run owner; one attached view at a time |
@@ -64,3 +66,19 @@ The current auto default is 32rem; automatic nested-content width negotiation is
 The body retains its named keyboard-scrollable overflow fallback when fixed supporting content cannot fit, such as under zoom or a very short viewport. This is not clipping permission. Descendant row scrolling must preserve sticky headers/summaries, reachable local actions, focus and raw drafts. Verify short and long content, narrow/short viewports, direct native Save and keyboard navigation in the actual composition.
 
 When a very short window cannot accommodate usable child scrolling alongside its supporting content, a backend may preserve operability through body scrolling. Consult the backend's modal documentation for this fallback; verify that fields and supporting actions remain reachable rather than assuming all supporting content is pinned at every height.
+
+## Slots
+
+`header-extra`, `default`, `actions`, `footer`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Attach content listeners inside modal slots to observe a known DOM target. Dialog lifecycle, close guards and cancellation belong to the run control.
+
+## Strategies
+
+None.

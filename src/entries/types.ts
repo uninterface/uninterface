@@ -38,7 +38,7 @@ export type UiEntrySource<P = unknown> =
 export interface UiEntryCollection<P = unknown> {
   readonly entries: readonly UiEntry<P>[]
   readonly status: 'idle' | 'loading' | 'ready' | 'refreshing' | 'error'
-  readonly error: unknown
+  readonly error: Error | null
   readonly query: string
 }
 

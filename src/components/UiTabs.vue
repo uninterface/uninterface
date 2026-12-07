@@ -9,6 +9,7 @@
     Text,
     defineComponent,
     h,
+    mergeProps,
     onBeforeUnmount,
     type PropType,
     type VNode,
@@ -17,6 +18,7 @@
   import View from '@uninterface/backend/UiTabs.vue'
   import { uiBackend } from '@uninterface/backend'
   import { assertUiCapabilities } from '../backend/capabilities'
+  import { uiNativeAttributes } from '../backend/targetAttributes'
   import type { UiTabsBinding } from '../bindings/tabs'
   import {
     declareTabs,
@@ -25,6 +27,7 @@
     useTabAssociationCheck,
   } from '../tabs/association'
   import { useUiStrategyNode, provideStrategyView } from '../strategy/context'
+  import { withoutTargetAttributes } from './internal/view-listeners'
   import UiTab from './UiTab.vue'
   export default defineComponent({
     name: 'UiTabs',
@@ -92,14 +95,32 @@
             ...tabIdentity(binding, String(value)),
             disabled: binding.disabled || disabled === '' || Boolean(disabled),
             selected: binding.selectedKey === value,
-            attributes,
+            attributes: withoutTargetAttributes(
+              uiNativeAttributes(attributes, 'root'),
+              [
+                'id',
+                'role',
+                'type',
+                'disabled',
+                'tabindex',
+                'aria-disabled',
+                'aria-selected',
+                'aria-controls',
+              ],
+            ),
           }
         })
         declareTabs(binding, owner, items)
+        // Vue otherwise resolves these listeners against the adapter's
+        // selection callback, whose payload is a tab key.
+        const { onSelect, onSelectOnce, ...native } = attrs
         return h(
           View,
           {
-            ...attrs,
+            ...mergeProps(native, {
+              'on:select': onSelect,
+              'on:selectOnce': onSelectOnce,
+            }),
             items,
             label: props.ariaLabel!,
             orientation: props.orientation,

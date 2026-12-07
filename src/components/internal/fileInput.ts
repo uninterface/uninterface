@@ -1,7 +1,8 @@
 import {
   computed,
-  nextTick,
   inject,
+  onActivated,
+  onDeactivated,
   onScopeDispose,
   shallowRef,
   useAttrs,
@@ -32,9 +33,8 @@ export function useFileInput(
   props: FileInputProps,
   emit: {
     (event: 'update:file', value: UiFileDescriptor<File> | null): void
-    (event: 'reject', value: string): void
+    (event: 'file-rejected', value: string): void
   },
-  onAccepted?: (file: UiFileDescriptor<File>) => void,
 ) {
   const context = inject(fieldKey, undefined),
     id = useId(),
@@ -44,9 +44,9 @@ export function useFileInput(
   const rejection = shallowRef<string | null>(null),
     pending = shallowRef(false)
   let generation = 0
-  const file = computed(
-    () => context?.value.field.state.input ?? props.file ?? null,
-  )
+  let active = true
+  const field = computed(() => context?.value.field)
+  const file = computed(() => field.value?.state.input ?? props.file ?? null)
   const binding = computed(() =>
     context
       ? controlBinding(context.value, props.disabled)
@@ -72,21 +72,63 @@ export function useFileInput(
     { immediate: true },
   )
   watch(
-    () => [file.value, context?.value.field.state.revision],
+    [field, file, () => field.value?.state.revision],
     () => {
-      generation++
-      pending.value = false
+      invalidate()
       rejection.value = null
     },
     { flush: 'sync' },
   )
+  const unavailable = computed(() => binding.value.disabled || !!props.readonly)
+  watch(
+    unavailable,
+    (blocked) => {
+      if (blocked) invalidate()
+    },
+    { flush: 'sync' },
+  )
+  function invalidate() {
+    generation++
+    pending.value = false
+  }
+  // A view may return before its previous validator settles.
+  function deactivate() {
+    active = false
+    invalidate()
+  }
+  onActivated(() => {
+    active = true
+  })
+  onDeactivated(deactivate)
+  onScopeDispose(deactivate)
+  function canAcquire() {
+    return active && !unavailable.value
+  }
+  function isCurrent(token: number) {
+    return token === generation && canAcquire()
+  }
+  async function writeFile(value: UiFileDescriptor<File> | null) {
+    const owner = field.value
+    if (!owner) {
+      emit('update:file', value)
+      return
+    }
+    const written = owner.set(value)
+    // The synchronous draft write invalidates acquisition. Validate that draft
+    // only while it still belongs to the same available view and field.
+    const writtenGeneration = generation
+    await written
+    if (isCurrent(writtenGeneration) && field.value === owner)
+      await owner.validate()
+  }
   function reject(issue: string) {
     rejection.value = issue
-    emit('reject', issue)
+    emit('file-rejected', issue)
   }
   async function select(files: readonly File[]) {
-    if (binding.value.disabled || props.readonly) return
+    if (!canAcquire()) return
     if (files.length !== 1) {
+      invalidate()
       reject(messages.value.singleFile)
       return
     }
@@ -95,16 +137,16 @@ export function useFileInput(
     pending.value = true
     try {
       const issue = await props.validateFile?.(candidate)
-      const result =
-        !issue && context
-          ? await fieldValidation(context.value.field).inspect(candidate)
-          : undefined
-      if (token !== generation || binding.value.disabled || props.readonly)
-        return
+      if (!isCurrent(token)) return
       if (issue) {
         reject(issue)
         return
       }
+      const owner = field.value
+      const result = owner
+        ? await fieldValidation(owner).inspect(candidate)
+        : undefined
+      if (!isCurrent(token)) return
       if (result && !result.ok) {
         const pack =
           typeof result.issue === 'string'
@@ -116,32 +158,16 @@ export function useFileInput(
           retainCoreMessages.get(i18n)!([pack])
         try {
           if (retained) await retained.ready
-          if (
-            token === generation &&
-            !binding.value.disabled &&
-            !props.readonly
-          )
-            reject(i18n.text(result.issue))
+          if (isCurrent(token)) reject(i18n.text(result.issue))
         } finally {
           if (retained) retained.release()
         }
         return
       }
       rejection.value = null
-      if (context) {
-        await context.value.field.set(candidate)
-        await context.value.field.validate()
-      } else emit('update:file', candidate)
-      // The accepted write itself advances the generation; stale selection was checked before it.
-      await nextTick()
-      if (
-        file.value?.key === candidate.key &&
-        !binding.value.disabled &&
-        !props.readonly
-      )
-        onAccepted?.(candidate)
+      await writeFile(candidate)
     } catch (error) {
-      if (token === generation)
+      if (isCurrent(token))
         reject(
           error instanceof Error ? error.message : messages.value.fileRejected,
         )
@@ -150,15 +176,11 @@ export function useFileInput(
     }
   }
   async function clear() {
-    if (binding.value.disabled || props.readonly) return
-    generation++
+    if (!canAcquire()) return
+    invalidate()
     rejection.value = null
-    if (context) {
-      await context.value.field.set(null)
-      await context.value.field.validate()
-    } else emit('update:file', null)
+    await writeFile(null)
   }
-  onScopeDispose(() => generation++)
   return {
     label: computed(
       () => context?.value.label ?? String(attrs['aria-label'] ?? ''),

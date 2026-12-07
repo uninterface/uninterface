@@ -188,7 +188,12 @@ export function useUiCollectionView(props: UiCollectionViewProps) {
     if (!focused) return
     // Recover before an error action is removed. Loading may subsequently move
     // focus to its region; never bring focus back to a removed Retry button.
-    if (failure.value?.contains(focused) && (!props.failed || props.loading)) {
+    if (
+      (failure.value?.contains(focused) && (!props.failed || props.loading)) ||
+      (!props.empty &&
+        root.value?.contains(focused) &&
+        focused.closest('[data-collection-empty]'))
+    ) {
       const destination = target.value ?? root.value
       destination?.focus({ preventScroll: true })
     }

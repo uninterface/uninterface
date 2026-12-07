@@ -57,7 +57,7 @@
     if (!viewBinding.value.disabled && !props.readonly)
       await props.binding.set(value)
   }
-  defineExpose({ focus: () => view.value?.focus() ?? Promise.resolve(null) })
+  defineExpose({ focus: () => view.value?.focus() ?? Promise.resolve(false) })
   provideStrategyView(useUiStrategyNode('datetime-editor'))
   assertUiCapabilities(uiBackend, ['input.temporal.v1'])
   const messagesReady = messages.ready

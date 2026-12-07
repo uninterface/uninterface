@@ -9,6 +9,8 @@
   import type { UiBadgeVariant } from '../presentation/badge'
   import { assertThemeColor, type UiThemeColor } from '../presentation/theme'
   import { useUiStrategyNode, provideStrategyView } from '../strategy/context'
+  import { withoutTargetAttributes } from './internal/view-listeners'
+  defineOptions({ inheritAttrs: false })
   const props = withDefaults(
     defineProps<
       UiZOrderProps & { color?: UiThemeColor; variant?: UiBadgeVariant }
@@ -36,7 +38,19 @@
   }
 </script>
 <template>
-  <View v-bind="resolvePresentation()">
+  <View
+    v-bind="{
+      ...withoutTargetAttributes($attrs, [
+        'role',
+        'tabindex',
+        'accesskey',
+        'aria-disabled',
+        'aria-pressed',
+        'aria-checked',
+      ]),
+      ...resolvePresentation(),
+    }"
+  >
     <slot />
   </View>
 </template>

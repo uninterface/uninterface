@@ -19,6 +19,7 @@
   defineOptions({ inheritAttrs: false })
   const node = useUiStrategyNode('input-frame')
   provideStrategyView(node)
+  import { withoutViewListeners } from './internal/view-listeners'
   const props = defineProps<
     UiZOrderProps & { disabled?: boolean; readonly?: boolean }
   >()
@@ -69,8 +70,10 @@
   async function leave() {
     if (!focused.value) return
     focused.value = false
+    const control = field.value.field
     emit('blur')
-    if (!binding.value.disabled) await field.value.field.validate()
+    if (!binding.value.disabled && field.value.field === control)
+      await control.validate()
   }
   onDeactivated(() => {
     focused.value = false
@@ -85,7 +88,7 @@
 <template>
   <View
     ref="view"
-    v-bind="$attrs"
+    v-bind="withoutViewListeners($attrs, ['enter', 'leave'])"
     :binding="binding"
     :description-binding="descriptionBinding"
     :label="field.label"

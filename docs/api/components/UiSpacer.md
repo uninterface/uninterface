@@ -56,3 +56,23 @@ preserved at narrow sizes, wrapping leaves the following row reachable, and
 conditional spacers leave peer draft state and keyboard order intact. In a frame,
 compare the bounded and unbounded editor cases and verify the suffix stays near its
 editor.
+
+## Props
+
+`zOrder`.
+
+## Slots
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+None. This declaration has no native listener target. Attach observations to the rendered host or authored slot content.
+
+## Strategies
+
+None.

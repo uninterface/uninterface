@@ -13,3 +13,27 @@ Core inherits collection presentation and delegates to UiButton; backend buttons
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`, `binding`, `form`, `type`, `color`, `variant`, `defaultVariant`, `disabled`, `loading`, `presentation`.
+
+## Slots
+
+`default`, `icon`.
+
+## Events
+
+- `click` `(event: MouseEvent)` relays an eligible unbound [UiButton](UiButton.md) click synchronously. `preventDefault()` cancels the native form default. Bound actions reject a competing `@click` or `@click.once`.
+
+## Native listeners
+
+The [UiButton target](UiButton.md#native-listeners) receives forwarded native listeners. Use the component click event for unbound activation.
+
+## Strategies
+
+The delegated [UiButton](UiButton.md#strategies) resolves size, variant and applicable width at `button`. [`uiCollectionActionVariant`](../../strategies/uiCollectionActionVariant.md) applies there in the collection action context. Explicit non-icon variant wins. Content mode determines the icon/text treatment and contextual fallback.
+
+## Template refs
+
+`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

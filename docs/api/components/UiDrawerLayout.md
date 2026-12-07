@@ -24,3 +24,23 @@ Core coordinates one logical registration, bounds and strategy role `drawer-layo
 The drawer/docking presentation owns its visible border and depth. This layout must permit and preserve that paint while coordinating allocation and motion containment, without supplying a competing border or requiring consumer CSS. See [drawer boundary and depth](../../guides/floating-panels.md#drawer-boundary-and-depth). Verify visible paint in addition to allocated geometry; clipping must not erase the required depth cue.
 
 Verify real main reflow while resizing, allocation release on collapse, all logical edges/RTL, insufficient-space clamping, stable drafts and focus across panel/docked switches and no body-scroll growth in bounded arrangements. Physical geometry requires browser verification.
+
+## Props
+
+`height`, `minMainExtent`, `zOrder`.
+
+## Slots
+
+`main`, `drawer`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the outer allocation surface. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+None.

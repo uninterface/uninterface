@@ -83,3 +83,27 @@ destination that the browser resolves against the document's base URL.
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Props
+
+`zOrder`, `href`, `binding`, `color`, `disabled`, `presentation`.
+
+## Slots
+
+`icon`, `default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Native click, keyboard and auxiliary click listeners address the rendered link or action-link target. Modified clicks retain browser behavior for an active href. Cancellation of ordinary navigation follows the link contract. Role, unavailable state and removal of a disabled destination belong to UiLink.
+
+## Strategies
+
+None.
+
+## Template refs
+
+`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

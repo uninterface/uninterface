@@ -4,6 +4,8 @@ A visibly framed, read-only field control for preview content. Import from `@uni
 
 ## API
 
+## Props
+
 | Prop | Default | Meaning |
 | --- | --- | --- |
 | `extent?: 'compact' \| 'regular' \| 'large'` | `regular` | Backend-owned preview-area allocation |
@@ -40,3 +42,19 @@ Verify field-derived naming, hidden labels, descriptions, disabled and invalid s
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Slots
+
+`default`.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary bubbling DOM events can be observed on the named group surface. Use authored descendants for element-specific behavior.
+
+## Strategies
+
+[`uiControlSize`](../../strategies/uiControlSize.md) targets `preview-region`. The backend resolves supported sizes and uses its default when no request applies. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).

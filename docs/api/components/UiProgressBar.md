@@ -4,6 +4,8 @@ A passive horizontal progress bar for an operation. Both measured and unknown pr
 
 ## API
 
+## Props
+
 | Prop | Default | Meaning |
 | --- | --- | --- |
 | `aria-label: string` | Required | Nonempty accessible task name; adds no visible caption. |
@@ -40,3 +42,19 @@ See the [progress guide](../../guides/progress.md) for ownership, examples and v
 Check standalone and upload-hosted bars for precise values/ranges, known zero, unknown and transitions; a full standalone bar remains mounted. Unknown progress must be a bar with no current amount. Verify localized naming/value wording, no default focus or live region, all supported semantic colors, narrow allocation, light/dark, LTR/RTL and reduced motion. Check upload failure without a bar, one announcement owner and unchanged action/lifetime behavior. DOM evidence, browser paint/geometry, visual acceptance and assistive-technology observations are separate forms of evidence.
 
 Switch from unknown to a nonzero measured value and check the first measured fill, accessible name and range together. Give a standalone bar `tabindex="-1"` and confirm it keeps focus through that switch. See the [backend timing and focus requirements](../backend/feedback.md#uiprogressbarviewprops).
+
+## Slots
+
+None.
+
+## Events
+
+None.
+
+## Native listeners
+
+Ordinary observations address the progress surface where provided. It has no control action or Tab stop. The view owns the progress role and value attributes.
+
+## Strategies
+
+None.

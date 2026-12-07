@@ -226,7 +226,6 @@ export interface UiEntryStatusViewBinding {
   pending: boolean
   message: string
   failed: boolean
-  retryLabel: string
 }
 export interface UiEntryViewNode {
   entry: import('../entries/text').ResolvedEntry
@@ -490,7 +489,6 @@ export interface UiLinkViewProps {
 }
 export interface UiBreadcrumbsViewProps {
   status?: UiEntryStatusViewBinding
-  retry?(): void
   label: string
   items: readonly {
     key: string

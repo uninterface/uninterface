@@ -10,6 +10,8 @@ Compact UiMultiSelect picker presentations are [input-styled controls](../../con
 </UiField>
 ```
 
+## Props
+
 | Prop | Default | Meaning |
 |---|---|---|
 | `control: UiEntryControl<P>` | Required | Business-owned static/asynchronous candidate source with optional typed item payloads |
@@ -17,7 +19,7 @@ Compact UiMultiSelect picker presentations are [input-styled controls](../../con
 | `autoLoad?: boolean` | true | Load initially and when the source or enabled auto-load setting changes |
 | `placeholder?: string` | Omitted | Optional empty display hint for collapsed presentations; native multiple listboxes do not display a placeholder |
 
-No public value/model prop or emitted change event; the field owns input and validation. A template ref exposes `focus(): Promise<boolean | null>` using the common focus contract. Attributes/listeners target the actual editor. Backend presentation is a compact composite picker, or a bounded native multiple listbox where documented by the selected backend. Clearing is integrated into the field footprint, without a separate action row. Interaction styling and selected-value treatment remain backend-owned. See the [presentation and testing guidance](../../guides/multiple-selection.md#backend-presentation-and-testing).
+The field owns input and validation. Use [`selection-change`](#events) to observe an eligible user change. A template ref exposes `focus(): Promise<boolean | null>` using the common focus contract. Attributes/listeners target the actual editor. Backend presentation is a compact composite picker, or a bounded native multiple listbox where documented by the selected backend. Clearing is integrated into the field footprint, without a separate action row. Interaction styling and selected-value treatment remain backend-owned. See the [presentation and testing guidance](../../guides/multiple-selection.md#backend-presentation-and-testing).
 
 Native `@focus` and `@blur` observe focus entering and leaving that editor.
 A composite picker may transfer focus between its trigger and its choices.
@@ -28,6 +30,8 @@ Vue can infer the focus handle with `useTemplateRef`. For an explicitly typed re
 A single level of grouped entries is supported; separators are omitted, while submenus and nested groups are errors. Entry selection scopes cannot compete with the field. Keys may be empty strings; they are not cancellation or placeholder sentinels.
 
 ## Custom option and selected-value content
+
+## Slots
 
 | Slot | Arguments |
 |---|---|
@@ -44,7 +48,7 @@ Selection survives source refresh, failure and missing candidates. Last known la
 
 While a source is not ready, candidate changes and clear are blocked; the current values remain visible. A ready disabled choice cannot be newly selected or directly removed. Clear removes editable memberships and preserves loaded disabled memberships. When only locked selections remain, clear is disabled. Source repair/removal policy remains explicit; a key absent from ready results is removable even if an earlier result described it as disabled. Business validation decides whether retained values are still acceptable, and enforces minimum/maximum membership.
 
-Each eligible edit calls field.set then validates. Removal preserves surviving order and appends new keys; membership has set meaning. Configure `inputEquals` when reordering should not mark the field dirty. Source idle activation requests loading; failures require explicit source refresh/retry supplied by the business composition. Source status and field errors remain distinct. See the [multiple selection guide](../../guides/multiple-selection.md).
+Each eligible edit calls field.set then validates. Removal preserves surviving order and appends new keys; membership has set meaning. Configure `inputEquals` when reordering should not mark the field dirty. Selection intent starts an idle source. Opening again after a failed attempt retries. An application can also recover through the source. Source status and field errors remain distinct. See the [multiple selection guide](../../guides/multiple-selection.md).
 
 Core owns raw-value checks, eligibility guards, codec/validation flow and retention. Backend views own naming, descriptions, focus, visible source state and native multi-selection interaction. Requires `input.select.multiple.v1` and `control.focus.v1`. Verify codecs, empty/special keys, disabled retention, missing-value repair, clear, pending/error/retry, reset and keyboard operation on the selected backend.
 
@@ -56,3 +60,20 @@ policy. A native multiple listbox presents choices inline. See the
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
+
+## Events
+
+- `selection-change` `(keys: readonly string[], previousKeys: readonly string[])` reports an eligible picker change or integrated clear once, after writing the draft and before the explicit validation request. The arrays are independent snapshots. An already checked field can start its automatic check inside the write. External assignments and unchanged membership do not emit. [Authoring example](../../guides/menus-and-choices.md#react-to-a-user-selection)
+- `load-error` `(error: Error, context)` reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts)
+
+## Native listeners
+
+In native mode the select is the target. Composite modes target the picker trigger or combobox input. Native focus and blur deliver the original `FocusEvent`. Use `selection-change` to observe a draft change across modes. The popup and integrated clear action have separate targets.
+
+## Strategies
+
+[`uiControlSize`](../../strategies/uiControlSize.md) targets `selection-editor`. The backend resolves supported sizes and uses its default when no request applies. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).
+
+## Template refs
+
+`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

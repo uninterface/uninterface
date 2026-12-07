@@ -1,5 +1,5 @@
 import { resolveEntry } from './text'
-import { computed, ref, watch, type Slots } from 'vue'
+import { computed, ref, watch, watchEffect, type Slots } from 'vue'
 import type { UiEntryControl } from './control'
 import type { UiEntry } from './types'
 import type { UiEntryStatusViewBinding, UiEntryViewNode } from '../backend'
@@ -63,13 +63,56 @@ export function useEntryView(
       // A newly mounted borrowing view must honor its supplied expansion model.
       // Clear it only when replacing the entry owner of an existing view.
       if (previous) expanded.value = new Set()
-      return control.load()
+      if (!control.disposed && control.collection().status === 'idle')
+        return control.load()
     },
     { immediate: true },
   )
   function collapse() {
     expanded.value = new Set()
   }
+  function loadOpened(parentKey?: string) {
+    if (navigationOptions?.disabled?.()) return
+    const control = getControl()
+    if (control.disposed) return
+    const status = control.collection(parentKey).status
+    if (status === 'error') return control.refresh(parentKey)
+    if (status === 'idle') return control.load(parentKey)
+  }
+  watch(expanded, (keys, previous) => {
+    for (const key of keys) {
+      if (previous.has(key)) continue
+      const control = getControl()
+      const entry = control.find(key)
+      if (
+        entry?.kind === 'submenu' &&
+        !entry.disabled &&
+        control.collection(key).status === 'error'
+      )
+        void loadOpened(key)?.catch(() => {})
+    }
+  })
+  watchEffect(() => {
+    if (navigationOptions?.disabled?.()) return
+    const control = getControl()
+    if (control.disposed) return
+    function loadVisible(entries: readonly UiEntry[]) {
+      for (const entry of entries) {
+        if (entry.kind === 'group') loadVisible(entry.entries)
+        if (
+          entry.kind !== 'submenu' ||
+          entry.disabled ||
+          !expanded.value.has(entry.key)
+        )
+          continue
+        const collection = control.collection(entry.key)
+        if (collection.status === 'idle')
+          void control.load(entry.key).catch(() => {})
+        loadVisible(collection.entries)
+      }
+    }
+    loadVisible(control.collection().entries)
+  })
   if (navigation)
     watch(
       [
@@ -82,14 +125,18 @@ export function useEntryView(
             : navigationPath(getControl(), modelValue()!)),
       ],
       ([key, persistent, path]) => {
+        // Branch status commits can invalidate path readers without changing
+        // the current destination. Compare the path by value before closing
+        // a popup or revealing a persistent branch.
+        const identity = JSON.stringify([key, persistent, path])
+        if (identity === revealedPath) return
+        revealedPath = identity
         if (!persistent) {
           collapse()
           return
         }
-        const identity = JSON.stringify([key, path])
-        if (key !== undefined && path?.length && identity !== revealedPath)
+        if (key !== undefined && path?.length)
           expanded.value = new Set([...expanded.value, ...path.slice(0, -1)])
-        revealedPath = identity
       },
       { immediate: true },
     )
@@ -99,7 +146,6 @@ export function useEntryView(
     return {
       pending,
       failed: state.status === 'error',
-      retryLabel: messages.value.retry,
       message: pending
         ? messages.value.loading
         : state.status === 'error'
@@ -175,9 +221,15 @@ export function useEntryView(
       }
     })
   }
-  async function expand(key: string, open: boolean) {
+  function expand(key: string, open: boolean) {
     const entry = getControl().find(key)
-    if (entry?.kind !== 'submenu' || entry.disabled) return
+    if (
+      entry?.kind !== 'submenu' ||
+      entry.disabled ||
+      navigationOptions?.disabled?.() ||
+      getControl().disposed
+    )
+      return
     const keys = new Set(expanded.value)
     if (open) {
       function ancestors(
@@ -219,7 +271,6 @@ export function useEntryView(
       removeBranch(key)
     }
     expanded.value = keys
-    if (open) await getControl().load(key)
   }
   return {
     messagesReady: messages.ready,
@@ -227,7 +278,7 @@ export function useEntryView(
     status: computed(() => status()),
     expand,
     collapse,
-    retry: (key?: string) => getControl().refresh(key),
+    loadOpened,
     EntryContent: ({
       entry,
     }: {

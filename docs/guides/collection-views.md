@@ -77,7 +77,7 @@ UiPaginator supplies navigation. Add UiPaginatorSizeSelect and UiPaginatorJumper
 
 Express table width intent through field preferred/minimum widths, spring behavior, resizing and alignment. Keep at least one spring field for remaining width; let the generated actions column account for its buttons. Use explicit left/center/right alignment where the values benefit from it. Prefer a readable card presentation on narrow screens when columns cannot reasonably fit, or explicitly allow horizontal scrolling when the task needs a table. The vertical scrolling decision is independent: content height yields to its parent, while `height="full"` needs a bounded allocation and scrolls internally with supported sticky headers.
 
-Binding initial/replacement reads already mask the data view, retain accepted rows and block their interaction. An external `loading` condition can add to that state; do not duplicate the mask with business CSS. Append shows a continuation indicator while existing rows remain usable. Failed reads retain previous results and expose retry. See [loading](loading.md) for ownership and verification.
+Binding initial/replacement reads already mask the data view, retain accepted rows and block their interaction. An external `loading` condition can add to that state; do not duplicate the mask with business CSS. Append shows a continuation indicator while existing rows remain usable. Failed main reads hide previous rows and counts while the owner retains the accepted snapshot. See [loading](loading.md) for ownership and verification.
 
 ## Infinite loading in tables and cards
 
@@ -107,13 +107,13 @@ onScopeDispose(() => orders.dispose())
 </UiCollectionView>
 ```
 
-The owner supplies a bounded height and a source that returns opaque continuation metadata, including an explicit terminal marker. The view observes its own scrollport and automatically loads near the end and supplies Retry and completion feedback. It does not infer totals or completion from a short chunk. Keep numbered-page controls out of this composition. With `infinite` false, an accumulation binding can still be driven manually; the boolean requests automatic observation, not a new source pagination kind.
+The owner supplies a bounded height and a source that returns opaque continuation metadata, including an explicit terminal marker. The view observes its own scrollport and automatically loads near the end and supplies continuation failure and completion feedback. It does not infer totals or completion from a short chunk. Keep numbered-page controls out of this composition. With `infinite` false, an accumulation binding can still be driven manually; the boolean requests automatic observation, not a new source pagination kind.
 
 Table/card presentation changes retain accumulated records, query and selected keys. They replace the presentation tree, so arbitrary local editor state still needs ownership outside that tree. Changing the list session's pagination configuration requires a deliberate new session; resolve unfinished/pending work before offering such a switch. A keyed remount starts a fresh list session. Explain the query and selection reset to users if they can switch modes, and keep saved records with the service owner.
 
 If a write can move records across cursor positions, the service must invalidate obsolete continuations. The owner can refresh the current query after unknown reconciliation. Keep accepted chunks and continuation cursors within the same source revision. Infinite views show no Load more button. Scrolling triggers continuation; pending requests show progress, including when scrolling by keyboard. Failed continuations retain accepted data and wait for explicit Retry. See [cursor accumulation](lists.md#accumulate-continuation-results) for lifecycle and automatic-loading limits.
 
-In tables, continuation loading, append failure/Retry and completion feedback
+In tables, continuation loading, append failure and completion feedback
 follow the accepted data rows within the scrolling body, before any creation row
 or summary. They do not occupy a separate footer after the summary or stay pinned
 with it. In bounded tables the summary retains its own bottom position. The
@@ -151,7 +151,7 @@ supporting backends use their own markup and native controls. DOM/SSR tests esta
 
 Successful empty results use [UiEmpty](../api/components/UiEmpty.md). Supply `#empty` for a business-specific message or useful action; see [empty-state guidance](empty-states.md).
 
-Read failures use the shared [notice and recovery pattern](lists.md#read-failures-and-recovery), including placement outside row scrolling for failed replacement reads. The default needs no additional business markup; `#error` remains available for business-specific recovery.
+Read failures use the shared [collection recovery policy](lists.md#read-failures-and-recovery). Use the cause-aware empty slot for the main result area and the continuation slot for a failed append.
 
 
 ## Collection footer
@@ -270,7 +270,7 @@ The flag alone retains default width bounds; it can also accompany explicit boun
 
 The business component owns `orders` and its load/dispose lifecycle; `t` is the application's reactive translator. A containing layout must supply a bounded height. Import the components from `@uninterface/uninterface`. For direct table/list use, put the same named templates on `UiTable`/`UiList` alongside their ordinary column/item slots. The collection forwards them through table and both card presentations, so switching presentation requires no alternate status template.
 
-`#infinity-loading` is rendered only while an infinite append runs. It does not replace initial loading or refresh masks. `#infinity-complete` is rendered only for a successful, nonempty, idle, non-stale infinite result whose binding reports no more records. An empty terminal result uses `#empty`; errors use `#error`. Reaching a viewport boundary or an automatic continuation budget is not source completion. `showSummary` does not suppress this completion feedback. In manual/non-infinite presentation neither infinity slot is used.
+`#infinity-loading` is rendered only while an infinite append runs. It does not replace initial loading or refresh masks. `#infinity-complete` is rendered only for a successful, nonempty, idle, non-stale infinite result whose binding reports no more records. An empty terminal result uses `#empty`. Failed appends use `#infinity-error`. Reaching a viewport boundary or an automatic continuation budget is not source completion. `showSummary` does not suppress this completion feedback. Manual continuation also uses the error slot. Loading and completion overrides apply in infinite mode.
 
 Default infinite loading/completion feedback is centered, uses a subdued theme text tone, and uses text no larger than ordinary record text. Backends own the exact typography and colors. Custom content inherits the supporting status treatment.
 
@@ -282,8 +282,13 @@ Optional `messages: UiCollectionMessages` accepts `listAppending` and `listCompl
 
 Use these overrides when changing the meaning of feedback. Uninterface does not extract speech from arbitrary slot VNodes: slots enrich visible content, while the resolved plain-text message remains the accessible announcement. Custom slot content should not add a second live region. Initial/refresh/error messages retain application localization; the loading indicator and native integration remain backend-owned. See [UiCollectionMessages](../api/types/UiCollectionMessages.md) and [localization](localization-and-icons.md).
 
-The existing `#error` context includes `placement: 'initial' | 'replacement' | 'append'` alongside `error`, `retry` and `canRetry`. Branch on placement to distinguish append recovery; use the supplied guarded retry operation and availability. Adapt private exceptions to safe business wording. See [read failures](lists.md#read-failures-and-recovery) and [UiCollectionErrorSlotProps](../api/types/UiCollectionErrorSlotProps.md).
+For failed continuation use `#infinity-error="{ error, retry, canRetry }"`.
+The default is the localized “More items could not be loaded.” Use the
+supplied guarded retry with a button when the workflow needs it. Manual
+continuation uses the same slot. For failed initial reads and replacements,
+use the cause-aware `#empty` slot or handle `load-error` at the source.
+See [read failures](lists.md#read-failures-and-recovery).
 
 ### Observable checks
 
-Verify initial load, refresh and empty results never invoke these slots; append supplies the previous accepted count and completion supplies the accumulated count. Append failure exposes `placement: 'append'` with usable Retry. Verify default/empty slot fallback, reactive message changes and locale fallback without new requests; the native spinner, sentinel, one announcement and continuation-before-summary placement must remain. Exercise table, both card presentations and direct table/list use. Switching a view or rendering a slot must not fetch, discard records, selection or editor drafts, or dispose the owning session.
+Verify initial load, refresh and empty results never invoke these slots; append supplies the previous accepted count and completion supplies the accumulated count. Append failure exposes its guarded retry operation. Verify default/empty slot fallback, reactive message changes and locale fallback without new requests; the native spinner, sentinel, one announcement and continuation-before-summary placement must remain. Exercise table, both card presentations and direct table/list use. Switching a view or rendering a slot must not fetch, discard records, selection or editor drafts, or dispose the owning session.

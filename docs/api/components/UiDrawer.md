@@ -40,3 +40,23 @@ All three modes accept [UiDrawerSizingProps](../types/UiDrawerSizingProps.md): p
 Overlay and docked adjusted extents are remembered separately for the mount, including KeepAlive. A deactivated docked drawer releases its layout registration so the active page can use the host; returning restores registration without replacing its extent or external expansion state. Modal extent also persists across runs of that mounted drawer. Changing edge/preferredExtent resets memory; temporary bounds and constraint changes only clamp presentation. Pointer/touch movement and arrow/Home/End keys resize the boundary without requesting dismissal. See the sizing reference for precise steps and ownership.
 
 Verify collapse/reopen, viewport clamp/restore, panel/docked draft and focus identity, named separator values, actual main reflow and all-mode resizing without changing modal guards or native form association.
+
+## Props
+
+`zOrder`, `preferredExtent`, `minExtent`, `maxExtent`, `resizable`, `resizeLabel`, `mode`, `control`, `expanded`, `binding`, `disabled`, `lazy`, `title`, `edge`, `closeOn`.
+
+## Slots
+
+`host`, `default`, `header-extra`, `actions`, `footer`.
+
+## Events
+
+- `update:expanded` `(expanded: boolean)` requests a changed value for manual panel or docked mode. Use `v-model:expanded` to accept the request. Bound mode uses its binding and modal mode uses the run control. Both reject competing update listeners, including `.once`.
+
+## Native listeners
+
+Place panel content listeners on authored slot elements. The overlay, docked panel and host can have different DOM targets. Use its binding, model or modal run for lifecycle interactions.
+
+## Strategies
+
+None.
