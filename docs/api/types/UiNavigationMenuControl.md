@@ -19,7 +19,9 @@ export interface UiNavigationMenuControl extends UiNavigationControl {
 
 ## Ownership and verification
 
-See the [navigation menu guide](../../guides/navigation-menus.md) for ownership, examples and acceptance checks. Verify shared current state, refused requests, lazy resolution and disposal independently of view mounting. Backends own native presentation and keyboard/focus behavior.
+See the [navigation menu guide](../../guides/navigation-menus.md) for ownership, examples and acceptance checks. Verify shared current state, refused requests, lazy resolution and disposal independently of view mounting. Backends own native presentation and keyboard/focus behavior. A replacement driver request takes ownership before the previous signal is aborted. If an abort listener navigates again, the retired request cannot dispatch.
+
+When the driver confirms a different location, the menu exposes that key immediately. The path and breadcrumbs remain empty while its metadata resolves. Ready metadata and errors belong to the current confirmed location and entry source. A label that changes location during evaluation cannot publish or return metadata for the preceding location.
 
 ## Load failures
 

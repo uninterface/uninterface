@@ -1,10 +1,13 @@
+import {
+  createUiAtomicSnapshot,
+  reportObserverError,
+} from '../state/atomic-snapshot'
 import { requireUiText, type UiTextSource } from '../text/source'
 import {
   computed,
   effectScope,
   nextTick,
   ref,
-  shallowRef,
   toValue,
   watch,
   type MaybeRefOrGetter,
@@ -127,17 +130,43 @@ export function createMenuNavigationControl(
   options: UiNavigationMenuOptions,
 ): UiNavigationMenuControl {
   const scope = effectScope(true)
-  const disposed = ref(false)
   const current = computed(() => toValue(options.driver.current))
-  const status = ref<UiNavigationStatus>('idle')
-  const failure = shallowRef<Error | null>(null)
   const errors = createLoadErrorListeners<UiBreadcrumbLoadErrorContext>()
-  const path = shallowRef<readonly string[]>([])
-  const customCrumbs = shallowRef<readonly UiNavigationCrumb[]>()
   const retryVersion = ref(0)
-  let resolution: AbortController | undefined
-  let request: AbortController | undefined
-  let pending: Promise<void> = Promise.resolve()
+  type Attempt = {
+    abort: AbortController
+    done: Promise<void>
+    finish(): void
+  }
+  function retire(attempt: Attempt | undefined) {
+    if (!attempt) return
+    attempt.finish()
+    attempt.abort.abort()
+  }
+  type Metadata = {
+    key: string | undefined
+    source?: readonly (readonly UiEntry[])[]
+    version?: number
+    status: UiNavigationStatus
+    path: readonly string[]
+    crumbs?: readonly UiNavigationCrumb[]
+    error: Error | null
+    attempt?: Attempt
+    done?: Promise<void>
+  }
+  const emptyPath: readonly string[] = Object.freeze([])
+  const empty = (key: string | undefined): Metadata => ({
+    key,
+    status: key === undefined ? 'idle' : 'loading',
+    path: emptyPath,
+    error: null,
+  })
+  const snapshot = createUiAtomicSnapshot<{
+    disposed: boolean
+    request?: AbortController
+    metadata: Metadata
+  }>({ disposed: false, metadata: empty(undefined) })
+  const disposed = () => snapshot.read().disposed
   let resolvedHint: { key: string; route: readonly string[] } | undefined
   const cache = new Map<string, UiLinkBinding>()
   function href(key: string) {
@@ -162,7 +191,7 @@ export function createMenuNavigationControl(
       return { status: 'unchanged' }
     // Must happen synchronously, before an asynchronous guard or driver request.
     event?.preventDefault()
-    if (disposed.value) return { status: 'blocked' }
+    if (disposed()) return { status: 'blocked' }
     const item = control.find(key)
     if (
       item &&
@@ -172,17 +201,35 @@ export function createMenuNavigationControl(
         item.disabled)
     )
       return { status: 'blocked' }
-    request?.abort()
-    const active = (request = new AbortController())
+    const active = new AbortController()
+    const owns = () => !disposed() && snapshot.read().request === active
     try {
+      try {
+        snapshot.commit(
+          (value) =>
+            value.disposed ? undefined : { ...value, request: active },
+          (previous) => previous.request?.abort(),
+        )
+      } catch (error) {
+        reportObserverError(error)
+      }
+      if (!owns()) return { status: 'cancelled' }
       const result = await options.driver.navigate(key, {
         signal: active.signal,
       })
-      return active.signal.aborted ? { status: 'cancelled' } : result
+      return owns() ? result : { status: 'cancelled' }
     } catch (error) {
-      return active.signal.aborted
-        ? { status: 'cancelled' }
-        : { status: 'failed', error }
+      return owns() ? { status: 'failed', error } : { status: 'cancelled' }
+    } finally {
+      try {
+        snapshot.commit((value) =>
+          value.request === active
+            ? { ...value, request: undefined }
+            : undefined,
+        )
+      } catch (error) {
+        reportObserverError(error)
+      }
     }
   }
   function link(key: string): UiLinkBinding {
@@ -198,8 +245,7 @@ export function createMenuNavigationControl(
         get disabled() {
           const item = control.find(key)
           return (
-            disposed.value ||
-            Boolean(item && 'disabled' in item && item.disabled)
+            disposed() || Boolean(item && 'disabled' in item && item.disabled)
           )
         },
         request(event) {
@@ -232,37 +278,83 @@ export function createMenuNavigationControl(
       }),
     ]
   })
+  // Source and location can advance before the scheduled resolver runs.
+  const matches = (record: Metadata) =>
+    record.key === current.value &&
+    record.source === sourceSignature.value &&
+    record.version === retryVersion.value
+  function metadata() {
+    const record = snapshot.read().metadata
+    return disposed() || matches(record) ? record : empty(current.value)
+  }
   scope.run(() => {
     watch(
       [current, retryVersion, sourceSignature],
-      ([key, attempt], previous, cleanup) => {
-        if (disposed.value) return
-        const active = (resolution = new AbortController())
-        cleanup(() => active.abort())
-        path.value = []
-        customCrumbs.value = undefined
-        failure.value = null
-        if (key === undefined) {
-          status.value = 'idle'
-          return
+      ([key, version, source], previous) => {
+        if (disposed()) return
+        const abort = new AbortController()
+        let done!: () => void
+        const finished = new Promise<void>((resolve) => {
+          done = resolve
+        })
+        const attempt: Attempt = { abort, done: finished, finish: done }
+        const initial = {
+          ...empty(key),
+          version,
+          source,
+          attempt,
+          done: attempt.done,
         }
-        status.value = 'loading'
         const alive = () =>
-          !active.signal.aborted && !disposed.value && current.value === key
+          !disposed() &&
+          matches(initial) &&
+          snapshot.read().metadata.attempt === attempt
+        const publish = (metadata: Metadata) => {
+          try {
+            snapshot.commit((value) => ({ ...value, metadata }))
+          } catch (error) {
+            reportObserverError(error)
+          }
+        }
         function fail(thrown: unknown, notify = true) {
           if (!alive()) return
           const error = normalizeLoadError(
             thrown,
             'Location information could not be loaded.',
           )
-          resolution = undefined
-          failure.value = error
-          status.value = 'error'
-          if (notify && alive())
+          if (!alive()) return
+          const failed: Metadata = {
+            ...initial,
+            attempt: undefined,
+            error,
+            status: 'error',
+          }
+          publish(failed)
+          if (
+            notify &&
+            !disposed() &&
+            matches(failed) &&
+            snapshot.read().metadata === failed
+          )
             errors.publish(error, Object.freeze({ locationKey: key! }))
         }
-        const retrying = attempt !== previous?.[1] && attempt > 0
+        try {
+          snapshot.commit(
+            (value) => ({
+              ...value,
+              metadata:
+                key === undefined
+                  ? { ...initial, attempt: undefined }
+                  : initial,
+            }),
+            (old) => retire(old.metadata.attempt),
+          )
+        } catch (error) {
+          reportObserverError(error)
+        }
+        const retrying = version !== previous?.[1] && version > 0
         async function readEntries(parentKey?: string) {
+          if (!alive()) return false
           const collection = control.collection(parentKey)
           if (collection.status === 'error' && !retrying) {
             fail(collection.error, false)
@@ -285,9 +377,15 @@ export function createMenuNavigationControl(
           }
           return true
         }
-        pending = (async () => {
+        void (async () => {
           try {
-            if (!(await readEntries()) || !alive()) return
+            if (
+              key === undefined ||
+              !alive() ||
+              !(await readEntries()) ||
+              !alive()
+            )
+              return
             let route =
               navigationPath(control, key) ??
               (!options.resolvePath && resolvedHint?.key === key
@@ -295,11 +393,13 @@ export function createMenuNavigationControl(
                 : undefined)
             if (!route && options.resolvePath)
               route = (
-                await options.resolvePath(key, { signal: active.signal })
+                await options.resolvePath(key, { signal: abort.signal })
               )?.slice()
             if (!alive()) return
             if (route) {
               if (
+                !Array.isArray(route) ||
+                route.some((part) => typeof part !== 'string' || !part) ||
                 !route.length ||
                 route.at(-1) !== key ||
                 new Set(route).size !== route.length
@@ -325,80 +425,113 @@ export function createMenuNavigationControl(
               }
             }
             const crumbs = options.resolveBreadcrumbs
-              ? await options.resolveBreadcrumbs(key, { signal: active.signal })
+              ? await options.resolveBreadcrumbs(key, { signal: abort.signal })
               : undefined
             if (!alive()) return
-            if (
-              crumbs &&
-              (!crumbs.length ||
+            if (options.resolveBreadcrumbs && !Array.isArray(crumbs))
+              throw new Error('Invalid breadcrumb trail.')
+            if (crumbs) {
+              if (
+                !crumbs.length ||
                 new Set(crumbs.map((item) => item.key)).size !==
                   crumbs.length ||
-                crumbs.some(
-                  (item) =>
-                    !item.key ||
-                    !requireUiText(item.label, 'Invalid breadcrumb trail.'),
-                ) ||
                 (crumbs.at(-1)?.destination !== undefined &&
-                  crumbs.at(-1)?.destination !== key))
-            )
-              throw new Error('Invalid breadcrumb trail.')
+                  crumbs.at(-1)?.destination !== key)
+              )
+                throw new Error('Invalid breadcrumb trail.')
+              for (const item of crumbs) {
+                if (!alive()) return
+                if (
+                  typeof item.key !== 'string' ||
+                  !item.key ||
+                  (item.destination !== undefined &&
+                    (typeof item.destination !== 'string' || !item.destination))
+                )
+                  throw new Error('Invalid breadcrumb trail.')
+                requireUiText(item.label, 'Invalid breadcrumb trail.')
+              }
+            } else if (route) {
+              for (const entry of route) {
+                if (!alive()) return
+                const item = control.find(entry)
+                if (item && 'label' in item)
+                  requireUiText(item.label, 'Invalid breadcrumb trail.')
+              }
+            }
+            if (!alive()) return
             if (route) resolvedHint = { key, route: [...route] }
-            path.value = Object.freeze(route ?? [])
-            customCrumbs.value = crumbs
-            resolution = undefined
-            status.value = route || crumbs ? 'ready' : 'missing'
+            publish({
+              ...initial,
+              attempt: undefined,
+              status: route || crumbs ? 'ready' : 'missing',
+              path: route ? Object.freeze(route) : emptyPath,
+              crumbs,
+            })
           } catch (error) {
             fail(error)
+          } finally {
+            done()
           }
-        })()
+        })().catch(reportObserverError)
       },
       { immediate: true },
     )
   })
   async function retry() {
-    if (disposed.value) return
+    if (disposed()) return
     retryVersion.value++
     // Watch is synchronous with the next Vue flush; await the current generation.
     await nextTick()
     for (;;) {
-      const generation = pending
+      const generation = snapshot.read().metadata.done
       await generation
       await nextTick()
-      if (disposed.value || generation === pending) return
+      if (disposed() || generation === snapshot.read().metadata.done) return
     }
   }
   const items = computed<readonly UiBreadcrumbItem[]>(() => {
-    if (status.value !== 'ready') return []
-    if (customCrumbs.value)
-      return customCrumbs.value.map((item) => ({
-        key: item.key,
-        label: requireUiText(item.label, 'Invalid breadcrumb trail.'),
-        binding:
-          item.destination === undefined ? undefined : link(item.destination),
-      }))
-    return path.value.flatMap((key) => {
-      const item = control.find(key)
-      return item && 'label' in item
-        ? [
-            {
-              key,
+    const record = metadata()
+    if (record.status !== 'ready') return []
+    const owns = () => metadata() === record
+    const trail: UiBreadcrumbItem[] = []
+    try {
+      for (const crumb of record.crumbs ?? record.path) {
+        if (!owns()) return []
+        if (typeof crumb !== 'string') {
+          trail.push({
+            key: crumb.key,
+            label: requireUiText(crumb.label, 'Invalid breadcrumb trail.'),
+            binding:
+              crumb.destination === undefined
+                ? undefined
+                : link(crumb.destination),
+          })
+        } else {
+          const item = control.find(crumb)
+          if (item && 'label' in item)
+            trail.push({
+              key: crumb,
               label: requireUiText(item.label, 'Invalid breadcrumb trail.'),
-              binding: item.kind === 'submenu' ? undefined : link(key),
-            },
-          ]
-        : []
-    })
+              binding: item.kind === 'submenu' ? undefined : link(crumb),
+            })
+        }
+      }
+    } catch (error) {
+      if (owns()) throw error
+      return []
+    }
+    return owns() ? trail : []
   })
   const breadcrumbs: UiNavigationMenuControl['bindings']['breadcrumbs'] = {
     onLoadError: errors.subscribe,
     get error() {
-      return failure.value
+      return metadata().error
     },
     get items() {
       return items.value
     },
     get status() {
-      return status.value
+      return metadata().status
     },
     retry,
   }
@@ -414,13 +547,13 @@ export function createMenuNavigationControl(
           return current.value
         },
         get currentPath() {
-          return path.value
+          return metadata().path
         },
         get status() {
-          return status.value
+          return metadata().status
         },
         get disabled() {
-          return disposed.value
+          return disposed()
         },
         href,
         request: navigate,
@@ -428,11 +561,25 @@ export function createMenuNavigationControl(
       },
     },
     dispose() {
-      disposed.value = true
-      resolution?.abort()
-      request?.abort()
-      scope.stop()
-      errors.clear()
+      try {
+        const key = current.value
+        snapshot.commit(
+          (value) =>
+            value.disposed
+              ? undefined
+              : {
+                  disposed: true,
+                  metadata: { ...empty(key), status: 'idle' },
+                },
+          (old) => {
+            retire(old.metadata.attempt)
+            old.request?.abort()
+          },
+        )
+      } finally {
+        scope.stop()
+        errors.clear()
+      }
     },
   }
 }
