@@ -1,4 +1,7 @@
-import { shallowReactive, shallowReadonly } from 'vue'
+import {
+  createUiAtomicSnapshot,
+  reportObserverError,
+} from '../../state/atomic-snapshot'
 
 export type RunCloseTrigger = 'close-button' | 'escape' | 'backdrop'
 
@@ -72,11 +75,6 @@ export function createRunControl<T, R extends string = never>(): RunControl<
   T,
   R
 > {
-  const state = shallowReactive<{
-    phase: 'idle' | 'setup' | 'opening' | 'open' | 'closing'
-    pendingClose: boolean
-    session: RunSession<T, R> | undefined
-  }>({ phase: 'idle', pendingClose: false, session: undefined })
   let presentation: RunPresentation | undefined
   let disposed = false
   let sequence = 0
@@ -87,11 +85,34 @@ export function createRunControl<T, R extends string = never>(): RunControl<
     view: RunPresentation
     resolve(result: RunResult<T, R>): void
     result: Promise<RunResult<T, R>>
-    finishing?: Promise<boolean>
     startup: Promise<void>
     startupFailed?: { error: unknown }
   }
-  let active: Run | undefined
+  const snapshot = createUiAtomicSnapshot<{
+    run?: Run
+    phase: RunControl<T, R>['state']['phase']
+    guard?: object
+  }>({ phase: 'idle' })
+  const state = Object.freeze({
+    get phase() {
+      return snapshot.read().phase
+    },
+    get pendingClose() {
+      return !!snapshot.read().guard
+    },
+    get session() {
+      return snapshot.read().run?.session
+    },
+  })
+  const live = (run: Run) => {
+    const current = snapshot.read()
+    return (
+      current.run === run &&
+      current.phase !== 'closing' &&
+      presentation === run.view &&
+      !disposed
+    )
+  }
   const errorResult = (error: unknown): RunResult<T, R> => ({
     status: 'error',
     error,
@@ -112,17 +133,16 @@ export function createRunControl<T, R extends string = never>(): RunControl<
     outcome: RunResult<T, R>,
     waitStartup = true,
   ): Promise<boolean> {
-    if (active !== run) return Promise.resolve(false)
-    if (run.finishing) return Promise.resolve(false)
-    // Claim the terminal transition synchronously, before any hook can reenter.
-    let done!: (value: boolean) => void
-    run.finishing = new Promise((resolve) => {
-      done = resolve
-    })
-    state.phase = 'closing'
-    state.pendingClose = false
-    run.abort.abort()
-    void (async () => {
+    if (snapshot.read().run !== run || state.phase === 'closing')
+      return Promise.resolve(false)
+    try {
+      snapshot.commit(() => ({ run, phase: 'closing' }))
+    } catch (error) {
+      reportObserverError(error)
+    } finally {
+      run.abort.abort()
+    }
+    return (async () => {
       let result = outcome
       if (waitStartup) {
         await run.startup
@@ -139,50 +159,69 @@ export function createRunControl<T, R extends string = never>(): RunControl<
       } catch (error) {
         result = combined(result, error)
       }
-      state.session = undefined
-      state.phase = 'idle'
-      state.pendingClose = false
-      active = undefined
-      run.resolve(result)
-      done(true)
+      try {
+        snapshot.commit((current) =>
+          current.run === run ? { phase: 'idle' } : undefined,
+        )
+      } catch (error) {
+        reportObserverError(error)
+      } finally {
+        run.resolve(result)
+      }
+      return true
     })()
-    return run.finishing
   }
   async function request(run: Run, request: RunCloseRequest<T, R>) {
     if (
-      active !== run ||
+      !live(run) ||
       (state.phase !== 'open' && state.phase !== 'opening') ||
-      state.pendingClose ||
-      run.finishing
+      state.pendingClose
     )
       return false
-    state.pendingClose = true
+    const guard = {}
+    const ownsGuard = () => live(run) && snapshot.read().guard === guard
     try {
+      snapshot.commit((current) => ({ ...current, guard }))
+      if (!ownsGuard()) return false
       const allowed = await (run.options.beforeClose?.(request, run.session) ??
         true)
-      if (active !== run || run.finishing) return false
+      if (!ownsGuard()) return false
       if (typeof allowed !== 'boolean')
         throw new Error('Interaction beforeClose must return a boolean.')
-      state.pendingClose = false
-      return allowed ? finish(run, request) : false
+      if (allowed) return finish(run, request)
+      snapshot.commit((current) => ({ ...current, guard: undefined }))
+      return false
     } catch (error) {
-      return finish(run, errorResult(error))
+      if (ownsGuard()) return finish(run, errorResult(error))
+      reportObserverError(error)
+      return false
     }
   }
   const control: RunControl<T, R> = {
-    state: shallowReadonly(state),
+    state,
     run(options = {}) {
       if (disposed)
         return Promise.resolve(
           errorResult(new Error('Interaction control is disposed.')),
         )
-      if (active)
+      if (snapshot.read().run)
         return Promise.resolve(
           errorResult(new Error('Interaction already has an active run.')),
         )
       if (!presentation)
         return Promise.resolve(
           errorResult(new Error('Interaction requires a mounted view.')),
+        )
+      const view = presentation
+      const settings = { ...options }
+      // Option accessors may synchronously change the view or claim a run.
+      if (disposed || presentation !== view)
+        return Promise.resolve(
+          errorResult(new Error('Interaction view is unavailable.')),
+        )
+      if (snapshot.read().run)
+        return Promise.resolve(
+          errorResult(new Error('Interaction already has an active run.')),
         )
       let resolve!: (result: RunResult<T, R>) => void
       const result = new Promise<RunResult<T, R>>((done) => {
@@ -196,7 +235,7 @@ export function createRunControl<T, R extends string = never>(): RunControl<
         cancel: (reason: RunCancelReason<R> = 'cancel') =>
           request(run, { status: 'cancelled', reason }),
         fail: (error: unknown) => {
-          if (active !== run || run.finishing) return false
+          if (!live(run)) return false
           void finish(run, errorResult(error))
           return true
         },
@@ -204,31 +243,35 @@ export function createRunControl<T, R extends string = never>(): RunControl<
       const run: Run = {
         session,
         abort,
-        options: { ...options },
-        view: presentation,
+        options: settings,
+        view,
         resolve,
         result,
         startup: Promise.resolve(),
       }
-      active = run
       run.startup = Promise.resolve().then(async () => {
         try {
-          if (run.finishing) return
+          if (!live(run)) return
           await run.options.setup?.(session)
-          if (run.finishing) return
-          state.phase = 'opening'
+          if (!live(run)) return
+          snapshot.commit((current) => ({ ...current, phase: 'opening' }))
+          if (!live(run)) return
           await run.view.open(session)
-          if (run.finishing) return
-          state.phase = 'open'
+          if (!live(run)) return
+          snapshot.commit((current) => ({ ...current, phase: 'open' }))
         } catch (error) {
-          if (!run.finishing) void finish(run, errorResult(error), false)
+          if (live(run)) void finish(run, errorResult(error), false)
           else run.startupFailed = { error }
         }
       })
-      state.phase = 'setup'
-      state.session = session
+      try {
+        snapshot.commit(() => ({ run, phase: 'setup' }))
+      } catch (error) {
+        reportObserverError(error)
+        void finish(run, errorResult(error))
+      }
       void run.startup.then(async () => {
-        if (run.finishing || active !== run) return
+        if (!live(run)) return
         try {
           await run.options.opened?.(session)
         } catch (error) {
@@ -239,7 +282,7 @@ export function createRunControl<T, R extends string = never>(): RunControl<
     },
     async dispose() {
       disposed = true
-      const run = active
+      const run = snapshot.read().run
       if (run) {
         void finish(run, { status: 'cancelled', reason: 'owner-disposed' })
         await run.result
@@ -257,7 +300,7 @@ export function createRunControl<T, R extends string = never>(): RunControl<
       presentation = view
       return async () => {
         if (presentation !== view) return
-        const run = active
+        const run = snapshot.read().run
         presentation = undefined
         if (run) {
           void finish(run, { status: 'cancelled', reason: 'view-removed' })
