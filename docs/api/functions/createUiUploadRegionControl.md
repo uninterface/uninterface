@@ -26,7 +26,7 @@ A destination has exactly one of `field` (a descriptor-or-null field with the sa
 | `acquire(files)` | Promise of UiUploadOutcome; admits exactly one file atomically, validates, uploads if configured and delivers. Locked/disposed requests return blocked. Multiple files/directories are rejected |
 | `retry()` | Revalidates the retained failed/cancelled candidate and creates a new task. A newly accepted candidate supersedes old recovery |
 | `retryDelivery()` | Delivers pendingResult again with its original delivery ID; never transfers bytes again |
-| `cancel()` | Boolean indicating cancellation of a queued/uploading task or abandonment of a failed transfer. Failed-transfer Cancel clears the issue, task association and retry candidate without editing the destination. Active cancellation settles immediately even when transport ignores abort |
+| `cancel()` | Boolean indicating cancellation of a queued/uploading task or abandonment of a failed transfer. Failed-transfer Cancel clears the issue, task association and retry candidate without editing the destination. Active cancellation settles immediately even when transport ignores abort. The target and live disabled restrictions are checked after the cancellation guard |
 | `remove()` | Promise of boolean; edits a retained field to null. Does not delete remotely, reset a baseline or cancel a transfer |
 | `releaseResult()` | Boolean; explicitly relinquishes an undelivered successful result and returns to ready. Does not delete a remote resource |
 | `dispose()` | Idempotently invalidates work, aborts its task and unregisters field coordination. Does not dispose a shared upload controller or clear retained data |
@@ -39,7 +39,7 @@ Create inside a reusable business component, disposing when its owning session e
 
 The field adapter registers an unfinished-work check/dirty tracker. Pending work blocks successful form validation without writing a File into a handle field. It notifies draft changes, preserves baselines, and observes reset/accept/external edits through private lifecycle coordination. It does not cancel itself on its own notifications. Form submission does not wait for transfer while holding editing locks. Completion while editing is prohibited retains a delivery failure for explicit recovery.
 
-A receiver must be synchronous and atomic or idempotent; delivery retry cannot undo partial business mutations. Async receiving is rejected, not awaited. The delivery ID is stable across retries. Successful ordinary insertion needs no acknowledgment. Transport failure/cancellation releases occupancy; successful field delivery retains association even with preview hidden or failed.
+A receiver must be synchronous and atomic or idempotent; delivery retry cannot undo partial business mutations. Async receiving is rejected, not awaited. The delivery ID is stable across retries. A current successful insertion completes when the receiver returns `undefined`. The receiver can change restrictions for subsequent actions as part of that insertion. Transport failure/cancellation releases occupancy; successful field delivery retains association even with preview hidden or failed.
 
 See [files and uploads](../../guides/files.md) for complete examples and the [contract](../../contracts/upload-region.md) for limits.
 

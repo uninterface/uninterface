@@ -25,7 +25,7 @@ None.
 | Event | Arguments | When it fires |
 | --- | --- | --- |
 | `update:file` | `(file: UiFileDescriptor<File> \| null)` | Requests the standalone value after accepted acquisition or clear. Field mode writes through the field draft. |
-| `file-rejected` | `(issue: string)` | Reports a current rejected acquisition in either mode after updating the display issue. The previous file remains selected. A new acquisition, clear, external draft change, field replacement, disable, readonly, deactivation or unmount supersedes pending acquisition. [Acquisition guide](../../guides/files.md#observe-candidate-rejection) |
+| `file-rejected` | `(issue: string)` | Reports a current rejected acquisition in either mode after the display issue is updated and acquisition is no longer pending. An observer that clears or replaces the acquisition before delivery also retires its rejection event. The previous file remains selected. A new acquisition, clear, external draft change, field replacement, disable, readonly, deactivation or unmount supersedes pending acquisition. [Acquisition guide](../../guides/files.md#observe-candidate-rejection) |
 
 ### Native listeners
 

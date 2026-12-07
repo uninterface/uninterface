@@ -235,13 +235,19 @@
         })),
       async select(files, revision) {
         const version = attachment
-        const current = () =>
-          props.binding === b && version === attachment && available()
-        if (!current()) return
-        const outcome = await b.acquire(files, { revision, available: current })
+        const attached = () =>
+          active && props.binding === b && version === attachment
+        if (!attached() || !available()) return
+        // A live view can narrow access. Detaching it only ends its subscription
+        // to a workflow already admitted by the business-owned region.
+        const outcome = await b.acquire(files, {
+          revision,
+          available: () => !attached() || available(),
+        })
         if (
           outcome.status === 'rejected' &&
-          current() &&
+          attached() &&
+          available() &&
           b.phase !== 'disposed'
         )
           emit('file-rejected', outcome.issue)

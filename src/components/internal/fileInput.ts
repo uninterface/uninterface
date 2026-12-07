@@ -1,10 +1,13 @@
 import {
+  createUiAtomicSnapshot,
+  reportObserverError,
+} from '../../state/atomic-snapshot'
+import {
   computed,
   inject,
   onActivated,
   onDeactivated,
   onScopeDispose,
-  shallowRef,
   useAttrs,
   useId,
   watch,
@@ -41,11 +44,35 @@ export function useFileInput(
     attrs = useAttrs(),
     i18n = useUiI18n(),
     messages = useMessages('files')
-  const rejection = shallowRef<string | null>(null),
-    pending = shallowRef(false)
-  let generation = 0
-  let active = true
   const field = computed(() => context?.value.field)
+  type Attempt = {
+    owner: typeof field.value
+    draft: unknown
+    revision?: number
+    candidate: UiFileDescriptor<File> | null
+  }
+  type Acquisition = {
+    active: boolean
+    attempt?: Attempt
+    rejection: string | null
+    completed?: Attempt
+  }
+  const acquisition = createUiAtomicSnapshot<Acquisition>({
+    active: true,
+    rejection: null,
+  })
+  const pending = computed(() => !!acquisition.read().attempt)
+  const rejection = computed(() => acquisition.read().rejection)
+  function publish(
+    update: (state: Readonly<Acquisition>) => Acquisition | undefined,
+  ) {
+    try {
+      return acquisition.commit(update)
+    } catch (error) {
+      reportObserverError(error)
+      return false
+    }
+  }
   const file = computed(() => field.value?.state.input ?? props.file ?? null)
   const binding = computed(() =>
     context
@@ -73,113 +100,150 @@ export function useFileInput(
   )
   watch(
     [field, file, () => field.value?.state.revision],
-    () => {
-      invalidate()
-      rejection.value = null
-    },
+    () =>
+      publish((state) => ({
+        ...state,
+        attempt: undefined,
+        rejection: null,
+        completed: undefined,
+      })),
     { flush: 'sync' },
   )
   const unavailable = computed(() => binding.value.disabled || !!props.readonly)
   watch(
     unavailable,
     (blocked) => {
-      if (blocked) invalidate()
+      if (blocked)
+        publish((state) => ({
+          ...state,
+          attempt: undefined,
+          completed: undefined,
+        }))
     },
     { flush: 'sync' },
   )
-  function invalidate() {
-    generation++
-    pending.value = false
-  }
   // A view may return before its previous validator settles.
-  function deactivate() {
-    active = false
-    invalidate()
-  }
-  onActivated(() => {
-    active = true
-  })
+  const deactivate = () =>
+    publish((state) => ({
+      ...state,
+      active: false,
+      attempt: undefined,
+      completed: undefined,
+    }))
+  onActivated(() => publish((state) => ({ ...state, active: true })))
   onDeactivated(deactivate)
   onScopeDispose(deactivate)
+
   function canAcquire() {
-    return active && !unavailable.value
+    return acquisition.read().active && !unavailable.value
   }
-  function isCurrent(token: number) {
-    return token === generation && canAcquire()
+  function matches(attempt: Attempt) {
+    return (
+      canAcquire() &&
+      field.value === attempt.owner &&
+      attempt.draft === file.value &&
+      attempt.revision === field.value?.state.revision
+    )
   }
-  async function writeFile(value: UiFileDescriptor<File> | null) {
-    const owner = field.value
-    if (!owner) {
-      emit('update:file', value)
+  function isCurrent(attempt: Attempt) {
+    return matches(attempt) && acquisition.read().attempt === attempt
+  }
+  function capture(candidate: Attempt['candidate']): Attempt {
+    return {
+      candidate,
+      owner: field.value,
+      draft: file.value,
+      revision: field.value?.state.revision,
+    }
+  }
+  async function write(attempt: Attempt, current: () => boolean) {
+    if (!current()) return
+    if (!attempt.owner) {
+      emit('update:file', attempt.candidate)
       return
     }
-    const written = owner.set(value)
-    // The synchronous draft write invalidates acquisition. Validate that draft
-    // only while it still belongs to the same available view and field.
-    const writtenGeneration = generation
-    await written
-    if (isCurrent(writtenGeneration) && field.value === owner)
-      await owner.validate()
+    const written = fieldValidation(attempt.owner).setDraft(
+      attempt.candidate,
+      current,
+    )
+    if (!written) return
+    await written.pending
+    if (written.isCurrent() && canAcquire() && field.value === attempt.owner)
+      await attempt.owner.validate()
   }
-  function reject(issue: string) {
-    rejection.value = issue
-    emit('file-rejected', issue)
+  function reject(attempt: Attempt, issue: string) {
+    publish(() => ({ active: true, rejection: issue, completed: attempt }))
+    if (acquisition.read().completed === attempt && matches(attempt))
+      emit('file-rejected', issue)
   }
   async function select(files: readonly File[]) {
     if (!canAcquire()) return
     if (files.length !== 1) {
-      invalidate()
-      reject(messages.value.singleFile)
+      reject(capture(null), messages.value.singleFile)
       return
     }
-    const token = ++generation,
-      candidate = createUiFileDescriptorFromFile(files[0]!)
-    pending.value = true
+    const candidate = createUiFileDescriptorFromFile(files[0]!)
+    const attempt = capture(candidate)
+    if (!matches(attempt)) return
+    const claimed = publish((state) => ({
+      ...state,
+      attempt,
+      completed: undefined,
+    }))
+    if (!claimed && isCurrent(attempt))
+      publish((state) => ({ ...state, attempt: undefined }))
+    if (!isCurrent(attempt)) return
+
+    let issue: string | null | undefined
     try {
-      const issue = await props.validateFile?.(candidate)
-      if (!isCurrent(token)) return
-      if (issue) {
-        reject(issue)
-        return
-      }
-      const owner = field.value
-      const result = owner
-        ? await fieldValidation(owner).inspect(candidate)
-        : undefined
-      if (!isCurrent(token)) return
-      if (result && !result.ok) {
-        const pack =
-          typeof result.issue === 'string'
-            ? undefined
-            : corePackForMessage(result.issue)
-        const retained =
-          pack &&
-          !Object.hasOwn(i18n.state.value.resolved, `uninterface.${pack}`) &&
-          retainCoreMessages.get(i18n)!([pack])
-        try {
-          if (retained) await retained.ready
-          if (isCurrent(token)) reject(i18n.text(result.issue))
-        } finally {
-          if (retained) retained.release()
-        }
-        return
-      }
-      rejection.value = null
-      await writeFile(candidate)
-    } catch (error) {
-      if (isCurrent(token))
-        reject(
-          error instanceof Error ? error.message : messages.value.fileRejected,
+      issue = await props.validateFile?.(candidate)
+      if (!isCurrent(attempt)) return
+      if (!issue && attempt.owner) {
+        const result = await fieldValidation(attempt.owner).inspect(
+          candidate,
+          () => isCurrent(attempt),
         )
-    } finally {
-      if (token === generation) pending.value = false
+        if (!isCurrent(attempt)) return
+        if (!result.ok) {
+          const pack =
+            typeof result.issue === 'string'
+              ? undefined
+              : corePackForMessage(result.issue)
+          const retained =
+            pack &&
+            !Object.hasOwn(i18n.state.value.resolved, `uninterface.${pack}`) &&
+            retainCoreMessages.get(i18n)!([pack])
+          try {
+            if (retained) await retained.ready
+            if (isCurrent(attempt)) issue = i18n.text(result.issue)
+          } finally {
+            if (retained) retained.release()
+          }
+        }
+      }
+    } catch (error) {
+      issue =
+        error instanceof Error ? error.message : messages.value.fileRejected
     }
+    if (!isCurrent(attempt)) return
+    if (issue) return reject(attempt, issue)
+    await finishWrite(attempt)
+  }
+  async function finishWrite(attempt: Attempt) {
+    publish((state) => ({
+      ...state,
+      attempt: undefined,
+      rejection: null,
+      completed: attempt,
+    }))
+    await write(
+      attempt,
+      () => matches(attempt) && acquisition.read().completed === attempt,
+    )
   }
   async function clear() {
     if (!canAcquire()) return
-    invalidate()
-    rejection.value = null
-    await writeFile(null)
+    await finishWrite(capture(null))
   }
   return {
     label: computed(

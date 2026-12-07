@@ -1,4 +1,8 @@
 import { shallowReactive, shallowReadonly } from 'vue'
+import {
+  createUiAtomicSnapshot,
+  reportObserverError,
+} from '../state/atomic-snapshot'
 export interface UiFileDescriptor<TValue = unknown, TMetadata = unknown> {
   key: string
   value: TValue
@@ -71,13 +75,30 @@ export function createUiUploadController<H, M = unknown>(options: {
     if (disposed) throw new Error('Upload controller is disposed.')
     if (!file.key || !file.value)
       throw new Error('Upload requires a local file descriptor.')
-    const state = shallowReactive<UiUploadTaskState<H, M>>({
-      id: `upload-${++next}`,
+    const id = `upload-${++next}`
+    const snapshot = createUiAtomicSnapshot<UiUploadTaskState<H, M>>({
+      id,
       file,
       status: 'queued',
       progress: Object.freeze({ loaded: 0, total: null }),
       error: null,
       value: null,
+    })
+    const state = Object.freeze({
+      id,
+      file,
+      get status() {
+        return snapshot.read().status
+      },
+      get progress() {
+        return snapshot.read().progress
+      },
+      get error() {
+        return snapshot.read().error
+      },
+      get value() {
+        return snapshot.read().value
+      },
     })
     const abort = new AbortController()
     let resolve!: (value: UiFileDescriptor<H, M>) => void,
@@ -90,27 +111,48 @@ export function createUiUploadController<H, M = unknown>(options: {
     void result.catch(() => {})
     const active = () =>
       state.status === 'queued' || state.status === 'uploading'
+    function settle(
+      terminal: Pick<UiUploadTaskState<H, M>, 'status' | 'error' | 'value'>,
+    ) {
+      if (!active()) return
+      try {
+        snapshot.commit(
+          (current) => ({ ...current, ...terminal }),
+          () => {
+            if (terminal.status === 'cancelled') abort.abort()
+            if (terminal.value) resolve(terminal.value)
+            else reject(terminal.error)
+          },
+        )
+      } catch (error) {
+        reportObserverError(error)
+      }
+    }
     const task: UiUploadTask<H, M> = {
-      state: shallowReadonly(state),
+      state,
       result,
       cancel() {
-        if (!active()) return
-        state.status = 'cancelled'
-        const error = new DOMException('Upload cancelled', 'AbortError')
-        state.error = error
-        abort.abort()
-        reject(error)
+        settle({
+          status: 'cancelled',
+          error: new DOMException('Upload cancelled', 'AbortError'),
+          value: null,
+        })
       },
       retry() {
         if (active()) return task
         return upload(file)
       },
     }
-    tasks.set(state.id, task)
+    try {
+      tasks.set(id, task)
+    } catch (error) {
+      reportObserverError(error)
+    }
     void Promise.resolve().then(async () => {
-      if (!active()) return
-      state.status = 'uploading'
+      if (!active() || disposed) return
       try {
+        snapshot.commit((current) => ({ ...current, status: 'uploading' }))
+        if (!active() || disposed) return
         const value = await options.transport(file, {
           signal: abort.signal,
           reportProgress(progress) {
@@ -123,10 +165,13 @@ export function createUiUploadController<H, M = unknown>(options: {
                   progress.total < progress.loaded))
             )
               throw new Error('Invalid upload progress.')
-            state.progress = Object.freeze({ ...progress })
+            const report = Object.freeze({ ...progress })
+            snapshot.commit((current) =>
+              active() ? { ...current, progress: report } : undefined,
+            )
           },
         })
-        if (!active() || abort.signal.aborted) return
+        if (!active()) return
         if (
           !value ||
           typeof value.key !== 'string' ||
@@ -134,14 +179,9 @@ export function createUiUploadController<H, M = unknown>(options: {
           typeof value.name !== 'string'
         )
           throw new Error('Upload transport must return a file descriptor.')
-        state.value = value
-        state.status = 'complete'
-        resolve(value)
+        settle({ status: 'complete', error: null, value })
       } catch (error) {
-        if (!active() || abort.signal.aborted) return
-        state.error = error
-        state.status = 'failed'
-        reject(error)
+        settle({ status: 'failed', error, value: null })
       }
     })
     return task
