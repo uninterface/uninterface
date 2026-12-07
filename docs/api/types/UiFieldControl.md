@@ -40,7 +40,7 @@ Read computed refs with `.value` in ordinary TypeScript. Vue template unwrapping
 
 Submission locks do not write `state.disabled`. Changing that business flag while saving is supported; the effective state stays disabled until every restriction clears. UiField and editor disabled props add local restrictions without changing either control state. Direct `set()` observes control-level restrictions; view-only restrictions apply to that view's interactions.
 
-A field may have one active form coordinator. The form borrows the field and does not acquire its lifetime: first disposal invalidates outstanding feedback work and releases coordination/locks; subsequent disposal is inert. After disposal returns, the field may validate independently or join a new form. It has no disposal method of its own.
+A field may have one active form coordinator. The form borrows the field and does not acquire its lifetime: first disposal retires form-owned validation and releases the coordination and locks; subsequent disposal is inert. After disposal returns, the field may validate independently or join a new form. It has no disposal method of its own.
 
 Disabled does not exclude a field from validation or, when participating in a form, saving. Field-level reset/accept remain explicit control operations even when disabled; a participating form's reset operation guards pending saves. Do not call field reset/accept to bypass that form policy during submission. Registration/removal of an extra check alone does not publish fresh feedback; validate when appropriate. Dirty callbacks should observe reactive values.
 
@@ -49,6 +49,8 @@ Business compositions must unregister checks/trackers when their participation e
 Acceptance is shared with `createUiFieldControl`; custom compositions additionally must account for unfinished internal input, clear it on the business reset signal, and retain accessible labels for individual editing parts.
 
 Explicit validation is a settled editing boundary: successful parsing supplies a business value, formatting replaces the draft with its canonical representation, and rules/checks determine whether it is valid for the task. The revision increments only if formatting changes the draft. This invalidates enclosing form results just like other draft changes. A later rule failure does not undo formatting. Repeating validation of a canonical draft does not increment its revision.
+
+A draft publication includes the input, revision, change detail and invalidated validation feedback. A validation result publishes its validity, issue and released pending state together. Synchronous observers can call validate during an active explicit pass and share that pass. A parser, formatter or rule that edits the draft retires any older pass for that draft.
 
 The accepted baseline remains unchanged. Dirty state is recomputed against that baseline; an equivalent canonical draft may become clean, while a changed value stays dirty. Only `accept()` establishes a new baseline. Explicit `validate()` is also used by whole-form validation and submission, including fields whose editing is disabled; automatic checks while typing use the feedback-only path. Invoke explicit validation when editing is ready to settle, not on each input event. Custom composite editors must finish or retain their unfinished draft according to their own editing-boundary contract before validation.
 

@@ -1,11 +1,17 @@
-import { computed, effectScope, shallowRef, toRaw, watch } from 'vue'
+import { computed, effectScope, toRaw, watch } from 'vue'
 import {
   createUiFieldControl,
   fieldValidation,
   type PreparedFieldValue,
   type UiFieldControl,
+  type FieldValidationAuthority,
 } from './field'
 import { claimFormFields, isFieldClaimed } from './form-fields'
+import {
+  EditingState,
+  runEditingEffects,
+  type EditingRecords,
+} from './editing-state'
 import { copy, uiDefaultInputEquals } from './value'
 import type { UiListKey } from '../bindings/list'
 import type { UiParseResult } from './codec'
@@ -63,35 +69,34 @@ export function createUiListValueControl<
   T,
   E extends UiListValueEditor<T> = UiListValueEditor<T>,
 >(options: UiListValueOptions<T, E>): UiListValueControl<T, E> {
-  type Entry = {
-    editor: E
+  type Row = {
     value: T
     revision: number
     pending: boolean
     invalid: boolean
     stale: boolean
+  }
+  type Entry = {
+    editor: E
+    row: EditingState<Row>
     stop(): void
     release(): void
-    unlock?: () => void
     disposed: boolean
   }
-  const entries = new Map<UiListKey, Entry>()
+  type Membership = {
+    entries: ReadonlyMap<UiListKey, Entry>
+    revision: number
+    disposed: boolean
+  }
   const projection = options.projection ?? 'change'
   const effects = effectScope(true)
-  const version = shallowRef(0)
-  const disposed = shallowRef(false)
-  let synchronizing = false
-  let operation: 'membership' | 'replace' | undefined
-  let replacement: UiListKey | undefined
+  let operation: { kind: 'membership' | 'replace'; key?: UiListKey } | undefined
   let revealRevision = 0
-  const touch = () => {
-    version.value++
-  }
   const issue = (
     key: 'listValueChanged' | 'listValueIdentity' | 'listValueInvalid',
   ) => ({ namespace: 'uninterface', key })
   function alive() {
-    if (disposed.value) throw new Error('List value control has been disposed.')
+    if (disposed()) throw new Error('List value control has been disposed.')
   }
   function keyOf(item: T): UiListKey {
     const key = options.itemKey(item)
@@ -115,17 +120,30 @@ export function createUiListValueControl<
   keysOf(options.initialValue)
   async function parse(
     snapshot: readonly T[],
-    publish: boolean,
+    authority?: FieldValidationAuthority,
   ): Promise<UiParseResult<readonly T[]>> {
     const keys = keysOf(snapshot)
-    const rows = keys.map((key) => entries.get(key))
-    if (disposed.value || rows.some((row) => !row))
-      return { ok: false, issue: issue('listValueChanged') }
+    const rows = keys.map((key) => entries().get(key))
+    const obsolete: UiParseResult<readonly T[]> = {
+      ok: false,
+      issue: issue('listValueChanged'),
+    }
+    if (
+      disposed() ||
+      rows.some((row) => !row) ||
+      (authority && !authority.isCurrent())
+    )
+      return obsolete
     const revision = field.state.revision
+    const current = () =>
+      (authority?.isCurrent() ?? true) &&
+      !disposed() &&
+      revision === field.state.revision
     const results = await Promise.all(
       rows.map(async (row) => {
+        if (!current() || row!.disposed) return
         const child = row!.editor.field
-        if (publish) return fieldValidation(child).validateDraft()
+        if (authority) return fieldValidation(child).validateDraft(authority)
         const revision = child.state.revision
         const result = await child.read()
         return {
@@ -134,37 +152,44 @@ export function createUiListValueControl<
         }
       }),
     )
-    if (
-      disposed.value ||
-      revision !== field.state.revision ||
-      rows.some((row) => row!.disposed) ||
-      results.some((result) => !result?.isCurrent())
-    )
-      return { ok: false, issue: issue('listValueChanged') }
+    const resultCurrent = () =>
+      current() && results.every((result) => result?.isCurrent())
+    if (!resultCurrent()) return obsolete
     const values: T[] = []
+    const nextRows: Row[] = []
     let failed = false
-    results.forEach((snapshot, index) => {
+    for (const [index, snapshot] of results.entries()) {
+      if (!current()) return obsolete
       const result = snapshot!.result
+      const old = rows[index]!.row.read()
       if (!result.ok || keyOf(result.value as T) !== keys[index]) {
         failed = true
-        if (publish) {
-          rows[index]!.invalid = true
-          rows[index]!.stale = true
-        }
+        nextRows.push({
+          ...old,
+          revision: old.revision + 1,
+          invalid: true,
+          stale: true,
+          pending: false,
+        })
       } else {
-        values.push(copy(result.value as T))
-        if (publish) {
-          rows[index]!.value = copy(result.value as T)
-          rows[index]!.invalid = false
-          rows[index]!.stale = false
-        }
+        const value = copy(result.value as T)
+        values.push(value)
+        nextRows.push({
+          ...old,
+          revision: old.revision + 1,
+          value,
+          invalid: false,
+          stale: false,
+          pending: false,
+        })
       }
-      if (publish) {
-        rows[index]!.revision++
-        rows[index]!.pending = false
-      }
-    })
-    if (publish) touch()
+    }
+    if (!resultCurrent()) return obsolete
+    if (authority)
+      membership.publish((records) => {
+        nextRows.forEach((row, index) => rows[index]!.row.stage(records, row))
+        bump(records)
+      })
     return failed
       ? { ok: false, issue: issue('listValueInvalid') }
       : { ok: true, value: values }
@@ -176,51 +201,71 @@ export function createUiListValueControl<
         keysOf(value)
         return copy(value)
       },
-      parse: (snapshot) => parse(snapshot, false),
+      parse: (snapshot) => parse(snapshot),
     },
     [],
     { revalidateOn: projection },
   )
-  const stopParser = fieldValidation(field).useValidationParser((input) =>
-    parse(input as readonly T[], true),
+  const fieldSession = fieldValidation(field)
+  const membership = new EditingState<Membership>({
+    entries: new Map(),
+    revision: 0,
+    disposed: false,
+  })
+  membership.attach(fieldSession.publication)
+  const entries = () => membership.read().entries
+  const disposed = () => membership.read().disposed
+  const bump = (records: EditingRecords) => {
+    const value = membership.read()
+    membership.stage(records, { ...value, revision: value.revision + 1 })
+  }
+  function publishRow(entry: Entry, row: Row) {
+    membership.publish((records) => {
+      entry.row.stage(records, row)
+      bump(records)
+    })
+  }
+  const stopParser = fieldSession.useValidationParser((input, authority) =>
+    parse(input as readonly T[], authority),
   )
   function release(entry: Entry) {
     if (entry.disposed) return
     entry.disposed = true
-    entry.stop()
-    entry.unlock?.()
-    fieldValidation(entry.editor.field).invalidate()
-    entry.release()
-    entry.editor.dispose()
+    runEditingEffects([
+      entry.stop,
+      () => fieldValidation(entry.editor.field).invalidate(),
+      entry.release,
+      () => entry.editor.dispose(),
+    ])
   }
   async function project(key: UiListKey, entry: Entry) {
-    const revision = ++entry.revision
-    entry.pending = true
-    touch()
+    const old = entry.row.read()
+    const revision = old.revision + 1
+    const draft = entry.editor.field.state.revision
+    const current = () =>
+      !disposed() &&
+      !entry.disposed &&
+      entries().get(key) === entry &&
+      entry.row.read().revision === revision &&
+      entry.editor.field.state.revision === draft
+    publishRow(entry, { ...old, revision, pending: true })
+    if (!current()) return
+    let final = { ...entry.row.read(), pending: false }
     try {
       const result = await fieldValidation(entry.editor.field).inspect(
-        copy(entry.editor.field.state.input),
+        entry.editor.field.state.input,
+        current,
       )
-      if (
-        disposed.value ||
-        entry.disposed ||
-        revision !== entry.revision ||
-        entries.get(key) !== entry
-      )
-        return
-      entry.invalid = !result.ok || keyOf(result.value as T) !== key
-      if (result.ok && !entry.invalid) {
-        entry.value = copy(result.value as T)
-        entry.stale = false
-      }
+      if (!current()) return
+      const invalid = !result.ok || keyOf(result.value as T) !== key
+      final =
+        result.ok && !invalid
+          ? { ...final, invalid, value: copy(result.value as T), stale: false }
+          : { ...final, invalid }
     } catch {
-      if (!entry.disposed && revision === entry.revision) entry.invalid = true
-    } finally {
-      if (!entry.disposed && revision === entry.revision) {
-        entry.pending = false
-        touch()
-      }
+      final.invalid = true
     }
+    if (current()) publishRow(entry, final)
   }
   function create(item: T, key: UiListKey): Entry {
     const editor = options.createEditor(copy(item))
@@ -228,50 +273,71 @@ export function createUiListValueControl<
       throw new Error(
         'Child editor must be fresh and exclusively owned; self/duplicate participation is forbidden.',
       )
-    const releaseClaim = claimFormFields([[key, editor.field]], field)
-    const entry: Entry = {
-      editor,
+    const row = new EditingState<Row>({
       value: copy(item),
       revision: 0,
       pending: false,
       invalid: false,
       stale: false,
+    })
+    const releaseClaim = claimFormFields([[key, editor.field]], field)
+    const releaseRow = row.attach(membership)
+    const entry: Entry = {
+      editor,
+      row,
       stop: () => {},
-      release: releaseClaim,
       disposed: false,
+      release: () => runEditingEffects([releaseClaim, releaseRow]),
     }
     try {
-      if (field.state.effectiveDisabled)
-        entry.unlock = fieldValidation(editor.field).lock()
+      alive()
+      const child = fieldValidation(editor.field)
       const stopDraft = effects.run(() =>
         watch(
           () => editor.field.state.revision,
           () => {
-            if (synchronizing || disposed.value || entry.disposed) return
+            const batch = child.publication.read().batch
+            if (
+              disposed() ||
+              entry.disposed ||
+              entries().get(key) !== entry ||
+              (batch && batch === fieldSession.publication.read().batch)
+            )
+              return
+            const draft = editor.field.state.revision
             field.notifyDraftChanged({
               parts: [String(key)],
               origin: editor.field.state.lastDraftChange?.origin,
             })
-            const statusChanged = !entry.stale || entry.pending
-            entry.revision++
-            entry.stale = true
-            entry.pending = false
-            if (projection === 'change') void project(key, entry)
-            else if (statusChanged) touch()
+            if (
+              disposed() ||
+              entries().get(key) !== entry ||
+              editor.field.state.revision !== draft
+            )
+              return
+            const old = entry.row.read()
+            publishRow(entry, {
+              ...old,
+              revision: old.revision + 1,
+              stale: true,
+              pending: false,
+            })
+            if (
+              projection === 'change' &&
+              editor.field.state.revision === draft
+            )
+              void project(key, entry)
           },
           { flush: 'sync' },
         ),
       )!
-      const stopValidation = fieldValidation(editor.field).onValidated(
-        async () => {
-          if (synchronizing || disposed.value || entry.disposed) return
-          // A parent validation already collects every row in its own single pass.
-          if (projection === 'validate' && !field.state.validating)
-            await project(key, entry)
-          if (!disposed.value && !entry.disposed)
-            await fieldValidation(field).notifyValidated()
-        },
-      )
+      const stopValidation = child.onValidated(async () => {
+        if (disposed() || entry.disposed || entries().get(key) !== entry) return
+        // Parent validation already gathers every row in its own pass.
+        if (projection === 'validate' && !field.state.validating)
+          await project(key, entry)
+        if (!disposed() && !entry.disposed) await fieldSession.notifyValidated()
+      })
       entry.stop = () => {
         stopDraft()
         stopValidation()
@@ -282,109 +348,104 @@ export function createUiListValueControl<
       throw error
     }
   }
-  fieldValidation(field).coordinateValues((input, kind) => {
+  fieldValidation(field).coordinateValues((input, kind, current) => {
     alive()
+    // Consume the operation before invoking item keys or editor factories,
+    // which can start another membership change.
+    const change = kind === 'set' ? operation : undefined
+    if (change) operation = undefined
     const values = input as readonly T[]
     const keys = keysOf(values)
-    if (kind === 'set' && !operation && field.dirty.value)
+    if (kind === 'set' && !change && field.dirty.value)
       throw new Error(
         'Replacing a dirty collection requires explicit operations or a new session.',
       )
-    const added = new Map<UiListKey, Entry>()
-    const commits: PreparedFieldValue[] = []
+    const previous = entries()
+    const added: Entry[] = []
+    const next = new Map<UiListKey, Entry>()
+    const rows = new Map<Entry, T>()
+    const plans: PreparedFieldValue[] = []
+    const discard = () =>
+      runEditingEffects([
+        ...plans.map((plan) => plan.discard),
+        ...added.map((entry) => () => release(entry)),
+      ])
     try {
-      values.forEach((item, index) => {
+      for (const [index, item] of values.entries()) {
+        if (!current() || disposed()) break
         const key = keys[index]
-        const existing = entries.get(key)
-        if (!existing) added.set(key, create(item, key))
-        else if (kind !== 'set')
-          commits.push(
-            kind === 'reset'
-              ? fieldValidation(existing.editor.field).prepareRestore(item)
-              : fieldValidation(existing.editor.field).prepareAccept(item),
-          )
-        else if (
-          (operation === 'replace' && key === replacement) ||
-          operation === undefined
-        ) {
-          // Formatting is exercised by prepareAccept but replacement must retain
-          // the old accepted baseline. Get the typed input through inspectable
-          // staging on a fresh codec path, without accepting it into the child.
-          commits.push(
-            fieldValidation(existing.editor.field).prepareDraft(item),
-          )
-        }
-      })
+        const existing = previous.get(key)
+        const entry = existing ?? create(item, key)
+        if (!existing) added.push(entry)
+        next.set(key, entry)
+        if (
+          kind === 'set' &&
+          existing &&
+          change &&
+          (change.kind !== 'replace' || key !== change.key)
+        )
+          continue
+        rows.set(entry, copy(item))
+        if (!existing) continue
+        const child = fieldValidation(existing.editor.field)
+        plans.push(
+          kind === 'reset'
+            ? child.prepareRestore(item)
+            : kind === 'accept'
+              ? child.prepareAccept(item)
+              : child.prepareDraft(item),
+        )
+      }
     } catch (error) {
-      commits.forEach((commit) => commit.discard())
-      added.forEach(release)
+      discard()
       throw error
     }
+    const removed = [...previous]
+      .filter(([key]) => !next.has(key))
+      .map(([, entry]) => entry)
+    let published = false
     return {
-      discard() {
-        commits.forEach((commit) => commit.discard())
-        added.forEach(release)
-      },
-      commit() {
-        synchronizing = true
-        try {
-          commits.forEach((commit) => commit())
-          for (const [key, entry] of entries)
-            if (!keys.includes(key)) {
-              entries.delete(key)
-              release(entry)
-            }
-          for (const [key, entry] of added) entries.set(key, entry)
-          values.forEach((item, index) => {
-            const key = keys[index],
-              entry = entries.get(key)!
-            if (
-              kind !== 'set' ||
-              added.has(key) ||
-              operation === undefined ||
-              (operation === 'replace' && key === replacement)
-            ) {
-              entry.revision++
-              entry.value = copy(item)
-              entry.invalid = false
-              entry.pending = false
-              entry.stale = false
-              if (kind === 'reset') entry.editor.field.state.checked = false
-            }
+      isCurrent: () =>
+        !disposed() &&
+        entries() === previous &&
+        plans.every((plan) => plan.isCurrent()),
+      stage(records, batch) {
+        for (const plan of plans) plan.stage(records, batch)
+        for (const [entry, value] of rows) {
+          entry.row.stage(records, {
+            value,
+            revision: entry.row.read().revision + 1,
+            invalid: false,
+            stale: false,
+            pending: false,
           })
-          revealRevision++
-        } finally {
-          synchronizing = false
         }
+        membership.stage(records, {
+          ...membership.read(),
+          entries: next,
+          revision: membership.read().revision + 1,
+        })
+      },
+      notify(batch) {
+        published = true
+        runEditingEffects([
+          ...plans.map((plan) => () => plan.notify(batch)),
+          ...removed.map((entry) => () => release(entry)),
+        ])
+      },
+      discard() {
+        if (!published) discard()
       },
     }
   })
-  const stopLifecycle = fieldValidation(field).onValueChange(() => touch())
   const stopDirty = field.trackDraft(() =>
-    [...entries.values()].some((entry) => entry.editor.field.dirty.value),
+    [...entries().values()].some((entry) => entry.editor.field.dirty.value),
   )
-  let stopLock = () => {}
   try {
-    // Use the same staging path for initial creation and later canonical/reset changes.
+    // Initial creation follows the same preparation path as acceptance and reset.
     field.accept(options.initialValue)
-    stopLock = effects.run(() =>
-      watch(
-        () => field.state.effectiveDisabled,
-        (disabled) => {
-          for (const entry of entries.values()) {
-            if (disabled && !entry.unlock)
-              entry.unlock = fieldValidation(entry.editor.field).lock()
-            else if (!disabled && entry.unlock) {
-              entry.unlock()
-              entry.unlock = undefined
-            }
-          }
-        },
-        { flush: 'sync' },
-      ),
-    )!
     if (projection === 'change')
-      entries.forEach((entry, key) => {
+      entries().forEach((entry, key) => {
         void project(key, entry)
       })
   } catch (error) {
@@ -392,17 +453,17 @@ export function createUiListValueControl<
     throw error
   }
   const values = computed(() => {
-    void version.value
     return Object.freeze(
-      field.state.input.map((item) => copy(entries.get(keyOf(item))!.value)),
+      [...entries().values()].map((entry) => copy(entry.row.read().value)),
     )
   })
   const invalidKeys = computed(() => {
-    void version.value
     return Object.freeze(
       field.state.input.map(keyOf).filter((key) => {
-        const entry = entries.get(key)
-        return entry?.invalid || entry?.editor.field.state.issue != null
+        const entry = entries().get(key)
+        return (
+          entry?.row.read().invalid || entry?.editor.field.state.issue != null
+        )
       }),
     )
   })
@@ -413,21 +474,21 @@ export function createUiListValueControl<
   ) {
     alive()
     if (field.state.effectiveDisabled) return false
-    operation = kind
-    replacement = key
-    let pending: Promise<void>
+    const previous = operation
+    operation = { kind, key }
+    let committed: ReturnType<typeof fieldSession.setDraft>
     try {
-      pending = field.set(values)
+      committed = fieldSession.setDraft(values)
     } finally {
-      operation = undefined
-      replacement = undefined
+      operation = previous
     }
-    await pending
+    if (!committed) return false
+    await committed.pending
     return true
   }
   function current(key: UiListKey) {
     alive()
-    const entry = entries.get(key)
+    const entry = entries().get(key)
     if (!entry) throw new Error(`Unknown collection key: ${String(key)}`)
     return entry
   }
@@ -438,57 +499,64 @@ export function createUiListValueControl<
     return index
   }
   function dispose() {
-    if (disposed.value) return
-    disposed.value = true
+    const previous = membership.read()
+    if (previous.disposed) return
+    const removed = [...previous.entries.values()]
     revealRevision++
-    effects.stop()
-    stopLock()
-    stopParser()
-    stopDirty()
-    stopLifecycle()
-    fieldValidation(field).invalidate()
-    fieldValidation(field).lock()
-    entries.forEach(release)
-    entries.clear()
-    touch()
+    // Publish the terminal membership once, then release the captured editors
+    // even if an observer or another editor's disposer throws.
+    runEditingEffects([
+      () =>
+        membership.update(() => ({
+          disposed: true,
+          entries: new Map(),
+          revision: previous.revision + 1,
+        })),
+      () => effects.stop(),
+      () => {
+        fieldSession.lock()
+      },
+      stopParser,
+      stopDirty,
+      ...removed.map((entry) => () => release(entry)),
+    ])
   }
   return Object.freeze({
     field,
     state: Object.freeze({
       get items() {
-        return disposed.value ? [] : values.value
+        return disposed() ? [] : values.value
       },
       get revision() {
-        return version.value
+        return membership.read().revision
       },
       get pending() {
-        void version.value
-        return [...entries.values()].some((entry) => entry.pending)
+        return [...entries().values()].some((entry) => entry.row.read().pending)
       },
       get stale() {
-        void version.value
         return (
-          !disposed.value && [...entries.values()].some((entry) => entry.stale)
+          !disposed() &&
+          [...entries().values()].some((entry) => entry.row.read().stale)
         )
       },
       get invalidKeys() {
-        return disposed.value ? [] : invalidKeys.value
+        return disposed() ? [] : invalidKeys.value
       },
       get firstInvalidKey() {
-        return disposed.value ? undefined : invalidKeys.value[0]
+        return disposed() ? undefined : invalidKeys.value[0]
       },
       get disposed() {
-        return disposed.value
+        return disposed()
       },
     }),
     editor: (key: UiListKey) => current(key).editor,
     itemKey: keyOf,
     findEditor: (key: UiListKey) =>
-      disposed.value ? undefined : entries.get(key)?.editor,
+      disposed() ? undefined : entries().get(key)?.editor,
     async insert(item: T, at?: { before?: UiListKey }) {
       alive()
       const key = keyOf(item)
-      if (entries.has(key)) throw new Error('Duplicate collection key.')
+      if (entries().has(key)) throw new Error('Duplicate collection key.')
       const values = [...field.state.input]
       values.splice(before(values, at?.before), 0, copy(item))
       return change(values, 'membership')
@@ -535,15 +603,15 @@ export function createUiListValueControl<
       alive()
       const key = invalidKeys.value[0]
       if (key === undefined) return false
-      const entry = entries.get(key)!,
+      const entry = entries().get(key)!,
         revision = ++revealRevision,
         draft = field.state.revision
       await reveal(key)
       if (
-        disposed.value ||
+        disposed() ||
         revision !== revealRevision ||
         draft !== field.state.revision ||
-        entries.get(key) !== entry ||
+        entries().get(key) !== entry ||
         invalidKeys.value[0] !== key
       )
         return false

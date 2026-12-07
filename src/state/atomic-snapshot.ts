@@ -84,7 +84,7 @@ function ownRecord<S extends object>(record: Readonly<S>): Readonly<S> {
   )
 }
 
-function reportObserverError(error: unknown) {
+export function reportObserverError(error: unknown) {
   if (typeof globalThis.reportError === 'function')
     globalThis.reportError(error)
   else console.error(error)
