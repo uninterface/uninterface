@@ -29,6 +29,7 @@ Read the [usage guidelines](../guides/README.md) for principles and rationale, i
 |---|---|
 | `@uninterface/uninterface` | Business components, control factories, common types, numeric codecs and currency formatting, `useUiResponsive`, `defineUiI18n`, `useUiI18n`, `useUiColorMode`, `getUiRuntime` |
 | `@uninterface/uninterface/setup` | Application creation: `createUiApplication`, application types and options |
+| `@uninterface/uninterface/state` | Atomic snapshots and request state for custom workflows. Requires only Vue. |
 | `@uninterface/uninterface/i18n` | Typed namespace helpers, message resources, standalone localization controls and authoring types |
 | `@uninterface/uninterface/vue-router` | Optional Vue Router adapter: `createVueRouterNavigationDriver` and `VueRouterNavigationOptions`; requires the optional Vue Router peer |
 | `@uninterface/uninterface/icons` | Icon catalogue types and required names |

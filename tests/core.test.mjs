@@ -4,15 +4,19 @@ import {
   closeSync,
   copyFileSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   openSync,
   readFileSync,
   rmSync,
+  symlinkSync,
+  writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, posix } from 'node:path'
+import { dirname, join, posix } from 'node:path'
 import { test } from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { build } from 'vite'
 import { checkboxValue, choiceKeys } from '../src/controls/choices.ts'
 import { localeDirection, resolveLocale } from '../src/i18n/locale.ts'
 
@@ -40,7 +44,7 @@ test('choice controls preserve empty keys and reject duplicate membership', () =
   )
 })
 
-test('npm packs Core metadata, public export targets, and documentation', () => {
+test('npm packs Core metadata, public export targets, and documentation', async (t) => {
   const root = new URL('../', import.meta.url)
   const readJson = (path) =>
     JSON.parse(readFileSync(new URL(path, root), 'utf8'))
@@ -120,6 +124,96 @@ test('npm packs Core metadata, public export targets, and documentation', () => 
     )
     assert.match(messages, /import\(["']\.\/locales\/common\/ar\.js["']\)/)
     assert.doesNotMatch(messages, /__vitePreload/)
+
+    await t.test(
+      'the packed state entry resolves with only Vue in Node, TypeScript and Vite',
+      async () => {
+        writeFileSync(join(directory, 'package.json'), '{"type":"module"}')
+        const installed = join(
+          directory,
+          'node_modules/@uninterface/uninterface',
+        )
+        mkdirSync(installed, { recursive: true })
+        execFileSync(
+          'tar',
+          ['-xzf', tarball, '--strip-components=1', '-C', installed],
+          { stdio: 'inherit' },
+        )
+        const vue = dirname(
+          fileURLToPath(import.meta.resolve('vue/package.json')),
+        )
+        symlinkSync(vue, join(directory, 'node_modules/vue'), 'junction')
+        const entry = join(directory, 'checkout.ts')
+        writeFileSync(
+          entry,
+          `
+import { createUiAtomicSnapshot, type UiRequestState } from '@uninterface/uninterface/state'
+const state = createUiAtomicSnapshot<{
+  quote: UiRequestState<string, { amount: number }>
+  stock: UiRequestState<number, boolean>
+}>({ quote: { status: 'idle' }, stock: { status: 'idle' } })
+
+function bind(field: 'quote' | 'stock') {
+  // @ts-expect-error Narrow the key before binding a provider.
+  return state.latestRequest(field, () => true)
+}
+
+const quote = state.latestRequest('quote', (city) => ({ amount: city.length }))
+const stock = state.latestRequest('stock', async (sku) => sku === 42)
+export async function checkout() {
+  await Promise.all([quote('Oslo'), stock(42)])
+  return state.read()
+}
+`,
+        )
+        execFileSync(
+          process.execPath,
+          [
+            fileURLToPath(import.meta.resolve('typescript/bin/tsc')),
+            '--noEmit',
+            '--strict',
+            '--target',
+            'es2022',
+            '--module',
+            'nodenext',
+            entry,
+          ],
+          { cwd: directory, stdio: 'inherit' },
+        )
+        const expected = {
+          quote: { status: 'ready', input: 'Oslo', result: { amount: 4 } },
+          stock: { status: 'ready', input: 42, result: true },
+        }
+        // Import via the package specifier from the extracted consumer, without
+        // Vite or a backend alias in the resolution path.
+        const direct = await import(pathToFileURL(entry).href)
+        assert.deepEqual(await direct.checkout(), expected)
+        const bundled = await build({
+          root: directory,
+          configFile: false,
+          logLevel: 'silent',
+          build: {
+            lib: { entry, formats: ['es'], fileName: () => 'checkout.mjs' },
+          },
+        })
+        const chunks = (Array.isArray(bundled) ? bundled : [bundled]).flatMap(
+          ({ output }) => output.filter(({ type }) => type === 'chunk'),
+        )
+        const modules = chunks.flatMap(({ moduleIds }) => moduleIds)
+        assert.ok(
+          modules.some((id) => id.endsWith('/state/atomic-snapshot.js')),
+        )
+        assert.ok(
+          !modules.some((id) =>
+            /@uninterface\/backend|\.vue(?:\.js)?$/.test(id),
+          ),
+        )
+        const production = await import(
+          pathToFileURL(join(directory, 'dist/checkout.mjs')).href
+        )
+        assert.deepEqual(await production.checkout(), expected)
+      },
+    )
 
     // The release workflow stages the exact tarball verified here.
     if (process.env.UNINTERFACE_PACK_FILE)

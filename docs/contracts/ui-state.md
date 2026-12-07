@@ -61,6 +61,8 @@ The business owner creates controls, supplies operations and disposes resources 
 
 Core publishes current state and guarded operations. Backends render that state and report user intent without holding a competing business model or deciding persistence policy. Pending work is not successful validation, a request is not an accepted transition, and failures must retain the documented draft and baseline. Late asynchronous work cannot publish into a disposed or superseded session. Exact cancellation and error behavior belongs to each control’s reference.
 
+A custom workflow can use [createUiAtomicSnapshot](../api/functions/createUiAtomicSnapshot.md) to publish related values together from one owner. For a replaceable read, the field state and its request ownership change in the same publication. Abort and application callbacks run afterward. See the [checkout example](../guides/atomic-state.md).
+
 ## Observable verification
 
 - Hide and restore a borrowing view: the session retains its draft, baseline and accepted query, and no new source request is caused by mounting alone.

@@ -13,6 +13,10 @@ Type-only exports from core and its focused entry points. Each reference specifi
 
 ## Fields, forms and actions
 
+- [UiAtomicSnapshot](UiAtomicSnapshot.md)
+- [UiRequestState](UiRequestState.md)
+- [UiRequestOutcome](UiRequestOutcome.md)
+
 - [UiButtonBinding](UiButtonBinding.md) — Producer-independent button role, activity, availability and invocation
 - [UiBadgeVariant](UiBadgeVariant.md) — Surface treatments for passive labels
 - [UiIndicatorBinding](UiIndicatorBinding.md) — Reactive projection of marker state and meaning

@@ -27,6 +27,7 @@
     "./theme": "./src/presentation/index.ts",
     "./style.css": "./src/style.css",
     "./setup": "./src/setup/index.ts",
+    "./state": "./src/state/index.ts",
     "./i18n": "./src/i18n/index.ts",
     "./icons": "./src/icons/index.ts",
     "./vite": {

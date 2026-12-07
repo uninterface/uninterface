@@ -12,6 +12,8 @@ Control factories and composables from core, plus focused setup, localization, r
 
 ## Fields, forms and actions
 
+- [createUiAtomicSnapshot](createUiAtomicSnapshot.md) — Publish related values in one custom workflow
+
 - [createUiFieldControl](createUiFieldControl.md) — Field editing, parsing and validation
 - [createUiFormControl](createUiFormControl.md) — Coordinated form state and submission
 - [createUiNumberCodec](createUiNumberCodec.md) — Localized decimal editing for numbers and scaled integers

@@ -15,6 +15,12 @@ type SelectWithInstance<Component extends (...args: never[]) => unknown> = ((
       $slots: NonNullable<Parameters<Component>[1]>['slots']
     })
 
+export {
+  createUiAtomicSnapshot,
+  type UiAtomicSnapshot,
+  type UiRequestState,
+  type UiRequestOutcome,
+} from './state/atomic-snapshot'
 export type { UiTextSource } from './text/source'
 /** Public API: every export is documented under ../docs/api/README.md. */
 export { default as UiApp } from './components/UiApp.vue'

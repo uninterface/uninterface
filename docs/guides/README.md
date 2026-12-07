@@ -59,6 +59,7 @@ Start with [getting started](../getting-started.md) for setup. The [API referenc
 ### Business workflows and controls
 
 - [Authoring and consuming business components](business-components.md)
+- [Publish related state in a custom workflow](atomic-state.md)
 - [Compose a confirmed email editor](confirmed-email.md)
 - [Form-integrated modals](form-modals.md)
 - [Common control API](controls.md)
