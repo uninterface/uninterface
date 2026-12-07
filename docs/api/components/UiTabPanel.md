@@ -2,15 +2,40 @@
 
 A separately placed, retained content boundary coordinated with a tab bar. Import from `@uninterface/uninterface`.
 
-## Props
+## API
 
-| Prop | Default | Meaning |
-|---|---|---|
-| `binding: UiTabPanelBinding` | Required | Stable owner/key association, normally `tabs.bindings.panel('details')` |
-| `lazy: boolean` | false | Defer only the first content mount until selected |
-| `height` | `content` | `content` follows content; `full` fills a definite parent allocation |
+### Props
 
-The default slot is ordinary business content. No business v-if/v-show or visibility prop is required. Core derives selection from the shared binding. The backend renders a named, focusable tabpanel, pairs it with the trigger, and applies hidden/inert while inactive. Hidden panels do not occupy layout space. Once mounted, content remains mounted, including when lazy changes from false to true. Removing the panel or its keyed business composition unmounts it. Retention does not suspend validation, timers or background work, and never disposes external controls.
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `binding` | `UiTabPanelBinding` | Required | Stable owner/key association, normally `tabs.bindings.panel('details')` |
+| `lazy` | `boolean` | `false` | Defer only the first content mount until selected |
+| `height` | `'content' \| 'full'` | `content` | `content` follows content; `full` fills a definite parent allocation |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Panel body for the supplied tab binding. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Visible panel surface | Ordinary bubbling DOM events can be observed on the panel surface while visible. Use authored descendants for element-specific behavior. |
+
+### Strategies
+
+None.
+
+## Usage
+
+Core derives visibility from the shared binding. The backend renders a named, focusable tabpanel, pairs it with the trigger, and applies hidden/inert while inactive. Hidden panels occupy no layout space. Once mounted, content stays mounted even when lazy changes from false to true. Removing the panel or its keyed business composition unmounts it. Retention keeps validation, timers, external controls and background work active.
 
 Panel boundaries must exist for each tab declaration, even before lazy content mounts. Each boundary uses one stable binding; replacing it requires a keyed remount. Put multiple panel boundaries inside one ordinary container when they should share one allocation. Do not give each hidden panel a separate UiLayout allocation: layout wrappers would reserve separate tracks.
 
@@ -23,19 +48,3 @@ Verify retained input identity/value, lazy mount count, eager-to-lazy changes, r
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary bubbling DOM events can be observed on the panel surface while visible. Use authored descendants for element-specific behavior.
-
-## Strategies
-
-None.

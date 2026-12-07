@@ -4,15 +4,42 @@ Show a person's or organization's identity in a stable square footprint. Import
 from `@uninterface/uninterface`. The avatar can appear beside an identity label
 or carry the name on its own.
 
-## Props
+## API
 
-| Prop | Default | Meaning |
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `src` | `string` | Omitted | Image URL. Empty or missing input shows the fallback. |
+| `size` | `string` | Size strategy, then neutral | A positive length in `px` or `em`, such as `32px` or `2em`. Sets both dimensions. |
+| `shape` | `'circle' \| 'square'` | `circle` | Clips the image and fallback. The theme sets corner styling for a square. |
+| `fit` | `'cover' \| 'contain'` | `cover` | Cover fills the area and may crop the image. Contain fits the whole image within the square bounds before shape clipping. Both preserve aspect ratio. |
+| `ariaLabel` | `string` | Omitted | Name for a standalone avatar. Omit it when adjacent text identifies the person or organization. |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `src?: string` | — | Image URL. Empty or missing input shows the fallback. |
-| `size?: string` | Size strategy, then neutral | A positive length in `px` or `em`, such as `32px` or `2em`. Sets both dimensions. |
-| `shape?: 'circle' \| 'square'` | `circle` | Clips the image and fallback. The theme sets corner styling for a square. |
-| `fit?: 'cover' \| 'contain'` | `cover` | Cover fills the area and may crop the image. Contain fits the whole image within the square bounds before shape clipping. Both preserve aspect ratio. |
-| `aria-label?: string` | — | Name for a standalone avatar. Omit it when adjacent text identifies the person or organization. |
+| `fallback` | None | Appears during loading, when the image is missing, or on failure. The backend supplies default fallback treatment and a generic identity glyph. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Avatar root | Ordinary bubbling DOM events can be observed on the avatar root, which can contain an image or fallback. Use authored descendants for element-specific behavior. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `avatar` | Explicit size takes precedence. Otherwise the backend resolves eligible requests or uses its configured default. |
+
+## Usage
 
 Use the optional `#fallback` slot for passive content such as initials or
 application artwork. It is centered in a full-size area while the image loads,
@@ -84,19 +111,3 @@ from the identity record or let the avatar show its default glyph.
 
 `zOrder?: UiZOrder` requests outward stacking. See
 [dynamic stacking](../../guides/dynamic-z-order.md).
-
-## Slots
-
-`fallback`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary bubbling DOM events can be observed on the avatar root, which can contain an image or fallback. Use authored descendants for element-specific behavior.
-
-## Strategies
-
-[`uiControlSize`](../../strategies/uiControlSize.md) targets `avatar`. An explicit `size` takes precedence. Without an applicable request the backend uses its configured default.

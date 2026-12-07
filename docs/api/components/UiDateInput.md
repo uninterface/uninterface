@@ -2,11 +2,50 @@
 
 Date field editor. Import from `@uninterface/uninterface` in an application initialized by createUiApplication.
 
-The scalar UiDateInput editor is an [input-styled control](../../contracts/input-styled-controls.md), including native segments or a picker trigger where supplied. It follows the shared field placement, surface and focus agreement. Ranges present their specified endpoints, a permitted boundary-mode selector and whole-range Clear inside one shared input surface. Native range inputs fulfill this where supported. Endpoint editors share that surface while retaining their own editing semantics; narrow layouts may stack the endpoints inside it. Popup and range behavior remains governed by the temporal contract.
-
 ## API
 
-Required `binding: UiTemporalInputBinding` of kind date. Optional `disabled?: boolean`, `readonly?: boolean`, and `presentation?: UiTemporalPresentation`. Inside UiField, binding.field must be the same field. Without UiField supply aria-label. Ranges should use UiField group semantics. No separate model or public update event; exposes `focus(): Promise<boolean | null>`. 
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `binding` | [UiTemporalInputBinding](../types/UiTemporalInputBinding.md) | Required | Temporal editor binding of kind date. In UiField, it must reference the same field. |
+| `disabled` | `boolean` | `false` | Adds a local availability restriction. |
+| `readonly` | `boolean` | `false` | Allows inspection and prevents edits. |
+| `dateFormatWish` | `'YMD' \| 'DMY' \| 'MDY'` | Omitted | Requests date segment order where supported. Omission uses locale order. |
+| `presentation` | `UiTemporalPresentation` | Backend default | Requests a supported temporal editor presentation. [Temporal inputs](../../guides/temporal-inputs.md) |
+
+### Slots
+
+None.
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Single and range modes | Backend segment, picker and popup targets | Use the binding for edits and the ref for focus. Attach observations to surrounding authored content when the workflow needs a stable DOM target. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `date-editor` | Affects the composed surface where the adapter consumes the query. Native picker internals and field feedback follow their respective presentation contracts. |
+
+### Template refs
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `focus` | `focus(): Promise<boolean \| null>` | Addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus). |
+
+## Usage
+
+The scalar UiDateInput editor is an [input-styled control](../../contracts/input-styled-controls.md), including native segments or a picker trigger where supplied. It follows the shared field placement, surface and focus agreement. Ranges present their specified endpoints, a permitted boundary-mode selector and whole-range Clear inside one shared input surface. Native range inputs fulfill this where supported. Endpoint editors share that surface while retaining their own editing semantics; narrow layouts may stack the endpoints inside it. Popup and range behavior remains governed by the temporal contract.
+
+For standalone use, supply an accessible name with `aria-label`. Use a grouped UiField for a range.
 
 `dateFormatWish?: 'YMD' | 'DMY' | 'MDY'` (Vue `date-format-wish`) requests a numeric date order where the backend supports it. Omission follows the presentation locale. This is a presentation preference, not a codec or a change to canonical `YYYY-MM-DD` values; native picker/segment limitations belong in backend documentation. Verify both displayed order and typed day/month interpretation when using it.
 
@@ -27,27 +66,3 @@ Verify text and picker edits share validation, reset restores the baseline, expl
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`zOrder`, `binding`, `disabled`, `readonly`, `dateFormatWish`, `presentation`.
-
-## Slots
-
-None.
-
-## Events
-
-None.
-
-## Native listeners
-
-Single and range presentations use backend-specific segment, picker and popup targets. Use the binding for edits and the ref for focus. Attach listeners to authored surrounding content when a workflow needs a stable DOM target.
-
-## Strategies
-
-[`uiControlSize`](../../strategies/uiControlSize.md) can affect the composed editor at `date-editor` where the adapter consumes it. Native picker internals and field feedback follow their respective presentation contracts.
-
-## Template refs
-
-`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

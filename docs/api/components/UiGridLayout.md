@@ -2,6 +2,45 @@
 
 Arrange peer items in equal-width columns that align across rows. Items fill each row in source order and continue onto the next row after the specified column count. Import from `@uninterface/uninterface`.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `columns` | `number` | Required | Positive integer column count. |
+| `height` | `'content' \| 'full'` | `'content'` | Grow with rows, or use a definite height supplied by the parent. |
+| `scroll` | `'vertical' \| 'horizontal' \| 'none' \| 'both'` | `'none'` | Whole-grid overflow policy; scrolling requires a nonempty `aria-label`. |
+| `inline` | `boolean` | `false` | `false`; [inline wrapper mode](UiLayout.md#inline-layouts), fixed for the mount. |
+| `ariaLabel` | `string` | Required when scrolling | Accessible name for the actual scrollport, when scrolling is enabled. |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zParts` | `UiZParts` | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Children placed in source order in equal-width columns. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Ordinary listeners | Wrapper | Observe native events that reach the wrapper. |
+| `scroll` | Actual scrollport | Observe the element that owns the configured axis. Attach directly to an independently scrolling child’s viewport. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) | `grid-layout` | Controls supported allocation spacing. The backend default applies when there is no eligible request. |
+
+## Usage
+
 ```vue
 <UiGridLayout :columns="4">
   <RecordSummary
@@ -15,16 +54,6 @@ Arrange peer items in equal-width columns that align across rows. Items fill eac
 Use [UiFlowLayout](UiFlowLayout.md) for independently wrapped, content-sized items. A grid establishes shared column tracks; it is not a table, selectable list or ARIA `grid` widget. It adds no borders, backgrounds or item actions.
 
 ## Props and slots
-
-## Props
-
-| Prop | Values | Meaning |
-|---|---|---|
-| `columns` | Required positive safe integer | Exact number of equal-width tracks. Use `:columns="4"`, not a string attribute. |
-| `height` | `content` (default), `full` | Grow with rows, or use a definite height supplied by the parent. |
-| `scroll` | `none` (default), `horizontal`, `vertical`, `both` | Whole-grid overflow policy; scrolling requires a nonempty `aria-label`. |
-| `inline` | boolean | `false`; [inline wrapper mode](UiLayout.md#inline-layouts), fixed for the mount. |
-| `aria-label` | string | Accessible name for the actual scrollport, when scrolling is enabled. |
 
 The grid fills the offered width. It does not expose `width`, `direction`, `division`, `wrap` or `align`; those linear-layout properties fail loudly rather than falling through as HTML attributes. Named slots are unsupported. There are no custom events or instance methods. Other attributes and listeners target the grid root.
 
@@ -69,19 +98,3 @@ Grid scrolling remains an allocation-only surface; it adds no outer content inse
 ## Layout density
 
 [uiLayoutDensity](../../strategies/uiLayoutDensity.md) requests numeric peer spacing (-1 compact, 0 backend default, 1 spacious). It changes separation, including documented backend removal of surplus direct-item row whitespace, while preserving native control surfaces/hit targets, typography and content insets. No strategy or conflict retains the original backend default. Scope and query barriers apply to nested layouts; see the [usage guide](../../guides/layout-density.md) for local grouping and observable checks.
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Native listeners on the wrapper observe DOM events that reach it. Observe `scroll` on the scrollport that owns the configured scrolling axis. For independently scrolling children, attach the listener to the child’s actual scrollport.
-
-## Strategies
-
-[`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) targets `grid-layout`. The allocation follows the backend’s default density when no request applies.

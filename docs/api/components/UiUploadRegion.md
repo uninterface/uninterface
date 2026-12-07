@@ -2,27 +2,60 @@
 
 A visibly framed single-file acquisition region with backend-owned internal presentation. Import from `@uninterface/uninterface`. Business authors select optional functions; they supply no internal component layout or content slots.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `binding` | `UiUploadRegionBinding` | Required | Acquisition/association owner; no v-model:file or upload-controller combination |
+| `progress` | `boolean` | Upload support | Controls the integrated progress presentation. |
+| `preview` | `boolean` | Retained destination | Controls the integrated preview. |
+| `previewAlt` | `string` | File name | Accessible alternative for the integrated image preview. |
+| `actions` | `readonly UiUploadRegionAction[]` | Supported actions | Optional business actions rendered by the region. |
+| `accept` | `string` | Omitted | Native chooser file type hint. |
+| `capture` | `'user' \| 'environment'` | Omitted | Native chooser capture hint. |
+| `disabled` | `boolean` | `false` | Prevents user interactions with the region. |
+| `readonly` | `boolean` | `false` | Prevents acquiring or changing the candidate while allowing available readonly operations. |
+| `boundary` | `'input' \| 'dotted'` | `'input'` | Match the backend's ordinary input frame or explicitly request a dotted perimeter |
+| `extent` | `'compact' \| 'regular' \| 'large' \| 'fill'` | regular | Requests a compact, regular, large or filling region. |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+None.
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `file-rejected` | `(issue: UiUploadIssue)` | Reports each current chooser or drop rejection after the binding publishes the issue. Programmatic calls return their outcome. Blocked, cancelled, superseded and failed transfers have their own outcomes. [Acquisition guide](../../guides/files.md#observe-candidate-rejection) |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Visible drop surface where supported | The visible drop surface can supply bubbling pointer observation where supported. Chooser and drop acquisition go through the binding. Use the component event for a rejected candidate and the binding for transfer outcomes. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `upload-region` | Affects the composed surface where the adapter consumes the query. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+
+### Template refs
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `focus` | `focus(): Promise<boolean \| null>` | Addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus). |
+
+## Usage
+
 ```vue
 <UiField :field="attachment" label="Profile image">
   <UiUploadRegion :binding="upload.bindings.region" accept="image/*" />
 </UiField>
 ```
-
-## API
-
-## Props
-
-| Prop | Default | Meaning |
-|---|---|---|
-| `binding: UiUploadRegionBinding` | Required | Acquisition/association owner; no v-model:file or upload-controller combination |
-| `progress?: boolean` | Upload support | Include the activity indicator; false leaves transfer feedback, selected Retry, busy state and locks intact |
-| `preview?: boolean` | Retained destination | Include associated-file preview; false does not release association |
-| `previewAlt?: string` | File name | Alternative text for internal preview |
-| `actions?: readonly UiUploadRegionAction[]` | Supported actions | Participation set: cancel, retry, retryDelivery, remove. Not order or permission; [] omits optional actions |
-| `accept?: string`, `capture?: user or environment` | Omitted | Browser acquisition hints, not validation |
-| `disabled?: boolean`, `readonly?: boolean` | False | Local interaction restrictions; readonly permits an otherwise available Cancel |
-| `boundary?: 'input' \| 'dotted'` | `'input'` | Match the backend's ordinary input frame or explicitly request a dotted perimeter |
-| `extent?: compact or regular or large or fill` | regular | Stable requested allocation, distinct from control density |
 
 Requires backend `upload.region.v3` and `progress.bar.v1`. Use [`file-rejected`](#events) to observe chooser or drop rejection and the workflow binding to observe transfer or delivery outcomes. Exposes the existing `focus(): Promise<boolean | null>` handle. UiField supplies label/feedback integration; standalone usage supplies an accessible name through aria-label/aria-labelledby. A non-group UiField must match the factory binding's destination. Custom producers must preserve the same ownership contract. Multiple-file/directory acquisition and legacy model/controller props fail explicitly.
 
@@ -53,23 +86,3 @@ The retained preview is centered relative to the complete region. Removal uses a
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Slots
-
-None.
-
-## Events
-
-- `file-rejected` `(issue: UiUploadIssue)` reports each current chooser or drop rejection after the binding publishes the issue. Programmatic calls return their outcome. Blocked, cancelled, superseded and failed transfers have their own outcomes. [Acquisition guide](../../guides/files.md#observe-candidate-rejection)
-
-## Native listeners
-
-The visible drop surface can supply bubbling pointer observation where supported. Chooser and drop acquisition go through the binding. Use the component event for a rejected candidate and the binding for transfer outcomes.
-
-## Strategies
-
-[`uiControlSize`](../../strategies/uiControlSize.md) targets `upload-region`. Adapters that consume the query map it to their presentation and document the mapping. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).
-
-## Template refs
-
-`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

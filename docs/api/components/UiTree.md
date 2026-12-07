@@ -2,6 +2,60 @@
 
 Browse a hierarchy and select one or more entries inline. Create the source with [createUiTreeControl](../functions/createUiTreeControl.md). The tree supports supplied and lazy branches with either selection mode.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `control` | `UiTreeControl<T>` | Required | Shared hierarchy with keyed nodes and direct-child collections. |
+| `label` | `string` | Omitted | Standalone tree name. Standard ARIA naming attributes are also supported. Inside a field, use the field label. |
+| `selection` | `'single' \| 'multiple'` | `'single'` | Choose one key or cascade checks to eligible leaves. In standalone mode, the view owns selection unless v-model is supplied. In field mode the draft owns selection. |
+| `expandedKeys` | `readonly string[]` | Local expansion | Controlled expansion through `v-model:expanded-keys`. If omitted, each mounted view keeps its own expansion. |
+| `readonly` | `boolean` | `false` | Allows browsing and loading while preventing selection edits. |
+| `disabled` | `boolean` | `false` | Disables selection and disclosure and removes the tree from the Tab sequence. Field restrictions and pending form operations also apply. |
+| `ariaDescribedby` | `string` | Omitted | Augments generated descriptions for the tree and its rows. The Vue attribute is aria-describedby. |
+| `modelValue` | `string \| null` in single mode, `string[]` in multiple mode | Local selection | Standalone selection with [`v-model`](#events). Bind a matching value when switching modes. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | [`UiTreeSlotProps<T>`](../types/UiTreeSlotProps.md) | Replaces the main node label. The data label supplies the default and remains available for naming and type-ahead. |
+| `icon` | [`UiTreeSlotProps<T>`](../types/UiTreeSlotProps.md) | Supplies decorative node artwork. Disclosure artwork belongs to the backend. |
+| `end` | [`UiTreeSlotProps<T>`](../types/UiTreeSlotProps.md) | Adds passive trailing metadata on branches and leaves. Keep it compact in every supported locale. |
+| `empty` | None | Replaces the successful empty-root presentation. Defaults to localized [UiEmpty](UiEmpty.md), “No items.” in English. Available after a successful empty root load. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `update:modelValue` | `(value: string \| null) in single mode, (value: string[]) in multiple mode` | An eligible standalone choice requests a new value. Deferred branch resolution can complete a pending check. Field mode writes its draft. |
+| `update:expandedKeys` | `(keys: readonly string[])` | Reports a changed expansion request. Use `v-model:expanded-keys` to accept it. In local mode the mounted view writes the keys first. |
+| `load-error` | `(error: Error, context: UiBranchLoadErrorContext)` | Reports each current failed load or refresh of the attached source, including programmatic operations. The [context](../types/UiBranchLoadErrorContext.md) includes the parent key for branches and is empty for the root. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Ordinary listeners | Tree root | The backend manages navigation keys, selection and disclosure. `aria-describedby` augments generated descriptions. |
+| Listeners on authored content | Supported targets inside the row content | Attach listeners where the authored content exposes its own target. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `selection-editor` | The backend implements supported row and control sizes and supplies its default when no eligible request applies. Size changes preserve selection and expansion. |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | Built-in `loading-indicator` | Each busy indicator resolves its own size at its logical target. |
+
+### Template refs
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `focus` | `focus(): Promise<boolean \| null>` | Addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus). |
+
+## Usage
+
 ```vue
 <UiTree :control="departments" label="Departments">
   <template #end="{ item }">
@@ -25,26 +79,9 @@ Browse a hierarchy and select one or more entries inline. Create the source with
 />
 ```
 
-## Props
-
-| Prop | Meaning |
-|---|---|
-| `control` | Shared hierarchy with keyed nodes and direct-child collections. |
-| `label` | Standalone tree name. Standard ARIA naming attributes are also supported. Inside a field, use the field's label. |
-| `selection` | `single` by default for one key, or `multiple` for cascading checkboxes. A standalone tree holds its own selection unless the application supplies `v-model`. Inside `UiField`, selection belongs to the field draft. |
-| `expandedKeys` | Optional controlled expansion using `v-model:expanded-keys`. Each uncontrolled view maintains its own expansion. Expanding a branch requests its children through the control. |
-| `readonly` | Allows browsing and loading while preventing selection edits. |
-| `disabled` | Disables selection and disclosure and removes the tree from the Tab sequence. Field restrictions and pending form operations also apply. |
-
 When switching `selection`, supply the matching model value in the same update when the current value has a different type. A mode switch clears pending branch checks.
 
-## Events
-
-- `update:modelValue` `(value: string | null)` in single mode or `(value: string[])` in multiple mode. An eligible standalone choice requests the new value. Deferred branch resolution can complete a pending check. Field mode writes its draft.
-- `update:expandedKeys` `(keys: readonly string[])` reports a changed expansion request. Use `v-model:expanded-keys` to accept it. In local mode the mounted view writes the keys first.
-- `load-error` `(error: Error, context)` reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts)
-
-### Application-owned error feedback
+## Application-owned error feedback
 
 ```vue
 <UiTree
@@ -68,21 +105,19 @@ To clear a single selection programmatically, set the bound value to `null`. A f
 
 Disabling a tree preserves its current selection and expansion. It pauses new loads initiated by the view while allowing requests already in flight to finish. Use `readonly` to allow browsing and disclosure while locking selection.
 
-The tree responds to [uiControlSize](../../strategies/uiControlSize.md) as a `selection-editor`. The backend maps the agreed request to its supported row and control sizes. Changing size preserves the selection and expansion.
-
-The default slot replaces the main label area. `#icon` supplies decorative node artwork. `#end` supplies passive end content on branches and leaves. Each receives [UiTreeSlotProps](../types/UiTreeSlotProps.md). Keep the visible node name consistent with the data label. The backend owns the disclosure artwork, selection indicators, focus, layout and source feedback. All slots work independently.
+The [row slots](#slots) work independently. Keep the visible node name consistent with the data label. The backend owns disclosure artwork, selection indicators, focus, layout and source feedback.
 
 The label area gives space to the row controls and `#end` before truncating its text with an ellipsis. Supply inline content in the default slot for the standard single-line label treatment. The full data label remains available for accessible naming and type-ahead. An authored `aria-describedby` applies to the tree and its rows, alongside field help and validation feedback when present.
 
 Use `#end` for compact, single-line metadata such as a plain count or short status. Uninterface sets no width limit for the slot. Keep the content short in every supported locale since it shares the row with the label. Use a named note if a visible number needs more context for assistive technology. The content aligns to the logical end of the row's label area. When the backend uses a trailing disclosure control, rows in the tree reserve that space even when a row has no disclosure. A tree without trailing controls uses the full label area.
 
-Arrow keys move through visible nodes and disclose or collapse branches. Home, End and type-ahead move focus. Enter or Space toggles selection on an eligible node or expands or collapses a nonselectable branch. In multiple selection, activating a mixed checkbox checks the remaining eligible descendants. If every eligible descendant is already checked, activation clears them. The disclosure control works independently of selection. Tab enters and leaves the tree as one composite. A component ref exposes the shared `focus()` method. The view borrows the source and does not dispose it on unmount. Requires `tree.inline.v1`, `loading.indicator.v1`, `empty.v1` and `control.focus.v1`.
+Arrow keys move through visible nodes and disclose or collapse branches. Home, End and type-ahead move focus. Enter or Space toggles selection on an eligible node or expands or collapses a nonselectable branch. In multiple selection, activating a mixed checkbox checks the remaining eligible descendants. If every eligible descendant is already checked, activation clears them. The disclosure control works independently of selection. Tab enters and leaves the tree as one composite. The view borrows the source and leaves disposal to its owner. Requires `tree.inline.v1`, `loading.indicator.v1`, `empty.v1` and `control.focus.v1`.
 
 In single selection, clicking the label of a lazy branch or pressing Enter or Space toggles its expansion until its first successful load. Opening it requests its children, and reopening it after a failure retries the request. These interactions preserve the current selection. After a successful load, activating the row selects or clears it if the row is selectable. A loaded branch with children can use `selectable: true`, and a successful empty result is selectable by default. Use the disclosure control or the arrow keys to open and close a selectable branch independently.
 
 An open branch shows the backend's loading indicator next to its label while children load. Its status is associated with the affected row. A root request shows a labeled indicator in one tree-owned status node outside the tree role. Closing a pending branch keeps the request running and caches its result without reopening the branch.
 
-A successfully loaded empty root shows the localized [UiEmpty](UiEmpty.md) default, “No items.” in English. The public `#empty` slot takes no arguments and replaces the entire root-empty presentation. It is hidden during loading, refreshing and failure. Successful emptiness is passive. The tree adds no live region, status role or focus target to the empty content. Authored actions in the slot manage their own disabled state. Collections retain their elected status announcements independently of their visible empty slots.
+The [empty slot](#slots) replaces the empty-root presentation. It is hidden during loading, refreshing and failure. Successful emptiness is passive. The tree adds no live region, status role or focus target to the empty content. Authored actions in the slot manage their own disabled state. Collections retain their elected status announcements independently of their visible empty slots.
 
 ```vue
 <UiTree :control="departments" label="Departments">
@@ -93,19 +128,3 @@ A successfully loaded empty root shows the localized [UiEmpty](UiEmpty.md) defau
 ```
 
 An empty branch displays as a leaf and does not invoke `#empty`. Use the control's `refresh(key)` to reload the branch if its children may have changed.
-
-## Slots
-
-`default`, `icon`, `end`, `empty`.
-
-## Native listeners
-
-Native listeners address the tree root. Its navigation keys, selection and disclosure are managed. Custom row content uses its own supported listener targets. `aria-describedby` augments generated descriptions.
-
-## Strategies
-
-[`uiControlSize`](../../strategies/uiControlSize.md) targets `selection-editor`. The backend resolves supported sizes and uses its default when no request applies. Built-in busy indicators resolve their own size at `loading-indicator`.
-
-## Template refs
-
-`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

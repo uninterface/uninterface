@@ -2,21 +2,52 @@
 
 An inline message with meaning independent of announcement urgency. Import from `@uninterface/uninterface`.
 
-## Props
+## API
 
-| Prop | Default | Meaning |
-|---|---|---|
-| `binding?: UiNoticeBinding` | Omitted | Route target projection; inactive binding renders no view |
-| `kind: UiNoticeKind` | `info` | info, success, warning, error or custom |
-| `color?: UiThemeColor` | Omitted | Custom kind only; omission is neutral. Standard kinds determine their own color. |
-| `variant?: UiNoticeVariant` | Omitted | filled, outline or soft; omission uses the backend's less-solid default. |
-| `title?: string` | Omitted | Visible message title; not a document heading |
-| `announcement: UiNoticeAnnouncement` | `off` | off, polite or assertive |
-| `dismissible?: boolean` | `false` | Offer a backend-presented close control |
+### Props
 
-The optional `icon` slot supplies a decorative, noninteractive icon and takes precedence for every kind. An explicitly supplied empty slot suppresses the default icon. Without that slot, standard kinds supply their semantic icon; custom supplies none regardless of color. Include meaning in the message text; icon/color alone must not carry it.
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `binding` | `UiNoticeBinding` | Omitted | Supplies the current notice delivery and owns its dismissal. |
+| `kind` | `UiNoticeKind` | Delivery or `'info'` | info, success, warning, error or custom |
+| `color` | `UiThemeColor` | Delivery or neutral for custom | Custom kind only; omission is neutral. Standard kinds determine their own color. |
+| `variant` | `UiNoticeVariant` | Delivery or backend treatment | filled, outline or soft; omission uses the backend's less-solid default. |
+| `title` | `string` | Delivery title | Visible message title; not a document heading |
+| `announcement` | `UiNoticeAnnouncement` | Delivery or `'off'` | off, polite or assertive |
+| `dismissible` | `boolean` | Delivery or `false` | Offer a backend-presented close control |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
-Default slot supplies rich message content; `actions` supplies ordinary business actions. Root attributes/listeners are forwarded, except role, aria-live and aria-atomic are set from announcement. For an unbound notice, the `dismiss` event has no payload and requests dismissal; it does not hide the notice. A bound notice dismisses its current delivery and then emits `dismiss`. There are no exposed methods. Dismissal acceptance, retry, loading and lifetime belong to the business composition. Do not pass toolkit-specific props through attributes.
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `icon` | None | Supplies decorative, noninteractive artwork. Without the slot, standard kinds use their semantic icon and custom has none. An explicitly empty slot suppresses the icon. |
+| `default` | `{ feedback }` with resolved title, message, details and action labels, or undefined if there is no delivery | Body content. A bound delivery supplies the default message and details. |
+| `actions` | `{ feedback }` with resolved title, message, details and action labels, or undefined if there is no delivery | Overrides the delivery actions with authored controls. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `dismiss` | `()` | Requests dismissal in standalone mode. Bound mode dismisses the current delivery before notifying. |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Notice surface | Ordinary listeners on the notice surface observe native events that reach it. Actions in its slot or binding and the dismissal event have their own routes. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [UiButton strategies](UiButton.md#strategies) | Bound delivery `button` nodes | Each delivery action resolves its own button treatment. Notice variant follows the explicit prop or delivery. |
+
+## Usage
+
+Include the notice’s meaning in its message text.
+
+Core derives `role`, `aria-live` and `aria-atomic` from the announcement setting. Dismissal acceptance, retry, loading and lifetime belong to the business composition. Use the documented props and slots for customization.
 
 Supply actions through the slot or a feedback binding. An `actions` attribute has no effect on the rendered notice.
 
@@ -45,25 +76,8 @@ Core validates meaning and announcement, and registers strategy target notice. B
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
-
 For a row led by a text action, supporting backends align its leading content with the message column. Backends coordinate action insets and interaction feedback while preserving control height, operable targets and visible keyboard focus. Rows led by a non-text action retain boundary alignment. Icons/loading indicators keep their native internal spacing. Without enough space, containment of targets and focus takes precedence over exact content alignment. Custom action compositions own their internal alignment. Verify both LTR and RTL, wrapping, sizes and hover/focus in a browser.
 
 ## Routed feedback
 
 `binding` accepts `target.bindings.notice` from createUiFeedbackTarget. Current delivered content supplies message/details/actions and presentation defaults; explicit notice props override corresponding defaults. Bound `dismissible` is honored when the local prop is absent. Default and actions slots receive `{ feedback }` and replace generated content/actions; icon behavior is unchanged. Core renders actual UiButtons for action descriptors. An inactive binding renders no view and releases direct core layout allocation without disposing the target. Unmount/remount preserves externally owned delivery state. Requires backend notice.binding.v1 in addition to existing notice capabilities. See [feedback routing](../../guides/feedback-routing.md) for lifecycle, reset, focus, localization and initial-announcement limits.
-
-## Slots
-
-`icon`, `default`, `actions`.
-
-## Events
-
-- `dismiss` `()` requests dismissal in standalone mode. Bound mode dismisses the current delivery before notifying.
-
-## Native listeners
-
-Ordinary listeners on the notice surface observe native events that reach it. Actions in its slot or binding and the dismissal event have their own routes.
-
-## Strategies
-
-Bound delivery actions use [UiButton](UiButton.md#strategies) strategies at their `button` nodes. Notice variant follows its explicit prop or delivery.

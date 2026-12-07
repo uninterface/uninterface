@@ -2,6 +2,37 @@
 
 Establish the application frame's surface and space offer. Backend assembly supplies its documented document typography and native-content baseline; UiApp normally inherits that typography. Applications do not need CSS for these defaults. Import from `@uninterface/uninterface`.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `hosting` | [UiAppHosting](../types/UiAppHosting.md) | 'document' | Uses document flow or offers measured viewport height to a primary region layout. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Application content inside the selected host surface. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Application root | Ordinary bubbling DOM events can be observed on the application root. Use authored descendants for element-specific behavior. |
+
+### Strategies
+
+None.
+
+## Usage
+
 ```vue
 <UiApp>
   <header>Customer workspace</header>
@@ -19,7 +50,6 @@ Establish the application frame's surface and space offer. Backend assembly supp
 UiApp accepts optional `hosting: UiAppHosting`, default `document`. See [UiAppHosting](../types/UiAppHosting.md). It has no custom events or exposed methods. Its default slot accepts ordinary HTML, Uninterface components, and other Vue components. Standard attributes and listeners target the outer application surface. The backend may render additional inner wrappers; callers must not depend on that structure.
 
 Use UiApp at the root of an application's visible composition. It is optional when using individual components. Application setup owns locale resources, native toolkit integration and capability requirements. UiApp owns its frame and hosting; it does not create controls or own message packs. See [getting started](../../getting-started.md).
-
 
 The application supplies its content, meaningful landmarks, headings, navigation and internal layouts. UiApp does not invent a title, header/sidebar/footer arrangement, `main` landmark, keyboard tab stop, or ARIA `application` role. Native HTML and third-party components remain responsible for their own semantics.
 
@@ -50,23 +80,3 @@ Use browser checks for available space, surface appearance and scrolling. DOM an
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`zOrder`, `hosting`.
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary bubbling DOM events can be observed on the application root. Use authored descendants for element-specific behavior.
-
-## Strategies
-
-None.

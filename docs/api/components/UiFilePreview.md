@@ -2,11 +2,55 @@
 
 Descriptor-based file preview. Import from `@uninterface/uninterface` in an application initialized by createUiApplication.
 
-Place this component where the business composition needs an independent preview, for example beside UiFileInput. [UiUploadRegion](../../contracts/upload-region.md) also supports optional internal preview through its preview prop; its backend owns that arrangement, with no content slots. An external preview owns its own URL lifetime and never controls acquisition locks.
-
 ## API
 
-Required `file: UiFileDescriptor`, optional `alt?: string` (defaults to file name), `presentation?: 'tile' | 'row'` (defaults to `tile`), and `thumbnail?: boolean` (defaults to `false`). No public slots, events or exposed handles. Without thumbnail mode, image media types delegate to the image-only UiImagePreview (including its broken-image fallback), without a caption; other files show a file icon, filename and size. No Open file action or implicit click-to-open behavior is included.
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `file` | `UiFileDescriptor<unknown, unknown>` | Required | Descriptor of the retained file to display. |
+| `alt` | `string` | File name | Accessible image alternative. |
+| `presentation` | `'tile' \| 'row'` | `'tile'` | Chooses tile or row geometry. |
+| `thumbnail` | `boolean` | `false` | Uses a thumbnail tile for image files. |
+
+### Slots
+
+None.
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Preview surface | Ordinary bubbling DOM events can be observed on the file preview surface. Use authored descendants for element-specific behavior. |
+
+### Strategies
+
+None.
+
+### Supported icon families
+
+| Family | MIME types | Optional catalogue key |
+| --- | --- | --- |
+| PDF | `application/pdf` | `file.pdf` |
+| Audio | `audio/*` | `file.audio` |
+| Video | `video/*` | `file.video` |
+| Archive | `application/zip`, `application/x-zip-compressed`, `application/gzip`, `application/x-gzip`, `application/x-tar`, `application/x-7z-compressed`, `application/vnd.rar`, `application/x-rar-compressed` | `file.archive` |
+| Spreadsheet | `text/csv`, `application/vnd.ms-excel`, `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `application/vnd.oasis.opendocument.spreadsheet` | `file.spreadsheet` |
+| Presentation | `application/vnd.ms-powerpoint`, `application/vnd.openxmlformats-officedocument.presentationml.presentation`, `application/vnd.oasis.opendocument.presentation` | `file.presentation` |
+| Code | `application/json`, `application/ld+json`, `application/xml`, `text/xml`, `text/html`, `text/css`, `text/javascript`, `application/javascript` | `file.code` |
+| Document | Remaining `text/*`, `application/msword`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `application/vnd.oasis.opendocument.text`, `application/rtf` | `file.document` |
+| Generic file | All other types, including missing or unknown MIME | `file.file` |
+
+## Usage
+
+Place this component where the business composition needs an independent preview, for example beside UiFileInput. [UiUploadRegion](../../contracts/upload-region.md) also supports optional internal preview through its preview prop; its backend owns that arrangement, with no content slots. An external preview owns its own URL lifetime and never controls acquisition locks.
+
+Without thumbnail mode, image media types delegate to the image-only UiImagePreview (including its broken-image fallback), without a caption; other files show a file icon, filename and size. No Open file action or implicit click-to-open behavior is included.
 
 ```vue
 <!-- Tile is the default. -->
@@ -35,23 +79,11 @@ Currently, only image media types supply thumbnails, using the existing previewU
 
 For a saved-attachment grid, place a thumbnail Tile in the card’s media field and supply a separate, accessible Remove action at the top-end through the collection action definition. The list owner handles removal and updates saved results. See [file summaries](../../guides/files.md#file-summary-presentations).
 
-## Supported icon families
+## Icon family selection
 
 The MIME-to-family mapping is shared across supporting backends. Backends choose the artwork for each family; a family does not guarantee a particular glyph or distinct artwork from every other family. Image files use the image-preview branch by default; thumbnail summaries use a generic file icon when the image is unavailable.
 
-For file-family selection, MIME parameters are removed, surrounding whitespace is trimmed, and letter case is normalized. Filename extensions do not participate. The following table lists all supported matches, in selection order; `*` means any subtype.
-
-| Family | MIME types | Optional catalogue key |
-| --- | --- | --- |
-| PDF | `application/pdf` | `file.pdf` |
-| Audio | `audio/*` | `file.audio` |
-| Video | `video/*` | `file.video` |
-| Archive | `application/zip`, `application/x-zip-compressed`, `application/gzip`, `application/x-gzip`, `application/x-tar`, `application/x-7z-compressed`, `application/vnd.rar`, `application/x-rar-compressed` | `file.archive` |
-| Spreadsheet | `text/csv`, `application/vnd.ms-excel`, `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `application/vnd.oasis.opendocument.spreadsheet` | `file.spreadsheet` |
-| Presentation | `application/vnd.ms-powerpoint`, `application/vnd.openxmlformats-officedocument.presentationml.presentation`, `application/vnd.oasis.opendocument.presentation` | `file.presentation` |
-| Code | `application/json`, `application/ld+json`, `application/xml`, `text/xml`, `text/html`, `text/css`, `text/javascript`, `application/javascript` | `file.code` |
-| Document | Remaining `text/*`, `application/msword`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `application/vnd.oasis.opendocument.text`, `application/rtf` | `file.document` |
-| Generic file | All other types, including missing or unknown MIME | `file.file` |
+For file-family selection, MIME parameters are removed, surrounding whitespace is trimmed, and letter case is normalized. Filename extensions do not participate. See the [supported icon families](#supported-icon-families) in selection order. The wildcard `*` means any subtype.
 
 Specific text types take precedence over the general Document match: CSV selects Spreadsheet, while HTML, XML, CSS and JavaScript select Code. Unlisted MIME types are not inferred from suffixes; for example, `application/vendor+json` selects Generic file.
 
@@ -72,23 +104,3 @@ DOM checks cover both presentations, default Tile, MIME families/fallback, byte-
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`zOrder`, `file`, `alt`, `presentation`, `thumbnail`.
-
-## Slots
-
-None.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary bubbling DOM events can be observed on the file preview surface. Use authored descendants for element-specific behavior.
-
-## Strategies
-
-None.

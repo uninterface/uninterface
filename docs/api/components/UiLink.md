@@ -4,6 +4,46 @@ Navigation link. Import from `@uninterface/uninterface` in an application initia
 
 ## API
 
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `href` | `string` | Omitted | Destination for a direct link. Supply href or binding. |
+| `binding` | `UiLinkBinding` | Omitted | Navigation owner for a bound link. Supply binding or href. |
+| `color` | `UiThemeColor` | Omitted | Requests a semantic link color. |
+| `disabled` | `boolean` | `false` | Adds a navigation restriction. |
+| `presentation` | `'unstyled'` | Omitted | Selects an unstyled, block-sized link target when specified. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Accessible link label and ordinary content. |
+| `icon` | None | Optional artwork alongside the link content. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Rendered link or action-link target | Native click, keyboard and auxiliary click listeners address the rendered link or action-link target. Modified clicks retain browser behavior for an active href. Cancellation of ordinary navigation follows the link contract. Role, unavailable state and removal of a disabled destination belong to UiLink. |
+
+### Strategies
+
+None.
+
+### Template refs
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `focus` | `focus(): Promise<boolean \| null>` | Addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus). |
+
+## Usage
+
 Choose `href?: string` or `binding?: UiLinkBinding`, never both. Optional `color?: UiThemeColor` requests semantic color; `disabled?: boolean` adds a restriction. Default slot supplies link content; optional icon slot supplies an icon. Standard anchor attributes, including target and download, are forwarded.
 
 `presentation?: 'unstyled'` gives the content a block-sized link target
@@ -83,27 +123,3 @@ destination that the browser resolves against the document's base URL.
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`zOrder`, `href`, `binding`, `color`, `disabled`, `presentation`.
-
-## Slots
-
-`icon`, `default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Native click, keyboard and auxiliary click listeners address the rendered link or action-link target. Modified clicks retain browser behavior for an active href. Cancellation of ordinary navigation follows the link contract. Role, unavailable state and removal of a disabled destination belong to UiLink.
-
-## Strategies
-
-None.
-
-## Template refs
-
-`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

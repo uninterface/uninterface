@@ -4,17 +4,36 @@ Show only an image within its allocated bounds. Import from `@uninterface/uninte
 
 ## API
 
-## Props
+### Props
 
-| Prop | Default | Meaning |
-|---|---|---|
-| `file: UiFileDescriptor` | Required | Source descriptor; previewUrl, contentUrl, then a locally owned Blob URL |
-| `alt?: string` | File name | Accessible alternative text, never an additional visible caption |
-| `fit?: 'contain' \| 'stretch'` | `contain` | Contain centers the whole image without cropping/distortion; stretch fills both dimensions and permits distortion |
-| `width?: number \| string` | Container allocation | Explicit width; numbers are nonnegative finite CSS pixels, strings are CSS lengths/percentages or auto |
-| `height?: number \| string` | Container allocation | Explicit height with the same value rules |
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `file` | `UiFileDescriptor<unknown, unknown>` | Required | Source descriptor; previewUrl, contentUrl, then a locally owned Blob URL |
+| `alt` | `string` | File name | Accessible alternative text, never an additional visible caption |
+| `fit` | `'contain' \| 'stretch'` | `contain` | Contain centers the whole image without cropping/distortion; stretch fills both dimensions and permits distortion |
+| `width` | `string \| number` | Container allocation | Explicit width; numbers are nonnegative finite CSS pixels, strings are CSS lengths/percentages or auto |
+| `height` | `string \| number` | Container allocation | Explicit height with the same value rules |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
-No public slots, events or exposed handles.
+### Slots
+
+None.
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Image preview frame | Ordinary bubbling DOM events can be observed on the preview frame that encloses the image or fallback. Use authored descendants for element-specific behavior. |
+
+### Strategies
+
+None.
+
+## Usage
 
 ```vue
 <!-- Parent supplies a definite allocation. -->
@@ -49,19 +68,3 @@ DOM tests cover image-only content, contain/stretch mapping, supplied dimensions
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Slots
-
-None.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary bubbling DOM events can be observed on the preview frame that encloses the image or fallback. Use authored descendants for element-specific behavior.
-
-## Strategies
-
-None.

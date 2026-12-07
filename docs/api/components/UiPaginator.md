@@ -2,6 +2,36 @@
 
 `UiPaginator` is the navigation-only view of an existing [UiPaginatorBinding](../types/UiPaginatorBinding.md). Import it from `@uninterface/uninterface`. Required props are `binding` and a meaningful `aria-label` for the navigation landmark.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `binding` | `UiPaginatorBinding<any, string>` | Required | Paginator binding supplying navigation state and requests. |
+| `ariaLabel` | `string` | Required | Nonempty name for the navigation landmark. |
+
+### Slots
+
+None.
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Pagination surface | Ordinary bubbling events can be observed on the pagination surface. Use the binding for accepted pages and operations. Each managed navigation button has its own accessible name and disabled state. |
+
+### Strategies
+
+None.
+
+## Usage
+
 ```vue
 <UiPaginator :binding="orders.bindings.paginator!" aria-label="Order pages" />
 ```
@@ -19,23 +49,3 @@ Required capability: `paginator.view.v1`. Verify the five-part set, no embedded 
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`zOrder`, `binding`, `ariaLabel`.
-
-## Slots
-
-None.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary bubbling events can be observed on the pagination surface. Use the binding for accepted pages and operations. Each managed navigation button has its own accessible name and disabled state.
-
-## Strategies
-
-None.

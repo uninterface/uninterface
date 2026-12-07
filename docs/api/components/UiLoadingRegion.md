@@ -4,13 +4,40 @@ Displays a blocking loading mask on a surface supplied by a specialized visual c
 
 ## API
 
-| Input | Meaning |
-|---|---|
-| `surface: UiLoadingSurface` | Required reactive references to the owner's overlay host, interaction target and status target |
-| `loading: boolean` | Required loading state; false releases the mask and interaction locks |
-| Default slot | Optional replacement loading content, normally UiLoadingIndicator with custom text; omitted uses the backend's default loading presentation |
+### Props
 
-No events, request initiation, error ownership or exposed methods. References may be unavailable before mount and may change reactively; changing targets releases the old surface. Geometry attaches on client mount. Rendering is backend-owned. No wrapper content slot, dimensions, corner-radius or spinner-type props are supplied.
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `surface` | `UiLoadingSurface` | Required | Reactive references to the owner’s overlay host, interaction target and status target. |
+| `loading` | `boolean` | Required | Controls the blocking loading mask. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Replaces the backend default loading presentation, usually with UiLoadingIndicator and localized text. |
+
+### Events
+
+None.
+
+### Native listeners
+
+None. Attach listeners to the authored content surface. The loading condition controls availability.
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `loading-region` | Affects the default indicator where the backend uses the strategy. A native loading service can supply its own default. |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | Authored `loading-indicator` | A UiLoadingIndicator supplied in the default slot resolves size at its own node. |
+
+## Usage
+
+See [Props](#props) for required surface and pending state and [Slots](#slots) for custom mask content.
+
+The owner initiates requests and handles errors. References may be unavailable before mount and may change reactively. Changing targets releases the old surface. Geometry attaches on client mount and rendering is backend-owned.
 
 ## Responsibility and verification
 
@@ -23,23 +50,3 @@ Verify mask boundaries, pointer/keyboard blocking, scroll and resize, preserved 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
 Its view registers the actual loading overlay against the explicit loading-surface host, including when teleported. The core supplies local ordering; the backend supplies geometry and appearance.
-
-## Props
-
-`zOrder`, `surface`, `loading`.
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-The loading mask has no consumer interaction target. Use the authored content surface for listeners. The loading condition owns availability.
-
-## Strategies
-
-Plain, Bootstrap, Nuxt UI and Vuetify render a backend indicator that queries [`uiControlSize`](../../strategies/uiControlSize.md) on the `loading-region` node. Element Plus uses its native loading service for the default indicator. An authored UiLoadingIndicator in the default slot resolves size at its own `loading-indicator` node.

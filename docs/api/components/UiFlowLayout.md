@@ -2,6 +2,48 @@
 
 Arrange an ordered sequence of peer items, optionally continuing onto new lines as space permits. Use it for actions, filters, tags, or repeated content without a privileged main region. Zero items is valid. Import from `@uninterface/uninterface`.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `direction` | `'vertical' \| 'horizontal'` | `vertical` | `vertical`; source-order sequence |
+| `align` | `'center' \| 'start' \| 'end' \| 'stretch' \| 'baseline'` | `stretch` | `stretch`; alignment of item allocations across the flow direction |
+| `wrap` | `boolean` | `false` | `false`; horizontal items may continue onto new rows when enabled |
+| `inline` | `boolean` | `false` | `false`; [inline wrapper mode](UiLayout.md#inline-layouts), fixed for the mount |
+| `width` | `'content' \| 'full'` | `full` | `full`; use the parent's offered width |
+| `height` | `'content' \| 'full'` | `content` | `content`; grow with content |
+| `scroll` | `'vertical' \| 'horizontal' \| 'none' \| 'both'` | `none` | `none`; optional whole-flow scrollport |
+| `ariaLabel` | `string` | Omitted | Required nonempty accessible name when scrolling is enabled |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zParts` | `UiZParts` | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | An ordered sequence of peer children. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Ordinary listeners | Wrapper | Observe native events that reach the wrapper. |
+| `scroll` | Actual scrollport | Observe the element that owns the configured axis. Attach directly to an independently scrolling child’s viewport. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) | `layout` | Controls supported allocation spacing. The backend default applies when there is no eligible request. |
+
+## Usage
+
 ```vue
 <UiFlowLayout direction="horizontal" align="center" wrap>
   <SearchControl />
@@ -12,20 +54,7 @@ Arrange an ordered sequence of peer items, optionally continuing onto new lines 
 
 The component specializes [UiLayout](UiLayout.md) with content allocation. It reuses the backend layout view and adds no markup, styling boundary, toolbar navigation, selection behavior, or automatic list semantics. Use [UiGridLayout](UiGridLayout.md) for equal-width columns aligned across rows. Use [UiRegionLayout](UiRegionLayout.md) for main/supporting regions and UiLayout for proportional division.
 
-## Props
-
-All properties of [UiFlowLayoutProps](../types/UiFlowLayoutProps.md) are optional.
-
-| Prop | Values | Default and meaning |
-|---|---|---|
-| `direction` | `vertical`, `horizontal` | `vertical`; source-order sequence |
-| `align` | `start`, `center`, `end`, `stretch`, `baseline` | `stretch`; alignment of item allocations across the flow direction |
-| `wrap` | boolean | `false`; horizontal items may continue onto new rows when enabled |
-| `inline` | boolean | `false`; [inline wrapper mode](UiLayout.md#inline-layouts), fixed for the mount |
-| `width` | `full`, `content` | `full`; use the parent's offered width |
-| `height` | `full`, `content` | `content`; grow with content |
-| `scroll` | `none`, `horizontal`, `vertical`, `both` | `none`; optional whole-flow scrollport |
-| `aria-label` | string | Required nonempty accessible name when scrolling is enabled |
+See [UiFlowLayoutProps](../types/UiFlowLayoutProps.md) for composition rules.
 
 Allocation is always content-based. Supplying `division` throws; choose UiLayout for equal shares or ratios. Vertical wrapping is unsupported and throws. Changing direction in a reactive binding must also disable wrapping when selecting vertical flow.
 
@@ -77,19 +106,3 @@ Exercise direction, wrapping, alignment and conditional item participation in a 
 ## Layout density
 
 [uiLayoutDensity](../../strategies/uiLayoutDensity.md) requests numeric peer spacing (-1 compact, 0 backend default, 1 spacious). It changes separation, including documented backend removal of surplus direct-item row whitespace, while preserving native control surfaces/hit targets, typography and content insets. No strategy or conflict retains the original backend default. Scope and query barriers apply to nested layouts; see the [usage guide](../../guides/layout-density.md) for local grouping and observable checks.
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Native listeners on the wrapper observe DOM events that reach it. Observe `scroll` on the scrollport that owns the configured scrolling axis. For independently scrolling children, attach the listener to the child’s actual scrollport.
-
-## Strategies
-
-[`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) targets `layout`. The allocation follows the backend’s default density when no request applies.

@@ -2,12 +2,37 @@
 
 An independent page-number input borrowing an existing [UiPaginatorBinding](../types/UiPaginatorBinding.md). Import from `@uninterface/uninterface`.
 
-## Props
+## API
 
-| Prop | Meaning |
-|---|---|
-| `binding` | Required paginator binding |
-| `aria-label` | Optional accessible-label override; defaults to localized “Go to page” |
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `binding` | `UiPaginatorBinding<any, string>` | Required | Required paginator binding |
+| `ariaLabel` | `string` | Localized “Go to page” | Optional accessible-label override; defaults to localized “Go to page” |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+None.
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Backend numeric editor | The jumper manages Enter and blur. Observe accepted page state through the binding. A backend may use a wrapped numeric editor. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiValidationFailure`](../../strategies/uiValidationFailure.md) | `paginator-jumper` | The default uses anchored feedback where supported. The strategy offers inline and suppressed treatments. |
+
+## Usage
 
 ```vue
 <UiPaginatorJumper :binding="orders.bindings.paginator!" />
@@ -34,19 +59,3 @@ Required capability: `paginator.jumper.v1`. Verify standalone placement, no typi
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Slots
-
-None.
-
-## Events
-
-None.
-
-## Native listeners
-
-The jumper manages Enter and blur. Observe accepted page state through the binding. A backend may use a wrapped numeric editor.
-
-## Strategies
-
-[`uiValidationFailure`](../../strategies/uiValidationFailure.md) targets `paginator-jumper`. The default uses anchored feedback where supported. See the strategy reference for inline and suppressed alternatives.

@@ -2,16 +2,37 @@
 
 Import from `@uninterface/uninterface`. Requires application icon/localization setup and backend capability `icon.catalogue.v1`.
 
-## Props
+## API
 
-| Prop | Contract |
-| --- | --- |
-| `name: UiIconName` | Required semantic catalogue key. Unknown names throw. |
-| `tone?: UiThemeColor` | Optional shared theme role. Unsupported roles/explicit multicolor variants throw. |
-| `size?: string` | Side length of the square icon box. Accepts positive decimal values with a lowercase `px`, `em` or `rem` unit, such as `1.5rem`. Omission uses `1em` by default. A themed icon slot can supply its own default size. |
-| `aria-label?: string` | Localized accessible name for meaningful standalone artwork. Omit for decoration. |
+### Props
 
-No slots, events or exposed imperative methods. Standard attributes go to the backend's icon surface. The component controls role/accessible visibility. It does not create a button, tooltip, focus target or action.
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `name` | `UiIconName` | Required | Required semantic catalogue key. Unknown names throw. |
+| `tone` | `UiThemeColor` | Omitted | Optional shared theme role. Unsupported roles/explicit multicolor variants throw. |
+| `size` | `string` | Omitted | Side length of the square icon box. Accepts positive decimal values with a lowercase `px`, `em` or `rem` unit, such as `1.5rem`. Omission uses `1em` by default. A themed icon slot can supply its own default size. |
+| `ariaLabel` | `string` | Omitted | Localized accessible name for meaningful standalone artwork. Omit for decoration. |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+None.
+
+### Events
+
+None.
+
+### Native listeners
+
+None. Attach actions to the named enclosing button or link.
+
+### Strategies
+
+None.
+
+## Usage
+
+Core controls the icon’s role and accessible visibility. Give the enclosing interaction its own name and interaction target.
 
 The named definition is resolved from backend defaults plus setup overrides. Tone omission inherits foreground for monochrome artwork and preserves authored multicolor colors. The backend owns tone realization. Core owns semantic lookup and accessibility. Logical directional definitions may mirror for RTL.
 
@@ -28,19 +49,3 @@ Acceptance: every required name renders on every backend, decorative icons are h
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Slots
-
-None.
-
-## Events
-
-None.
-
-## Native listeners
-
-No interactive target. Attach actions to the named enclosing button or link.
-
-## Strategies
-
-None.

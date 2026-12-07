@@ -2,12 +2,35 @@
 
 An independent page-size selector borrowing an existing [UiPaginatorBinding](../types/UiPaginatorBinding.md). Import from `@uninterface/uninterface`.
 
-## Props
+## API
 
-| Prop | Meaning |
-|---|---|
-| `binding` | Required paginator binding; the session owns choices and requests |
-| `aria-label` | Optional accessible-label override; defaults to localized “Items per page” |
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `binding` | `UiPaginatorBinding<any, string>` | Required | Required paginator binding; the session owns choices and requests |
+| `ariaLabel` | `string` | Localized page-size name | Optional accessible-label override; defaults to localized “Items per page” |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+None.
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Native picker or composite trigger | Use the paginator binding for page-size requests and results. The native picker or composite trigger owns its focus and keyboard behavior. |
+
+### Strategies
+
+None.
+
+## Usage
 
 ```vue
 <UiPaginatorSizeSelect :binding="orders.bindings.paginator!" />
@@ -24,19 +47,3 @@ Required capability: `paginator.size-select.v1`. Its ordinary control-surface he
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Slots
-
-None.
-
-## Events
-
-None.
-
-## Native listeners
-
-Use the paginator binding for page-size requests and results. The native picker or composite trigger owns its focus and keyboard behavior.
-
-## Strategies
-
-None.

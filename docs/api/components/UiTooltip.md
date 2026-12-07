@@ -4,6 +4,40 @@ Supplemental host description. Import from `@uninterface/uninterface` in an appl
 
 ## API
 
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `text` | `string` | Omitted | Plain label content. Authored default content takes precedence. |
+| `visible` | `boolean` | Local visibility | Controlled visibility through [v-model:visible](#events). Omission gives the mounted view local visibility. |
+| `disabled` | `boolean` | `false` | Prevents tooltip activation. |
+| `trigger` | `UiTooltipTrigger \| readonly UiTooltipTrigger[]` | `['hover', 'focus']` | Interactions that request visibility. |
+| `placement` | `UiTooltipPlacement` | `'top'` | Preferred side of the host. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `host` | `{ trigger: { 'data-uninterface-tooltip-host': string; onPointerenter(): void; onPointerleave(): void; onFocusin(): void; onFocusout(): void; onClickCapture(): void; }; }` | Required trigger content. Forward the binding to exactly one actual target. |
+| `default` | None | Formatted noninteractive message. Uses the text prop when omitted. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `update:visible` | `(visible: boolean)` | Requests visibility on an eligible trigger. Local mode writes before notifying. Controlled visibility follows the supplied value. |
+
+### Native listeners
+
+None. Attach native observations to the authored target and combine them with the trigger binding. Use the visibility event for the logical tooltip.
+
+### Strategies
+
+None.
+
+## Usage
+
 `text?: string` supplies plain content; the default slot overrides it with noninteractive formatted content. Required host slot receives `{ trigger }`; forward it to exactly one real target. Optional `visible?: boolean` with `update:visible` supports v-model:visible. Otherwise visibility is local. `disabled?: boolean` defaults false. `trigger` accepts hover, focus, click or an array; default is hover and focus. `placement` is top (default), bottom, left or right.
 
 ```vue
@@ -25,23 +59,3 @@ Verify focus and hover open it, Escape closes it, disabled suppresses it, and ho
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
 The outward declaration concerns the host/trigger composition. A tooltip owned directly by a modal paints above the body and below the modal header and footer. A tooltip anchored in either section opens toward the body. A tooltip inside a popup inherits that popup’s ordering and respects the modal’s available area. Outside a modal, the tooltip uses its enclosing popup’s scope or the owning Surface’s Floating layer.
-
-## Props
-
-`zOrder`, `text`, `visible`, `disabled`, `trigger`, `placement`.
-
-## Slots
-
-`host`, `default`.
-
-## Events
-
-- `update:visible` `(visible: boolean)` requests visibility on an eligible trigger. Local mode writes before notifying. Controlled visibility follows the supplied value.
-
-## Native listeners
-
-None on UiTooltip itself. Attach native observations to the authored host and combine them with the trigger binding. Use the visibility event for the logical tooltip.
-
-## Strategies
-
-None.

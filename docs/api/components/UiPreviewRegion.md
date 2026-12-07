@@ -4,12 +4,37 @@ A visibly framed, read-only field control for preview content. Import from `@uni
 
 ## API
 
-## Props
+### Props
 
-| Prop | Default | Meaning |
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `extent` | `'compact' \| 'regular' \| 'large'` | `regular` | Backend-owned preview-area allocation |
+| `disabled` | `boolean` | `false` | Additional disabled presentation; field/control restrictions also apply |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `extent?: 'compact' \| 'regular' \| 'large'` | `regular` | Backend-owned preview-area allocation |
-| `disabled?: boolean` | `false` | Additional disabled presentation; field/control restrictions also apply |
+| `default` | None | Business preview content inside the region boundary. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Named group surface | Ordinary bubbling DOM events can be observed on the named group surface. Use authored descendants for element-specific behavior. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `preview-region` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+
+## Usage
 
 Use inside a grouped UiField. Group semantics accommodate arbitrary preview content without pretending it is an editable text input or a native labelable input. There is no public label prop: field presentation strategies govern the UiField label. The default slot supplies one read-only preview surface. No events, model, editable mode or exposed handle.
 
@@ -42,19 +67,3 @@ Verify field-derived naming, hidden labels, descriptions, disabled and invalid s
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary bubbling DOM events can be observed on the named group surface. Use authored descendants for element-specific behavior.
-
-## Strategies
-
-[`uiControlSize`](../../strategies/uiControlSize.md) targets `preview-region`. The backend resolves supported sizes and uses its default when no request applies. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).

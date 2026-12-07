@@ -2,6 +2,62 @@
 
 Assigns space to its children and arranges them in meaningful source order. A business author requests horizontal/vertical flow, division, extent, wrapping, and scrolling through ordinary reactive props. The selected backend owns spacing and geometry. It adds no card border, heading, page semantics, or typography.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `direction` | `'vertical' \| 'horizontal'` | `vertical` | `vertical`; source-order flow along that axis |
+| `align` | `'center' \| 'start' \| 'end' \| 'stretch' \| 'baseline'` | `stretch` | `stretch`; align child allocations across the arrangement direction |
+| `division` | `'content' \| 'equal' \| readonly (number \| 'content')[]` | `content` | `content`; size each child by its content on the arrangement axis. `equal` divides available space equally; an array assigns one entry per participating child |
+| `width` | `'content' \| 'full'` | `full` | `full`; fill the parent's offered width, or size by content within that offer |
+| `height` | `'content' \| 'full'` | `content` | `content`; grow with content, or fill a definite parent height |
+| `wrap` | `boolean` | `false` | `false`; when true, horizontal content-sized items continue on the next row |
+| `inline` | `boolean` | `false` | `false`; use phrasing-compatible wrappers and inline-level layout formatting |
+| `scroll` | `'vertical' \| 'horizontal' \| 'none' \| 'both'` | `none` | `none`; content can overflow to ancestors. Other values create a keyboard-focusable, named scroll region |
+| `ariaLabel` | `string` | Omitted | Required nonempty accessible name when the layout scrolls |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zParts` | `UiZParts` | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Direct children participating in the layout. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Ordinary listeners | Wrapper | Observe native events that reach the wrapper. |
+| `scroll` | Actual scrollport | Observe the element that owns the configured axis. Attach directly to an independently scrolling child’s viewport. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) | `layout` | Controls supported allocation spacing. The backend default applies when there is no eligible request. |
+
+### Backend capabilities
+
+| Capability | Covered surface |
+| --- | --- |
+| `layout.linear.v1` | Horizontal/vertical source-order arrangement and content/full extent |
+| `layout.division.v1` | Equal, proportional, and content-plus-remainder allocation |
+| `layout.reactive.v1` | Reactive prop updates with retained keyed content, editing state, and meaningful focus |
+| `layout.align.v2` | Explicit cross-axis alignment, including first text baselines and direct-icon centering in horizontal center and baseline rows |
+| `layout.wrap.v1` | Horizontal content flow across rows |
+| `layout.inline.v1` | Phrasing-compatible wrappers and inline-level formatting on peer layouts |
+| `layout.scroll.v1` | Named, focusable overflow regions within supplied bounds |
+| `layout.separator.v1` | Required when a direct [UiSeparator](UiSeparator.md) is declared |
+
+## Usage
+
 Import `UiLayout` from `@uninterface/uninterface`. It works without a UI context wrapper. The wider [layout contract](../../contracts/layout.md) also describes future features; those are not all implemented here.
 
 ```vue
@@ -48,30 +104,15 @@ This arrangement retains each button's ordinary interaction; it introduces no to
 
 The props are [UiLayoutProps](../types/UiLayoutProps.md). Defaults are provisional API choices for this initial implementation.
 
-## Props
-
-| Prop | Values | Default and meaning |
-|---|---|---|
-| `direction` | `horizontal`, `vertical` | `vertical`; source-order flow along that axis |
-| `align` | `start`, `center`, `end`, `stretch`, `baseline` | `stretch`; align child allocations across the arrangement direction |
-| `division` | `content`, `equal`, or an array of positive numbers / `content` | `content`; size each child by its content on the arrangement axis. `equal` divides available space equally; an array assigns one entry per participating child |
-| `width` | `full`, `content` | `full`; fill the parent's offered width, or size by content within that offer |
-| `height` | `full`, `content` | `content`; grow with content, or fill a definite parent height |
-| `wrap` | boolean | `false`; when true, horizontal content-sized items continue on the next row |
-| `inline` | boolean | `false`; use phrasing-compatible wrappers and inline-level layout formatting |
-| `scroll` | `none`, `horizontal`, `vertical`, `both` | `none`; content can overflow to ancestors. Other values create a keyboard-focusable, named scroll region |
-| `aria-label` | string | Required nonempty accessible name when the layout scrolls |
-
 `aria-label` supplies an accessible name, not visible text. The backend applies it to the actual scrollable region rather than an arbitrary outer wrapper. It is used when scrolling is enabled; non-scroll layouts do not acquire a region role or accessible name from this prop. The current scrolling contract requires a nonempty `aria-label`; `aria-labelledby` alone does not satisfy that requirement.
 
-The default slot contains the participating children. There are no custom emitted events or exposed instance methods. Attributes/listeners target the layout root. Each child receives a stable backend-owned allocation wrapper; a component's multiple rendered roots share its one allocation. An empty slot yields an empty layout.
+Each child receives a stable backend-owned allocation wrapper. A component’s multiple rendered roots share its allocation. Empty content yields an empty layout.
 
 Fragments and `v-for` are transparent. Comments, empty text, and `v-if` false branches do not participate. Nonempty text is a child. Use explicit unique Vue keys for dynamic children to preserve their identity when inserted/reordered. An unkeyed child follows Vue's positional identity rules. `v-show` retains its allocation wrapper; use `v-if` to remove an allocation. Control lifetime remains business-owned.
 
 ## Space division and ordering
 
 UiLayout supplies theme-owned separation between peer items without an outer content inset. Use scrolling UiLayout when content should align with neighboring surfaces without another inset. Backends contain supported focus treatments within this unpadded boundary. Choose [UiContent scrolling](UiContent.md) when an additional content inset is actually intended. UiFlowLayout retains that peer spacing. Use UiRegionLayout for adjoining region allocations: it shares the allocation machinery but requests no region separation. These rules are local to each arrangement; nesting one layout in another does not override the inner layout's spacing.
-
 
 A `[2, 1]` horizontal division gives the first child twice the second child's width after backend spacing is deducted. Each number is positive and finite. The array must have exactly one entry per participating child; update it with dynamic child sets. `equal` adapts to the current count, including zero.
 
@@ -154,18 +195,7 @@ This three-child example assumes header and footer are present. If a business co
 
 ## Implementation and capability obligations
 
-Core applies defaults, validates current options, flattens participating children, preserves their keys, and checks requirements. Backends receive [UiLayoutViewBinding](../backend/layout.md#uilayoutviewbinding), render child allocations, and own geometry, gaps, and scroll focus styling. Core does not generate CSS or prescribe backend DOM. Invalid options, nonpositive shares, mismatched counts, unnamed scrollports, and unsupported combinations throw. Build manifests must declare statically known requirements; runtime checking is not an arbitrary template scanner.
-
-| Capability | Covered surface |
-|---|---|
-| `layout.linear.v1` | Horizontal/vertical source-order arrangement and content/full extent |
-| `layout.division.v1` | Equal, proportional, and content-plus-remainder allocation |
-| `layout.reactive.v1` | Reactive prop updates with retained keyed content, editing state, and meaningful focus |
-| `layout.align.v2` | Explicit cross-axis alignment, including first text baselines and direct-icon centering in horizontal center and baseline rows |
-| `layout.wrap.v1` | Horizontal content flow across rows |
-| `layout.inline.v1` | Phrasing-compatible wrappers and inline-level formatting on peer layouts |
-| `layout.scroll.v1` | Named, focusable overflow regions within supplied bounds |
-| `layout.separator.v1` | Required when a direct [UiSeparator](UiSeparator.md) is declared |
+Core applies defaults, validates current options, flattens participating children, preserves their keys, and checks requirements. Backends receive [UiLayoutViewBinding](../backend/layout.md#uilayoutviewbinding), render child allocations, and own geometry, gaps, and scroll focus styling. Core does not generate CSS or prescribe backend DOM. Invalid options, nonpositive shares, mismatched counts, unnamed scrollports, and unsupported combinations throw. Build manifests must declare statically known [capability requirements](#backend-capabilities); runtime checking is not an arbitrary template scanner.
 
 Use [UiGridLayout](UiGridLayout.md) for equal-width shared columns and automatic rows, [UiRegionLayout](UiRegionLayout.md) for adjustable adjacent region splits, and [UiDrawer](UiDrawer.md) with [UiDrawerLayout](UiDrawerLayout.md) for retained drawer expansion and docking. UiLayout itself supplies no resize or drawer state. General grid spans/placement, reversed order, compact rails, allocation persistence, and general strategy negotiation are outside these APIs. Use ordinary Vue composition for conditional children. Card/header/footer presentation belongs to separate frame/composition contracts.
 
@@ -182,19 +212,3 @@ The record editor uses this component for its desktop split/mobile stack. Contro
 ## Layout density
 
 [uiLayoutDensity](../../strategies/uiLayoutDensity.md) requests numeric peer spacing (-1 compact, 0 backend default, 1 spacious). It changes separation, including documented backend removal of surplus direct-item row whitespace, while preserving native control surfaces/hit targets, typography and content insets. No strategy or conflict retains the original backend default. Scope and query barriers apply to nested layouts; see the [usage guide](../../guides/layout-density.md) for local grouping and observable checks.
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Native listeners on the wrapper observe DOM events that reach it. Observe `scroll` on the scrollport that owns the configured scrolling axis. For independently scrolling children, attach the listener to the child’s actual scrollport.
-
-## Strategies
-
-[`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) targets `layout`. The allocation follows the backend’s default density when no request applies.

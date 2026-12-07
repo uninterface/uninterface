@@ -2,6 +2,45 @@
 
 Presents commands and selectable choices from a shared entry control. Import from `@uninterface/uninterface`; requires application localization for statuses and backend capability `menu.v2`.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `control` | [UiEntryControl](../types/UiEntryControl.md) | Required | Supplies entries, source state and optional selection scopes. |
+| `mode` | `'inline' \| 'popup'` | `'inline'` | Selects inline content or a popup attached through the host slot. |
+| `ariaLabel` | `string` | Required | Nonempty accessible name for the command menu. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `host` | [`UiMenuHostBindings`](../types/UiMenuHostBindings.md) | Required in popup mode. Supplies the trigger or context target. Omit in inline mode. |
+| `entry` | `{ entry: Exclude<UiEntryViewNode['entry'], { kind: 'separator'; }>; }` | Renders noninteractive entry content. Omission uses entry.render, then the data label. |
+| `icon` | `{ entry: Exclude<UiEntryViewNode['entry'], { kind: 'separator'; }>; icon?: unknown; }` | Overrides the entry’s catalogue icon. Omission uses UiIcon for declared semantic artwork. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `activate` | `(key: string)` | Reports an eligible command after the entry control accepts the interaction. Ordinary commands close a popup and selection-scope commands keep it open. |
+| `load-error` | `(error: Error, context: UiBranchLoadErrorContext)` | Reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Inline mode | Menu surface where supported | Observe native events that reach the inline surface. |
+| Popup mode | Authored trigger or context target | Forward scoped host bindings. Use component events for activation and load failures. |
+
+### Strategies
+
+None.
+
+## Usage
+
 ```vue
 <UiMenu :control="commands" mode="popup" aria-label="Record commands" @activate="runCommand">
   <template #host="{ buttonTrigger }">
@@ -12,11 +51,7 @@ Presents commands and selectable choices from a shared entry control. Import fro
 
 ## Properties
 
-| Property | Type | Default | Meaning |
-|---|---|---|---|
-| `control` | `UiEntryControl` | Required | Entries, source state and optional selection scopes |
-| `aria-label` | `string` | Required | Nonempty accessible name for the menu |
-| `mode` | `'inline' \| 'popup'` | `'inline'` | Root menu participates in content flow or appears as a floating surface |
+See [Props](#props) for source, mode and accessible naming.
 
 Inline displays the root collection directly. Popup requires a `host` slot. The menu supplies no automatic button or context-target element. Mode describes presentation only; it does not choose invocation or attachment. Submenus open attached floating surfaces in either mode. Backend presentation decides their concrete placement and viewport adaptation; no business offsets or numeric stacking values are exposed.
 
@@ -65,24 +100,3 @@ Mixed icon entries align labels within each vertical level or popup surface: if 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
 The outward declaration concerns the host/trigger composition. Its owned popup is separately registered in the owning Surface’s Floating layer; moving the host does not change that automatic attachment.
-
-## Props
-
-`zOrder`, `control`, `mode`, `ariaLabel`.
-
-## Slots
-
-`icon`, `host`, `entry`.
-
-## Events
-
-- `activate` `(key: string)` reports an eligible command after the entry control accepts the interaction. Ordinary commands close a popup and selection-scope commands keep it open.
-- `load-error` `(error: Error, context)` reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts)
-
-## Native listeners
-
-Inline listeners address the menu surface where supported. In popup mode author the native trigger and context target in `#host` using its scoped bindings. Menu activation and source events use the component contract.
-
-## Strategies
-
-None.

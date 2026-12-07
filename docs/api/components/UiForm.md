@@ -2,6 +2,46 @@
 
 Connects an editing session to a business save operation. The business supplies a [form control](../types/UiFormControl.md), an accessible name, and persistence. Uninterface coordinates validation, pending state and focus after invalid submission; the backend renders the form.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | Omitted | Native form ID; generated when omitted. Supply a document-unique, nonempty ID without whitespace when external buttons target this form |
+| `control` | `UiFormControl` | Required | Business-owned editing session |
+| `save` | `(value: any) => Promise<unknown>` | Required | Receives parsed, valid, copied values; rejects on failure |
+| `accept` | `(result: any, submitted: any) => Record<string, any>` | Omitted | Pure synchronous mapper selecting a complete canonical reset baseline after successful save |
+| `focusInvalid` | `() => Promise<boolean>` | Omitted | Optional composed-field reveal/focus; true handles recovery, false permits the normal fallback for a still-current invalid result |
+| `height` | `'content' \| 'full'` | `'content'` | Default content; full passes the bounded parent allocation to one authored layout |
+| `label` | `string` | Required | Accessible form name |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Business editors and actions inside the managed form. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Ordinary bubbling events | Managed form root | Root metadata addresses the form. |
+| `submit`, `reset` | Managed form interaction | Use save, accept, state and action bindings. An unbound native submit/reset button can cancel the browser default from its click listener. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [UiField strategies](UiField.md#strategies) | Child `field` nodes | Each field resolves its own presentation within the form’s logical scope. |
+
+## Usage
+
 ```vue
 <UiForm :control="form" :save="saveRecord" label="Customer editor">
   <UiField :field="form.fields.name" label="Name" required><UiTextInput /></UiField>
@@ -20,19 +60,7 @@ Connects an editing session to a business save operation. The business supplies 
 
 Import from `@uninterface/uninterface`, in an application initialized with `createUiApplication`.
 
-## Props
-
-| Prop | Type | Required | Meaning |
-|---|---|---|---|
-| `id` | `string` | No | Native form ID; generated when omitted. Supply a document-unique, nonempty ID without whitespace when external buttons target this form |
-| `control` | `UiFormControl` | Yes | Business-owned editing session |
-| `save` | `(value: any) => Promise<unknown>` | Yes | Receives parsed, valid, copied values; rejects on failure |
-| `accept` | `(result: any, submitted: any) => Record<string, any>` | No | Pure synchronous mapper selecting a complete canonical reset baseline after successful save |
-| `focusInvalid` | `() => Promise<boolean>` | No | Optional composed-field reveal/focus; true handles recovery, false permits the normal fallback for a still-current invalid result |
-| `height` | `'content' \| 'full'` | No | Default content; full passes the bounded parent allocation to one authored layout |
-| `label` | `string` | Yes | Accessible form name |
-
-The default slot contains fields and actions. No public emitted events or instance methods. The save callback is the submission integration point. The present component boundary has erased model typing; use the inferred `createUiFormControl<T>` control and a typed application save function for application code. Do not nest forms.
+The save callback is the submission integration point. The component boundary erases model typing, so use the inferred `createUiFormControl<T>` control and a typed application save function. Keep forms unnested.
 
 For a modal-hosted editor, follow [form-integrated modals](../../guides/form-modals.md): place Save and Cancel in one modal footer and associate Save with the body form. Reset remains available when the business task calls for it.
 
@@ -78,7 +106,6 @@ The backend owns consistent field spacing and label/help/error arrangement. Its 
 
 The form exposes busy state during validation and submission, including standalone form validation. Bound submit buttons show submission activity. There is no separate form-wide “Saving…”/“Checking…” text or successful-validation paragraph. Field-level validation feedback is unchanged. Backend views never schedule validation themselves.
 
-
 For hidden collection fields, use [editable-collection recovery](../../guides/editable-collections.md#revealing-an-invalid-child). The callback belongs to the owning business view and must await revealing/rendering before focusing. Control changes and unmount prevent obsolete fallback focus.
 
 ## Stacking
@@ -90,19 +117,3 @@ For hidden collection fields, use [editable-collection recovery](../../guides/ed
 `height="full"` makes the form an allocation boundary for one explicit layout root, for example a `UiLayout height="full"` with content-sized Reference, a remaining-space line table and supporting feedback/actions. It changes allocation, not validation, field ownership, native submission or styling. Requires `form.height.v1`.
 
 The host must provide a bounded offer, such as a modal with `bodyScroll="content"`. The form does not invent viewport height, inspect arbitrary descendants or allocate multiple direct children as fields. Keep default content height for ordinary document-flow forms. The author owns the layout's scrolling decision and ensures supporting regions/actions remain reachable. Verify form association, invalid focus, pending locks, retained drafts and long-row scrolling; native geometry requires a browser.
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Metadata and ordinary bubbled events address the form root. Submit and reset belong to the managed form interaction. Use `save`, `accept`, form state and the action bindings. Unbound native submit/reset buttons can cancel the browser default from their own click listener.
-
-## Strategies
-
-Child [UiField](UiField.md#strategies) surfaces resolve their own presentation strategies within the logical form scope.

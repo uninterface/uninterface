@@ -2,11 +2,40 @@
 
 Identifies the main content that yields space to one docked UiDrawer. Import from `@uninterface/uninterface`; requires `drawer.docked.v1`. See [floating panels](../../guides/floating-panels.md).
 
-| Input | Default | Meaning |
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `height` | `'content' \| 'full'` | `'content'` | Uses content height or fills a bounded parent. |
+| `minMainExtent` | `number` | `96` | Nonnegative minimum allocation in pixels retained for the main content. |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `height?: 'content' | 'full'` | `content` | Content height, or consume an already bounded parent height. |
-| `minMainExtent?: number` | `96` | Nonnegative pixel allocation retained for main on the drawer's arrangement axis. |
-| `zOrder?: UiZOrder` | Shared ordinary ordering | Standard outward stacking declaration. |
+| `main` | None | Main content that yields space to the docked drawer. |
+| `drawer` | None | One docked UiDrawer declaration. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Outer allocation surface | Ordinary bubbling DOM events can be observed on the outer allocation surface. Use authored descendants for element-specific behavior. |
+
+### Strategies
+
+None.
+
+## Usage
+
+See [Props](#props) for sizing and stacking.
 
 Required named slots are `main` and `drawer`; there is no default-slot alias. Place the participating UiDrawer in the drawer allocation. Composition wrappers and Vue Teleport transport are allowed, provided the drawer retains the host's logical context and its docked surface occupies that allocation. Only docked mode registers as an allocation participant; unrelated panel/modal overlays reserve nothing and do not compete for that registration. Its edge chooses the arrangement axis and side. Arbitrary content is allowed; the host does not inspect their DOM or infer content minima. Missing slots, multiple participating drawers, invalid height or negative/nonfinite minMainExtent fail clearly. A docked drawer without a host fails clearly.
 
@@ -24,23 +53,3 @@ Core coordinates one logical registration, bounds and strategy role `drawer-layo
 The drawer/docking presentation owns its visible border and depth. This layout must permit and preserve that paint while coordinating allocation and motion containment, without supplying a competing border or requiring consumer CSS. See [drawer boundary and depth](../../guides/floating-panels.md#drawer-boundary-and-depth). Verify visible paint in addition to allocated geometry; clipping must not erase the required depth cue.
 
 Verify real main reflow while resizing, allocation release on collapse, all logical edges/RTL, insufficient-space clamping, stable drafts and focus across panel/docked switches and no body-scroll growth in bounded arrangements. Physical geometry requires browser verification.
-
-## Props
-
-`height`, `minMainExtent`, `zOrder`.
-
-## Slots
-
-`main`, `drawer`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary bubbling DOM events can be observed on the outer allocation surface. Use authored descendants for element-specific behavior.
-
-## Strategies
-
-None.

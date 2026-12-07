@@ -2,18 +2,57 @@
 
 An edge-attached content surface with two explicit ownership contracts and three modes. Import from `@uninterface/uninterface`; requires `drawer.v1`. Docking additionally requires `drawer.docked.v1`; resizing requires `drawer.resize.v1`. See [drawers and popovers](../../guides/drawers-and-popovers.md) and [floating panels](../../guides/floating-panels.md).
 
-| Input | Meaning |
-| --- | --- |
-| `mode: UiDrawerMode` | Required: modal, panel or docked. Panel/docked changes preserve content; crossing modal ownership requires keyed remount. |
-| `control?: UiOverlayControl<T>` | Required in modal mode; owns run lifecycle and results. |
-| `expanded?: boolean` | Panel/docked-only controlled expansion, via `v-model:expanded`. |
-| `binding?: UiDrawerBinding` | Panel/docked-only alternative to the boolean model; never combine them or their update listeners. |
-| `disabled?: boolean` | Panel/docked-only restriction on user requests, combined with binding availability. Owner changes remain effective. |
-| `lazy?: boolean` | Panel/docked-only; default false. True defers first mount until expansion, then retains content. |
-| `title?: string` | Visible heading and accessible name. Without it, supply nonempty `aria-label`. |
-| `edge?: UiDrawerEdge` | Default end; start/end follow writing direction, top/bottom attach to those viewport edges. |
-| `closeOn?: readonly UiOverlayCloseTrigger[]` | Modal defaults: close-button, escape, outside, drag. Panel defaults: close-button, escape, trigger, drag. Drag applies where the backend supplies native dragging. An explicit array replaces defaults; empty disables user dismissal. |
-| `zOrder?: UiZOrder` | Core-owned stacking declaration; modal runs expose a session Surface; panel host compositions participate in ordinary ordering with an owned Floating popup. |
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking. Modal runs expose a session Surface. Panel hosting participates in ordinary ordering with an owned popup. [Stacking](../../guides/dynamic-z-order.md) |
+| `preferredExtent` | `UiDrawerExtent` | `24rem` | Preferred size along the arrangement axis. [Sizing and resizing](#sizing-and-resizing) |
+| `minExtent` | `UiDrawerExtent` | Omitted | Lower extent bound for the drawer. |
+| `maxExtent` | `UiDrawerExtent` | Omitted | Upper extent bound for the drawer. |
+| `resizable` | `boolean` | `false` | Enables resizing in supported panel or docked arrangements. |
+| `resizeLabel` | `UiTextSource` | Required when resizable | Accessible name for the resize boundary. Required when resizing. |
+| `mode` | `UiDrawerMode` | Required | Selects modal, panel or docked mode. Panel/docked changes preserve content. Remount when crossing the modal ownership boundary. |
+| `control` | `UiOverlayControl<T>` | Required in modal mode | Run owner. Required in modal mode. |
+| `expanded` | `boolean` | Local expansion when neither prop nor binding supplies it | Controlled panel or docked expansion through [v-model:expanded](#events). |
+| `binding` | `UiDrawerBinding` | Omitted | Business expansion binding for panel or docked mode. |
+| `disabled` | `boolean` | Binding or `false` | Adds a restriction to panel or docked interaction. |
+| `lazy` | `boolean` | `false` | Defers the first panel or docked mount until expansion, then retains content. |
+| `title` | `string` | Omitted | Visible localized title. Supply an accessible name when no title is shown. |
+| `edge` | `UiDrawerEdge` | `'end'` | Attachment edge. Start and end follow writing direction. |
+| `closeOn` | `readonly UiOverlayCloseTrigger[]` | Modal uses `close-button`, `escape`, `outside`, `drag`. Panel uses `close-button`, `escape`, `trigger`, `drag`. | An explicit array replaces the mode defaults. Empty disables built-in dismissal. Drag requires backend support. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `host` | `{ buttonTrigger; anchor }` | Optional trigger. Forward buttonTrigger to one real button. The anchor field has no effect on drawer placement. |
+| `default` | `{ session: UiOverlaySession<T> } in modal mode, { expanded: boolean; close: () => void } in panel or docked mode` | Main drawer body. |
+| `header-extra` | `{ session: UiOverlaySession<T> } in modal mode, { expanded: boolean; close: () => void } in panel or docked mode` | Optional content beside the heading. |
+| `actions` | `{ session: UiOverlaySession<T> } in modal mode, { expanded: boolean; close: () => void } in panel or docked mode` | Footer actions in the shared action layout. Use actions or footer. |
+| `footer` | `{ session: UiOverlaySession<T> } in modal mode, { expanded: boolean; close: () => void } in panel or docked mode` | Custom footer composition. Use footer or actions. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `update:expanded` | `(expanded: boolean)` | Requests a changed value for manual panel or docked mode. Use `v-model:expanded` to accept the request. Bound mode uses its binding and modal mode uses the run control. Both reject competing update listeners, including `.once`. |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Authored slot content | Place panel content listeners on authored slot elements. The overlay, docked panel and host can have different DOM targets. Use its binding, model or modal run for lifecycle interactions. |
+
+### Strategies
+
+None.
+
+## Usage
+
+See [Props](#props) for ownership, sizing and close triggers by mode.
 
 Modal mode rejects expansion, binding, disabled and lazy inputs. Panel/docked mode rejects a run control and requires one expansion owner. Disabling a panel does not prohibit programmatic owner changes. A controlled owner may deny collapse by retaining expanded state. Closing a panel does not invoke a modal close guard, produce a result, dispose controls or suspend business work.
 
@@ -40,23 +79,3 @@ All three modes accept [UiDrawerSizingProps](../types/UiDrawerSizingProps.md): p
 Overlay and docked adjusted extents are remembered separately for the mount, including KeepAlive. A deactivated docked drawer releases its layout registration so the active page can use the host; returning restores registration without replacing its extent or external expansion state. Modal extent also persists across runs of that mounted drawer. Changing edge/preferredExtent resets memory; temporary bounds and constraint changes only clamp presentation. Pointer/touch movement and arrow/Home/End keys resize the boundary without requesting dismissal. See the sizing reference for precise steps and ownership.
 
 Verify collapse/reopen, viewport clamp/restore, panel/docked draft and focus identity, named separator values, actual main reflow and all-mode resizing without changing modal guards or native form association.
-
-## Props
-
-`zOrder`, `preferredExtent`, `minExtent`, `maxExtent`, `resizable`, `resizeLabel`, `mode`, `control`, `expanded`, `binding`, `disabled`, `lazy`, `title`, `edge`, `closeOn`.
-
-## Slots
-
-`host`, `default`, `header-extra`, `actions`, `footer`.
-
-## Events
-
-- `update:expanded` `(expanded: boolean)` requests a changed value for manual panel or docked mode. Use `v-model:expanded` to accept the request. Bound mode uses its binding and modal mode uses the run control. Both reject competing update listeners, including `.once`.
-
-## Native listeners
-
-Place panel content listeners on authored slot elements. The overlay, docked panel and host can have different DOM targets. Use its binding, model or modal run for lifecycle interactions.
-
-## Strategies
-
-None.

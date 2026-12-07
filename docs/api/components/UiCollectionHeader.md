@@ -4,34 +4,52 @@ Arranges collection query controls, actions and optional information. Import fro
 
 ## API
 
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `activeFilterCount` | `number` | `0` | Nonnegative safe integer, default 0; applied filters represented by the filter disclosure |
+| `activeSortCount` | `number` | Bound sort count or 0 | Nonnegative safe integer; defaults to sortBinding.sort.length or 0 |
+| `filterBindings` | `readonly UiCollectionFilterBinding[]` | Omitted | Enumerated non-search filters; generates filter content when no nonempty filters slot is supplied; required by badge presentation |
+| `sortBinding` | `UiCollectionSortBinding` | Omitted | Borrowed source-backed sort editor binding; generates sort content when no nonempty sort slot is supplied |
+| `filterPanel` | `UiCollectionPanelAdaptation<UiCollectionFilterPanelContext>` | collectionFilterPanel | Defaults to collectionFilterPanel; renderPanel uses it, and long-row uses alternatives when filterBindings is supplied (see selection rules below) |
+| `sortPanel` | `UiCollectionPanelAdaptation<UiCollectionSortPanelContext>` | collectionSortPanel | Defaults to collectionSortPanel; generated sort content presentation |
+| `filterLabel` | `string` | Localized “Filters” | Localized Filter disclosure/panel name; default “Filters” |
+| `sortLabel` | `string` | Localized “Sorting” | Localized Sort disclosure/panel name; default “Sorting” |
+| `queryLabel` | `string` | Localized “Filters and sorting” | Wide query group name; default “Filters and sorting” |
+| `reset` | `UiButtonBinding` | Omitted | Optional business-owned ordinary action (`type: 'button'`) that clears search, filters, sorting and unfinished drafts |
+| `resetLabel` | `string` | Localized “Reset search, filters and sorting” | Default “Reset search, filters and sorting”; accessible name and native button hint |
+| `zOrder` | `UiZOrder` | Omitted | Shared stacking contract |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `search` | None | Primary keyword search, available while panels collapse |
+| `actions` | None | Business commands such as Refresh, New order or selected-item commands |
+| `filters` | None | External UiCollectionFilter views or custom editors. When omitted or directly empty, filterBindings can supply the content. |
+| `sort` | None | Sorting editor and supporting content. When omitted or directly empty, sortBinding can supply the editor. |
+| `info` | None | Optional business information, for example a selected count |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Header surface | Ordinary bubbling DOM events can be observed on the header surface. Use authored descendants for element-specific behavior. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiCollectionHeaderPresentation`](../../strategies/uiCollectionHeaderPresentation.md) | `collection-header` | Selects a supported header presentation. The defaults use an ordinary wide row and an expandable narrow presentation. |
+
+## Usage
+
 All five slots are optional and unscoped. Their names describe purpose, not fixed positions.
-
-## Slots
-
-| Slot | Content and ownership |
-| --- | --- |
-| `search` | Primary keyword search, available while panels collapse |
-| `actions` | Business commands such as Refresh, New order or selected-item commands |
-| `filters` | External UiCollectionFilter views or custom filter editors |
-| `sort` | Sorting editor and any associated information |
-| `info` | Optional business information, for example a selected count |
-
-## Props
-
-| Prop | Meaning |
-| --- | --- |
-| `activeFilterCount?: number` | Nonnegative safe integer, default 0; applied filters represented by the filter disclosure |
-| `activeSortCount?: number` | Nonnegative safe integer; defaults to sortBinding.sort.length or 0 |
-| `filterBindings?: readonly UiCollectionFilterBinding[]` | Enumerated non-search filters; generates filter content when no nonempty filters slot is supplied; required by badge presentation |
-| `sortBinding?: UiCollectionSortBinding` | Borrowed source-backed sort editor binding; generates sort content when no nonempty sort slot is supplied |
-| `filterPanel?: UiCollectionPanelAdaptation<UiCollectionFilterPanelContext>` | Defaults to collectionFilterPanel; renderPanel uses it, and long-row uses alternatives when filterBindings is supplied (see selection rules below) |
-| `sortPanel?: UiCollectionPanelAdaptation<UiCollectionSortPanelContext>` | Defaults to collectionSortPanel; generated sort content presentation |
-| `filterLabel?: string` | Localized Filter disclosure/panel name; default “Filters” |
-| `sortLabel?: string` | Localized Sort disclosure/panel name; default “Sorting” |
-| `queryLabel?: string` | Wide query group name; default “Filters and sorting” |
-| `reset?: UiButtonBinding` | Optional business-owned ordinary action (`type: 'button'`) that clears search, filters, sorting and unfinished drafts |
-| `resetLabel?: string` | Default “Reset search, filters and sorting”; accessible name and native button hint |
-| `zOrder?: UiZOrder` | Shared stacking contract |
 
 Filter counts are supplied by the business, never inferred from opaque slot content. Sort counts default from the supplied sort binding; explicit activeSortCount takes precedence. Narrow triggers use primary color when their count is nonzero and backend default color otherwise. Their accessible names/hints include nonzero counts. Applied state and expanded state are independent; `aria-expanded` describes only panel visibility. Search is not automatically included in the filter count.
 
@@ -80,15 +98,3 @@ See the [selection reference](../../guides/collection-presentation.md#content-su
 See the [header guide](../../guides/collection-header.md), [header adaptations](../../guides/header-adaptations.md), and [view context](../types/UiCollectionHeaderViewContext.md) for ownership and customization.
 
 Use `collectionFilterBadges` with `filterBindings` for badge filters in either header adaptation, and `collectionSortBadges` as `sortPanel` for sort badges. Both are actual view implementations, with passive badge bodies. See [collection badges](../../guides/collection-badges.md).
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary bubbling DOM events can be observed on the header surface. Use authored descendants for element-specific behavior.
-
-## Strategies
-
-[`uiCollectionHeaderPresentation`](../../strategies/uiCollectionHeaderPresentation.md) targets `collection-header`. Defaults select the ordinary wide row and narrow expandable treatment.

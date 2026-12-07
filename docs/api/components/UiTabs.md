@@ -2,15 +2,40 @@
 
 Presents an in-page tab bar. Content is declared separately with [UiTabPanel](UiTabPanel.md), and selection is coordinated through a [UiTabsBinding](../types/UiTabsBinding.md). Import from `@uninterface/uninterface`.
 
-## Props
+## API
 
-| Prop | Meaning |
-|---|---|
-| `binding: UiTabsBinding` | Required, stable selection owner and association identity |
-| `aria-label: string` | Required nonempty accessible name for the tablist |
-| `orientation` | `horizontal` (default) or `vertical`; controls tab-bar arrangement and arrow keys |
+### Props
 
-The default slot contains [UiTab](UiTab.md) declarations. Fragments, `v-for`, and conditional declarations are supported. Declarations must be direct; opaque business components cannot hide declarations from the bar. Wrap an entire tab composition in a business component instead. Panel contents remain opaque business components and can be placed outside the bar in the owner's layout.
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `binding` | `UiTabsBinding` | Required | Required, stable selection owner and association identity |
+| `ariaLabel` | `string` | Required | Required nonempty accessible name for the tablist |
+| `orientation` | `'vertical' \| 'horizontal'` | `'horizontal'` | `horizontal` (default) or `vertical`; controls tab-bar arrangement and arrow keys |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Supplies UiTab declarations for the tablist. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Outer element around the tablist | Listeners observe DOM events that reach the outer element around the tablist. Native `select` listeners receive a DOM event at that outer element. The binding receives tab activation requests. The adapter owns tab focus and semantics. |
+
+### Strategies
+
+None.
+
+## Usage
+
+Fragments, `v-for`, and conditional tab declarations are supported. Keep the declarations direct. A reusable business component can wrap the whole tab composition. Panel contents can remain opaque and sit outside the bar in the owner’s layout.
 
 There is no content slot, items prop, v-model, or imperative component handle. Attributes on UiTabs target its outer element; aria-label names the actual tablist. Each declaration uses a unique nonempty string value. Selected must identify a declared tab. When removing it, select its replacement in the same Vue update. Keep one panel boundary per declared value, including lazy panels; missing/duplicate associations are errors after mounting or updating. One binding supports one mounted bar. Changing its binding requires a keyed remount.
 
@@ -23,19 +48,3 @@ Verify rich labels, native selected presentation, controlled denial, keyboard/RT
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Listeners observe DOM events that reach the outer element around the tablist. Native `select` listeners receive a DOM event at that outer element. The binding receives tab activation requests. The adapter owns tab focus and semantics.
-
-## Strategies
-
-None.

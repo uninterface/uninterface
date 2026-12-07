@@ -2,6 +2,52 @@
 
 Arrange one main region with optional supporting regions along an axis. The regions have stable names, so adding or removing supporting content does not shift the meaning of allocation settings. Business compositions can give them roles such as header/content/footer or navigation/content/inspector.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `navigationRegion` | `'start' \| 'end'` | Omitted | Omitted; designate the whole supporting allocation as navigation, coordinate its adjoining boundary and orient UiNavbar to its side or top/bottom placement; ordinary arrangements only |
+| `direction` | `'vertical' \| 'horizontal'` | `vertical` | `vertical` |
+| `align` | `'center' \| 'start' \| 'end' \| 'stretch'` | `stretch` | `stretch`; cross-axis alignment of region allocations, following UiLayout |
+| `division` | `UiRegionLayoutDivision` | Omitted | Named allocation overrides; outer regions use content size, main uses the remainder when the arrangement axis is full, otherwise content size |
+| `width` | `'content' \| 'full'` | `'full'` | `full`, within the parent's offer |
+| `height` | `'content' \| 'full'` | `content` | `content` |
+| `scrollPolicy` | `UiRegionScrollPolicy` | Omitted | Omitted; one named vertical scroll group within a bounded host |
+| `scroll` | `'vertical' \| 'horizontal' \| 'none' \| 'both'` | `none` | `none`; when enabled, scrolls the entire arrangement |
+| `ariaLabel` | `string` | Required when whole-arrangement scrolling is enabled | Required nonempty name when whole-arrangement scrolling is enabled |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zParts` | `UiZParts` | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+| `resizeBoundaries` | `readonly UiRegionResizeBoundary[]` | No resize boundaries | Declares resizing on named region boundaries, including optional snap points. [Framing and resizing](#framing-resizing-and-layers) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `start` | `{ snapKey: string \| null }` | Before main on the arrangement axis |
+| `main` | `{ snapKey: string \| null }` | Required primary content. Its allocation remains even when the slot output is temporarily empty. |
+| `end` | `{ snapKey: string \| null }` | After main on the arrangement axis |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Ordinary listeners | Wrapper | Observe native events that reach the wrapper. |
+| `scroll` | Actual scrollport | Observe the element that owns the configured axis. Attach directly to an independently scrolling child’s viewport. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiLayoutFraming`](../../strategies/uiLayoutFraming.md) | `region-layout` | Controls the arrangement’s framing. Authored child layouts resolve their own density. |
+
+## Usage
+
 Import `UiRegionLayout` from `@uninterface/uninterface`. It works without a UI context wrapper. Ordinary arrangements share [UiLayout](UiLayout.md) allocation logic with adjoining region boundaries, while grouped scrolling uses a dedicated backend region view. Backends realize the geometry and fulfill the spacing contract below. By default it adds no border, heading, drawer behavior or page landmark. Optional framing separates its allocations without wrapping their content in cards.
 
 ```vue
@@ -22,14 +68,6 @@ Import `UiRegionLayout` from `@uninterface/uninterface`. It works without a UI c
 
 The host must supply a bounded height for this example. Supporting regions size to their content; main receives the remainder and its nested layout scrolls. The supporting content stays outside that scrollport. Full height means the parent's allocated height, never an implicit viewport height.
 
-## Slots
-
-| Slot | Requirement | Meaning |
-|---|---|---|
-| `start` | Optional | Before main on the arrangement axis |
-| `main` | Required | Primary content; its allocation remains even when its slot output is temporarily empty |
-| `end` | Optional | After main on the arrangement axis |
-
 Use the explicitly named main slot; there is no default-slot alias. Missing main or an unknown slot name throws. Render order is always start/main/end, independent of the order of slot declarations. A horizontal arrangement places start on the left in LTR and right in RTL; vertical places start above main. Main is a local layout role and does not create an HTML main landmark.
 
 Each slot is one allocation, even when it contains multiple root nodes, text, a fragment, or several business components. Internal content flow belongs to that content or a nested layout. Any region can contain another UiRegionLayout to express different spanning relationships.
@@ -41,20 +79,6 @@ Existing regions are keyed by their names. Removing start or end and changing di
 ## Props and defaults
 
 The public type is [UiRegionLayoutProps](../types/UiRegionLayoutProps.md). Ordinary Vue expressions, computed objects, or control-produced bindings can supply props through `v-bind`; there are no detector, token, or control dependencies.
-
-## Props
-
-| Prop | Values | Default and meaning |
-|---|---|---|
-| `navigationRegion` | `start`, `end` | Omitted; designate the whole supporting allocation as navigation, coordinate its adjoining boundary and orient UiNavbar to its side or top/bottom placement; ordinary arrangements only |
-| `direction` | `vertical`, `horizontal` | `vertical` |
-| `align` | `start`, `center`, `end`, `stretch` | `stretch`; cross-axis alignment of region allocations, following UiLayout |
-| `division` | [UiRegionLayoutDivision](../types/UiRegionLayoutDivision.md) | Named allocation overrides; outer regions use content size, main uses the remainder when the arrangement axis is full, otherwise content size |
-| `width` | `full`, `content` | `full`, within the parent's offer |
-| `height` | `full`, `content` | `content` |
-| `scroll-policy` | [UiRegionScrollPolicy](../types/UiRegionScrollPolicy.md) | Omitted; one named vertical scroll group within a bounded host |
-| `scroll` | `none`, `horizontal`, `vertical`, `both` | `none`; when enabled, scrolls the entire arrangement |
-| `aria-label` | string | Required nonempty name when whole-arrangement scrolling is enabled |
 
 Optional `resizeBoundaries` and `zParts` configure adjustable splits and relative sibling drawing order in ordinary arrangements. See [layout framing](../../guides/layout-framing.md) for strategy presentation, examples, reset rules and limitations.
 
@@ -132,15 +156,3 @@ Navigation regions request separators by default unless an agreed uiLayoutFramin
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
 `zParts?: UiZParts` orders owned allocations using `start`, `main`, `end` names. Shorthand maps and entry lists normalize identically. Keyed identities survive moves; indices follow current source order. Wrapper and child declarations remain distinct.
-
-## Events
-
-None.
-
-## Native listeners
-
-Native listeners on the wrapper observe DOM events that reach it. Observe `scroll` on the scrollport that owns the configured scrolling axis. For independently scrolling children, attach the listener to the child’s actual scrollport.
-
-## Strategies
-
-[`uiLayoutFraming`](../../strategies/uiLayoutFraming.md) targets `region-layout`. Authored child layouts can resolve their own density.

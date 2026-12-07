@@ -2,6 +2,57 @@
 
 An action the person can invoke. Business code supplies what it means, whether it is available, and what happens when invoked. The backend supplies its element structure, visual emphasis, focus treatment, and pointer/keyboard interaction.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Ordinary action, submit, or reset the containing form; omit with a binding |
+| `color` | [UiThemeColor](../types/UiThemeColor.md) | Omitted | Semantic theme color role: `primary`, `success`, `danger`, `warning`, `info`, `secondary`, or supported theme extensions |
+| `variant` | [UiButtonVariant](../types/UiButtonVariant.md) | Omitted; strategy, contextual default, then backend default | Optional `filled`, `outline`, `neutral`, `soft`, `text`, or `icon` presentation; an explicit prop takes precedence over a regional variant strategy |
+| `allowWhenReadonly` | `boolean` | `false` | Allows this action under a participating input frame’s readonly policy; never overrides disabled/loading, and reset remains blocked |
+| `disabled` | `boolean` | `false` | Additional restriction on action availability |
+| `loading` | `boolean` | `false` | Displays activity while keeping the label and preventing activation. The operation owner clears this state. Omit with a binding. |
+| `form` | `string` | Omitted | Native form ID for submit/reset actions outside their form; bound actions require that matching UiForm in the same application |
+| `binding` | [UiButtonBinding](../types/UiButtonBinding.md) | Omitted | Read-only reactive configuration, state and invocation from a control |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Supplies the action label. Use meaningful text, including for icon-only buttons, and keep nested interactive controls outside the label. |
+| `icon` | None | Supplies decorative artwork, usually [UiIcon](UiIcon.md). The backend owns its spacing and placement. The icon variant falls back to visible text when artwork is absent. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `click` | `(event: MouseEvent)` | Runs once for an available unbound action with the original event. `preventDefault()` cancels a native submit or reset. A bound action uses its binding, including native form dispatch when applicable. |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Pointer and keyboard listeners | Native button | Core owns role, type and availability. Use the declared click event for unbound activation and the binding for a bound action. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `button` | Requests a supported size. The backend supplies its default when no eligible request applies. |
+| [`uiButtonVariant`](../../strategies/uiButtonVariant.md) | `button` | Requests a treatment. An explicit variant prop takes precedence. |
+| [`uiButtonWidth`](../../strategies/uiButtonWidth.md) | `button` | Requests a width within the surrounding allocation and supported content mode. |
+
+### Template refs
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `focus` | `focus(): Promise<boolean \| null>` | Focuses the current mounted button. Returns `false` when the target is missing, disabled, loading or cannot receive focus. See [focus results](../../guides/controls.md#focus). |
+
+## Usage
+
 ```vue
 <UiButton color="success" :loading="approval.pending" @click="approval.submit()">Approve</UiButton>
 <UiButton :binding="form.bindings.submitButton" color="primary">Save record</UiButton>
@@ -9,23 +60,6 @@ An action the person can invoke. Business code supplies what it means, whether i
 ```
 
 Import from `@uninterface/uninterface`. Place in an application initialized with `createUiApplication`.
-
-## API
-
-## Props
-
-| Prop | Type | Default | Meaning |
-|---|---|---|---|
-| `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Ordinary action, submit, or reset the containing form; omit with a binding |
-| `color` | [UiThemeColor](../types/UiThemeColor.md) | Omitted | Semantic theme color role: `primary`, `success`, `danger`, `warning`, `info`, `secondary`, or supported theme extensions |
-| `variant` | [UiButtonVariant](../types/UiButtonVariant.md) | Omitted; strategy, contextual default, then backend default | Optional `filled`, `outline`, `neutral`, `soft`, `text`, or `icon` presentation; an explicit prop takes precedence over a regional variant strategy |
-| `allowWhenReadonly` | `boolean` | `false` | Allows this action under a participating input frame’s readonly policy; never overrides disabled/loading, and reset remains blocked |
-| `disabled` | `boolean` | `false` | Additional restriction on action availability |
-| `loading` | `boolean` | `false` | Display activity and prevent activation; omit with a binding |
-| `form` | `string` | Omitted | Native form ID for submit/reset actions outside their form; bound actions require that matching UiForm in the same application |
-| `binding` | [UiButtonBinding](../types/UiButtonBinding.md) | Omitted | Read-only reactive configuration, state and invocation from a control |
-
-The default slot supplies the action label, normally meaningful text. The optional `icon` slot supplies decorative artwork, normally UiIcon. The backend owns its spacing and placement; the slot name does not select a side. Content must not contain nested interactive controls.
 
 Use [UiIcon's size prop](UiIcon.md) when an action needs a specific square icon box. The backend accommodates that box while applying its own padding and control size. A surrounding allocation must provide enough room for the icon and button. If the allocation is too small, the button can overflow and a clipping ancestor can hide it. The [width strategy](../../strategies/uiButtonWidth.md) applies to eligible text-labelled buttons. Icon-only buttons reserve space for an explicit icon size when a loading indicator takes its place.
 
@@ -40,9 +74,9 @@ Use [UiIcon's size prop](UiIcon.md) when an action needs a specific square icon 
 </UiButton>
 ```
 
-The icon variant visually hides the default-slot text while retaining it as the accessible name. Always supply meaningful label text. It also uses plain text/interpolations from that slot as a native browser `title` hint, unless an explicit title is supplied. For labels rendered by opaque child components, provide title explicitly; aria-label is a hint fallback when no direct slot text can be extracted. Native hints are supplemental: display on keyboard focus and touch is browser-dependent, and no guaranteed tooltip interaction is supplied. Without an icon slot, icon presentation retains visible text with the text treatment. Icon artwork is hidden from assistive technology to avoid repeating the label.
+The icon variant visually hides the label while retaining it as the accessible name. It uses plain text or interpolations from the default slot as a native browser `title` hint unless a title is supplied. For labels rendered by opaque child components, provide `title` explicitly. `aria-label` supplies a hint fallback when direct slot text is unavailable. Native hint display on keyboard focus and touch depends on the browser. The icon artwork is hidden from assistive technology.
 
-Ordinary unbound buttons emit `click(event: MouseEvent)`; other standard target listeners and accessible-name attributes reach the actionable element. A template ref exposes `focus(): Promise<boolean | null>` with the [shared focus contract](../../guides/controls.md#focus). Disabled or loading buttons resolve false; focusing never activates the action. Loading retains the action label and adds backend-owned activity feedback; it also disables activation. Effective disabled is `loading || disabled`. Loading does not change the button type or track a returned promise. Clearing loading restores availability only if disabled is also false.
+Focusing leaves activation to the user. An unbound button is unavailable while `loading || disabled`. The owner supplies loading state for asynchronous work and preserves the same button type throughout the operation.
 
 UiButton supplies button semantics for ordinary, submit and reset actions. Caller-supplied `role` is ignored. Use `aria-label` or `aria-labelledby` to name the action. Attributes such as `href` or a toolkit-specific tag or destination have no navigation effect. Use [UiLink](UiLink.md) for navigation.
 
@@ -99,23 +133,3 @@ Inside UiInputFrame, inherited disabled state also prevents activation. Readonly
 Follow the [button action guidance](../../guides/button-actions.md): danger for destructive/removal actions, success/danger for explicit Yes/No decisions, primary/filled for an ordinary standalone or principal action, and primary/neutral for its companion. Destructive meaning takes precedence over an affirmative answer. These are composition choices using the existing independent props; bindings and omitted backend defaults do not infer action roles.
 
 Neutral is a variant, not a new theme color: use color="primary" variant="neutral" for a companion such as Cancel. It retains a visible neutral boundary and label at rest, while the requested color informs interaction feedback. It does not mean secondary, disabled or icon-only. Exact colors and interaction-state treatments are backend-owned. Continue using danger/outline or danger/filled for destructive actions so their warning color is visible without hover.
-
-## Slots
-
-`default`, `icon`.
-
-## Events
-
-- `click` `(event: MouseEvent)` runs once for an available unbound action with the original event. `preventDefault()` cancels a native submit or reset. A bound action uses its binding, including native form dispatch when applicable.
-
-## Native listeners
-
-Ordinary pointer and keyboard listeners target the native button. Use the declared `click` event for unbound activation and an action binding for bound activation. Core owns the button role, type and availability.
-
-## Strategies
-
-At `button`, [`uiControlSize`](../../strategies/uiControlSize.md), [`uiButtonVariant`](../../strategies/uiButtonVariant.md), [`uiButtonWidth`](../../strategies/uiButtonWidth.md) address presentation and supported width. An explicit `variant` takes precedence. Width is subject to the surrounding allocation and button content mode.
-
-## Template refs
-
-`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

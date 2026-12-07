@@ -4,11 +4,68 @@ Presents one business collection as a table or selectable cards using shared fie
 
 ## API
 
-Required props: `binding`, `ariaLabel` (Vue `aria-label`). Optional `presentation` is `table` (default), `cards-full-width`, or `cards-grid`. Optional `actionPresentation` is `text` (default), `icon+text`, or `icon`. Optional `cardActionPlacement` is `footer` (default) or `top-end`; it affects cards only and leaves table actions in their column. Optional `presentationOptions: UiCollectionPresentationOptions` (Vue `presentation-options`) supplies card-grid minimum/maximum preferences. Omission or `{}` uses bounded backend defaults; an explicit minimum without a maximum enables unrestricted growth. See [the complete options reference](../types/UiCollectionPresentationOptions.md). Cards-grid adapts to the offered container width, including parent resizing without a viewport change; no business-side resize listener is needed. Choose automatic desktop/mobile presentation with `useUiResponsive` in the business composition.
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `binding` | `UiListBinding<T, F, S>` | Required | List session supplying accepted rows, item context and query operations. |
+| `ariaLabel` | `string` | Required | Nonempty accessible name for the collection. |
+| `presentation` | `'table' \| 'cards-full-width' \| 'cards-grid'` | `'table'` | Chooses a table, full-width cards or a card grid. |
+| `presentationOptions` | `UiCollectionPresentationOptions` | Backend card-grid defaults | Card-grid width preferences. [Options](../types/UiCollectionPresentationOptions.md) |
+| `actionPresentation` | `'text' \| 'icon' \| 'icon+text'` | `'text'` | Default content mode for collection actions. |
+| `cardActionPlacement` | `'footer' \| 'top-end'` | `'footer'` | Positions the actions on record cards. Table actions keep their column. |
+| `height` | `'content' \| 'full'` | `'content'` | Content height or a bounded full-height viewport. [Height and scrolling](../../guides/lists.md#height-and-scrolling) |
+| `scroll` | `'vertical' \| 'horizontal' \| 'none' \| 'both'` | `'none'` | Permitted scroll axes. Full height automatically enables vertical scrolling. |
+| `loading` | `boolean` | `false` | Adds an external loading condition to the binding’s pending state. |
+| `infinite` | `boolean` | `false` | Enables automatic continuation. Requires a bounded full-height scrollport and an accumulation binding. |
+| `messages` | [`UiCollectionMessages`](../types/UiCollectionMessages.md) | Application messages | Per-view continuation and completion message overrides. |
+| `showSummary` | `boolean` | `false` | Shows the localized ready count. |
+| `summaryScope` | [UiCollectionSummaryScope](../types/UiCollectionSummaryScope.md) | `'loaded'` | Rows included in the summary context. |
+| `summaryLabel` | `string` | Localized “Summary” | Label for the business summary row. |
+| `summaryData` | `D` | Omitted | Business summary data passed to column summary slots. |
+| `summarySource` | `UiCollectionSummarySource<T>` | Omitted | Business-supplied summary source. [Collection summaries](../../guides/collection-summaries.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Supplies synchronous [UiCollectionField](UiCollectionField.md) declarations. |
+| `actions` | [`UiListSlotProps<T>`](../types/UiListSlotProps.md) | Supplies per-record [UiCollectionButton](UiCollectionButton.md) declarations or ordinary content. |
+| `empty` | [`{ cause }`](../types/UiCollectionEmptySlotProps.md) | Replaces the main empty state. The cause identifies successful emptiness or a failed main read. The localized [UiEmpty](UiEmpty.md) supplies the default. |
+| `infinity-error` | [`{ error, retry, canRetry }`](../types/UiCollectionInfinityErrorSlotProps.md) | Replaces the failed continuation message and Retry action. Accepted rows stay visible. Omission uses a localized failure message and guarded Retry. |
+| `infinity-loading` | [`{ message, loadedCount }`](../types/UiCollectionInfinitySlotProps.md) | Replaces localized message text during infinite append. Empty output uses the default wording. The backend retains its indicator and layout. |
+| `infinity-complete` | [`{ message, loadedCount }`](../types/UiCollectionInfinitySlotProps.md) | Replaces completion text for an idle, nonempty, successful, non-stale infinite result with no more rows. Empty output uses localized wording. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `load-error` | `(error: Error, context: UiListLoadErrorContext<F, S>)` | Reports each current failed read of the attached list. [UiListLoadErrorContext](../types/UiListLoadErrorContext.md) contains the placement and immutable requested query, including any failed cursor. [Recovery and ownership](../../guides/lists.md#read-failures-and-recovery) |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Ordinary root listeners | Collection surface | Observe events that reach the surface. |
+| `scroll` | Collection surface | Receives native scroll events when this surface is the scrollport. Table presentation follows [UiTable's listener routing](UiTable.md#native-listeners), including when the backend uses an inner viewport. |
+| Record actions | Authored cell or card content | Attach interaction listeners to the element that owns the action. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [Collection action strategies](UiCollectionButton.md#strategies) | Authored actions in projected records | Each action resolves at its own logical target. |
+| [Card strategies](UiCard.md#strategies) | Record `card` | Record cards resolve hierarchy and presentation through UiCard. The summary has its own treatment. |
+| [Child strategies](../../contracts/strategy.md#logical-scope-and-limits) | Authored table controls | Controls resolve at their own targets. |
+
+## Usage
+
+Card grids adapt to the offered container width, including parent resizing without a viewport change. Omission or an empty `presentationOptions` uses bounded backend defaults. An explicit minimum without a maximum allows unrestricted growth. Use `useUiResponsive` in business composition to switch presentation by viewport.
 
 `height`, `scroll`, `infinite` and `showSummary` follow [UiList](UiList.md). Full height requires a bounded parent, enables vertical scrolling and pins table headers. Horizontal overflow remains explicit. `infinite?: boolean` defaults to false and requires an accumulation binding with full height. It enables automatic continuation for tables and both card presentations; it does not change the source pagination kind. Continuation is triggered by scrolling, including keyboard scrolling of the named viewport; no Load more button is shown. Explicit Retry and terminal feedback remain available. Numbered-page controls belong outside this mode. See the [infinite collection example](../../guides/collection-views.md#infinite-loading-in-tables-and-cards). Table and card accessible names target the semantic table/list; scroll naming targets the actual viewport.
 
-The default slot contains synchronous [UiCollectionField](UiCollectionField.md) declarations. `#actions="{ item, context }"` contains [UiCollectionButton](UiCollectionButton.md) declarations and optional ordinary content. The view automatically supplies a table actions column or the chosen card action region; use conditions to omit unavailable actions and bindings/local disabled for temporary restrictions. The actions heading is localized by core. No action key is required. The [empty and continuation slots](#slots) follow UiList.
+The view supplies the localized table actions column or the chosen card action region. Use conditions to omit unavailable actions and bindings or local disabled for temporary restrictions. Ordinary Vue keys identify repeated actions.
 
 Fields and actions accept ordinary Vue composition, keyed loops and reusable synchronous business components. Field keys must be unique/stable; changing a binding or field key requires a deliberate keyed remount. Async/Suspense or teleported field declarations are unsupported. The table requires at least one spring field. The reserved internal column key `__collection_actions` cannot be used as a field key.
 
@@ -57,28 +114,3 @@ Summary labels span leading table columns before the first declared summary valu
 Optional `messages?: UiCollectionMessages` supplies per-view `listAppending`/`listComplete` string overrides; omitted keys retain application localization. Resolved text supplies visible defaults and the elected accessible announcement. Values are ordinary reactive string props; literal overrides remain literal on locale changes.
 
 Slots `#infinity-loading` and `#infinity-complete` receive [UiCollectionInfinitySlotProps](../types/UiCollectionInfinitySlotProps.md): `{ message, loadedCount }`. They replace inline message content while retaining the backend indicator, spacing, continuation placement and independent observation sentinel. Loading applies only to infinite appends; completion requires an idle, nonempty, successful, non-stale infinite result with no more source records. Initial/refresh masks, empty results and errors retain their separate paths. Slots absent or returning empty Vue content use default wording; neither is used in manual mode. `showSummary` does not suppress infinite completion.
-
-## Props
-
-`zOrder`, `binding`, `ariaLabel`, `presentation`, `presentationOptions`, `actionPresentation`, `cardActionPlacement`, `height`, `scroll`, `loading`, `infinite`, `messages`, `showSummary`, `summaryScope`, `summaryLabel`, `summaryData`, `summarySource`.
-
-## Slots
-
-`#empty="{ cause }"` overrides the main empty presentation, including
-failed initial and replacement reads. `#infinity-error="{ error, retry, canRetry }"`
-overrides failed continuation. `#infinity-loading` and `#infinity-complete`
-receive `message` and `loadedCount`. See [continuation content](../../guides/collection-views.md#infinite-continuation-content).
-
-`default`, `actions`, `empty`, `infinity-error`, `infinity-loading`, `infinity-complete`.
-
-## Events
-
-- `load-error` `(error: Error, context)` reports each current failed read of the attached list. [UiListLoadErrorContext](../types/UiListLoadErrorContext.md) contains the placement and immutable requested query, including any failed cursor. [Recovery and ownership](../../guides/lists.md#read-failures-and-recovery)
-
-## Native listeners
-
-Listeners address the collection surface exposed by the backend. For bounded scrolling, observe `scroll` only on the actual scrollport. A toolkit table can own a separate internal viewport. Attach record actions to authored cell or card content.
-
-## Strategies
-
-Authored [UiCollectionButton](UiCollectionButton.md#strategies) actions resolve their own strategies in projected records. Record cards delegate hierarchy and card treatment to [UiCard](UiCard.md#strategies) at `card`. The summary card uses its separate summary treatment. Table-specific authored controls resolve at their own logical targets.

@@ -2,11 +2,39 @@
 
 Displays busy activity, with optional visible default-slot text. Import from `@uninterface/uninterface`.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Optional visible loading text alongside the indicator. |
+
+### Events
+
+None.
+
+### Native listeners
+
+None. Attach interactions to surrounding content or authored controls.
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `loading-indicator` | The backend resolves supported sizes and uses its default when no eligible request applies. |
+
+## Usage
+
 ```vue
 <UiLoadingIndicator v-if="pending">Loading orders…</UiLoadingIndicator>
 ```
-
-## API
 
 No component-specific props, emitted events, or exposed methods. The optional default slot supplies visible status text. Empty output uses a localized accessible Loading label. The caller controls visibility with normal Vue composition. Attributes target the backend indicator root.
 
@@ -17,23 +45,3 @@ The backend owns artwork, animation and control-size strategy fulfillment. The i
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`zOrder`.
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Passive indicator. Attach interactions to the surrounding content or authored controls.
-
-## Strategies
-
-[`uiControlSize`](../../strategies/uiControlSize.md) targets `loading-indicator`. The backend resolves supported sizes and uses its default when no request applies.

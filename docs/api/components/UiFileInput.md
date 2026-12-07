@@ -2,11 +2,54 @@
 
 Single local file acquisition. Import from `@uninterface/uninterface` in an application initialized by createUiApplication.
 
-UiFileInput is an [input-styled control](../../contracts/input-styled-controls.md): chooser trigger, selected filename as text, and clear action share one input surface. It normally fills the field-control allocation, aligns to logical start, and keeps meaningful visible focus across its interactive parts. It does not render a preview or accept a preview slot. Compose [UiFilePreview](UiFilePreview.md) separately when wanted.
-
 ## API
 
-Optional `file?: UiFileDescriptor<File> | null` with `update:file` supports v-model:file. Inside UiField, the field is the sole owner instead; do not supply file too. `disabled`, `readonly` default false; `accept?: string` and `capture?: "user" | "environment"` are chooser hints. `validateFile` returns string|null or a promise. Multiple and directory acquisition are rejected.
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `file` | `UiFileDescriptor<File, unknown> \| null` | Omitted | Standalone file value through [v-model:file](#events). A surrounding UiField supplies its draft instead. |
+| `disabled` | `boolean` | `false` | Adds a local availability restriction. |
+| `readonly` | `boolean` | `false` | Preserves access to the current file information while preventing changes. |
+| `accept` | `string` | Omitted | Native chooser file type hint. |
+| `capture` | `'user' \| 'environment'` | Omitted | Native chooser capture hint. |
+| `validateFile` | `(file: UiFileDescriptor<File>) => string \| null \| Promise<string \| null>` | Omitted | Return an issue string to reject the acquired file or null to accept it. |
+
+### Slots
+
+None.
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `update:file` | `(file: UiFileDescriptor<File> \| null)` | Requests the standalone value after accepted acquisition or clear. Field mode writes through the field draft. |
+| `file-rejected` | `(issue: string)` | Reports a current rejected acquisition in either mode after updating the display issue. The previous file remains selected. A new acquisition, clear, external draft change, field replacement, disable, readonly, deactivation or unmount supersedes pending acquisition. [Acquisition guide](../../guides/files.md#observe-candidate-rejection) |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Chooser observation | Backend-owned acquisition surface | Use the acquisition outcome and mounted focus handle. Attach observations to authored surrounding content when a stable DOM target is needed. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `file-editor` | Affects the composed surface where the adapter consumes the query. Field or frame feedback follows the owning surface. |
+
+### Template refs
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `focus` | `focus(): Promise<boolean \| null>` | Addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus). |
+
+## Usage
+
+UiFileInput is an [input-styled control](../../contracts/input-styled-controls.md): chooser trigger, selected filename as text, and clear action share one input surface. It normally fills the field-control allocation, aligns to logical start, and keeps meaningful visible focus across its interactive parts. It does not render a preview or accept a preview slot. Compose [UiFilePreview](UiFilePreview.md) separately when wanted.
+
+Multiple and directory acquisition are rejected.
 
 The `input.file.v1` focus handle, `focus(): Promise<boolean | null>`, requests focus on the chooser without opening it. It returns the backend chooser's result when the view is available and resolves `false` when the chooser view is absent, including while its messages load or after unmount.
 
@@ -31,28 +74,3 @@ Clear is an integrated input action. Backends preserve compatible native clear s
 ## Stacking
 
 `zOrder?: UiZOrder` describes outward stacking. It establishes a stable outward context containing native local decoration; its view attaches the actual rendered roots without an additional wrapper. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope, lifetime, pending refs and observable overlap checks. Core owns order; the backend owns rendering targets.
-
-## Props
-
-`zOrder`, `file`, `disabled`, `readonly`, `accept`, `capture`, `validateFile`.
-
-## Slots
-
-None.
-
-## Events
-
-- `update:file` `(file: UiFileDescriptor<File> | null)` requests the standalone value after accepted acquisition or clear. Field mode writes through the field draft.
-- `file-rejected` `(issue: string)` reports a current rejected acquisition in either mode after updating the display issue. The previous file remains selected. A new acquisition, clear, external draft change, field replacement, disable, readonly, deactivation or unmount supersedes pending acquisition. [Acquisition guide](../../guides/files.md#observe-candidate-rejection)
-
-## Native listeners
-
-Use the acquisition outcome and mounted focus handle for portable integration. The chooser and its activation surface are backend-owned. Use authored surrounding content for observations that need a stable DOM target.
-
-## Strategies
-
-[`uiControlSize`](../../strategies/uiControlSize.md) targets `file-editor` where the adapter consumes the query. Field or frame feedback follows the owning surface.
-
-## Template refs
-
-`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

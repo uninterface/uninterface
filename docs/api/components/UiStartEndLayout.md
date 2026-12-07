@@ -3,6 +3,41 @@
 Place two content groups at opposite logical edges. Import from
 `@uninterface/uninterface`.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `inline` | `boolean` | `false` | Uses inline layout participation. |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zParts` | `UiZParts` | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `start` | None | Content at the logical start edge. |
+| `end` | None | Content at the logical end edge. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Layout root | Ordinary bubbling DOM events can be observed on the layout root. Use authored descendants for element-specific behavior. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) | `layout` | Controls supported allocation spacing. The backend default applies when there is no eligible request. |
+
+## Usage
+
 ```vue
 <UiStartEndLayout>
   <template #start>
@@ -43,23 +78,3 @@ It preserves the same full-width allocation and start/end behavior.
 Declare `layout.start-end.v1`, `layout.linear.v1`, `layout.reactive.v1`,
 `layout.wrap.v1` and `layout.align.v2`. The component uses the backend
 [UiLayout view](../backend/layout.md#uilayoutviewbinding).
-
-## Props
-
-`zOrder`, `zParts`, `inline`.
-
-## Slots
-
-`start`, `end`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary bubbling DOM events can be observed on the layout root. Use authored descendants for element-specific behavior.
-
-## Strategies
-
-[`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) targets `layout`. The allocation follows the backend’s default density when no request applies.

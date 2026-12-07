@@ -2,21 +2,44 @@
 
 Presents an empty state in a table, list, card, panel or other business composition. Import from `@uninterface/uninterface`.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](#stacking) |
+| `cause` | `UiEmptyCause` | `'no-data'` | Selects the localized default. No-data uses “No items.”, no-match uses “No matching items.”, and error uses “Items could not be loaded.” in English. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Optional message/content; absent or directly empty output falls back to the localized label for the cause. |
+| `icon` | None | Optional artwork; no illustration is requested by default |
+| `actions` | None | Optional ordinary buttons or business actions |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Passive empty surface | Ordinary root listeners address the passive empty surface. Buttons and links in the actions slot have their own event targets. The cause adds no focus target or live announcement. |
+
+### Strategies
+
+None.
+
+## Usage
+
 ```vue
 <UiEmpty>No invoices match your search.</UiEmpty>
 ```
 
-## API
-
 The caller supplies the cause and decides when to render the empty surface.
-
-## Slots
-
-| Slot | Meaning |
-|---|---|
-| Default | Optional message/content; absent or directly empty output falls back to the localized label for the cause. |
-| `icon` | Optional artwork; no illustration is requested by default |
-| `actions` | Optional ordinary buttons or business actions |
 
 Attributes target the backend root. Slots preserve ordinary Vue content and interaction; child-component internals remain opaque. Localize business messages yourself. All three labels are available in English, Simplified Chinese, Traditional Chinese and Arabic.
 
@@ -35,21 +58,3 @@ Verify fallback and custom content, locale changes, optional artwork, independen
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`cause?: UiEmptyCause` defaults to `'no-data'`. The localized labels are “No items.” for `no-data`, “No matching items.” for `no-match` and “Items could not be loaded.” for `error`. The containing source or application supplies the cause.
-
-`zOrder` follows [stacking](#stacking).
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary root listeners address the passive empty surface. Buttons and links in the actions slot have their own event targets. The cause adds no focus target or live announcement.
-
-## Strategies
-
-None.

@@ -2,6 +2,46 @@
 
 Edits a binary or explicitly enabled three-value field. Both `true` and `false` are meaningful values; unchecked is not inherently missing or invalid.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `disabled` | `boolean` | `false` | Adds a local availability restriction. |
+| `binary` | `boolean` | Binary mode when both mode props are omitted | Selects two-value mode when true and three-value mode when false. Supply only one mode prop. |
+| `tristate` | `boolean` | Omitted | Enables three-value mode when true. Supply only one mode prop. |
+| `cycleIndeterminate` | `boolean` | `false` | Allows users to cycle through indeterminate in three-value mode. |
+
+### Slots
+
+None.
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Checkable editor or integrated label surface | Native listeners belong to the checkable editor or its integrated label surface as documented by the backend. A listener on the authored UiField can observe bubbling events from the group. Core owns checkable role, checked state and generated associations. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `boolean-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+
+### Template refs
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `focus` | `focus(): Promise<boolean \| null>` | Addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus). |
+
+## Usage
+
 ```vue
 <UiField :field="form.fields.enabled" label="Enabled"><UiCheckbox /></UiField>
 ```
@@ -33,27 +73,3 @@ Arrange independent checkbox fields with [UiLayout](UiLayout.md). The visible ch
 Backends must coordinate the field wrapper, checkbox row and surrounding layout so external field margins do not duplicate layout-owned peer spacing. Preserve control sizing, label association, visible focus and room for help/errors; nested compositions retain ownership of their internal spacing.
 
 Observable checks: adjacent independent checkbox fields have one owner of peer separation; adding or removing help/errors adjusts only the affected field's content; keyboard focus stays visible and the full labeled control remains operable at supported sizes and narrow widths.
-
-## Props
-
-`zOrder`, `disabled`, `binary`, `tristate`, `cycleIndeterminate`.
-
-## Slots
-
-None.
-
-## Events
-
-None.
-
-## Native listeners
-
-Native listeners belong to the checkable editor or its integrated label surface as documented by the backend. A listener on the authored UiField can observe bubbling events from the group. Core owns checkable role, checked state and generated associations.
-
-## Strategies
-
-[`uiControlSize`](../../strategies/uiControlSize.md) targets `boolean-editor`. The backend resolves supported sizes and uses its default when no request applies. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).
-
-## Template refs
-
-`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

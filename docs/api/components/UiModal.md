@@ -2,14 +2,46 @@
 
 Hosts a named blocking interaction driven by a factory-created [UiModalControl](../types/UiModalControl.md). Import from `@uninterface/uninterface`. See the [modal guide](../../guides/modals.md) for ownership, usage and verification, and [form-integrated modals](../../guides/form-modals.md) for the recommended create/edit composition.
 
-## Props
+## API
 
-| Prop | Default | Meaning |
-|---|---|---|
-| `control: UiModalControl<T>` | Required | One authoritative run owner; one attached view at a time |
-| `bodyScroll?: 'body' \| 'content'` | `body` | Body scrolls its normal flow, or offers a bounded allocation to content that owns scrolling |
-| `title: string` | Required | Visible, nonempty dialog title and accessible name |
-| `closeOn?: readonly UiModalCloseTrigger[]` | `['close-button', 'escape']` | Enabled built-in dismissal routes; supplied array replaces the default |
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `control` | `UiModalControl<T>` | Required | One authoritative run owner; one attached view at a time |
+| `bodyScroll` | `'body' \| 'content'` | `'body'` | Selects modal-body scrolling or content-owned scrolling. |
+| `title` | `string` | Required | Visible, nonempty dialog title and accessible name |
+| `closeOn` | [`readonly UiModalCloseTrigger[]`](../types/UiModalCloseTrigger.md) | `['close-button', 'escape']` | Routes that request dismissal through the guard. An explicit array replaces the default. |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `width` | `'auto' \| 'available'` | `'auto'` | Chooses intrinsic dialog width or the available width within its constraints. |
+| `preferredWidth` | `string \| number` | Omitted | Preferred width of the dialog surface. |
+| `minWidth` | `string \| number` | Omitted | Lower width bound. |
+| `maxWidth` | `string \| number` | Omitted | Upper width bound. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | `{ session: UiModalSession<T>; }` | Main dialog body for the active session. |
+| `header-extra` | `{ session: UiModalSession<T>; }` | Supplements the required heading. The title and close control keep their own positions. |
+| `actions` | `{ session: UiModalSession<T>; }` | Footer actions in the shared action layout. Use actions or footer. |
+| `footer` | `{ session: UiModalSession<T>; }` | Custom footer composition. Use footer or actions. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Authored modal slot content | Attach content listeners inside modal slots to observe a known DOM target. Dialog lifecycle, close guards and cancellation belong to the run control. |
+
+### Strategies
+
+None.
+
+## Usage
 
 Default, `header-extra`, `actions` and footer slots receive `{ session: UiModalSession<T> }` while the run is presented. `header-extra` content follows and supplements the required title; it does not replace the title or close button; footer hosts business actions outside the body scrollport. Backend title styling and frame insets remain implementation-owned; outer width follows the shared sizing props below. There is no description prop or dedicated description slot. Include body text only when it helps the user make a decision or complete the interaction; a modal does not need introductory explanation. Attributes reach the dialog surface; its required naming and lifecycle handlers cannot be replaced by consumer attributes. Native `method="dialog"` submissions and direct DOM `close()` calls are outside the control contract; use the session methods.
 
@@ -44,12 +76,7 @@ Verify naming, slot lifetime, close-policy denial, exactly-once cleanup, sequent
 
 ## Width
 
-| Prop | Default | Meaning |
-| --- | --- | --- |
-| `width?: 'auto' \| 'available'` | `auto` | Explicit/shared preference or all available width |
-| `preferredWidth?: number \| string` | `32rem` fallback | Outer width preference: positive px number, px/rem/em string, or percentage greater than zero and at most 100% |
-| `minWidth?: number \| string` | None | Positive px number or px/rem/em minimum, subject to viewport hard cap |
-| `maxWidth?: number \| string` | Available width | Positive px number or px/rem/em maximum |
+See the sizing options in [Props](#props).
 
 Percentages refer to viewport width after safe-area insets and backend edge clearance, before author min/max bounds. Reject available plus preferredWidth and minimum greater than maximum. Preferences are clamped; the available viewport always wins over a requested minimum. Props update live without remounting content. Requires modal.width.v1 in addition to modal.v1.
 
@@ -66,19 +93,3 @@ The current auto default is 32rem; automatic nested-content width negotiation is
 The body retains its named keyboard-scrollable overflow fallback when fixed supporting content cannot fit, such as under zoom or a very short viewport. This is not clipping permission. Descendant row scrolling must preserve sticky headers/summaries, reachable local actions, focus and raw drafts. Verify short and long content, narrow/short viewports, direct native Save and keyboard navigation in the actual composition.
 
 When a very short window cannot accommodate usable child scrolling alongside its supporting content, a backend may preserve operability through body scrolling. Consult the backend's modal documentation for this fallback; verify that fields and supporting actions remain reachable rather than assuming all supporting content is pinned at every height.
-
-## Slots
-
-`header-extra`, `default`, `actions`, `footer`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Attach content listeners inside modal slots to observe a known DOM target. Dialog lifecycle, close guards and cancellation belong to the run control.
-
-## Strategies
-
-None.

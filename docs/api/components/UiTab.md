@@ -2,12 +2,43 @@
 
 Declares one tab trigger inside [UiTabs](UiTabs.md). Import from `@uninterface/uninterface`.
 
-## Props
+## API
 
-| Prop | Meaning |
-|---|---|
-| `value: string` | Required stable, nonempty key, unique within the bar |
-| `disabled: boolean` | Default false; prevents user activation without erasing selection or panel contents |
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `value` | `string` | Required | Required stable, nonempty key, unique within the bar |
+| `disabled` | `boolean` | `false` | Default false; prevents user activation without erasing selection or panel contents |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | `{ selected: boolean; disabled: boolean; }` | Supplies label content inside the managed tab control. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Managed tab control projected by UiTabs | The tablist projects this declaration into its managed tab control. Use the tab binding for activation and the label slot for listeners on authored label content. Attributes projected to the tab control follow the backend's tab forwarding support. Tab identity, role, selection, availability, panel association and Tab order belong to the tablist. |
+
+### Strategies
+
+None.
+
+### Template refs
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `zHandle` | [`UiZHandle`](../types/UiZHandle.md) | The projected declaration exposes its stacking handle while owned by the host. [Stacking identity](../../guides/dynamic-z-order.md) |
+
+## Usage
 
 The **default slot is the label**. It receives `{ selected, disabled }` observations and accepts noninteractive content such as text, icons and passive badges. There is no label prop, named label slot or panel content here.
 
@@ -24,23 +55,3 @@ Use direct children, fragments or v-for under UiTabs. Keep value stable when tra
 `zOrder?: UiZOrder` describes outward stacking. The declaration host projects this identity onto its rendered tab or breadcrumb target. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope, lifetime, pending refs and observable overlap checks. Core owns order; the backend owns rendering targets.
 
 Declaration refs expose a stable stacking identity (`zHandle`), not a mounted component DOM API. Their ordering parent/layer belongs to the declaration host and cannot be overridden.
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-The tablist projects this declaration into its managed tab control. Use the tab binding for activation and the label slot for listeners on authored label content. Attributes projected to the tab control follow the backend's tab forwarding support. Tab identity, role, selection, availability, panel association and Tab order belong to the tablist.
-
-## Strategies
-
-None.
-
-## Template refs
-
-The projected declaration exposes `zHandle` while owned by its host. See [stacking identity](../../guides/dynamic-z-order.md).

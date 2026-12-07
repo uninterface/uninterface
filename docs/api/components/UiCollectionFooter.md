@@ -2,18 +2,38 @@
 
 Arranges collection information and pagination controls according to the selected backend. Import from `@uninterface/uninterface`. Works independently of UiCollectionView and with tables or cards; no collection provider or parent/child relationship is required.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `info` | None | Result range/total, a passive selected count, or other business information |
+| `size` | None | UiPaginatorSizeSelect or a custom page-size control |
+| `paginator` | None | UiPaginator or custom collection navigation |
+| `jumper` | None | UiPaginatorJumper or a custom destination editor |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Footer surface when rendered | Standard attributes and ordinary bubbling DOM listeners target the footer surface when slot content is present. Use authored descendants for element-specific behavior. |
+
+### Strategies
+
+None.
+
 ## API and example
-
-The four named slots are optional, unscoped, and contain ordinary Vue content:
-
-## Slots
-
-| Slot | Intended content |
-| --- | --- |
-| `info` | Result range/total, a passive selected count, or other business information |
-| `size` | UiPaginatorSizeSelect or a custom page-size control |
-| `paginator` | UiPaginator or custom collection navigation |
-| `jumper` | UiPaginatorJumper or a custom destination editor |
 
 ```vue
 <UiCollectionFooter>
@@ -32,7 +52,7 @@ The four named slots are optional, unscoped, and contain ordinary Vue content:
 
 There is no default slot, pagination binding prop, generated information, automatic control insertion or filtering of supplied controls by availability. Authors decide which controls to supply; those controls retain their existing disabled and capability behavior. Slots are semantic purposes, not fixed physical positions.
 
-`zOrder?: UiZOrder` follows the shared stacking contract. Standard attributes/listeners target the footer's actual root. The footer adds no landmark, toolbar keyboard model, focus stop or live region. A paginator retains its own required accessible navigation name. The logical strategy role is `collection-footer`.
+The footer adds no landmark, toolbar keyboard model, focus stop or live region. A paginator retains its own required accessible navigation name. The logical strategy role is `collection-footer`.
 
 ## Responsibilities
 
@@ -47,7 +67,6 @@ The footer neither creates nor loads/disposes a controller. Children retain thei
 ## Verification
 
 Require `collection.footer.v1`. Verify conditional and entirely empty slots, custom information/components, root attributes, retained jumper draft/focus after sibling changes, actual navigation requests, no source reads on mounting/rearrangement, and exclusion of unused controls from a footer-only bundle. Shared DOM and assembly tests cover those behaviors. Real-browser verification must additionally cover narrow/wide widths, RTL, long information, native control alignment, keyboard order and bounded versus document scrolling; DOM checks do not establish painted geometry.
-
 
 ## Available space and row allocation
 
@@ -67,19 +86,3 @@ Supporting controls can also use native compact presentation. Their last measure
 The layout depends on the container offer, not a mobile breakpoint. Its wide sequence and ordinary row alignment follow the backend's documented presentation; the compact jumper → pagination pair is end-aligned.
 
 The same keyed slot components stay mounted during allocation. Reading and Tab order match actual row order. A retained focused editor and its selection survive movement without a resize-induced commit. Custom slot internals are measured as content, not interpreted. The footer responds to container width, participation, content and font changes; it is not tied to a device breakpoint.
-
-## Props
-
-`zOrder`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary bubbling DOM events can be observed on the footer surface when slot content is present. Use authored descendants for element-specific behavior.
-
-## Strategies
-
-None.

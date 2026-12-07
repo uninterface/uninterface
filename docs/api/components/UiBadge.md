@@ -2,6 +2,40 @@
 
 A passive text label for a status, category or count. Import from `@uninterface/uninterface`.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `color` | `UiThemeColor` | `'secondary'` | Semantic badge color. Include status meaning in text. |
+| `variant` | `UiBadgeVariant` | Backend treatment | Badge surface treatment from the backend theme. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Visible text for the status, category or count. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Passive marker | Pointer listeners observe the passive marker, with the original event. A caller role or tabindex cannot turn it into an action or a Tab stop. Compose a named interactive element when activation is required. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `badge` | The backend resolves supported sizes and uses its default when no eligible request applies. |
+
+## Usage
+
 `color?: UiThemeColor` defaults to secondary. The default slot supplies its visible text; include the meaning in words, not color alone. Attributes target the badge root. No events, methods, dismissal, click action, automatic live role or overlay positioning are provided. Counts should include context in the surrounding text or label. Use UiButton for an action.
 
 A native root click listener can observe a pointer event. The listener preserves the native event and leaves the badge passive in sequential keyboard navigation.
@@ -45,23 +79,3 @@ the backend's ordinary size.
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`zOrder`, `color`, `variant`.
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Pointer listeners observe the passive marker, with the original event. A caller role or tabindex cannot turn it into an action or a Tab stop. Compose a named interactive element when activation is required.
-
-## Strategies
-
-[`uiControlSize`](../../strategies/uiControlSize.md) targets `badge`. The backend resolves supported sizes and uses its default when no request applies.

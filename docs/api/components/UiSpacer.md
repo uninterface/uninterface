@@ -3,6 +3,32 @@
 Place spare space at a chosen position inside a flow layout or input frame. Import
 `UiSpacer` from `@uninterface/uninterface`.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+None.
+
+### Events
+
+None.
+
+### Native listeners
+
+None. This declaration has no native listener target. Attach observations to the rendered host or authored slot content.
+
+### Strategies
+
+None.
+
+## Usage
+
 ```vue
 <UiFlowLayout direction="horizontal" align="center" wrap>
   <h1>Inbox</h1>
@@ -56,23 +82,3 @@ preserved at narrow sizes, wrapping leaves the following row reachable, and
 conditional spacers leave peer draft state and keyboard order intact. In a frame,
 compare the bounded and unbounded editor cases and verify the suffix stays near its
 editor.
-
-## Props
-
-`zOrder`.
-
-## Slots
-
-None.
-
-## Events
-
-None.
-
-## Native listeners
-
-None. This declaration has no native listener target. Attach observations to the rendered host or authored slot content.
-
-## Strategies
-
-None.

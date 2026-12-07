@@ -2,22 +2,55 @@
 
 Composes one field-owned value into a coherent input surface containing ordinary editors, icons, text and actions. The existing field owns the draft, codec, validation and reset baseline. The frame coordinates participation and interaction; it creates no second value owner.
 
-Import from `@uninterface/uninterface`, inside UiField and an application initialized with createUiApplication. Requires backend `input.frame.v1`, `input.frame.cooperation.v1` and `control.focus.v1`. Use an ordinary UiField for a single string editor and `group` for several named projections. See the [usage and extension guide](../../guides/input-frames.md).
+## API
 
-## Props
+### Props
 
 | Prop | Type | Default | Meaning |
-|---|---|---|---|
-| disabled | boolean | false | Tightens field availability for admitted editors and actions |
-| readonly | boolean | false | Blocks editing and actions unless an action explicitly permits readonly activation |
-| zOrder | UiZOrder | omitted | Outward stacking identity; see [stacking](../../guides/dynamic-z-order.md) |
+| --- | --- | --- | --- |
+| `disabled` | boolean | `false` | Tightens field availability for admitted editors and actions |
+| `readonly` | boolean | `false` | Blocks editing and actions unless an action explicitly permits readonly activation |
+| `zOrder` | UiZOrder | Omitted | Outward stacking identity; see [stacking](../../guides/dynamic-z-order.md) |
 
-Default content may interleave the supported children. Optional leading/trailing slots are conveniences in logical reading order. All three slots receive `{ disabled, readonly, focus }`. There is no frame-level modelValue: the frame obtains its owner through UiField.
+### Slots
 
-## Supported composition
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `leading` | `{ disabled: boolean; readonly: boolean; focus: () => Promise<boolean \| null> }` | Optional content before the main participants in logical reading order. |
+| `default` | `{ disabled: boolean; readonly: boolean; focus: () => Promise<boolean \| null> }` | Main content. Compose supported editors, artwork and actions here. |
+| `trailing` | `{ disabled: boolean; readonly: boolean; focus: () => Promise<boolean \| null> }` | Optional content after the main participants in logical reading order. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `focus` | `()` | Reports entering the logical area. |
+| `blur` | `()` | Reports leaving the logical area before blur validation. Moving among participants stays within the frame. |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| `focusin`, `focusout` | Frame surface | Observe focus moving through descendant DOM elements. |
+| `focus`, `blur` | Actual editor | Attach directly to the editor for the DOM event. The [frame events](#events) report logical entry and departure. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `input-frame` | The backend resolves supported sizes and supplies its default when no eligible request applies. |
+| [Field label and feedback strategies](UiField.md#strategies) | Owning `field` | Associated labels and feedback follow the owning field. |
+
+### Template refs
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `focus` | `focus(): Promise<boolean \| null>` | Addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus). |
+
+### Supported composition
 
 | Child | Contract |
-|---|---|
+| --- | --- |
 | Single-line UiTextInput | Implicit whole-string draft, or explicit `projection`; inherits restrictions, naming, feedback and shared surface |
 | UiButton | Keeps native action/form semantics and visible action focus; blocked under frame readonly unless `allowWhenReadonly`; reset remains blocked |
 | [UiSpacer](UiSpacer.md) | Invisible content participant; receives spare inline space after capped editors grow; no value or tab stop |
@@ -25,6 +58,14 @@ Default content may interleave the supported children. Optional leading/trailing
 | Text and passive native wrappers | No value binding or extra focus stop; supported wrappers are listed in the guide |
 | UiPopover | Cooperating forwarder: host/reference participates; popup content starts outside frame field/surface scope; engagement remains coordinated |
 | Custom declared participant | Must fulfill the public declaration/runtime contract and explicitly forward selected children |
+
+## Usage
+
+Import from `@uninterface/uninterface`, inside UiField and an application initialized with createUiApplication. Requires backend `input.frame.v1`, `input.frame.cooperation.v1` and `control.focus.v1`. Use an ordinary UiField for a single string editor and `group` for several named projections. See the [usage and extension guide](../../guides/input-frames.md).
+
+The [content slots](#slots) can interleave [supported children](#supported-composition). The frame obtains its value owner through UiField.
+
+## Participant discovery
 
 Unknown components are errors, including an unaware wrapper around a supported editor. Component names do not establish support. Native inputs/buttons, checkbox, select, multiline, arbitrary third-party controls, and direct nested UiInputFrame are outside this automatic contract. Async component wrappers, Teleport, Transition, Suspense and KeepAlive are not directly admitted; their integration belongs inside a declared participant. A component declaration establishes obligations, not certification of arbitrary code.
 
@@ -49,24 +90,3 @@ Core owns value coordination, admission, restrictions and validation timing. Bac
 In horizontal `UiLayout align="baseline"` rows, the frame exports its first editable text baseline through the field/form composition. Leading icons, spacers and actions must not replace that reference. Above-labelled fields still expose their label row. See [field alignment](../../guides/field-alignment.md#selectable-peer-baseline-alignment).
 
 Verify scalar and projection updates, malformed text, unique names/IDs, readonly opt-in precedence, native submit/reset association, conditional identity, popup engagement/isolation and cleanup. Inspect sizes, narrow widths, RTL, themes, native search clearing, selection and IME in real browsers. DOM and SSR checks do not establish visual or assistive-technology acceptance.
-
-## Slots
-
-`leading`, `default`, `trailing`.
-
-## Events
-
-- `focus` `()` reports entering the logical area.
-- `blur` `()` reports leaving before blur validation. Moving among participants stays within the frame. The events carry no DOM event.
-
-## Native listeners
-
-Attributes address the frame surface. Use `focusin` or `focusout` there for descendant DOM events, `focus` and `blur` on the editor for native focus, or the declared frame events for logical entry and departure.
-
-## Strategies
-
-[`uiControlSize`](../../strategies/uiControlSize.md) targets `input-frame`. The backend resolves supported sizes and uses its default when no request applies. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).
-
-## Template refs
-
-`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

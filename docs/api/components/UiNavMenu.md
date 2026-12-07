@@ -2,19 +2,61 @@
 
 Navigation from an entry collection, with confirmed current state. Import from `@uninterface/uninterface`; requires `navigation.menu.v2` and a nonempty `aria-label`.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `binding` | `UiNavMenuBinding` | Omitted | Navigation owner supplying the confirmed location and destination requests. Use binding or control. |
+| `control` | `UiEntryControl<unknown>` | Omitted | Entry control for manual navigation. Use control or binding. |
+| `modelValue` | `string` | Omitted | Confirmed current key in manual mode. The parent accepts activation through the activate event. |
+| `ariaLabel` | `string` | Required | Nonempty accessible name for the navigation surface. |
+| `presentation` | `'horizontal' \| 'vertical-tree' \| 'vertical-popup' \| 'icon-popup'` | `'horizontal'` | Selects the navigation arrangement. |
+| `width` | `'content' \| 'full'` | Backend presentation default | Requests full allocation or content width where supported. |
+| `expandedKeys` | `readonly string[]` | Local expansion | Controlled expanded keys for persistent tree presentation. [Expansion event](#events) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `entry` | `{ entry: Exclude<UiEntryViewNode['entry'], { kind: 'separator'; }>; }` | Replaces the label content for a rendered entry. Uses its data label by default. |
+| `icon` | `{ entry: Exclude<UiEntryViewNode['entry'], { kind: 'separator'; }>; icon?: unknown; }` | Supplies custom entry artwork. Omission uses the entry or presentation default icon. |
+| `end` | `{ entry: Exclude<UiEntryViewNode['entry'], { kind: 'group' \| 'separator' \| 'submenu'; }>; }` | Adds passive content at the logical end of a vertical-tree leaf row, including nested leaves. Empty output omits it for that row. Requires navigation.menu.end.v1. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `activate` | `(key: string)` | Requests manual navigation for an available ordinary item. The parent confirms current location. Bound mode uses the navigation binding. |
+| `update:expandedKeys` | `(keys: readonly string[])` | Requests persistent tree expansion after disclosure or automatic current-path reveal. The supplied keys determine which transitions take effect. Use `v-model:expanded-keys`. |
+| `load-error` | `(error: Error, context: UiBranchLoadErrorContext)` | Reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) Reopening or re-expanding a failed eligible branch retries it. A new controlled expansion takes effect when the supplied model accepts it. Root recovery uses the entry control's `refresh()`. |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Navigation surface | Root listeners address the navigation surface. Floating branches can have separate DOM ancestry. Use the menu’s component events and bindings for activation and disclosure. |
+
+### Strategies
+
+None.
+
+### Template refs
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `ownsTarget` | `ownsTarget(target: Node \| null): boolean` | Checks whether the mounted navigation surface or its registered popup surfaces contain the target. Use it for responsive focus handoff. |
+
+## Usage
+
 ```vue
 <UiNavMenu :binding="navigation.bindings.navMenu"
   presentation="vertical-tree" width="full" aria-label="Travel navigation" />
 ```
 
-| Input | Contract |
-| --- | --- |
-| `binding?: UiNavMenuBinding` | Coordinated source/current/path/requests |
-| `control?: UiEntryControl`, `modelValue?: string` | Manual alternative; cannot be mixed with binding |
-| `presentation?: UiNavMenuPresentation` | horizontal (default), vertical-tree, vertical-popup, icon-popup |
-| `width?: 'full' \| 'content'` | Fill the parent's offered width or size the menu to its content within that offer. Omission uses the backend's default for the selected presentation. |
-| `expandedKeys?: readonly string[]` | Optional external expansion for vertical-tree; emits update:expandedKeys |
-| `aria-label: string` | Navigation accessible name |
+See [Props](#props) for manual and bound navigation and presentation options.
 
 `activate(key)` belongs to manual mode only. Bound mode rejects a competing activation handler. Requests never assign current optimistically. Activation closes floating submenu sessions; persistent hierarchy expansion remains view-owned.
 
@@ -84,31 +126,3 @@ Root navigation supplies a themed boundary toward adjacent content. UiNavbar ado
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`zOrder`, `binding`, `control`, `modelValue`, `ariaLabel`, `presentation`, `width`, `expandedKeys`.
-
-## Slots
-
-`icon`, `end`, `entry`.
-
-## Events
-
-- `activate` `(key: string)` requests manual navigation for an available ordinary item. The parent confirms current location. Bound mode uses the navigation binding.
-- `update:expandedKeys` `(keys: readonly string[])` requests persistent tree expansion after disclosure or automatic current-path reveal. The supplied keys determine which transitions take effect. Use `v-model:expanded-keys`.
-- `load-error` `(error: Error, context)` reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts)
-
-Reopening or re-expanding a failed eligible branch retries it. A new controlled expansion takes effect when the supplied model accepts it. Root recovery uses the entry control's `refresh()`.
-
-## Native listeners
-
-Root listeners address the navigation surface. Floating branches can have separate DOM ancestry. Use the menu’s component events and bindings for activation and disclosure.
-
-## Strategies
-
-None.
-
-## Template refs
-
-`ownsTarget(target: Node | null): boolean` checks whether the mounted navigation surface or its registered popup surfaces contain the target. Use it for responsive focus handoff.

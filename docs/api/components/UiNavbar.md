@@ -2,6 +2,36 @@
 
 Present application branding, navigation links and related actions as a navigation bar. The business supplies destinations and behavior; the backend supplies bar presentation, spacing, alignment and wrapping. Import from `@uninterface/uninterface`.
 
+## API
+
+### Props
+
+None.
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `brand` | None | Optional application identity, often a linked name or logo |
+| `default` | None | Optional navigation links or application-supplied navigation components |
+| `actions` | None | Optional related controls |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Navigation landmark | Ordinary bubbling DOM events can be observed on the navigation landmark. Use authored descendants for element-specific behavior. |
+
+### Strategies
+
+None.
+
+## Usage
+
 ```vue
 <header>
   <UiNavbar aria-label="Main navigation">
@@ -17,17 +47,7 @@ Present application branding, navigation links and related actions as a navigati
 </header>
 ```
 
-## API
-
 Standard attributes and listeners target the navigation landmark. Surrounding layout scopes own stacking for the navbar and its content. Use `aria-label` or `aria-labelledby` to name it, particularly when a page has several navigation regions; the component does not invent an English name.
-
-## Slots
-
-| Slot | Meaning |
-|---|---|
-| `brand` | Optional application identity, often a linked name or logo |
-| default | Optional navigation links or application-supplied navigation components |
-| `actions` | Optional related controls |
 
 All slots are ordinary Vue slots without slot props. Reading and keyboard order is brand, navigation, then actions. Absent slots consume no dedicated group. Supplied content retains its native or component semantics, identity and handlers. Dynamic lists need stable keys. The application supplies meaningful link names, valid destinations, current-location state (for example `aria-current="page"`), and disabled behavior where applicable.
 
@@ -60,19 +80,3 @@ UiNavbar supplies a themed boundary on its adjoining edge (bottom by default) an
 ## Field peers
 
 Direct field peers in the actions region anchor at block-start; a taller editor or feedback must not vertically recenter neighboring field labels. Bare actions retain native centering. Native integrated labels remain integrated. See [field alignment](../../guides/field-alignment.md) for wrapped labels, mixed presentations and opaque composition boundaries.
-
-## Props
-
-None.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary bubbling DOM events can be observed on the navigation landmark. Use authored descendants for element-specific behavior.
-
-## Strategies
-
-None.

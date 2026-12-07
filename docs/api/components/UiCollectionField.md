@@ -2,11 +2,49 @@
 
 A logical business-field declaration inside [UiCollectionView](UiCollectionView.md), not an independent visible editor. Import from `@uninterface/uninterface`.
 
-Required props: `fieldKey: string` (nonempty, stable and unique within the view), `label: string`. Optional `role: 'title'` identifies the single card title; its label remains the table column heading and is omitted in the card title. A title field cannot also specify cardPlacement. Without a title declaration, the card can still display selection, indicators and details.
+## API
 
-`preferredWidth`, `minWidth`, `spring`, `resizable`, `align`, `sortBy`, `filterBy` and `filterActive` follow [UiTableColumn](UiTableColumn.md). They affect the table, not card geometry. The default slot receives `{ item: T, context: UiListItemContext<T> }`. Optional `#card` with the same arguments overrides rendering only in cards. Optional `#filter="{ filters, setFilters, close }"` provides business content inside the table-column filter popup. It is not rendered in cards; the separate section can use the same business editor and query. For direct typed declarations use Vue's `@vue-generic` annotation, as with direct UiTableColumn declarations.
+### Props
 
-`cardPlacement` (Vue `card-placement`) accepts:
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `fieldKey` | `string` | Required | Stable, nonempty key unique in this collection. |
+| `label` | `string` | Required | Localized table heading and card field label. |
+| `role` | `'title'` | Omitted | Identifies the single card title field. A title field cannot also specify cardPlacement. |
+| `cardPlacement` | `'body' \| 'header-end' \| 'leading' \| 'media' \| 'overlay-end'` | `'body'` | Defines the field’s position on record cards. See [card placements](#card-placements). |
+| `cardPlacementOrder` | `number` | After explicit priorities | Finite priority within a card placement. Unspecified priorities follow explicit ones. |
+| `sortBy` | `S` | Omitted | Associates the table field with an allowed source sort key. |
+| `filterBy` | `Extract<keyof F, string>` | Omitted | Associates the table field with a business filter key. |
+| `filterActive` | `boolean` | `false` | Supplies the applied state for the filter affordance. |
+| `preferredWidth` | `number \| string` | `12em` in table mode | Starting table column width. Accepts a positive pixel number, a positive `px`, `rem` or `em` length, or [`content`](../../guides/table-columns.md#content-sized-columns) to measure rendered content. |
+| `minWidth` | `number \| string` | `3em` in table mode | Minimum table column width, including cell padding. Accepts the same lengths and `content` as `preferredWidth`. |
+| `spring` | `boolean` | `true` in table mode | Lets the table column grow or shrink with the available width. A nonempty table requires at least one spring column. |
+| `resizable` | `boolean` | `true` in table mode | Allows manual table boundary resizing when both adjoining columns permit it. |
+| `align` | `'left' \| 'center' \| 'right'` | Backend alignment in table mode | Physical alignment of the table heading and cell content. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | [`UiListSlotProps<T>`](../types/UiListSlotProps.md) | Renders the table cell and supplies default card field content. |
+| `card` | [`UiListSlotProps<T>`](../types/UiListSlotProps.md) | Overrides rendering only on record cards. |
+| `summary` | [`UiCollectionSummaryContext<T, D>`](../types/UiCollectionSummaryContext.md) | Renders a business-owned summary value. The declaration activates the owning summary. |
+| `filter` | `{ filters: Readonly<F>; setFilters(filters: Readonly<F>): Promise<boolean>; close(): Promise<boolean>; }` | Supplies the business editor in the table-column filter popup. Card fields have no column popup. |
+
+### Events
+
+None.
+
+### Native listeners
+
+None. This declaration has no native listener target. Attach observations to the rendered host or authored slot content.
+
+### Strategies
+
+None.
+
+### Card placements
 
 | Value | Card treatment |
 | --- | --- |
@@ -15,6 +53,12 @@ Required props: `fieldKey: string` (nonempty, stable and unique within the view)
 | `leading` | Icon/avatar content before the title |
 | `media` | Media region above body details |
 | `overlay-end` | Group over the media's upper trailing corner; without media, a reserved header-end indicator group |
+
+## Usage
+
+A title field’s label remains the table column heading and is omitted in the card title. Cards without a title field can still display selection, indicators and details.
+
+Table sizing, alignment, sorting and filtering follow [UiTableColumn](UiTableColumn.md). The separate filter section can reuse the same business editor and query as the column filter. For direct typed declarations use Vue’s `@vue-generic` annotation.
 
 Only body fields render their field labels visibly. Other values must communicate their meaning through their content; name meaningful standalone icons accessibly. Overlay groups must remain concise and must not cover essential image content. Backends own wrapping and spacing. Overlay fallback reserves header space so indicators cannot cover selection/title controls.
 
@@ -29,23 +73,3 @@ Core registers fields synchronously and preserves keyed identity on declaration 
 ## Summary slot
 
 Optional #summary receives UiCollectionSummaryContext<T, D>: records(), scope, coverage, status, label and provided. The component's fourth generic D types summaryData; explicitly annotate direct declarations for typed payloads. The business slot selects the operation and formatting. Presence activates its owning collection/table summary. No item context, selection or editing operation is supplied. Field/column identity and alignment coordinate presentation. See [summary ownership, examples and checks](../../guides/collection-summaries.md).
-
-## Props
-
-`zOrder`, `fieldKey`, `label`, `role`, `cardPlacement`, `cardPlacementOrder`, `sortBy`, `filterBy`, `filterActive`, `preferredWidth`, `minWidth`, `spring`, `resizable`, `align`.
-
-## Slots
-
-`default`, `summary`, `card`, `filter`.
-
-## Events
-
-None.
-
-## Native listeners
-
-None. This declaration has no native listener target. Attach observations to the rendered host or authored slot content.
-
-## Strategies
-
-None.

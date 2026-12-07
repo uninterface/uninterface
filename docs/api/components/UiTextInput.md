@@ -2,18 +2,12 @@
 
 Edits a text representation of a field value. Codecs determine what that text means; a decimal keyboard hint does not define numeric parsing or validation.
 
-UiTextInput is an [input-styled control](../../contracts/input-styled-controls.md): its ordinary mode uses one input row, fills the allocated field-control width and aligns to the logical start. `multiline` is the explicit textarea adaptation of the same style. The backend supplies the coherent input surface and focus/state treatment; business authors do not add presentation CSS.
+## API
 
-```vue
-<UiField :field="amount" label="Amount"><UiTextInput inputmode="decimal" /></UiField>
-```
-
-Import from `@uninterface/uninterface`. Must be inside [UiField](UiField.md), in an application initialized with `createUiApplication`. Use a field whose editing representation is a string, such as a string field or an amount field with a string codec.
-
-## Props
+### Props
 
 | Prop | Type | Default | Meaning |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `type` | `'text' \| 'password' \| 'search'` | `'text'` | Ordinary or masked single-line text; password mode does not encrypt or otherwise protect stored values |
 | `minWidthCharacters` | positive integer | Omitted | Minimum editor allocation in character cells inside UiInputFrame; does not limit input length |
 | `maxWidthCharacters` | positive integer | Omitted | Approximate maximum display width in character cells for a single-line editor inside UiInputFrame; does not limit input length |
@@ -24,7 +18,51 @@ Import from `@uninterface/uninterface`. Must be inside [UiField](UiField.md), in
 | `inputmode` | `'text' \| 'decimal'` | `'text'` | Input-method hint |
 | `autocomplete` | `string` | `'off'` | Browser autocomplete purpose/token |
 | `suggestions` | `UiTextSuggestionsBinding` | Omitted | Single-line text or search completion source |
-| `passwordReveal`, `passwordRevealed`, `passwordRevealShortcut` | See [Password reveal](#password-reveal) | Omitted | Enable the reveal action, control visibility, or configure the shortcut |
+| `passwordReveal` | `boolean` | Omitted | Enables local visibility control. Explicit false disables all reveal mechanisms. [Password reveal](#password-reveal) |
+| `passwordRevealed` | `boolean` | Local visibility | Controls visibility through [v-model:password-revealed](#events). |
+| `passwordRevealShortcut` | `string \| null` | No shortcut | An exact key and modifier combination. Null disables the shortcut. [Password reveal](#password-reveal) |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `suggestion` | `{ item: any; label: string; active: boolean; disabled: boolean; labelParts: { text: string; matched: boolean }[] }` | Replaces option content in the attached suggestions popup. Default labels emphasize match ranges. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `update:passwordRevealed` | `(value: boolean)` | Reports an eligible password action or shortcut. Use `v-model:password-revealed` to control visibility. Local mode writes before emitting. Text edits use the field draft. |
+| `load-error` | `(error: Error, context: UiSearchLoadErrorContext)` | Reports each current failed search or refresh on the attached search binding. [UiSearchLoadErrorContext](../types/UiSearchLoadErrorContext.md) contains the requested query. [Search recovery](../../guides/search.md#failures-and-retry) |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Actual input or textarea | `input`, `keydown`, `focus` and `blur` target the actual input or textarea, including the editor in a frame and the suggestion host input. The focus events deliver the original `FocusEvent`. Authored description IDs are combined with the field associations. The field owns value, ID, validation and availability. Native blur observation is independent of validation. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `text-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+
+### Template refs
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `focus` | `focus(): Promise<boolean \| null>` | Addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus). |
+
+## Usage
+
+UiTextInput is an [input-styled control](../../contracts/input-styled-controls.md): its ordinary mode uses one input row, fills the allocated field-control width and aligns to the logical start. `multiline` is the explicit textarea adaptation of the same style. The backend supplies the coherent input surface and focus/state treatment; business authors do not add presentation CSS.
+
+```vue
+<UiField :field="amount" label="Amount"><UiTextInput inputmode="decimal" /></UiField>
+```
+
+Import from `@uninterface/uninterface`. Must be inside [UiField](UiField.md), in an application initialized with `createUiApplication`. Use a field whose editing representation is a string, such as a string field or an amount field with a string codec.
 
 Core writes reported text via `field.set`. On blur it awaits `field.validate()`, applying codec parse-and-format before publishing validation feedback. Automatic checks of an already checked field update feedback while preserving the text as typed. Malformed input stays available for correction; formatting a parseable draft does not establish a new baseline. The backend receives a value and accessibility/availability binding, displays the text without coercing it, and reports edits/blur. It owns the native input or equivalent component, DOM event translation, naming/description wiring, visible focus, and the focus handle. It must not parse business values or start a competing validation engine.
 
@@ -70,13 +108,9 @@ Search is a single-line native input type, compatible with suggestions and ordin
 
 Reveal changes presentation only; the field value, dirty state, codec and submission ownership remain unchanged.
 
-Toolkit-only `show-password` and `clearable` attributes produce no additional editor actions. Use the password reveal options below. Native search input clearing follows the browser behavior described above.
+Use the [password reveal props](#props) for the integrated visibility action. Native search input clearing follows the browser behavior described above.
 
-| Template property | Type | Meaning |
-|---|---|---|
-| password-reveal | boolean | Enables locally owned visibility; explicit false suppresses all reveal mechanisms |
-| password-revealed / v-model:password-revealed | boolean | Controlled visibility; presence also enables reveal unless explicitly suppressed |
-| password-reveal-shortcut | string or null | Exact key/modifier combination; presence of a string enables reveal, null disables the shortcut only |
+See the visibility and shortcut options in [Props](#props).
 
 ```vue
 <UiTextInput type="password" password-reveal />
@@ -99,24 +133,3 @@ The search control's text-input binding omits candidates whose insertion text ex
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Slots
-
-`suggestion`.
-
-## Events
-
-- `update:passwordRevealed` `(value: boolean)` reports an eligible password action or shortcut. Use `v-model:password-revealed` to control visibility. Local mode writes before emitting. Text edits use the field draft.
-- `load-error` `(error: Error, context)` reports each current failed search or refresh on the attached search binding. [UiSearchLoadErrorContext](../types/UiSearchLoadErrorContext.md) contains the requested query. [Search recovery](../../guides/search.md#failures-and-retry)
-
-## Native listeners
-
-`input`, `keydown`, `focus` and `blur` target the actual input or textarea, including the editor in a frame and the suggestion host input. The focus events deliver the original `FocusEvent`. Authored description IDs are combined with the field associations. The field owns value, ID, validation and availability. Native blur observation is independent of validation.
-
-## Strategies
-
-[`uiControlSize`](../../strategies/uiControlSize.md) targets `text-editor`. The backend resolves supported sizes and uses its default when no request applies. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).
-
-## Template refs
-
-`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

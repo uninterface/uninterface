@@ -2,14 +2,44 @@
 
 A viewport-attached host for supplementary actions, normally one ordinary button. Import from `@uninterface/uninterface`; requires `floating.v1`. See [floating panels](../../guides/floating-panels.md).
 
-| Input | Default | Meaning |
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `edge` | `UiDrawerEdge` | `'end'` | Configured attachment edge and snap destination. |
+| `draggable` | `boolean` | `false` | Enables user repositioning and supported alternatives. |
+| `hidden` | `boolean` | `false` | Hides the host and suspends movement while retaining its content and position. |
+| `initialPosition` | `number` | `0.5` | Initial position along the edge for local positioning. |
+| `position` | `number` | Local position using initialPosition | Controlled position along the edge through [v-model:position](#events). |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `edge?: UiDrawerEdge` | `end` | Configured attachment and snap destination: start/end/top/bottom. |
-| `draggable?: boolean` | `false` | Enable user repositioning and its keyboard/tap alternatives. |
-| `hidden?: boolean` | `false` | Hide the floating host and suspend movement while retaining its content and position. |
-| `initialPosition?: number` | `0.5` | Initial local preference in [0, 1], read on mount. |
-| `position?: number` | Unspecified | Controlled preference, taking precedence over local state. |
-| `zOrder?: UiZOrder` | Owning Surface's Floating layer | Standard shared ordering declaration, never a numeric CSS rank. |
+| `default` | None | Supplementary content, typically one ordinary action. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `update:position` | `(position: number)` | Reports a completed eligible move. The supplied prop stays authoritative. The local mode stores its preference before emitting. Live drag geometry belongs to the view. |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Floating surface | Native listeners address the floating surface. Pointer drag mechanics belong to the view. Use a slotted action for its own click and the position event for a completed move. |
+
+### Strategies
+
+None.
+
+## Usage
+
+See [Props](#props) for attachment and positioning.
 
 The default slot supplies one floating unit, potentially a composition. UiFloating contributes no normal-flow allocation and no button action or expansion owner. A UiButton is optional. A custom clickable icon host must supply its accessible name, action semantics, keyboard activation, visible focus and disabled behavior where applicable; an image role and click listener alone do not supply those interactions. An icon-only UiButton provides these behaviors when given an accessible name. Attributes reach the actual floating host.
 
@@ -97,23 +127,3 @@ Close/Escape operation, focus return and retained position after reopening.
 Core owns preference validation, active lifetime, strategy role `floating` and shared stacking. Backend views own markup, focus, geometry, hit targets, safe-area/visual-viewport updates and movement presentation. The host stays inside its logical Surface: a page launcher cannot overtake a later modal Surface. Backends register the actual floating root without independent counters or top-layer promotion. Ordinary SSR renders the host without browser geometry; client mount activates placement.
 
 Verify LTR/RTL and all four edges, click versus drag, pointer cancellation, controlled denial, keyboard/range movement, viewport and unit resizing, zoom/keyboard bounds, modal ordering and cleanup on deactivation/unmount. DOM checks establish wiring; browser geometry and assistive-technology acceptance are separate.
-
-## Props
-
-`zOrder`, `edge`, `draggable`, `hidden`, `initialPosition`, `position`.
-
-## Slots
-
-`default`.
-
-## Events
-
-- `update:position` `(position: number)` reports a completed eligible move. The supplied prop stays authoritative. The local mode stores its preference before emitting. Live drag geometry belongs to the view.
-
-## Native listeners
-
-Native listeners address the floating surface. Pointer drag mechanics belong to the view. Use a slotted action for its own click and the position event for a completed move.
-
-## Strategies
-
-None.

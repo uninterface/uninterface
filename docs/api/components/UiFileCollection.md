@@ -4,7 +4,41 @@ Existing file collection presentation. Import from `@uninterface/uninterface` in
 
 ## API
 
-Required `files: readonly UiFileDescriptor[]`. `removable?: boolean` and `disabled?: boolean` default false. Default item slot receives `{ file }`, falling back to UiFilePreview. Emits remove(file) and update:files(next array); v-model:files commits accepted removal. Keys must be unique.
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `files` | `readonly UiFileDescriptor[]` | Required | Existing file descriptors with unique keys. |
+| `removable` | `boolean` | `false` | Offers removal for eligible files. |
+| `disabled` | `boolean` | `false` | Prevents user removal. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | `{ file: UiFileDescriptor }` | Replaces the preview of one descriptor. Defaults to UiFilePreview. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `remove` | `(file: UiFileDescriptor)` | Reports an eligible removal request before the array update. |
+| `update:files` | `(files: UiFileDescriptor[])` | Requests the filtered array. The parent supplies the authoritative list and owns persistence. |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | File collection surface | Ordinary bubbling DOM events can be observed on the file collection surface. Use authored descendants for element-specific behavior. |
+
+### Strategies
+
+None.
+
+## Usage
+
+Use `v-model:files` when the parent will accept the filtered array after a removal request.
 
 ```vue
 <UiFileCollection v-model:files="attachments" removable />
@@ -23,24 +57,3 @@ Verify removing one key retains all others, disabled removal is blocked, and dup
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`zOrder`, `files`, `removable`, `disabled`.
-
-## Slots
-
-`default`.
-
-## Events
-
-- `remove` `(file: UiFileDescriptor)` reports an eligible removal request before the array update.
-- `update:files` `(files: UiFileDescriptor[])` requests the filtered array. The parent supplies the authoritative list and owns persistence.
-
-## Native listeners
-
-Ordinary bubbling DOM events can be observed on the file collection surface. Use authored descendants for element-specific behavior.
-
-## Strategies
-
-None.

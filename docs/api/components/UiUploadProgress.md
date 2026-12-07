@@ -2,13 +2,43 @@
 
 Reusable presentation of an upload attempt, including activity and transfer-failure recovery, independent of a region or popup. Import from `@uninterface/uninterface`. Backends own progress, failure feedback and Cancel/Retry presentation.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `binding` | `UiUploadProgressBinding` | Required | Upload attempt binding supplying progress and operations. |
+| `cancel` | `boolean` | `true` | Controls whether the available Cancel action is shown. |
+| `retry` | `boolean` | `true` | Controls whether the available Retry action is shown. |
+| `announcement` | `'off' \| 'polite'` | `'off'` | Opts into polite status announcements or turns them off. |
+
+### Slots
+
+None.
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Visible progress surface where provided | Ordinary observations belong to the visible progress surface where the backend forwards them. Cancel and Retry are actions owned by the binding. The view can render no surface while inactive. |
+
+### Strategies
+
+None.
+
+## Usage
+
 ```vue
 <UiUploadProgress :binding="upload.bindings.progress" announcement="polite" />
 ```
 
-## API
-
-Required `binding: UiUploadProgressBinding`; optional `cancel?: boolean` and `retry?: boolean` default true and `announcement?: off | polite` defaults off. No slots, events or exposed methods. Renders the progress indicator for queued/uploading only. Transfer failure replaces it with concise feedback and available Cancel and Retry actions; a failed upload has no progress indicator. Unknown or zero total uses an indeterminate horizontal UiProgressBar; a positive known total uses the precise reported loaded/total. Reaching the reported byte total does not mark a task complete. Completion hides the presentation. Cancellation has no error message; an optional producer-supplied Retry can remain, otherwise the presentation hides.
+Progress appears while queued or uploading. Unknown or zero total uses an indeterminate UiProgressBar. A positive total uses the reported loaded/total. Reaching that total does not mark the task complete. Transfer failure replaces progress with concise feedback and available Cancel and Retry actions. Completion hides the presentation. Cancellation leaves an optional producer-supplied Retry and shows no error.
 
 Activity and failure share a top/bottom arrangement: filename above, then a context area (progress or failure message) and available action buttons beside it. The context area receives the remaining space and actions stay content-sized at the logical end. Without actions, context uses the full allocation. The context area is private backend composition, not an author slot. This arrangement does not depend on a demo/card ancestor or measured versus indeterminate progress.
 
@@ -33,23 +63,3 @@ Verify visible file identity above progress or failure in separate progress and 
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`zOrder`, `binding`, `cancel`, `retry`, `announcement`.
-
-## Slots
-
-None.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary observations belong to the visible progress surface where the backend forwards them. Cancel and Retry are actions owned by the binding. The view can render no surface while inactive.
-
-## Strategies
-
-None.

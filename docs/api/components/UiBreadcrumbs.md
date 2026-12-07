@@ -4,6 +4,38 @@ Hierarchical location trail. Import from `@uninterface/uninterface` in an applic
 
 ## API
 
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `binding` | `UiBreadcrumbsBinding` | Omitted | Supplies the location trail from a navigation owner. Omit for authored steps. |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `ariaLabel` | `string` | Localized “Location” | Names the navigation landmark. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Supplies manual UiBreadcrumb declarations when no binding is used. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `load-error` | `(error: Error, context: UiBreadcrumbLoadErrorContext)` | Reports current failed resolution from the attached asynchronous navigation binding. `context.locationKey` identifies the requested location. Manual breadcrumbs have no source events. [Navigation recovery](../../guides/navigation-menus.md#lazy-paths-and-breadcrumbs) |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Navigation landmark | Native root listeners address the navigation landmark. Put step-specific listeners on manual UiBreadcrumb declarations. Use the navigation binding for path state. |
+
+### Strategies
+
+None.
+
+## Usage
+
 Use `binding?: UiBreadcrumbsBinding` or direct UiBreadcrumb declarations. Optional `aria-label` names the navigation landmark; the default is localized Location. The final item is the current location and is non-navigable. Default slot accepts only UiBreadcrumb declarations, fragments and whitespace.
 
 ```vue
@@ -29,23 +61,3 @@ Entry-based navigation bindings support text-only intermediate crumbs and loadin
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`zOrder`, `binding`, `ariaLabel`.
-
-## Slots
-
-`default`.
-
-## Events
-
-- `load-error` `(error: Error, context: UiBreadcrumbLoadErrorContext)` reports current failed resolution from the attached asynchronous navigation binding. `context.locationKey` identifies the requested location. Manual breadcrumbs have no source events. [Navigation recovery](../../guides/navigation-menus.md#lazy-paths-and-breadcrumbs)
-
-## Native listeners
-
-Native root listeners address the navigation landmark. Put step-specific listeners on manual UiBreadcrumb declarations. Use the navigation binding for path state.
-
-## Strategies
-
-None.

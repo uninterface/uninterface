@@ -4,16 +4,42 @@ A compact, passive marker for a state or count. Import from
 `@uninterface/uninterface` in an application initialized by
 [`createUiApplication`](../../getting-started.md).
 
-| Input | Behavior |
-| --- | --- |
-| `count?: number` | A nonnegative safe integer. Omit for a dot. A positive value displays a localized count. Zero hides the marker. |
-| `max?: number` | A positive safe integer that caps the visual count. With `count=137` and `max=99`, it displays as `99+` in English. |
-| `visible?: boolean` | Defaults to true. False hides the marker, including one supplied by a binding. |
-| `placement?` | `top-start`, `top-end`, `bottom-start`, or `bottom-end`. Attached markers default to `top-end`. Start and end follow the indicator wrapper's direction. |
-| `color?: UiThemeColor` | Semantic role. A local value takes precedence over a binding's color. Omission uses the backend's default. |
-| `label?: string` | Localized meaning, such as “Unread”. Counts fall back to the full localized number. Provide context for that number in the label or surrounding content. |
-| `binding?: UiIndicatorBinding` | Read-only, reactive state from an existing controller. Supply count and label through the binding in this mode. |
-| `#host="{ descriptionId }"` | Optional slot for one inline element with its own footprint. The marker overlays its corner. The slot receives an ID when a description is available. |
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `binding` | [`UiIndicatorBinding`](../types/UiIndicatorBinding.md) | Omitted | Owns the marker’s visible state, count and description. Omit local `count` and `label` when bound. |
+| `count` | `number` | Omitted | Nonnegative safe integer. Zero hides the marker. Omission presents a dot. |
+| `max` | `number` | Omitted | Positive safe integer. A larger count is displayed as the localized maximum followed by +. |
+| `visible` | `boolean` | `true` | False hides the marker, including one supplied by the binding. |
+| `placement` | `'top-end' \| 'top-start' \| 'bottom-start' \| 'bottom-end'` | `'top-end'` | Logical corner of the host. |
+| `color` | `UiThemeColor` | Binding or backend default | Semantic color request for the marker. |
+| `label` | `string` | Localized count when present | Optional description in standalone mode. Omission uses the exact count when present. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `host` | `{ descriptionId?: string; }` | Optional host for an attached marker. Forward descriptionId when present. Omit the slot for a standalone marker. |
+
+### Events
+
+None.
+
+### Native listeners
+
+None. Attach listeners to the interactive element authored in the host slot.
+
+### Strategies
+
+None.
+
+## Usage
+
+See [Props](#props) for count, placement and visibility and [Slots](#slots) for naming the host.
 
 ## Validation
 
@@ -128,23 +154,3 @@ dots and counts, zero and capped states, directional corners, theme contrast,
 keyboard activation, retained focus and changing descriptions. See
 [UiIndicatorBinding](../types/UiIndicatorBinding.md) and [stacking](../../guides/dynamic-z-order.md)
 for `zOrder`.
-
-## Props
-
-`zOrder`, `binding`, `count`, `max`, `visible`, `placement`, `color`, `label`.
-
-## Slots
-
-`host`.
-
-## Events
-
-None.
-
-## Native listeners
-
-The scoped host supplies the interaction element. The marker has no independent action or listener contract.
-
-## Strategies
-
-None.

@@ -2,9 +2,47 @@
 
 A logical Vue render host for one reusable filter editor. Import from `@uninterface/uninterface`. It renders the binding's stable business view with no wrapper/backend view of its own; existing fields, inputs and popup hosts supply native surfaces.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `binding` | `UiCollectionFilterBinding` | Required | Business filter editor binding and session. |
+| `presentation` | `Partial<UiFilterPresentationContext>` | Omitted | Overrides inherited or default filter presentation context. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | `UiCollectionFilterViewContext` | Replaces the view registered by the binding. The authored slot owns forwarding and editor cooperation. |
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `applied` | `(result: 'committed' \| 'unchanged')` | Reports an accepted submit or clear from the current view context. The consumer can close its filter surface. Direct binding calls, stale work and remote read completion have separate lifecycles. |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Authored or registered filter editor | Use the scoped filter controls and their editor or form listeners. The responsive surface can move between inline and popup presentation. Use `applied` for notification after a successful submit or clear. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiSearchFilterPresentation`](../../strategies/uiSearchFilterPresentation.md) | `collection-filter` | Selects presentation for the built-in search editor. Controls within it resolve their own field and button strategies. |
+| [`uiChoiceFilterPresentation`](../../strategies/uiChoiceFilterPresentation.md) | `collection-filter` | Selects presentation for the built-in choice editor. Controls within it resolve their own field and button strategies. |
+| [`uiRangeFilterPresentation`](../../strategies/uiRangeFilterPresentation.md) | `collection-filter` | Selects presentation for the built-in range editor. Controls within it resolve their own field and button strategies. |
+
+## Usage
+
 This is also the standard host for the [built-in search, choice and range filters](../../guides/filter-patterns.md). Their control factories register the default views; pass the resulting binding without selecting a separate filter-specific component. Optional presentation adaptations customize those views while preserving the same session.
 
-Props: required `binding: UiCollectionFilterBinding`; optional `presentation: Partial<UiFilterPresentationContext>` overriding inherited/default context; standard `zOrder`. Attributes forward to the default business view. Its optional default scoped slot receives `UiCollectionFilterViewContext` instead of rendering the definition's view. Custom slot authors own attribute forwarding and semantic/editor cooperation.
+Attributes forward to the registered view. Custom slot authors own attribute forwarding and semantic/editor cooperation.
 
 Event `applied(result: 'committed' | 'unchanged')` fires only for view-context submit/clear, not live updates or direct binding calls. A column popup can close on this event. The component borrows and claims the session; unmount/deactivation releases the claim without disposal or implicit discard. Concurrent active editor views for one binding reject. Availability is exposed for host selection/disabled handling, not automatic registration removal.
 
@@ -21,23 +59,3 @@ Verify inherited/custom context, stable input/focus on reactive context changes,
 See [reusable collection filters](../../guides/collection-filters.md) for ownership, examples and acceptance.
 
 A custom default slot receives `editor`, the stable registered Vue view, alongside binding/presentation/operations. Render `<component :is="editor" />` once to wrap or arrange the existing business editor without reconstructing its field/session. Rendering multiple copies is outside the one-editor contract.
-
-## Props
-
-`zOrder`, `binding`, `presentation`.
-
-## Slots
-
-`default`.
-
-## Events
-
-- `applied` `(result: 'committed' | 'unchanged')` reports an accepted submit or clear from the current view context. The consumer can close its filter surface. Direct binding calls, stale work and remote read completion have separate lifecycles.
-
-## Native listeners
-
-Use the scoped filter controls and their editor or form listeners. The responsive surface can move between inline and popup presentation. Use `applied` for notification after a successful submit or clear.
-
-## Strategies
-
-At `collection-filter`, [`uiSearchFilterPresentation`](../../strategies/uiSearchFilterPresentation.md), [`uiChoiceFilterPresentation`](../../strategies/uiChoiceFilterPresentation.md), [`uiRangeFilterPresentation`](../../strategies/uiRangeFilterPresentation.md) affect the corresponding built-in editor. Each built-in editor resolves applicable field and button strategies at its own logical target.

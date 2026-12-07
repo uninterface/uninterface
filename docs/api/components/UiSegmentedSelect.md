@@ -2,21 +2,53 @@
 
 Selects one field value from a small set of joined, always-visible choices. Import from `@uninterface/uninterface`; place inside an ordinary `UiField` (omit `group`). This is value selection, with radio semantics; navigation tabs and independent toggle actions have separate contracts. See the [segmented selection guide](../../guides/segmented-selection.md).
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `control` | `UiEntryControl<unknown>` | Required | Owner-supplied flat static or asynchronous choices |
+| `disabled` | `boolean` | `false` | Additional restriction, combined with field/source availability |
+| `autoLoad` | `boolean` | `true` | Load on mount, source replacement or enabling autoLoad |
+| `orientation` | `'vertical' \| 'horizontal'` | horizontal | Joined segments along the specified axis |
+| `zOrder` | `UiZOrder` | Omitted | Shared outward stacking specification |
+
+### Slots
+
+None.
+
+### Events
+
+| Event | Arguments | When it fires |
+| --- | --- | --- |
+| `load-error` | `(error: Error, context: UiBranchLoadErrorContext)` | Reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Rendered group | Ordinary bubbling listeners target the group. The adapter retains radio semantics, roving focus and option selection. Observe the field for draft changes. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiControlSize`](../../strategies/uiControlSize.md) | `selection-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+
+### Template refs
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `focus` | `focus(): Promise<boolean \| null>` | Addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus). |
+
+## Usage
+
 ```vue
 <UiField :field="period" label="Period">
   <UiSegmentedSelect :control="periods" />
 </UiField>
 ```
-
-## Props
-
-| Prop | Default | Meaning |
-| --- | --- | --- |
-| `control: UiEntryControl` | Required | Owner-supplied flat static or asynchronous choices |
-| `disabled?: boolean` | false | Additional restriction, combined with field/source availability |
-| `autoLoad?: boolean` | true | Load on mount, source replacement or enabling autoLoad |
-| `orientation?: 'horizontal' \| 'vertical'` | horizontal | Joined segments along the specified axis |
-| `zOrder?: UiZOrder` | — | Shared outward stacking specification |
 
 Raw field input is `string | undefined`; a codec may translate it to typed business data. An empty string is a legitimate key. Undefined means no selection. Re-activating the selected segment does not clear it. The field owns the selected value. Use [`load-error`](#events) to observe failed source attempts. Entries supply key, label, optional description and disabled state; nested structures and entry-owned selection scopes are rejected. Rich entry content uses its text fallback.
 
@@ -34,7 +66,6 @@ Observable verification: codec round trips; empty/undefined keys; selected react
 
 An integrated label must stay clear of visible choices even without a selection. Field focus follows the radios; UiField retains validation feedback ownership. Coordinate label and control height budgets. Descriptions, larger text, vertical choices and local scrollbars may require more height. Concrete integrated-label support belongs in backend documentation.
 
-
 ## Ordinary field presentation
 
 UiSegmentedSelect is one composite selection editor, like UiSelect, rather than a UiField group. Its overall label follows ordinary field-label strategies, including beside on supporting backends and above on mobile when requested. It is not subject to the checkable-control beside-label invariant; segment captions are options inside the surface. Backend radio-group semantics do not require an outer fieldset, legend or author-declared group.
@@ -42,23 +73,3 @@ UiSegmentedSelect is one composite selection editor, like UiSelect, rather than 
 Clicking the field label focuses the selected enabled segment, then the first enabled segment, then the named composite fallback when no candidate is available. It must not select a value or bypass disabled state. Hidden preserves the composite's accessible name. Preserve requiredness on the internal radiogroup, per-option names, help/error associations, arrow-key selection, draft and focus across label and responsive changes. Backend views provide the actual label/focus integration; consumers supply only the ordinary field and entry control.
 
 Wrap UiSegmentedSelect in an ordinary UiField without `group`. UiRadioGroup and UiCheckboxGroup still require it. Verify omission works, explicit group is rejected, and changing label strategies retains editor identity and selection. See the [usage guide](../../guides/segmented-selection.md).
-
-## Slots
-
-None.
-
-## Events
-
-- `load-error` `(error: Error, context)` reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts)
-
-## Native listeners
-
-Ordinary bubbling listeners target the group. The adapter retains radio semantics, roving focus and option selection. Observe the field for draft changes.
-
-## Strategies
-
-[`uiControlSize`](../../strategies/uiControlSize.md) targets `selection-editor`. The backend resolves supported sizes and uses its default when no request applies. Associated labels and feedback follow the owning [UiField](UiField.md#strategies).
-
-## Template refs
-
-`focus(): Promise<boolean | null>` addresses the current mounted target. A missing, disabled or unattainable target returns `false`. See [focus results](../../guides/controls.md#focus).

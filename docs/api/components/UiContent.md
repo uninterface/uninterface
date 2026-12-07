@@ -2,6 +2,41 @@
 
 Hosts ordinary application content with backend-owned insets. It can grow with content or consume a bounded height and scroll while preserving clearance inside its scrolling boundary. Import from `@uninterface/uninterface`.
 
+## API
+
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `inset` | `'default' \| 'none' \| 'compact' \| 'spacious'` | `'default'` | Omission uses the theme's ordinary inset. Compact uses a smaller positive inset and spacious uses a larger inset, on all sides. None makes the content flush with this host. |
+| `height` | `'content' \| 'full'` | `'content'` | `content`: grow with content; `full`: consume a definite parent's allocation including insets |
+| `scroll` | `'vertical' \| 'horizontal' \| 'none' \| 'both'` | `'none'` | `none`: document flow; other values establish a named, keyboard-focusable scroll region |
+| `ariaLabel` | `string` | Required when scrolling | Nonempty accessible name when scrolling. No visible label is added. |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `default` | None | Content in the assigned inset and scrolling surface. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Ordinary listeners | Wrapper | Observe native events that reach the wrapper. |
+| `scroll` | Actual scrollport | Observe the element that owns the configured axis. Attach directly to an independently scrolling child’s viewport. |
+
+### Strategies
+
+None.
+
+## Usage
+
 ```vue
 <UiContent height="full" scroll="vertical" aria-label="Customer details">
   <UiLayout>
@@ -16,15 +51,6 @@ The parent must supply a definite height for this example. See [scrolling conten
 ## API and business responsibility
 
 Props are [UiContentProps](../types/UiContentProps.md):
-
-## Props
-
-| Prop | Values | Default and meaning |
-|---|---|---|
-| `inset` | `default`, `compact`, `spacious`, `none` | Omission uses the theme's ordinary inset. Compact uses a smaller positive inset and spacious uses a larger inset, on all sides. None makes the content flush with this host. |
-| `height` | `content`, `full` | `content`: grow with content; `full`: consume a definite parent's allocation including insets |
-| `scroll` | `none`, `horizontal`, `vertical`, `both` | `none`: document flow; other values establish a named, keyboard-focusable scroll region |
-| `aria-label` | string | Required nonempty accessible name when scrolling; no visible label is added |
 
 Vertical/both scrolling requires height full. Unsupported values, missing scroll names and vertical requests without full height throw. CSS bounds are the embedding host's responsibility; automatic detection of missing external bounds is not provided. Width fills the available allocation. Requested overflow scrolls automatically; overflow on the other axis remains reachable as a fallback.
 
@@ -74,19 +100,3 @@ Unit checks cover options and invalid combinations. In a browser, verify that co
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
 When this is the sole direct root of a vertically resizable UiRegionLayout allocation, content height contributes the measured natural minimum. Full-height scrolling content contributes insets/borders plus one line of viewport height. The arrangement reconciles constraints and supplies whole-arrangement scrolling when necessary. This integration does not inspect opaque descendants or change horizontal resizing. See [vertical resize ownership and checks](../../guides/layout-framing.md#vertical-resizing-and-content-height).
-
-## Slots
-
-`default`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Native listeners on the wrapper observe DOM events that reach it. Observe `scroll` on the scrollport that owns the configured scrolling axis. For independently scrolling children, attach the listener to the child’s actual scrollport.
-
-## Strategies
-
-None.

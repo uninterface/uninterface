@@ -4,17 +4,47 @@ Present one coherent subject as a visibly bounded content unit: an invoice, cust
 
 ## API
 
-| Input | Meaning |
-|---|---|
-| `level?: UiHierarchyLevel` | Explicit hierarchy request; overrides the regional hierarchy preference for this card |
-| `color?: UiThemeColor \| null` | Explicit role overrides the level's default color; null requests neutral; omission consults the profile |
-| `title` slot | Optional title with backend-owned typography; supply a meaningful heading element when appropriate |
-| `description` slot | Optional supporting introduction beneath the title |
-| Default slot | Main content with card-owned insets; ordinary HTML, Vue components, controls and nested cards are allowed |
-| `layout` slot | Alternative body for an arranged composition that owns its own insets; the card adds no body inset |
-| `header` slot | Arbitrary introductory content; nonempty output replaces title and description |
-| `footer` slot | Optional concluding content or actions |
-| `top-end` slot | Optional concise action group over the frame’s logical upper trailing corner; independent of header and media |
+### Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `loading` | `boolean` | `false` | Masks the entire card, including header and footer, while retaining mounted content. |
+| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `level` | `UiHierarchyLevel` | Scoped preference or `0` | Explicit hierarchy level, ahead of the scoped hierarchy preference. |
+| `color` | `UiThemeColor \| null` | Profile color or neutral | Overrides the presentation profile’s color. Null requests a neutral surface. |
+
+### Slots
+
+| Slot | Slot props | Use and fallback |
+| --- | --- | --- |
+| `layout` | None | Replaces the ordinary body and its inset. The custom layout owns interior spacing. |
+| `default` | None | Main card body. |
+| `header` | None | Nonempty custom header replaces title and description. |
+| `title` | None | Optional title in backend-owned typography. Supply a meaningful heading where appropriate. |
+| `description` | None | Optional supporting introduction beneath the title. |
+| `footer` | None | Optional footer for ordinary supporting content or actions. |
+| `top-end` | None | Optional concise action group at the frame’s logical upper trailing corner. Independent of header and media. |
+
+### Events
+
+None.
+
+### Native listeners
+
+| Listener or mode | Target | Behavior |
+| --- | --- | --- |
+| Supported DOM observations | Card surface | Ordinary root listeners address the bounded card surface. Advisory `title`, including `.attr`, belongs to the root. Use slot content for visible titles and actions. |
+
+### Strategies
+
+| Strategy | Logical target | Effect and precedence |
+| --- | --- | --- |
+| [`uiHierarchyLevel`](../../strategies/uiHierarchyLevel.md) | `card` | Requests a hierarchy level. An explicit level prop takes precedence. |
+| [`uiCardPresentation`](../../strategies/uiCardPresentation.md) | `card` | Requests a treatment for the resolved level. The theme supplies that level’s default treatment. |
+
+## Usage
+
+See [Props](#props) for appearance and loading options and [Slots](#slots) for content composition.
 
 No component-specific events, methods or control are introduced. Title/description wrappers do not imply a heading rank or accessible name. A direct heading in the title slot adopts its title typography; the header slot remains opaque. Standard attributes and listeners target the outward container. The card introduces no interactive role, tab stop or landmark. A header is not automatically an accessible name; authors supply meaningful HTML headings and standard naming attributes where the chosen semantic role requires them. A hierarchy level never determines heading rank.
 
@@ -86,23 +116,3 @@ context remains available to business content inside the card through
 ## Stacking
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
-
-## Props
-
-`zOrder`, `loading`, `level`, `color`.
-
-## Slots
-
-`layout`, `default`, `header`, `title`, `description`, `footer`, `top-end`.
-
-## Events
-
-None.
-
-## Native listeners
-
-Ordinary root listeners address the bounded card surface. Advisory `title`, including `.attr`, belongs to the root. Use slot content for visible titles and actions.
-
-## Strategies
-
-[`uiHierarchyLevel`](../../strategies/uiHierarchyLevel.md) and [`uiCardPresentation`](../../strategies/uiCardPresentation.md) target `card`. An explicit `level` wins over the hierarchy strategy. Each level uses the configured treatment where no scoped preference applies.
