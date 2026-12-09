@@ -3,3 +3,5 @@ declare module '*.svg?ui-icon' {
   const icon: Component
   export default icon
 }
+
+declare module '*.typography.json?ui-typography' {}

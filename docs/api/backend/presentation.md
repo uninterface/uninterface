@@ -108,7 +108,17 @@ Document selectors must cover teleported content. An integration may return `dis
 
 ## Typography delivery
 
-The four font choices are backend or Uninterface default, each with Network or Bundled delivery. Applications import one font.css/font-bundled.css entry from @uninterface/backend or the optional @uninterface/fonts package first, then always import @uninterface/backend/style.css. Backends do not depend on the shared font package. Font entries own --uninterface-font-set-family at document and language boundaries and supply font declarations. The stable backend stylesheet consumes that selection through native tokens, honoring application --uninterface-font-family first and falling back to system-ui, sans-serif when no set is selected. It must not overwrite the set or import font assets. Keep semantic monospace content intact. Network declarations must precede style rules in composed CSS; validate both JavaScript and CSS import forms. Document setup, CSP, local deployment, licenses and actual loaded-face verification. See the [typography guide](../../guides/typography.md).
+Every backend exports `font.css` with a native font stack and zero font asset or network declarations. The stack follows the toolkit’s ordinary font priorities or the backend’s own system stack. Optional backend `font-cdn.css` and `font-bundled.css` entries select and deliver web fonts. The separate `@uninterface/fonts` package also offers shared web fonts.
+
+The native stack selects installed regional Noto Sans CJK fallbacks at explicit language boundaries. Retain the backend’s Latin font priorities and its native Simplified Chinese preferences for Simplified Chinese. Nested language boundaries resolve their own stack.
+
+Applications import one font entry before `@uninterface/backend/style.css`. A font entry selects `--uninterface-font-set-family` and may select `--uninterface-font-set-monospace-family`. Use [createUiTypographyCss](../functions/createUiTypographyCss.md) with `mode: 'preset'` to produce an ordinary `font.css` that can ship with the backend. The Vite plugin can also load a preset profile during backend development.
+
+Map the ordinary stack into the toolkit’s font tokens at the document and language boundaries. The order is `--uninterface-font-family`, `--uninterface-font-profile-family`, `--uninterface-font-set-family`, then `system-ui, sans-serif`. For `code`, `pre`, `kbd`, and `samp`, apply `--uninterface-font-monospace-family`, `--uninterface-font-profile-monospace-family`, `--uninterface-font-set-monospace-family`, then the toolkit’s native monospace stack.
+
+Map `--uninterface-native-monospace-family` where technical text consumes the fallback, including language-tagged descendants, when it depends on a toolkit token that can vary by scope. A language-specific profile without a default monospace stack uses that local fallback when no preset applies. Preserve the monospace role for language-tagged descendants and let them inherit an explicitly styled ancestor when no monospace stack applies. Document how language boundaries and teleported surfaces receive the stack. [CSS custom property resolution](https://www.w3.org/TR/css-variables-1/#cycles)
+
+Verify JavaScript and CSS imports. Native setup must generate zero font assets and zero font requests. For optional web entries, verify import order, licenses, CSP, deployed assets and loaded faces. See the [typography guide](../../guides/typography.md).
 
 
 ## Native HTML content baseline

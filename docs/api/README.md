@@ -33,8 +33,8 @@ Read the [usage guidelines](../guides/README.md) for principles and rationale, i
 | `@uninterface/uninterface/i18n` | Typed namespace helpers, message resources, standalone localization controls and authoring types |
 | `@uninterface/uninterface/vue-router` | Optional Vue Router adapter: `createVueRouterNavigationDriver` and [`VueRouterNavigationOptions`](types/VueRouterNavigationOptions.md); requires the optional Vue Router peer |
 | `@uninterface/uninterface/icons` | Icon catalogue types and required names |
-| `@uninterface/uninterface/vite` | Optional Vite build integration: `createUiIconLoader` for inline SVG catalogue assets |
-| `@uninterface/uninterface/vite/client` | TypeScript declarations for `.svg?ui-icon` component imports |
+| `@uninterface/uninterface/vite` | Build tooling for SVG catalogue assets and typography profiles |
+| `@uninterface/uninterface/vite/client` | TypeScript declarations for SVG component and typography stylesheet imports |
 | `@uninterface/uninterface/responsive` | Application setup: `createUiResponsive`, `defineUiResponsiveProfile`, responsive context/profile types |
 | `@uninterface/uninterface/theme` | Theme authoring: `uiTheme.colors.define`, [`UiThemeColor`](types/UiThemeColor.md) and specialized definition/extension types |
 | `@uninterface/uninterface/backend` | Backend authors and compatibility tooling: view contracts, [`UiBackendDescriptor`](types/UiBackendDescriptor.md), `assertUiCapabilities`, `uiCoreCapabilities` |

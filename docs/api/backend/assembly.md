@@ -18,8 +18,9 @@ Application assembly selects one backend dependency under the stable name `@unin
 | Package root | Named `uiBackend:` [`UiBackendDescriptor`](../types/UiBackendDescriptor.md) | Supply identity, dependencies, theme definitions and capabilities |
 | `./capabilities.json` | Machine-readable capability manifest | Check application requirements against declared support |
 | `./style.css` | Stable component/document styles and native font mapping; no font delivery | Import after one font entry, or alone for system fonts |
-| `./font.css` — supporting backends | Backend-recommended selection and network font delivery | Import first, before style.css |
-| `./font-bundled.css` — supporting backends | Same selection with local font assets | Explicit alternative to font.css; deploy emitted assets |
+| `./font.css` — required | Backend-native font stack without font delivery | Import first for the recommended setup |
+| `./font-cdn.css` — optional | Backend web font set with CDN delivery | Import in place of font.css |
+| `./font-bundled.css` — optional | Backend web font set with local font assets | Import in place of font.css and deploy emitted assets |
 | `./layout` | Named `uiLayoutPresentation:` [`UiLayoutPresentation`](layout.md#uilayoutpresentation) | Supply peer spacing and optional density levels to linear/flow/grid layouts; `layout.spacing.v1` |
 | `./focus` | Named `uiFocusPresentation:` [`UiFocusPresentationBinding`](../types/UiFocusPresentationBinding.md) | Supply immutable presentation-only element bindings; `focus.presentation.v1` |
 | Individual `./UiXxx.vue` modules | Default Vue views in the [binding references](README.md#binding-and-helper-references) | Resolve static per-component imports |

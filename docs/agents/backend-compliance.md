@@ -15,6 +15,8 @@ the current bindings and guarantees; this checklist provides the procedure.
 
 For applicable editors, review the [input-styled control agreement](../contracts/input-styled-controls.md) alongside the component contract. Compare field alignment/width, shared surface, keyboard focus, normal row shape and documented wrapping/multiline adaptations with ordinary inputs in the same backend/theme. Record gaps and browser evidence; a matching component name or passing DOM test is insufficient.
 
+Verify the required `font.css` export using the [typography contract](../api/backend/presentation.md#typography-delivery). Check the native family order, zero emitted font assets and font requests, and application overrides on controls, document text and teleported surfaces.
+
 Apply the [control presentation principles](../guides/design-principles.md) across controls: inspect coherent rectangular surfaces, ordinary-state dimension stability and consistency with native neighbors. Separate documented exceptions, such as circular avatars or UiCollapsible expansion, from incidental shape or size changes. Use the guide's observable acceptance checks and record remaining gaps.
 
 ## 1. Establish the mapping before writing adapters

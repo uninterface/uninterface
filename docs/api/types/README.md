@@ -10,6 +10,7 @@ Type-only exports from core and its focused entry points. Each reference specifi
 - [`UiApplication`](UiApplication.md) — Vue application with installed UI services and readiness
 - [`UiBackendDescriptor`](UiBackendDescriptor.md) — Adapter identity, toolkit dependencies and capability declarations
 - [`UiRuntime`](UiRuntime.md) — Read-only metadata and support information for the active assembly
+- [`UiTypographyProfile`](UiTypographyProfile.md) — Ordered text and monospace families by language
 
 ## Fields, forms and actions
 

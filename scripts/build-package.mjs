@@ -93,6 +93,10 @@ for (const file of [
   'index.d.mts',
   'icon-loader.mjs',
   'icon-loader.d.mts',
+  'typography.mjs',
+  'typography.d.mts',
+  'typography-plugin.mjs',
+  'typography-plugin.d.mts',
   'client.d.ts',
 ]) {
   await cp(

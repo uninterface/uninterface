@@ -56,6 +56,7 @@ Check its guide for stylesheet side effects and any additional imports.
 ```ts
 // src/main.ts
 import { createUiApplication } from '@uninterface/uninterface/setup'
+import '@uninterface/backend/font.css'
 import '@uninterface/backend/style.css'
 import App from './App.vue'
 
@@ -75,9 +76,9 @@ For SSR, use a fresh app per request, pass `ssr: true` and use the same
 stable `idPrefix` when hydrating. Await readiness and dispose the server
 app in `finally`. [Application isolation and SSR](guides/application-isolation.md)
 
-The entry above uses system fonts. For a supplied font set, import one
-supported font entry before the backend stylesheet. The backend's typography
-guide identifies its recommended entries and family. [Typography and font delivery](guides/typography.md)
+The entry above uses the selected backend’s native stack without font
+downloads. For CDN delivery, local assets, or an application-owned stack, follow
+the selected backend’s setup and [typography guide](guides/typography.md).
 
 ## Optional document margin policy
 
