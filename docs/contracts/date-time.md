@@ -30,7 +30,7 @@ Omitted seconds and fractional seconds are zero. Equivalent spellings normalize 
 
 Within this family, local-time-to-instant ambiguity concerns datetime; date-only and time-only values do not implicitly acquire a timezone. A local datetime need not denote an instant. If converting it, timezone interpretation, view projection and date/time eligibility must share explicit context.
 
-Use an IANA timezone, `UTC` or an explicit fixed offset such as `+08:00` for `timeZone`. In `valueMode: 'utc'`, the zone controls the projection of stored instants and is required to convert local editor input. A nonexistent local time fails validation. For repeated local times, `disambiguation` defaults to `'reject'` and accepts `'earlier'` or `'later'` to choose the corresponding instant. See [the guide](../guides/temporal-inputs.md#timezone-conversion-limit) for the supported calendar range in named-zone conversions.
+Use an IANA timezone, `UTC` or an explicit fixed offset such as `+08:00` for `timeZone`. In `valueMode: 'utc'`, the zone controls the projection of stored instants and is required to convert local editor input. A nonexistent local time fails validation. For repeated local times, `disambiguation` defaults to `'reject'` and accepts `'earlier'` or `'later'` to choose the corresponding instant. See the [temporal guide](../guides/temporal-inputs.md#timezone-conversion-limit) for an example of how timezone conversion affects the displayed date.
 
 ## Ranges
 

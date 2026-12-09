@@ -24,7 +24,7 @@ const appointment = createUiDateTimeControl('2026-10-21T17:00Z', {
 </UiField>
 ```
 
-Calendar dates use YYYY-MM-DD with years 0001–9999. Time precision is minute by default, or second/millisecond. Raw values are fixed-format temporal strings, independent of visible presentation. Codecs parse those strings into business values and format business values back into those strings; native segment order, separators, month names and input appearance belong to the backend. Incomplete drafts remain invalid editable strings until corrected.
+Calendar dates and the date portion of a datetime use `YYYY-MM-DD`, with years `0001` through `9999`. Time precision is minute by default, or second/millisecond. Raw values are fixed-format temporal strings, independent of visible presentation. Codecs parse those strings into business values and format business values back into those strings; native segment order, separators, month names and input appearance belong to the backend. Incomplete drafts remain invalid editable strings until corrected.
 
 Free-form text editors normalize ordinary user input before passing canonical values to the control. They accept leading/trailing whitespace, repeated whitespace between date and time, spaces around separators, unpadded month/day/clock units, common numeric date separators, and explicit localized or English AM/PM. Numeric day/month order follows the editor's presentation; an explicit four-digit year first is unambiguous. Two-digit years, missing date parts, arbitrary words and timezone suffixes are not inferred. Whitespace-only input clears a scalar editor; in a range it leaves an incomplete endpoint, never an unbounded one.
 
@@ -38,11 +38,11 @@ A range is `{ start, end }`. Null endpoints are unbounded only when allowOpenSta
 
 `allowed` accepts a synchronous predicate or `{ values, otherwise }` lookup. Datetime additionally supports dateAllowed and timeAllowed against its displayed local parts. `rangeAllowed` checks interval business rules. Endpoint eligibility alone does not prove every instant in the interval is allowed. Do not enumerate an unbounded timeline to implement validation.
 
-Local datetime values carry no zone suffix. UTC values end in Z; editing them requires an explicit timeZone, either IANA or a fixed offset. DST gaps fail. Overlaps reject by default, with explicit earlier/later choices. `defaultTime` can supply a time for a date-only datetime entry. No implicit system-timezone conversion is used for instant codecs.
-
 <a id="timezone-conversion-limit"></a>
 
-**Named-zone conversion limit.** Calendar dates accept years 0001–9999. Datetime conversion and projection with IANA zones can fail when the conversion encounters a year before 1000. For dates that early, keep the value as a local datetime or use UTC or an explicit fixed offset when it expresses the intended time.
+Local datetime strings carry no zone suffix. UTC datetime strings end in `Z`. To edit UTC values, set `timeZone` to an IANA timezone, `UTC`, or a fixed offset such as `+08:00`. The timezone determines what the editor displays and how it converts a local entry to UTC. For example, `2026-01-01T00:30Z` appears as `2025-12-31T19:30` in `America/New_York`. Both datetime strings must fall within the supported calendar range.
+
+Local times skipped during a daylight saving transition fail validation. Repeated times fail by default. Set `disambiguation` to `'earlier'` or `'later'` to choose the corresponding instant. `defaultTime` can supply a time when the user enters only a date. Converting a local datetime to an instant requires an explicit `timeZone`.
 
 createUiDateCodec/createUiTimeCodec validate canonical strings and optional ranges. createUiDateTimeCodec additionally supports output date, unixSeconds and unixMilliseconds. Pass the codec to the owning control when business values differ from editing strings. For example:
 

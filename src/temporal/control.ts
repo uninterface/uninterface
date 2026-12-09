@@ -145,30 +145,40 @@ function fixedOffset(zone: string): number | undefined {
     throw new Error('Invalid fixed timezone offset.')
   return (match[1] === '-' ? -1 : 1) * (hours * 60 + minutes) * 60000
 }
+function projectNamedZone(instant: number, zone: string): Date {
+  const date = new Date(instant)
+  const parts = new Intl.DateTimeFormat('en-CA-u-ca-iso8601-nu-latn', {
+    timeZone: zone,
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date)
+  const get = (key: string) =>
+    Number(parts.find((part) => part.type === key)!.value)
+  const month = get('month') - 1
+  const monthDifference = month - date.getUTCMonth()
+  // An offset can cross New Year by changing January to December or vice versa.
+  // Use the signed UTC year because Intl can report the same year part for 1 BC and 1 AD.
+  let year = date.getUTCFullYear()
+  if (monthDifference === 11) year--
+  if (monthDifference === -11) year++
+  date.setUTCFullYear(year, month, get('day'))
+  date.setUTCHours(get('hour'), get('minute'), get('second'))
+  return date
+}
 export function projectInstant(
   instant: number,
   zone: string,
   precision: UiTemporalPrecision,
 ): string {
   const fixed = fixedOffset(zone)
-  let date: Date
-  if (fixed !== undefined) date = new Date(instant + fixed)
-  else {
-    const parts = new Intl.DateTimeFormat('en-CA-u-ca-iso8601-nu-latn', {
-      timeZone: zone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23',
-    }).formatToParts(new Date(instant))
-    const get = (key: string) => parts.find((part) => part.type === key)!.value
-    date = new Date(
-      `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}:${get('second')}.${pad(((instant % 1000) + 1000) % 1000, 3)}Z`,
-    )
-  }
+  const date =
+    fixed === undefined
+      ? projectNamedZone(instant, zone)
+      : new Date(instant + fixed)
   return localDateTime(date.toISOString().slice(0, -1), 'millisecond').slice(
     0,
     precision === 'minute' ? 16 : precision === 'second' ? 19 : 23,
@@ -187,16 +197,11 @@ export function resolveLocal(
   const offsets = new Set<number>()
   for (let hours = -48; hours <= 48; hours += 6) {
     const sample = wall + hours * 3600000
-    offsets.add(
-      Date.parse(projectInstant(sample, zone, 'millisecond') + 'Z') - sample,
-    )
+    offsets.add(projectNamedZone(sample, zone).getTime() - sample)
   }
   const matches = [...offsets]
     .map((offset) => wall - offset)
-    .filter(
-      (candidate) =>
-        projectInstant(candidate, zone, 'millisecond') === canonical,
-    )
+    .filter((candidate) => projectNamedZone(candidate, zone).getTime() === wall)
     .sort((a, b) => a - b)
   if (matches.length === 0)
     throw new Error(
