@@ -48,7 +48,7 @@ An explicit size requires `icon.size.v1`. Invalid values throw, including zero, 
 
 UiMenu/UiNavMenu entry icons use this component unless a custom icon slot is supplied. The [catalogue](../constants/uiIconNames.md) specifies meanings; [icon definitions](../types/UiIconDefinition.md) describe overrides. Native toolkit internal glyphs are outside catalogue override coverage.
 
-Application-owned SVG files can supply artwork through core's [SVG loader](../functions/createUiIconLoader.md). Register a `.svg?ui-icon` import in the catalogue and keep the same `name`/`tone` authoring here; no Vue wrapper is required. See [SVG setup](../../guides/localization-and-icons.md#svg-files).
+Application-owned SVG files can supply artwork through core's [SVG loader](../vite-plugins/createUiIconPlugin.md). Register a `.svg?ui-icon` import in the catalogue and keep the same `name`/`tone` authoring here; no Vue wrapper is required. See [SVG setup](../../guides/localization-and-icons.md#svg-files).
 
 Acceptance: every required name renders on every backend, decorative icons are hidden, meaningful icons expose a name, changing a catalogue mapping changes UiIcon/entry artwork, and unsupported names/tones fail visibly.
 

@@ -1,4 +1,4 @@
-# createUiIconLoader
+# createUiIconPlugin
 
 This optional build-time integration uses the Vite `^7.3.7 || ~8.1.6 || ~8.2.4 || ^8.3.3` peer and the application's Vue dependency.
 
@@ -7,7 +7,7 @@ This optional build-time integration uses the Vite `^7.3.7 || ~8.1.6 || ~8.2.4 |
 ### Import
 
 ```ts
-import { createUiIconLoader } from '@uninterface/uninterface/vite'
+import { createUiIconPlugin } from '@uninterface/uninterface/vite'
 ```
 
 ### Declaration
@@ -15,7 +15,7 @@ import { createUiIconLoader } from '@uninterface/uninterface/vite'
 ```ts
 import type { Plugin } from 'vite'
 
-export declare function createUiIconLoader(): Plugin
+export declare function createUiIconPlugin(): Plugin
 ```
 
 ### Returns
@@ -26,16 +26,18 @@ export declare function createUiIconLoader(): Plugin
 
 ## Usage
 
+`createUiIconLoader` is a compatibility alias for `createUiIconPlugin`.
+
 Install the returned plugin once in Vite configuration, alongside the Vue plugin. It compiles local `.svg?ui-icon` imports into inline Vue components usable as catalogue `component` values and authored `tones` variants. No Vue wrapper file, runtime SVG parser, compiler, download or icon service is needed in the application bundle. Ordinary `.svg`, `?url` and `?raw` imports retain their existing bundler behavior. Combining `?ui-icon` with `?url` or `?raw` is an error.
 
 ```ts
 // vite.config.ts
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { createUiIconLoader } from '@uninterface/uninterface/vite'
+import { createUiIconPlugin } from '@uninterface/uninterface/vite'
 
 export default defineConfig({
-  plugins: [createUiIconLoader(), vue()],
+  plugins: [createUiIconPlugin(), vue()],
 })
 ```
 

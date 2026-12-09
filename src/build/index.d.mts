@@ -1,4 +1,7 @@
-export { createUiIconLoader } from './icon-loader.mjs'
+export {
+  createUiIconPlugin,
+  createUiIconPlugin as createUiIconLoader,
+} from './icon-loader.mjs'
 export {
   createUiTypographyCss,
   type UiTypographyProfile,

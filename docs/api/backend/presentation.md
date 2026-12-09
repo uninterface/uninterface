@@ -112,7 +112,7 @@ Every backend exports `font.css` with a native font stack and zero font asset or
 
 The native stack selects installed regional Noto Sans CJK fallbacks at explicit language boundaries. Retain the backend’s Latin font priorities and its native Simplified Chinese preferences for Simplified Chinese. Nested language boundaries resolve their own stack.
 
-Applications import one font entry before `@uninterface/backend/style.css`. A font entry selects `--uninterface-font-set-family` and may select `--uninterface-font-set-monospace-family`. Use [createUiTypographyCss](../functions/createUiTypographyCss.md) with `mode: 'preset'` to produce an ordinary `font.css` that can ship with the backend. The Vite plugin can also load a preset profile during backend development.
+Applications import one font entry before `@uninterface/backend/style.css`. A font entry selects `--uninterface-font-set-family` and may select `--uninterface-font-set-monospace-family`. Use [createUiTypographyCss](../vite-plugins/createUiTypographyCss.md) with `mode: 'preset'` to produce an ordinary `font.css` that can ship with the backend. The Vite plugin can also load a preset profile during backend development.
 
 Map the ordinary stack into the toolkit’s font tokens at the document and language boundaries. The order is `--uninterface-font-family`, `--uninterface-font-profile-family`, `--uninterface-font-set-family`, then `system-ui, sans-serif`. For `code`, `pre`, `kbd`, and `samp`, apply `--uninterface-font-monospace-family`, `--uninterface-font-profile-monospace-family`, `--uninterface-font-set-monospace-family`, then the toolkit’s native monospace stack.
 

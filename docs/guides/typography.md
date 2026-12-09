@@ -93,7 +93,7 @@ Use a profile when an application needs separate text and monospace stacks or wa
 }
 ```
 
-Register the typography plugin alongside the Vue plugin and any backend build hooks:
+To see changes as you edit the JSON, register the typography plugin alongside the Vue plugin and any backend build hooks:
 
 ```ts
 import { defineConfig } from 'vite'
@@ -113,11 +113,11 @@ import '@uninterface/backend/style.css'
 import './app.typography.json?ui-typography'
 ```
 
-Changing the JSON in Vite dev updates the CSS on the open page. A production build emits CSS. Language changes in the application take effect when its `lang` attributes change. In this example, a Traditional Chinese passage uses the configured Traditional Chinese text stack, and an English passage nested inside it uses the default text stack. Technical content uses the monospace stack, including tagged passages within `code`, `pre`, `kbd`, and `samp`. Add language-specific `monospace` entries when code needs different fonts by language.
+Vite updates the open page when the JSON changes and compiles the same import into CSS for production. Language changes in the application take effect when its `lang` attributes change. In this example, a Traditional Chinese passage uses the configured Traditional Chinese text stack, and an English passage nested inside it uses the default text stack. Technical content uses the monospace stack, including tagged passages within `code`, `pre`, `kbd`, and `samp`. Add language-specific `monospace` entries when code needs different fonts by language.
 
 Omit a role to use the backend’s selection. You can also set a role only for selected languages. A more specific matching language range takes priority for each role. When a language-only monospace profile has no match, technical text uses the selected preset or the toolkit monospace stack in that region. Direct CSS overrides using `--uninterface-font-family` or `--uninterface-font-monospace-family` take precedence over the profile and keep their normal CSS inheritance. The profile selects font families. Load any web fonts the application needs separately.
 
-TypeScript applications can include `/// <reference types="@uninterface/uninterface/vite/client" />` in an included declaration file. For a different build tool or a static CSS file, call [createUiTypographyCss](../api/functions/createUiTypographyCss.md) and write its output to a stylesheet. [Vite plugin reference](../api/functions/createUiTypographyPlugin.md)
+For the JSON import in TypeScript, include `/// <reference types="@uninterface/uninterface/vite/client" />` in a declaration file. For a static workflow, call [createUiTypographyCss](../api/vite-plugins/createUiTypographyCss.md) from a build script and import the resulting stylesheet directly. Shipped backend stylesheets and pre-generated CSS need no typography plugin. [Vite plugin reference](../api/vite-plugins/createUiTypographyPlugin.md)
 
 ## Backend default families
 

@@ -40,7 +40,8 @@ The API reference defines usable exports and local limitations. Conceptual contr
 | Coordinate a business collection | [List sessions and sources](guides/lists.md) |
 | Supply choices, commands and navigation | [Menus and asynchronous choices](guides/menus-and-choices.md) |
 | Configure language resources and semantic icons | [Localization and icons](guides/localization-and-icons.md) |
-| Register SVG files as catalogue artwork | [SVG icons](guides/localization-and-icons.md#svg-files), [createUiIconLoader](api/functions/createUiIconLoader.md) |
+| Register SVG files as catalogue artwork | [SVG icons](guides/localization-and-icons.md#svg-files), [createUiIconPlugin](api/vite-plugins/createUiIconPlugin.md) |
+| Configure Vite for icons and typography | [Vite plugins](api/vite-plugins/README.md) |
 | Use theme roles and light/dark policy | [Theme colors](guides/theme-colors.md), [color mode](guides/color-mode.md) |
 | Read a theme dimension in Vue or CSS | [Theme measurements](guides/theme-measurements.md) |
 | Inspect backend identity, versions and support | [Runtime information](guides/runtime-information.md) |

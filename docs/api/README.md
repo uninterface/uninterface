@@ -14,6 +14,7 @@ Read the [usage guidelines](../guides/README.md) for principles and rationale, i
 |---|---|
 | [Vue components](components/README.md) | `UiCard`, `UiForm`, `UiField`, inputs, buttons, `UiLayout`, `UiRegionLayout`, `UiFlowLayout`, and `UiGridLayout` |
 | [Functions](functions/README.md) | Control factories `createUiFieldControl`, `createUiFormControl`, `createUiListControl`, local list sources, `getUiRuntime`, responsive setup/profiles, and `useUiResponsive` |
+| [Vite plugins](vite-plugins/README.md) | SVG catalogue assets and typography profiles |
 | [Classes](classes/README.md) | Structured form submission and stacking errors |
 | [Types and interfaces](types/README.md) | [`UiFieldControl`](types/UiFieldControl.md), [`UiFieldDraftChange`](types/UiFieldDraftChange.md), [`UiFormControl`](types/UiFormControl.md), [`UiButtonBinding`](types/UiButtonBinding.md), codecs, validation results/rules, messages, theme colors, layout options, and backend metadata types |
 | [Strategies](strategies/README.md) | Common presentation strategies including checkable arrangement, values, recommended defaults and fallback relationships |
@@ -33,7 +34,7 @@ Read the [usage guidelines](../guides/README.md) for principles and rationale, i
 | `@uninterface/uninterface/i18n` | Typed namespace helpers, message resources, standalone localization controls and authoring types |
 | `@uninterface/uninterface/vue-router` | Optional Vue Router adapter: `createVueRouterNavigationDriver` and [`VueRouterNavigationOptions`](types/VueRouterNavigationOptions.md); requires the optional Vue Router peer |
 | `@uninterface/uninterface/icons` | Icon catalogue types and required names |
-| `@uninterface/uninterface/vite` | Build tooling for SVG catalogue assets and typography profiles |
+| `@uninterface/uninterface/vite` | [Vite plugins and build tooling](vite-plugins/README.md) for SVG catalogue assets and typography profiles |
 | `@uninterface/uninterface/vite/client` | TypeScript declarations for SVG component and typography stylesheet imports |
 | `@uninterface/uninterface/responsive` | Application setup: `createUiResponsive`, `defineUiResponsiveProfile`, responsive context/profile types |
 | `@uninterface/uninterface/theme` | Theme authoring: `uiTheme.colors.define`, [`UiThemeColor`](types/UiThemeColor.md) and specialized definition/extension types |
@@ -45,7 +46,7 @@ Ordinary callers use `getUiRuntime()` to inspect the active core/backend version
 
 Business components use named imports from `@uninterface/uninterface`; TypeScript types can use `import type`. Backend selection and stylesheet imports belong to application assembly. Import from documented entry points rather than private source paths.
 
-Public components and types use `Ui` names. Functions use a verb followed by `Ui` and their purpose; control factories explicitly end in `Control`. Constants and shared objects use lower-camel `ui` names. Backend authoring exports follow the same convention. Object members such as `validate()` and `reset()` retain names scoped by their containing control.
+Public components and types use `Ui` names. Functions use a verb followed by `Ui` and their purpose. Control factories end in `Control`; Vite plugin factories end in `Plugin`. Constants and shared objects use lower-camel `ui` names. Backend authoring exports follow the same convention. Object members such as `validate()` and `reset()` retain names scoped by their containing control.
 
 Test-only exports are documented in the separate **testing API reference** in `@uninterface/testing` (`docs/api/README.md`).
 

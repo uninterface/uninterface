@@ -147,7 +147,7 @@ shared by table and card presentations.
 
 Use `getUiRuntime` from `@uninterface/uninterface` for the backend name, description, adapter version, toolkit dependency versions, theme vocabulary and capability checks. Business components do not need to import the backend package. See [runtime information](guides/runtime-information.md).
 
-Optional detector setup uses `@uninterface/uninterface/responsive`; theme authoring uses `@uninterface/uninterface/theme`. Vite applications can load SVG files into icon catalogues with `createUiIconLoader` from `@uninterface/uninterface/vite`; see [SVG setup](guides/localization-and-icons.md#svg-files). Ordinary components, controls and common types remain in core. The [API entry-point table](api/README.md#entry-points-by-responsibility) maps each audience to its imports.
+Optional detector setup uses `@uninterface/uninterface/responsive`; theme authoring uses `@uninterface/uninterface/theme`. Vite applications can load SVG files into icon catalogues with `createUiIconPlugin` from `@uninterface/uninterface/vite`; see [SVG setup](guides/localization-and-icons.md#svg-files). Ordinary components, controls and common types remain in core. The [API entry-point table](api/README.md#entry-points-by-responsibility) maps each audience to its imports.
 
 If setup reports a missing capability, use the ID in the error to check the selected backend's
 capability manifest and compatible Core version. If module resolution fails, verify that

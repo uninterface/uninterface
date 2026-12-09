@@ -110,14 +110,11 @@ Control factories and composables from core, plus focused setup, localization, r
 - [createUiStrategyQuery](createUiStrategyQuery.md) — Define a typed presentation query and its agreement
 - [createUiStrategy](createUiStrategy.md) — Define a reusable strategy family
 - [uiTextStyle](uiTextStyle.md) — Numeric size, weight and muted foreground for native text.
-- [createUiTypographyCss](createUiTypographyCss.md) — `@uninterface/uninterface/vite` — Generate preset or application typography CSS
-- [createUiTypographyPlugin](createUiTypographyPlugin.md) — `@uninterface/uninterface/vite` — Import watched typography profiles as CSS
 - [useUiFocusPresentation](useUiFocusPresentation.md) — backend-owned keyboard-focus presentation for existing elements.
 
 ## Localization, themes and icons
 
 - [createUiI18nControl](createUiI18nControl.md) — `@uninterface/uninterface/i18n` — Create a standalone localization control
-- [createUiIconLoader](createUiIconLoader.md) — `@uninterface/uninterface/vite` — Compile SVG files for icon catalogues
 - [defineUiI18n](defineUiI18n.md) — Define typed namespace hooks and standalone message descriptors
 - [useUiColorMode](useUiColorMode.md) — Read effective light/dark mode and its preference control
 - [useUiI18n](useUiI18n.md) — Read application localization and request language changes

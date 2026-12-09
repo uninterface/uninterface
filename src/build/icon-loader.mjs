@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { compileTemplate } from 'vue/compiler-sfc'
 
 /** Compile explicitly imported SVG assets into inline Vue icon components. */
-export function createUiIconLoader() {
+export function createUiIconPlugin() {
   return {
     name: 'uninterface-svg-icons',
     enforce: 'pre',

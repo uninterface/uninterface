@@ -1,6 +1,6 @@
 # UiIconCatalogue
 
-Definitions may use SVG files imported through core's optional [createUiIconLoader](../functions/createUiIconLoader.md). Compiled SVG assets use the same component/variant slots as other artwork; see [SVG setup](../../guides/localization-and-icons.md#svg-files).
+Definitions may use SVG files imported through core's optional [createUiIconPlugin](../vite-plugins/createUiIconPlugin.md). Compiled SVG assets use the same component/variant slots as other artwork; see [SVG setup](../../guides/localization-and-icons.md#svg-files).
 
 ## API
 

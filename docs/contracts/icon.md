@@ -28,7 +28,7 @@ Backend authors map the common semantic names to their supported icon set. Prefe
 
 Local SVG copies and Vue wrappers still count as native-set artwork when their drawing is preserved. Static imports or bounded local assets are preferred; do not introduce full-set bundles or runtime icon downloads. Record the upstream glyph, source/version and license, and identify transformations and original artwork separately. A difference in SVG command formatting or precision alone does not establish that an icon was unavailable or intentionally redesigned; investigate its provenance before making that claim.
 
-SVG files can supply catalogue components and authored variants through core's optional [SVG loader](../api/functions/createUiIconLoader.md). Build-time loading compiles the asset to inline client/server Vue rendering; backend markup, theme and accessibility responsibilities remain the same. Assets remain application/backend-owned, static and noninteractive. No image URL, runtime compiler or SVG fetch is required. See the [SVG usage guide](../guides/localization-and-icons.md#svg-files) for setup, source obligations and observable checks.
+SVG files can supply catalogue components and authored variants through core's optional [SVG loader](../api/vite-plugins/createUiIconPlugin.md). Build-time loading compiles the asset to inline client/server Vue rendering; backend markup, theme and accessibility responsibilities remain the same. Assets remain application/backend-owned, static and noninteractive. No image URL, runtime compiler or SVG fetch is required. See the [SVG usage guide](../guides/localization-and-icons.md#svg-files) for setup, source obligations and observable checks.
 
 Implementation documentation:
 

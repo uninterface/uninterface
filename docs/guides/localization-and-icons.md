@@ -288,10 +288,10 @@ Add the loader alongside your existing Vue and backend build plugins:
 // vite.config.ts
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { createUiIconLoader } from '@uninterface/uninterface/vite'
+import { createUiIconPlugin } from '@uninterface/uninterface/vite'
 
 export default defineConfig({
-  plugins: [createUiIconLoader(), vue()],
+  plugins: [createUiIconPlugin(), vue()],
 })
 ```
 
@@ -318,7 +318,7 @@ Business compositions use `<UiIcon name="demo.flask" />`; they do not import the
 
 Applications own the source, license, name and complete catalogue definition. Supply static, self-contained SVG with one `svg` root, `viewBox` and proportional scaling. Use `currentColor` for foreground inheritance; authored multicolor values stay intact. Core owns compilation and client/server render output, while UiIcon and the backend retain their accessibility, square occupancy and tone responsibilities. The loader watches imported files in development and leaves unrelated SVG URL/raw imports alone. It does not rewrite fragment IDs or embed external resources. Vue directives/expressions and malformed roots are build errors. Assets are trusted application source; this is not a sanitizer for user-provided content.
 
-Verify that the asset renders as inline SVG through UiIcon and entry icons, follows inherited foreground, preserves authored colors and local references, switches declared variants, retains accessible naming and focusability, and mirrors only when requested. Server-rendered markup should hydrate using the same catalogue. DOM assertions establish markup and wiring; visual/assistive-technology acceptance remains separate. See [createUiIconLoader](../api/functions/createUiIconLoader.md) for its Vite requirement and exact import behavior.
+Verify that the asset renders as inline SVG through UiIcon and entry icons, follows inherited foreground, preserves authored colors and local references, switches declared variants, retains accessible naming and focusability, and mirrors only when requested. Server-rendered markup should hydrate using the same catalogue. DOM assertions establish markup and wiring; visual/assistive-technology acceptance remains separate. See [createUiIconPlugin](../api/vite-plugins/createUiIconPlugin.md) for its Vite requirement and exact import behavior.
 
 ## Verification
 

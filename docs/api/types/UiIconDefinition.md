@@ -1,6 +1,6 @@
 # UiIconDefinition
 
-SVG files are supported through core's optional [createUiIconLoader](../functions/createUiIconLoader.md): import `./icon.svg?ui-icon` and use the result in `component` or `tones`. The loader compiles the asset to an inline Vue component, preserving the same catalogue and backend contract without requiring a Vue wrapper file. A normal SVG URL is not a component.
+SVG files are supported through core's optional [createUiIconPlugin](../vite-plugins/createUiIconPlugin.md): import `./icon.svg?ui-icon` and use the result in `component` or `tones`. The loader compiles the asset to an inline Vue component, preserving the same catalogue and backend contract without requiring a Vue wrapper file. A normal SVG URL is not a component.
 
 ## API
 
