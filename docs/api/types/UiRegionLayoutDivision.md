@@ -1,14 +1,34 @@
 # UiRegionLayoutDivision
 
-Interface exported from `@uninterface/uninterface`:
+Interface
+
+## API
+
+### Import
 
 ```ts
-interface UiRegionLayoutDivision {
+import type { UiRegionLayoutDivision } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+export interface UiRegionLayoutDivision {
   start?: number | 'content'
   main?: number | 'content'
   end?: number | 'content'
 }
 ```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `start` | `number \| 'content'` | Optional. Size weighting or content sizing of the supporting start allocation. |
+| `main` | `number \| 'content'` | Optional. Size weighting or content sizing of the main allocation. |
+| `end` | `number \| 'content'` | Optional. Size weighting or content sizing of the supporting end allocation. |
+
+## Usage
 
 Describes space allocation by region name for [UiRegionLayout](../components/UiRegionLayout.md). Every numeric value must be positive and finite. Content allocation uses intrinsic content size; numeric values divide distributable space proportionally and require full extent on the arrangement axis when participating.
 

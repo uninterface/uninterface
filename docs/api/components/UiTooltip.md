@@ -1,19 +1,25 @@
 # UiTooltip
 
-Supplemental host description. Import from `@uninterface/uninterface` in an application initialized by createUiApplication.
+Supplemental host description. Use in an application initialized by createUiApplication.
 
 ## API
+
+### Import
+
+```ts
+import { UiTooltip } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 | `text` | `string` | Omitted | Plain label content. Authored default content takes precedence. |
 | `visible` | `boolean` | Local visibility | Controlled visibility through [v-model:visible](#events). Omission gives the mounted view local visibility. |
 | `disabled` | `boolean` | `false` | Prevents tooltip activation. |
-| `trigger` | `UiTooltipTrigger \| readonly UiTooltipTrigger[]` | `['hover', 'focus']` | Interactions that request visibility. |
-| `placement` | `UiTooltipPlacement` | `'top'` | Preferred side of the host. |
+| `trigger` | [`UiTooltipTrigger`](../types/UiTooltipTrigger.md) `\| readonly` [`UiTooltipTrigger`](../types/UiTooltipTrigger.md)`[]` | `['hover', 'focus']` | Interactions that request visibility. |
+| `placement` | [`UiTooltipPlacement`](../types/UiTooltipPlacement.md) | `'top'` | Preferred side of the host. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

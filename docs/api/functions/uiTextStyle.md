@@ -1,19 +1,59 @@
 # uiTextStyle
 
-Import from `@uninterface/uninterface`. Apply the returned attributes with Vue's
+Apply the returned attributes with Vue's
 `v-bind` to an existing native text element. The selected backend supplies the
 styles through its ordinary stylesheet. Supplying any option requires
 `text.presentation.v1`.
 
+## API
+
+### Import
+
 ```ts
-uiTextStyle(options: UiTextStyleOptions): {
+import { uiTextStyle } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiTextSize,
+  UiTextStyleOptions,
+  UiTextWeight,
+} from '@uninterface/uninterface'
+
+type UiTextStyleBinding = {
   'data-ui-text-size'?: UiTextSize
   'data-ui-text-weight'?: UiTextWeight
-  'data-ui-text-tone'?: 'muted'
+  'data-ui-text-tone'?: UiTextStyleOptions['tone']
   'data-ui-text-clamp'?: ''
-  style?: { '--uninterface-text-max-lines': number }
+  style?: {
+    '--uninterface-text-max-lines': number
+  }
 }
+
+export declare function uiTextStyle(
+  options: UiTextStyleOptions,
+): UiTextStyleBinding
 ```
+
+### Behavior
+
+The signature expands the returned attribute shape.
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `options` | [`UiTextStyleOptions`](../types/UiTextStyleOptions.md) | Required options object. Its fields select text size, weight, muted tone and maximum displayed lines. Pass `{}` to request no attributes. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| Text attribute binding shown above | Attributes and, for clamping, a CSS custom property to bind to a native text element. |
+
+## Usage
 
 ```vue
 <script setup lang="ts">
@@ -53,6 +93,8 @@ remains in the DOM. The clamp changes the element's display formatting, so
 give the text its own box and put padding or interactive controls on the
 surrounding layout. Use clamped text as a preview where the user can reach the
 full content when needed.
+
+## Observable verification
 
 Verify ordered size steps, independent weights and tone, wrapping at enlarged
 text settings, ellipsis placement and unclamped reflow, readable contrast

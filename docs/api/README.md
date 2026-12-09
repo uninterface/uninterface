@@ -14,11 +14,11 @@ Read the [usage guidelines](../guides/README.md) for principles and rationale, i
 |---|---|
 | [Vue components](components/README.md) | `UiCard`, `UiForm`, `UiField`, inputs, buttons, `UiLayout`, `UiRegionLayout`, `UiFlowLayout`, and `UiGridLayout` |
 | [Functions](functions/README.md) | Control factories `createUiFieldControl`, `createUiFormControl`, `createUiListControl`, local list sources, `getUiRuntime`, responsive setup/profiles, and `useUiResponsive` |
-| [Classes](classes/README.md) | Structured form submission errors |
-| [Types and interfaces](types/README.md) | `UiFieldControl`, `UiFieldDraftChange`, `UiFormControl`, `UiButtonBinding`, codecs, validation results/rules, messages, theme colors, layout options, and backend metadata types |
-| [Strategies](../strategies/README.md) | Common presentation strategies including checkable arrangement, values, recommended defaults and fallback relationships |
+| [Classes](classes/README.md) | Structured form submission and stacking errors |
+| [Types and interfaces](types/README.md) | [`UiFieldControl`](types/UiFieldControl.md), [`UiFieldDraftChange`](types/UiFieldDraftChange.md), [`UiFormControl`](types/UiFormControl.md), [`UiButtonBinding`](types/UiButtonBinding.md), codecs, validation results/rules, messages, theme colors, layout options, and backend metadata types |
+| [Strategies](strategies/README.md) | Common presentation strategies including checkable arrangement, values, recommended defaults and fallback relationships |
 | [Constants and metadata](constants/README.md) | Strategy query identities, `uiEnglishMessages`, grouped `uiTheme` authoring, and capability metadata |
-| [Styling classes](styling-classes/README.md) | Explicit body-margin and static navigation-focus utilities supplied by the core stylesheet |
+| [Styling classes](styling-classes/README.md) | Body margin, wrapper sizing and static navigation-focus utilities supplied by the Core stylesheet |
 | [Backend authoring](backend/README.md) | `@uninterface/uninterface/backend` binding types, Vue view module contracts, and static assembly |
 
 `UiFormSubmissionError` and `UiFormSubmissionStateError` are exported Error classes. Controls are created by functions and described by interfaces/type aliases; controls are not constructed with `new`.
@@ -31,13 +31,13 @@ Read the [usage guidelines](../guides/README.md) for principles and rationale, i
 | `@uninterface/uninterface/setup` | Application creation: `createUiApplication`, application types and options |
 | `@uninterface/uninterface/state` | Atomic snapshots and request state for custom workflows. Requires only Vue. |
 | `@uninterface/uninterface/i18n` | Typed namespace helpers, message resources, standalone localization controls and authoring types |
-| `@uninterface/uninterface/vue-router` | Optional Vue Router adapter: `createVueRouterNavigationDriver` and `VueRouterNavigationOptions`; requires the optional Vue Router peer |
+| `@uninterface/uninterface/vue-router` | Optional Vue Router adapter: `createVueRouterNavigationDriver` and [`VueRouterNavigationOptions`](types/VueRouterNavigationOptions.md); requires the optional Vue Router peer |
 | `@uninterface/uninterface/icons` | Icon catalogue types and required names |
 | `@uninterface/uninterface/vite` | Optional Vite build integration: `createUiIconLoader` for inline SVG catalogue assets |
 | `@uninterface/uninterface/vite/client` | TypeScript declarations for `.svg?ui-icon` component imports |
 | `@uninterface/uninterface/responsive` | Application setup: `createUiResponsive`, `defineUiResponsiveProfile`, responsive context/profile types |
-| `@uninterface/uninterface/theme` | Theme authoring: `uiTheme.colors.define`, `UiThemeColor` and specialized definition/extension types |
-| `@uninterface/uninterface/backend` | Backend authors and compatibility tooling: view contracts, `UiBackendDescriptor`, `assertUiCapabilities`, `uiCoreCapabilities` |
+| `@uninterface/uninterface/theme` | Theme authoring: `uiTheme.colors.define`, [`UiThemeColor`](types/UiThemeColor.md) and specialized definition/extension types |
+| `@uninterface/uninterface/backend` | Backend authors and compatibility tooling: view contracts, [`UiBackendDescriptor`](types/UiBackendDescriptor.md), `assertUiCapabilities`, `uiCoreCapabilities` |
 | `@uninterface/uninterface/style.css` | Application setup: opt-in public styling utilities |
 | `@uninterface/uninterface/capabilities.json` | Build tools: machine-readable core capability declarations |
 
@@ -49,11 +49,10 @@ Public components and types use `Ui` names. Functions use a verb followed by `Ui
 
 Test-only exports are documented in the separate **testing API reference** in `@uninterface/testing` (`docs/api/README.md`).
 
-For workflows and compositions, use the [guide catalog](../guides/README.md#guides), including [collections and presentation](../README.md#collections-and-presentation).
+## Related workflows
 
-[Drawer navigation](../guides/drawer-navigation.md) composes existing views using [createUiNavigationDrawerControl](functions/createUiNavigationDrawerControl.md) and optionally coordinates the responsive switch using [useUiResponsiveNavigationSwitch](functions/useUiResponsiveNavigationSwitch.md).
+- [Drawer navigation](../guides/drawer-navigation.md) coordinates a responsive menu and its retained state.
+- [Operation progress](../guides/progress.md) covers known and unknown progress and upload composition.
+- [Collection editor coordination](../guides/collection-editors.md) covers local projections, actions and focus recovery.
 
-[UiProgressBar](components/UiProgressBar.md) presents known and unknown task progress; [usage and ownership](../guides/progress.md).
-
-
-[Collection editor coordination](../guides/collection-editors.md) uses [createUiCollectionEditorControl](functions/createUiCollectionEditorControl.md) and [useUiCollectionEditor](functions/useUiCollectionEditor.md).
+Use the [guide catalog](../guides/README.md#guides) to find more workflows.

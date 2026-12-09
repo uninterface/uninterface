@@ -9,7 +9,7 @@ List/table/paginator bindings, measurement, summaries and footer navigation.
 Static modules `UiList.vue`, `UiTable.vue`, and `UiPaginator.vue` implement `list.view.v2`, `table.view.v2`, and `paginator.view.v1`. UiTableColumn is a logical core declaration with no vendor column API in business slots. Core's hidden declaration host precedes a separate surface for synchronous SSR registration. The backend renders only accepted rows and must never add a second sort/filter/page pipeline.
 
 
-Collection producers expose [UiListBinding](../types/UiListBinding.md) and [UiPaginatorBinding](../types/UiPaginatorBinding.md). `list.control.v1` declares a control capability, not view support; dedicated views declare their own capabilities. See the [view/value contract](../../contracts/list-view-decisions.md).
+Collection producers expose [`UiListBinding`](../types/UiListBinding.md) and [`UiPaginatorBinding`](../types/UiPaginatorBinding.md). `list.control.v1` declares a control capability, not view support; dedicated views declare their own capabilities. See the [view/value contract](../../contracts/list-view-decisions.md).
 
 ### UiCollectionRow
 

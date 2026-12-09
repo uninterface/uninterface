@@ -1,10 +1,48 @@
 # UiValidationRule
 
+A rule checks an already parsed value and returns `null` when acceptable, or a nonempty, human-readable issue when invalid.
+
+## API
+
+### Import
+
 ```ts
-type UiValidationRule<T> = (value: T) => string | UiMessageDescriptor | null | Promise<string | UiMessageDescriptor | null>
+import type { UiValidationRule } from '@uninterface/uninterface'
 ```
 
-Import from `@uninterface/uninterface`. A rule checks an already parsed value and returns `null` when acceptable, or a nonempty, human-readable issue when invalid.
+### Declaration
+
+```ts
+import type { UiMessageDescriptor } from '@uninterface/uninterface/i18n'
+
+export type UiValidationRule<T> = (
+  value: T,
+) =>
+  | string
+  | UiMessageDescriptor
+  | null
+  | Promise<string | UiMessageDescriptor | null>
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Parsed value that the rule checks. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `value` | `T` | Parsed business value to validate. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| `string \|` [`UiMessageDescriptor`](UiMessageDescriptor.md) `\| null \| Promise<string \|` [`UiMessageDescriptor`](UiMessageDescriptor.md) `\| null>` | Return a public issue string or message descriptor, or `null` for success. A promise supplies the same outcome asynchronously. |
+
+## Usage
 
 ```ts
 const positive: UiValidationRule<number> = value => value > 0 ? null : 'Use an amount greater than zero.'
@@ -18,4 +56,4 @@ Acceptance: field failures block form-level rules; a relationship rule can rejec
 
 For an asynchronous service-check example and error handling, see [asynchronous validation](../../guides/validation.md).
 
-Validation and codec issues may be literal strings or [UiMessageDescriptor](UiMessageDescriptor.md) objects. Views resolve descriptors against application resources so existing feedback changes language without revalidation. Literal strings remain unchanged.
+See [validation issue translation](../../contracts/form.md#asynchronous-validation) for literal messages and reactive translation.

@@ -285,7 +285,7 @@ Apply the [core field alignment discipline](../guides/field-alignment.md). Compa
   stacking. Equivalent resolution must retain native classes, columns, gaps
   and label padding as well as alignment.
 
-Apply the [checkable backend implementation requirements and mode matrix](../strategies/uiCheckablePresentation.md#backend-implementation-requirements)
+Apply the [checkable backend implementation requirements and mode matrix](../api/strategies/uiCheckablePresentation.md#backend-implementation-requirements)
 alongside the [field binding/helper contract](../api/backend/controls.md#uifieldviewbinding).
 
 - [ ] Cover standalone checkbox/switch, radio/checkbox groups and ordinary

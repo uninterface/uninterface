@@ -1,19 +1,25 @@
 # UiFloating
 
-A viewport-attached host for supplementary actions, normally one ordinary button. Import from `@uninterface/uninterface`; requires `floating.v1`. See [floating panels](../../guides/floating-panels.md).
+A viewport-attached host for supplementary actions, normally one ordinary button. The backend must support `floating.v1`. See [floating panels](../../guides/floating-panels.md).
 
 ## API
+
+### Import
+
+```ts
+import { UiFloating } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `edge` | `UiDrawerEdge` | `'end'` | Configured attachment edge and snap destination. |
+| `edge` | [`UiDrawerEdge`](../types/UiDrawerEdge.md) | `'end'` | Configured attachment edge and snap destination. |
 | `draggable` | `boolean` | `false` | Enables user repositioning and supported alternatives. |
 | `hidden` | `boolean` | `false` | Hides the host and suspends movement while retaining its content and position. |
 | `initialPosition` | `number` | `0.5` | Initial position along the edge for local positioning. |
 | `position` | `number` | Local position using initialPosition | Controlled position along the edge through [v-model:position](#events). |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

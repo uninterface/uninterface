@@ -1,15 +1,21 @@
 # UiKeyValueItem
 
-One labeled property in UiKeyValueList. Import from `@uninterface/uninterface`.
+One labeled property in UiKeyValueList.
 
 ## API
+
+### Import
+
+```ts
+import { UiKeyValueItem } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 | `label` | `string` | Required | Localized term paired with the value content. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

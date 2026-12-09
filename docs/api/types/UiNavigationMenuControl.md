@@ -1,21 +1,49 @@
 # UiNavigationMenuControl
 
-Exported from `@uninterface/uninterface`. The entry-control overload of createUiNavigationControl returns this factory-created object. It adds bindings.navMenu to the existing cached link and breadcrumb bindings. dispose stops observations and invalidates requests/resolutions, disabling stale menu/link bindings; it does not dispose the entry control or driver.
+The entry-control overload of createUiNavigationControl returns this factory-created object. It adds bindings.navMenu to the existing cached link and breadcrumb bindings. dispose stops observations and invalidates requests/resolutions, disabling stale menu/link bindings; it does not dispose the entry control or driver.
 
 ## API
 
+### Import
+
 ```ts
+import type { UiNavigationMenuControl } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiBreadcrumbLoadErrorContext,
+  UiBreadcrumbsBinding,
+  UiLoadErrorHandler,
+  UiNavigationControl,
+  UiNavMenuBinding,
+} from '@uninterface/uninterface'
+
 export interface UiNavigationMenuControl extends UiNavigationControl {
-  onLoadError(handler: UiLoadErrorHandler<UiBreadcrumbLoadErrorContext>): () => void
+  onLoadError(
+    handler: UiLoadErrorHandler<UiBreadcrumbLoadErrorContext>,
+  ): () => void
   readonly bindings: UiNavigationControl['bindings'] & {
     readonly navMenu: UiNavMenuBinding
     readonly breadcrumbs: UiBreadcrumbsBinding & {
       readonly error: Error | null
-      onLoadError(handler: UiLoadErrorHandler<UiBreadcrumbLoadErrorContext>): () => void
+      onLoadError(
+        handler: UiLoadErrorHandler<UiBreadcrumbLoadErrorContext>,
+      ): () => void
     }
   }
 }
 ```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `onLoadError` | `(handler:` [`UiLoadErrorHandler`](UiLoadErrorHandler.md)`<`[`UiBreadcrumbLoadErrorContext`](UiBreadcrumbLoadErrorContext.md)`>) => () => void` | Subscribe to failed navigation metadata reads and return an unsubscribe function. |
+| `bindings` | [`UiNavigationControl`](UiNavigationControl.md)`['bindings'] & { readonly navMenu:` [`UiNavMenuBinding`](UiNavMenuBinding.md)`; readonly breadcrumbs:` [`UiBreadcrumbsBinding`](UiBreadcrumbsBinding.md) `& { readonly error: Error \| null; onLoadError(handler:` [`UiLoadErrorHandler`](UiLoadErrorHandler.md)`<`[`UiBreadcrumbLoadErrorContext`](UiBreadcrumbLoadErrorContext.md)`>): () => void; }; }` | Read-only. View bindings derived from the application driver. |
+| `dispose` | `() => void` | End control-owned work and release its resources. |
 
 ## Ownership and verification
 
@@ -25,4 +53,4 @@ When the driver confirms a different location, the menu exposes that key immedia
 
 ## Load failures
 
-Use `onLoadError(handler)` on the control or its breadcrumb binding to observe current location metadata failures. Both subscriptions return an unsubscribe function. Use the [menu binding](UiNavMenuBinding.md#load-failures) for entry-source failures. [UiBreadcrumbLoadErrorContext](UiBreadcrumbLoadErrorContext.md)
+Use `onLoadError(handler)` on the control or its breadcrumb binding to observe current location metadata failures. Both subscriptions return an unsubscribe function. Use the [menu binding](UiNavMenuBinding.md#load-failures) for entry-source failures. [`UiBreadcrumbLoadErrorContext`](UiBreadcrumbLoadErrorContext.md)

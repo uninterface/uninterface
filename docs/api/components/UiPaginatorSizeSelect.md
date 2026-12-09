@@ -1,16 +1,22 @@
 # UiPaginatorSizeSelect
 
-An independent page-size selector borrowing an existing [UiPaginatorBinding](../types/UiPaginatorBinding.md). Import from `@uninterface/uninterface`.
+An independent page-size selector borrowing an existing [`UiPaginatorBinding`](../types/UiPaginatorBinding.md).
 
 ## API
+
+### Import
+
+```ts
+import { UiPaginatorSizeSelect } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `binding` | `UiPaginatorBinding<any, string>` | Required | Required paginator binding; the session owns choices and requests |
+| `binding` | [`UiPaginatorBinding`](../types/UiPaginatorBinding.md)`<any, string>` | Required | Required paginator binding; the session owns choices and requests |
 | `ariaLabel` | `string` | Localized page-size name | Optional accessible-label override; defaults to localized “Items per page” |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

@@ -1,19 +1,32 @@
 # UiUploadDeliveryContext
 
-A stable delivery ID for one accepted acquisition. Repeated destination delivery reuses this ID; receivers must be atomic or idempotent. Import from `@uninterface/uninterface`.
+A stable delivery ID for one accepted acquisition. Repeated destination delivery reuses this ID; receivers must be atomic or idempotent.
 
 ## API
 
+### Import
+
+```ts
+import type { UiUploadDeliveryContext } from '@uninterface/uninterface'
+```
+
+### Declaration
+
 ```ts
 export interface UiUploadDeliveryContext {
-  // Stable across delivery retries for one successful acquisition.
   readonly deliveryId: string
 }
 ```
 
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `deliveryId` | `string` | Read-only. Stable identifier for delivery and its retries. |
+
 ## Ownership and implementation
 
-See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md). Controls own operations and business destinations; views own neither. Bindings remain stable reactive projections rather than copied snapshots. Local presentation cannot grant an operation forbidden by its owner.
+See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md).
 
 ## Observable verification
 

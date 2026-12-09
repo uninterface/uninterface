@@ -237,7 +237,7 @@ The flag alone retains default width bounds; it can also accompany explicit boun
 
 ## Summaries and action surfaces
 
-[Collection summaries](collection-summaries.md) supplies lazy record iterators and optional typed business data through field summary slots, with separate table/card presentation. [uiCollectionActionVariant](../strategies/uiCollectionActionVariant.md) selects bordered/soft/text action surfaces independently of actionPresentation. Business compositions use UiCollectionButton.defaultVariant for overridable defaults and reserve variant for explicit choices.
+[Collection summaries](collection-summaries.md) supplies lazy record iterators and optional typed business data through field summary slots, with separate table/card presentation. [uiCollectionActionVariant](../api/strategies/uiCollectionActionVariant.md) selects bordered/soft/text action surfaces independently of actionPresentation. Business compositions use UiCollectionButton.defaultVariant for overridable defaults and reserve variant for explicit choices.
 
 
 ## Infinite continuation content

@@ -1,25 +1,31 @@
 # UiUploadRegion
 
-A visibly framed single-file acquisition region with backend-owned internal presentation. Import from `@uninterface/uninterface`. Business authors select optional functions; they supply no internal component layout or content slots.
+A visibly framed single-file acquisition region with backend-owned internal presentation.  Business authors select optional functions; they supply no internal component layout or content slots.
 
 ## API
+
+### Import
+
+```ts
+import { UiUploadRegion } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `binding` | `UiUploadRegionBinding` | Required | Acquisition/association owner; no v-model:file or upload-controller combination |
+| `binding` | [`UiUploadRegionBinding`](../types/UiUploadRegionBinding.md) | Required | Acquisition/association owner; no v-model:file or upload-controller combination |
 | `progress` | `boolean` | Upload support | Controls the integrated progress presentation. |
 | `preview` | `boolean` | Retained destination | Controls the integrated preview. |
 | `previewAlt` | `string` | File name | Accessible alternative for the integrated image preview. |
-| `actions` | `readonly UiUploadRegionAction[]` | Supported actions | Optional business actions rendered by the region. |
+| `actions` | `readonly` [`UiUploadRegionAction`](../types/UiUploadRegionAction.md)`[]` | Supported actions | Optional business actions rendered by the region. |
 | `accept` | `string` | Omitted | Native chooser file type hint. |
 | `capture` | `'user' \| 'environment'` | Omitted | Native chooser capture hint. |
 | `disabled` | `boolean` | `false` | Prevents user interactions with the region. |
 | `readonly` | `boolean` | `false` | Prevents acquiring or changing the candidate while allowing available readonly operations. |
 | `boundary` | `'input' \| 'dotted'` | `'input'` | Match the backend's ordinary input frame or explicitly request a dotted perimeter |
 | `extent` | `'compact' \| 'regular' \| 'large' \| 'fill'` | regular | Requests a compact, regular, large or filling region. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -29,7 +35,7 @@ None.
 
 | Event | Arguments | When it fires |
 | --- | --- | --- |
-| `file-rejected` | `(issue: UiUploadIssue)` | Reports each current chooser or drop rejection after the binding publishes the issue. Programmatic calls return their outcome. Blocked, cancelled, superseded and failed transfers have their own outcomes. [Acquisition guide](../../guides/files.md#observe-candidate-rejection) |
+| `file-rejected` | `(issue:` [`UiUploadIssue`](../types/UiUploadIssue.md)`)` | Reports each current chooser or drop rejection after the binding publishes the issue. Programmatic calls return their outcome. Blocked, cancelled, superseded and failed transfers have their own outcomes. [Acquisition guide](../../guides/files.md#observe-candidate-rejection) |
 
 ### Native listeners
 
@@ -41,7 +47,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `upload-region` | Affects the composed surface where the adapter consumes the query. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `upload-region` | Affects the composed surface where the adapter consumes the query. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
 
 ### Template refs
 
@@ -71,7 +77,7 @@ Presentation follows the workflow phase: ready shows the native chooser; active 
 
 ## Ownership and implementation
 
-[createUiUploadRegionControl](../functions/createUiUploadRegionControl.md) owns candidate/task/delivery coordination; the destination owns business value. [UiUploadRegionBinding](../types/UiUploadRegionBinding.md) includes associated descriptor, role, progress and guarded named actions. The region resolves those into backend data/callbacks; it never imports a backend-independent DOM tree.
+[createUiUploadRegionControl](../functions/createUiUploadRegionControl.md) owns candidate/task/delivery coordination; the destination owns business value. [`UiUploadRegionBinding`](../types/UiUploadRegionBinding.md) includes associated descriptor, role, progress and guarded named actions. The region resolves those into backend data/callbacks; it never imports a backend-independent DOM tree.
 
 Transfer failure and Retry reuse UiUploadProgress presentation inside the region; candidate rejection and delivery recovery remain separate. Backends own the themed boundary, optional progress/preview/action arrangement, trash removal, focus transitions and full-boundary dropping. Chooser activation is separate from independent actions. Uploading and association block both browse and drops, even when progress/preview are elsewhere. Blocked drops prevent browser navigation. Internal preview creates/releases only its own object URLs; hidden preview creates none. Task/controller lifetime survives view unmount. See the [file guide](../../guides/files.md) and [native fulfillment](../../contracts/upload-region.md#backend-fulfillment).
 

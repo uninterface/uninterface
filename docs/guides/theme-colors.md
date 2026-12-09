@@ -74,7 +74,7 @@ Ordinary business callers do not reproduce palette definitions or add CSS. Theme
 
 Each backend documents its supported extensions and supplies their presentation. Acceptance tests check baseline behavior, supported extension rendering, unsupported extension rejection, type augmentation and manifest matching. Actual visual appearance, interaction states and contrast also require browser verification.
 
-UiCard also accepts a per-level default color through [uiCardPresentation](../strategies/uiCardPresentation.md). Its explicit color overrides that default; null selects neutral. Card colors do not recolor descendant controls or propagate as child-card props.
+UiCard also accepts a per-level default color through [uiCardPresentation](../api/strategies/uiCardPresentation.md). Its explicit color overrides that default; null selects neutral. Card colors do not recolor descendant controls or propagate as child-card props.
 
 ## Optional component color
 

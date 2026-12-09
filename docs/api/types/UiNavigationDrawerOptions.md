@@ -1,15 +1,35 @@
 # UiNavigationDrawerOptions
 
-Optional coordination policy for [createUiNavigationDrawerControl](../functions/createUiNavigationDrawerControl.md). Import from `@uninterface/uninterface` using `import type`.
+Optional coordination policy for [createUiNavigationDrawerControl](../functions/createUiNavigationDrawerControl.md).
+
+## API
+
+### Import
 
 ```ts
-interface UiNavigationDrawerOptions {
+import type { UiNavigationDrawerOptions } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+export interface UiNavigationDrawerOptions {
   afterNavigate?(
     key: string,
-    context: { signal: AbortSignal },
+    context: {
+      signal: AbortSignal
+    },
   ): void | Promise<void>
 }
 ```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `afterNavigate` | `(key: string, context: { signal: AbortSignal; }) => void \| Promise<void>` | Optional. Called after navigation has closed the drawer and released modality. Async consumers must respect signal before moving application focus. |
+
+## Usage
 
 `afterNavigate` runs after successful drawer completion, physical exit, modality release and cleanup, using the latest confirmed key after exit. It also handles unchanged navigation and external confirmed-location changes during a run. Desktop requests made with no drawer run do not invoke it; the application retains ordinary page focus policy there.
 

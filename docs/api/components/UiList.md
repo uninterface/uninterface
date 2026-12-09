@@ -1,15 +1,20 @@
 # UiList
 
-`UiList` presents accepted collection items as a vertical list or equal-width grid. Import it from `@uninterface/uninterface`.
+`UiList` presents accepted collection items as a vertical list or equal-width grid.
 
 ## API
+
+### Import
+
+```ts
+import { UiList } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `binding` | `UiListBinding<T, F, S>` | Required | List session supplying accepted rows, item context and query operations. |
+| `binding` | [`UiListBinding`](../types/UiListBinding.md)`<T, F, S>` | Required | List session supplying accepted rows, item context and query operations. |
 | `ariaLabel` | `string` | Required | Nonempty accessible list name. |
 | `columns` | `number` | Omitted | Positive integer for the number of equally sized columns. Use columns or columnWidth. |
 | `columnWidth` | `string` | Omitted | Positive CSS length in rem, em or px for a responsive column minimum. Use columnWidth or columns. |
@@ -19,6 +24,7 @@
 | `infinite` | `boolean` | `false` | Enables automatic continuation. Requires a bounded full-height scrollport and an accumulation binding. |
 | `messages` | [`UiCollectionMessages`](../types/UiCollectionMessages.md) | Application messages | Per-view continuation and completion message overrides. |
 | `showSummary` | `boolean` | `false` | Shows the localized ready loaded-item count. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -34,7 +40,7 @@
 
 | Event | Arguments | When it fires |
 | --- | --- | --- |
-| `load-error` | `(error: Error, context: UiListLoadErrorContext<F, S>)` | Reports each current failed read of the attached list. [UiListLoadErrorContext](../types/UiListLoadErrorContext.md) contains the placement and immutable requested query, including any failed cursor. [Recovery and ownership](../../guides/lists.md#read-failures-and-recovery) |
+| `load-error` | `(error: Error, context:` [`UiListLoadErrorContext`](../types/UiListLoadErrorContext.md)`<F, S>)` | Reports each current failed read of the attached list. [`UiListLoadErrorContext`](../types/UiListLoadErrorContext.md) contains the placement and immutable requested query, including any failed cursor. [Recovery and ownership](../../guides/lists.md#read-failures-and-recovery) |
 
 ### Native listeners
 
@@ -81,18 +87,19 @@ When selection is enabled, the supporting backends place the native checkbox in 
 
 ## Loading
 
-`loading?: boolean` adds an external loading condition to the binding. Initial/replacement reads mask the visible data viewport; false never overrides binding loading. Appending shows a continuation indicator without blocking accepted rows. The mask blocks pointer/keyboard interaction and releases on completion. The owner remains responsible for ending external loading on failure or cancellation. See [loading](../../guides/loading.md) for surface ownership, native backend integration and verification.
+See [collection read states](../../guides/collection-views.md#queries-sizing-and-loading) for
+masks, external loading and retained records. See [read failures and recovery](../../guides/lists.md#read-failures-and-recovery)
+for the empty slot, error causes and retry.
 
-Successful empty results default to [UiEmpty](UiEmpty.md); `#empty` replaces the whole presentation. See [empty-state guidance](../../guides/empty-states.md) for messages, actions and ownership.
-
-Read failures follow the [collection recovery policy](../../guides/lists.md#read-failures-and-recovery). The source retains accepted data and selection while the failed main result area presents the error cause. Failed append keeps rows visible.
+The empty slot replaces the list result area. The continuation status stays in the list continuation area.
 
 ## Stacking
 
-`zOrder?: UiZOrder` describes outward stacking. It establishes a stable outward context containing native local decoration; its view attaches the actual rendered roots without an additional wrapper. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope, lifetime, pending refs and observable overlap checks. Core owns order; the backend owns rendering targets.
+Use `zOrder` for an outward context around the rendered collection. The
+[stacking guide](../../guides/dynamic-z-order.md) covers identity, lifetime and backend obligations.
 
 ## Infinite feedback customization
 
-Optional `messages?: UiCollectionMessages` supplies per-view `listAppending`/`listComplete` string overrides; omitted keys retain application localization. Resolved text supplies visible defaults and the elected accessible announcement. Values are ordinary reactive string props; literal overrides remain literal on locale changes.
-
-Slots `#infinity-loading` and `#infinity-complete` receive [UiCollectionInfinitySlotProps](../types/UiCollectionInfinitySlotProps.md): `{ message, loadedCount }`. They replace inline message content while retaining the backend indicator, spacing, continuation placement and independent observation sentinel. Loading applies only to infinite appends; completion requires an idle, nonempty, successful, non-stale infinite result with no more source records. Initial/refresh masks, empty results and errors retain their separate paths. Slots absent or returning empty Vue content use default wording; neither is used in manual mode. `showSummary` does not suppress infinite completion.
+Use [continuation slots and message overrides](../../guides/collection-views.md#infinite-continuation-content)
+to customize loading, completion and retry feedback while preserving backend indicators and
+announcements.

@@ -15,15 +15,15 @@ Application assembly selects one backend dependency under the stable name `@unin
 
 | Export | Contract | Assembly responsibility |
 |---|---|---|
-| Package root | Named `uiBackend: UiBackendDescriptor` | Supply identity, dependencies, theme definitions and capabilities |
+| Package root | Named `uiBackend:` [`UiBackendDescriptor`](../types/UiBackendDescriptor.md) | Supply identity, dependencies, theme definitions and capabilities |
 | `./capabilities.json` | Machine-readable capability manifest | Check application requirements against declared support |
 | `./style.css` | Stable component/document styles and native font mapping; no font delivery | Import after one font entry, or alone for system fonts |
 | `./font.css` — supporting backends | Backend-recommended selection and network font delivery | Import first, before style.css |
 | `./font-bundled.css` — supporting backends | Same selection with local font assets | Explicit alternative to font.css; deploy emitted assets |
-| `./layout` | Named `uiLayoutPresentation: UiLayoutPresentation` | Supply peer spacing and optional density levels to linear/flow/grid layouts; `layout.spacing.v1` |
-| `./focus` | Named `uiFocusPresentation: UiFocusPresentationBinding` | Supply immutable presentation-only element bindings; `focus.presentation.v1` |
+| `./layout` | Named `uiLayoutPresentation:` [`UiLayoutPresentation`](layout.md#uilayoutpresentation) | Supply peer spacing and optional density levels to linear/flow/grid layouts; `layout.spacing.v1` |
+| `./focus` | Named `uiFocusPresentation:` [`UiFocusPresentationBinding`](../types/UiFocusPresentationBinding.md) | Supply immutable presentation-only element bindings; `focus.presentation.v1` |
 | Individual `./UiXxx.vue` modules | Default Vue views in the [binding references](README.md#binding-and-helper-references) | Resolve static per-component imports |
-| `./integration` | Default UiBackendIntegration export | createUiApplication installs native contexts, locale resources and icon defaults |
+| `./integration` | Default [`UiBackendIntegration`](assembly.md#uibackendintegration) export | createUiApplication installs native contexts, locale resources and icon defaults |
 | `./vite` — optional | Default factory callable without arguments returning Vite `PluginOption` entries | Apply alongside the Vue plugin when using Vite and the hook is exported |
 
 A backend may additionally accept documented backend-specific presentation options in its build hook; no-argument invocation must retain its default setup. Core does not define the native option schema.
@@ -32,7 +32,14 @@ Optional means a backend need not export that hook; it does not mean consumers m
 
 Assembly tooling can discover hooks from explicit package exports. An absent optional export needs no action; a declared hook that fails to resolve or execute is an integration error and must not be silently ignored. Required exports must resolve, and capability gaps fail requirement checks. Only the selected backend's hooks are applied. Business imports remain `@uninterface/uninterface`.
 
-Each backend must document its complete installation and setup, compatible versions, dependency and stylesheet effects, exported hooks, and supported capabilities and limitations. Toolkit-specific configuration and presentation details belong to that backend's documentation. Core defines this protocol without maintaining a backend list or named setup branches. A new backend fulfilling this contract does not require a core documentation or implementation change.
+Together, [Core setup](../../getting-started.md) and the selected backend's
+setup guide must provide a complete installation and verification path. Each
+backend documents its install command, compatible releases, required
+configuration, dependency and stylesheet effects, and material support
+limits. From its README, readers can find these instructions and resume at the
+relevant step in the compatible Core release's guide. Core owns shared Vue
+setup, application initialization and the smoke test. Its protocol works with
+any backend satisfying the assembly requirements.
 
 
 ### Customization documentation
@@ -69,7 +76,10 @@ states, focus, overlays and layout behavior. State acceptance policy and evidenc
 separately from any accessibility-conformance claim. A configurable theme does
 not authorize silently modifying native defaults to satisfy a test.
 
-Application assembly follows the selected backend’s setup guide. Development environments may automate the declared hooks. See [Core package format](../../getting-started.md#package-format) for compiled packages and source checkouts. General strategy negotiation beyond the documented synchronous agreements is not supported.
+Apply the selected backend's setup requirements within the shared
+application procedure. Development environments may automate the declared
+hooks. See [Core package format](../../getting-started.md#package-format) for
+compiled packages and source checkouts.
 
 
 ## Required view modules
@@ -78,22 +88,22 @@ Backend filenames match the public semantic component names, including `UiButton
 
 | Module | Props / slots | Reports or exposes | Obligation |
 |---|---|---|---|
-| `UiApp.vue` | UiAppViewProps; default content slot | availableHeight(number or undefined) | Application surface inheriting the document baseline, with full available width for content in document flow; `app.root.v1` |
-| `UiCard.vue` | `UiCardViewProps`; header/title/description/default/footer/top-end slots | Standard root listeners | Bounded content, color and portable hierarchy presentation; `card.v1`, `card.color.v1`, `strategy.hierarchy-level.v1`, `strategy.card-presentation.v1` |
-| `UiContent.vue` | UiContentViewProps; default content slot | Standard root listeners | All four content inset presets and optional bounded scrolling. `content.inset.v2`, `content.scroll.v1` |
+| `UiApp.vue` | [`UiAppViewProps`](layout.md#uiappviewprops); default content slot | availableHeight(number or undefined) | Application surface inheriting the document baseline, with full available width for content in document flow; `app.root.v1` |
+| `UiCard.vue` | [`UiCardViewProps`](feedback.md#uicardviewprops); header/title/description/default/footer/top-end slots | Standard root listeners | Bounded content, color and portable hierarchy presentation; `card.v1`, `card.color.v1`, `strategy.hierarchy-level.v1`, `strategy.card-presentation.v1` |
+| `UiContent.vue` | [`UiContentViewProps`](layout.md#uicontentviewprops); default content slot | Standard root listeners | All four content inset presets and optional bounded scrolling. `content.inset.v2`, `content.scroll.v1` |
 | `UiNavbar.vue` | Optional brand, default and actions slots; standard attributes | Standard navigation-root listeners | Named navigation, ordered always-visible wrapping content, default bar presentation; `navbar.v1` |
-| `UiForm.vue` | `binding: UiFormViewBinding`; default content slot | `submit()` and `reset()` events; `UiFormViewHandle` | Form semantics, suppress competing validation, focus invalid target or named form |
-| `UiField.vue` | `binding: UiFieldViewBinding`; editing-content slot | None | Label/control/group relationships and help/issue presentation |
-| `UiTextInput.vue` | `UiTextInputViewProps`; no slot | `update(value: string)`, `blur()`; `UiFocusHandle` | Text edit target, uncoerced input, accessible associations, focus, disabled handling |
-| `UiRadioGroup.vue` / `UiCheckboxGroup.vue` / `UiSegmentedSelect.vue` | `UiChoiceGroupViewProps`; no slots | `choose(key: string)`, `blur()`; `UiFocusHandle` | Field-owned selection, retained values, source states and group interaction |
-| `UiCheckbox.vue` | `UiCheckboxViewProps`; no slot | `update(value: boolean)`; `UiFocusHandle` | Boolean selection, keyboard operation, naming/feedback |
-| `UiMenu.vue` | `binding: UiMenuViewBinding`; entry/icon/host slots | `open`, `close`, `activate`, `expand` | Command menu and popup/context presentation |
-| `UiNavMenu.vue` | `binding: UiNavMenuViewBinding`; entry/icon slots | `activate`, `expand` | Navigation links/disclosures and optional leaf end content via `navigation.menu.end.v1` |
-| `UiSelect.vue` | `UiSelectViewProps`; optional `UiSelectViewSlots` for `input.select.single.v2` | `update(value: string)`, `blur()`, `requestLoad()`; `UiFocusHandle` | Single choice, names and values, keyboard operation, naming and feedback |
-| `UiMultiSelect.vue` | `UiMultiSelectViewProps`; optional `UiMultiSelectViewSlots` for `input.select.multiple.v2` | `update(value: string[])`, `clear()`, `blur()`, `requestLoad()`; `UiFocusHandle` | Field-owned membership, retained choices, locked selections and source status |
-| `UiButton.vue` | `UiButtonViewProps`; content slot | Standard target listeners; `UiFocusHandle` | Correct action/submit/reset type, loading/disabled OR rule and keyboard semantics |
-| `UiRegionLayout.vue` | binding: UiRegionLayoutViewBinding; named region slots | None | Bounded vertical scroll grouping, retained supporting regions, overflow escape |
-| `UiLayout.vue` | `binding: UiLayoutViewBinding`; keyed child slots | None | Allocate space in source order, preserve children, provide named focusable scrollports |
+| `UiForm.vue` | `binding:` [`UiFormViewBinding`](controls.md#uiformviewbinding); default content slot | `submit()` and `reset()` events; [`UiFormViewHandle`](controls.md#uiformviewhandle) | Form semantics, suppress competing validation, focus invalid target or named form |
+| `UiField.vue` | `binding:` [`UiFieldViewBinding`](controls.md#uifieldviewbinding); editing-content slot | None | Label/control/group relationships and help/issue presentation |
+| `UiTextInput.vue` | [`UiTextInputViewProps`](controls.md#uitextinputviewprops); no slot | `update(value: string)`, `blur()`; [`UiFocusHandle`](controls.md#uifocushandle) | Text edit target, uncoerced input, accessible associations, focus, disabled handling |
+| `UiRadioGroup.vue` / `UiCheckboxGroup.vue` / `UiSegmentedSelect.vue` | [`UiChoiceGroupViewProps`](controls.md#uichoicegroupviewprops); no slots | `choose(key: string)`, `blur()`; [`UiFocusHandle`](controls.md#uifocushandle) | Field-owned selection, retained values, source states and group interaction |
+| `UiCheckbox.vue` | [`UiCheckboxViewProps`](controls.md#uicheckboxviewprops); no slot | `update(value: boolean)`; [`UiFocusHandle`](controls.md#uifocushandle) | Boolean selection, keyboard operation, naming/feedback |
+| `UiMenu.vue` | `binding:` [`UiMenuViewBinding`](navigation.md#uimenuviewbinding); entry/icon/host slots | `open`, `close`, `activate`, `expand` | Command menu and popup/context presentation |
+| `UiNavMenu.vue` | `binding:` [`UiNavMenuViewBinding`](navigation.md#uinavmenuviewbinding); entry/icon slots | `activate`, `expand` | Navigation links/disclosures and optional leaf end content via `navigation.menu.end.v1` |
+| `UiSelect.vue` | [`UiSelectViewProps`](controls.md#uiselectviewprops); optional [`UiSelectViewSlots`](controls.md#uiselectviewslots) for `input.select.single.v2` | `update(value: string)`, `blur()`, `requestLoad()`; [`UiFocusHandle`](controls.md#uifocushandle) | Single choice, names and values, keyboard operation, naming and feedback |
+| `UiMultiSelect.vue` | [`UiMultiSelectViewProps`](controls.md#uimultiselectviewprops); optional [`UiMultiSelectViewSlots`](controls.md#uimultiselectviewslots) for `input.select.multiple.v2` | `update(value: string[])`, `clear()`, `blur()`, `requestLoad()`; [`UiFocusHandle`](controls.md#uifocushandle) | Field-owned membership, retained choices, locked selections and source status |
+| `UiButton.vue` | [`UiButtonViewProps`](controls.md#uibuttonviewprops); content slot | Standard target listeners; [`UiFocusHandle`](controls.md#uifocushandle) | Correct action/submit/reset type, loading/disabled OR rule and keyboard semantics |
+| `UiRegionLayout.vue` | binding: [`UiRegionLayoutViewBinding`](layout.md#uiregionlayoutviewbinding); named region slots | None | Bounded vertical scroll grouping, retained supporting regions, overflow escape |
+| `UiLayout.vue` | `binding:` [`UiLayoutViewBinding`](layout.md#uilayoutviewbinding); keyed child slots | None | Allocate space in source order, preserve children, provide named focusable scrollports |
 
 Vue's declared custom events must not accidentally fall through and fire twice on a native root. Backend events report interactions; core decides state transitions. Do not hold a competing form model. Backend views may coordinate presentation privately, for example to arrange a checkbox and its field label while keeping group headings separate. Registration cleanup belongs to the view lifecycle and must not reset control state. Transient widget state necessary to operate a toolkit may stay inside the backend, but must track the supplied control bindings and must not own business lifecycle decisions.
 
@@ -112,7 +122,7 @@ alignment. `layout.align.v2` covers explicit cross-axis alignment,
 including first text baselines in horizontal rows and logical edges
 under RTL. In horizontal `center` and `baseline` rows, the view centers
 direct icons using the keys in `centeredItems`. See
-[UiLayoutViewBinding](layout.md#uilayoutviewbinding).
+[`UiLayoutViewBinding`](layout.md#uilayoutviewbinding).
 
 Content division packs items at the arrangement start. Proportional
 division follows the supplied shares, and children retain their sizing

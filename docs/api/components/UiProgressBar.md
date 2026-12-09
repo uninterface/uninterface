@@ -1,8 +1,14 @@
 # UiProgressBar
 
-A passive horizontal progress bar for an operation. Both measured and unknown progress use bar format. Import from `@uninterface/uninterface`.
+A passive horizontal progress bar for an operation. Both measured and unknown progress use bar format.
 
 ## API
+
+### Import
+
+```ts
+import { UiProgressBar } from '@uninterface/uninterface'
+```
 
 ### Props
 
@@ -12,8 +18,8 @@ A passive horizontal progress bar for an operation. Both measured and unknown pr
 | `value` | `number \| null` | `null` | Completed work; omission/null means indeterminate progress. |
 | `max` | `number` | `100` | Finite positive total, in the same units as value. |
 | `aria-valuetext` | `string` | Omitted | Optional localized text describing the current progress. |
-| `color` | `UiThemeColor` | `primary` | Semantic theme role; omission selects primary. |
-| `zOrder` | `UiZOrder` | Shared default | Outward [stacking](../../guides/dynamic-z-order.md). |
+| `color` | [`UiThemeColor`](../types/UiThemeColor.md) | `primary` | Semantic theme role; omission selects primary. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Shared default | Outward [stacking](../../guides/dynamic-z-order.md). |
 
 ### Slots
 

@@ -1,17 +1,23 @@
 # UiTabPanel
 
-A separately placed, retained content boundary coordinated with a tab bar. Import from `@uninterface/uninterface`.
+A separately placed, retained content boundary coordinated with a tab bar.
 
 ## API
+
+### Import
+
+```ts
+import { UiTabPanel } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `binding` | `UiTabPanelBinding` | Required | Stable owner/key association, normally `tabs.bindings.panel('details')` |
+| `binding` | [`UiTabPanelBinding`](../types/UiTabPanelBinding.md) | Required | Stable owner/key association, normally `tabs.bindings.panel('details')` |
 | `lazy` | `boolean` | `false` | Defer only the first content mount until selected |
 | `height` | `'content' \| 'full'` | `content` | `content` follows content; `full` fills a definite parent allocation |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

@@ -1,8 +1,14 @@
 # UiFlowLayout
 
-Arrange an ordered sequence of peer items, optionally continuing onto new lines as space permits. Use it for actions, filters, tags, or repeated content without a privileged main region. Zero items is valid. Import from `@uninterface/uninterface`.
+Arrange an ordered sequence of peer items, optionally continuing onto new lines as space permits. Use it for actions, filters, tags, or repeated content without a privileged main region. Zero items is valid.
 
 ## API
+
+### Import
+
+```ts
+import { UiFlowLayout } from '@uninterface/uninterface'
+```
 
 ### Props
 
@@ -16,8 +22,8 @@ Arrange an ordered sequence of peer items, optionally continuing onto new lines 
 | `height` | `'content' \| 'full'` | `content` | `content`; grow with content |
 | `scroll` | `'vertical' \| 'horizontal' \| 'none' \| 'both'` | `none` | `none`; optional whole-flow scrollport |
 | `ariaLabel` | `string` | Omitted | Required nonempty accessible name when scrolling is enabled |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `zParts` | `UiZParts` | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+| `zParts` | [`UiZParts`](../types/UiZParts.md) | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -40,7 +46,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) | `layout` | Controls supported allocation spacing. The backend default applies when there is no eligible request. |
+| [`uiLayoutDensity`](../strategies/uiLayoutDensity.md) | `layout` | Controls supported allocation spacing. The backend default applies when there is no eligible request. |
 
 ## Usage
 
@@ -54,7 +60,7 @@ None.
 
 The component specializes [UiLayout](UiLayout.md) with content allocation. It reuses the backend layout view and adds no markup, styling boundary, toolbar navigation, selection behavior, or automatic list semantics. Use [UiGridLayout](UiGridLayout.md) for equal-width columns aligned across rows. Use [UiRegionLayout](UiRegionLayout.md) for main/supporting regions and UiLayout for proportional division.
 
-See [UiFlowLayoutProps](../types/UiFlowLayoutProps.md) for composition rules.
+See [`UiFlowLayoutProps`](../types/UiFlowLayoutProps.md) for composition rules.
 
 Allocation is always content-based. Supplying `division` throws; choose UiLayout for equal shares or ratios. Vertical wrapping is unsupported and throws. Changing direction in a reactive binding must also disable wrapping when selecting vertical flow.
 
@@ -101,8 +107,8 @@ Exercise direction, wrapping, alignment and conditional item participation in a 
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
-`zParts?: UiZParts` orders owned allocations using zero-based participating source-order indices or direct child refs/handles. Shorthand maps and entry lists normalize identically. Keyed identities survive moves; indices follow current source order. Wrapper and child declarations remain distinct.
+The `zParts` prop addresses owned allocations by participating source-order index or direct child reference. See [layout allocation addressing](../../contracts/dynamic-z-order.md#layout-allocation-addressing) for normalization and keyed identity.
 
 ## Layout density
 
-[uiLayoutDensity](../../strategies/uiLayoutDensity.md) requests numeric peer spacing (-1 compact, 0 backend default, 1 spacious). It changes separation, including documented backend removal of surplus direct-item row whitespace, while preserving native control surfaces/hit targets, typography and content insets. No strategy or conflict retains the original backend default. Scope and query barriers apply to nested layouts; see the [usage guide](../../guides/layout-density.md) for local grouping and observable checks.
+Use [`uiLayoutDensity`](../strategies/uiLayoutDensity.md) for peer spacing. The [layout density guide](../../guides/layout-density.md) defines scope, defaults and preserved control geometry.

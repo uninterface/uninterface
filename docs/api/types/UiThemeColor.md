@@ -1,21 +1,46 @@
 # UiThemeColor
 
-A shared semantic color role for components that accept themed colors. Business code chooses meaning; the installed theme supplies appearance. Import from `@uninterface/uninterface`.
+A shared semantic color role for components that accept themed colors. Business code chooses meaning; the installed theme supplies appearance.
+
+## API
+
+### Import
+
+```ts
+import type { UiThemeColor } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiDefaultThemeColor,
+  UiThemeColorExtensions,
+} from '@uninterface/uninterface/theme'
+
+export type UiThemeColor =
+  | UiDefaultThemeColor
+  | Extract<keyof UiThemeColorExtensions, string>
+```
+
+### Values
+
+#### Vocabulary
+
+`UiThemeColor = UiDefaultThemeColor | Extract<keyof UiThemeColorExtensions, string>`.
+
+The required baseline is `primary`, `success`, `danger`, `warning`, `info`, and `secondary`. These mean theme identity, positive outcome, dangerous/destructive meaning, caution, information, and supporting presentation respectively. Extensions add named semantic roles through [`UiThemeColorExtensions`](UiThemeColorExtensions.md) and runtime [definitions](../constants/uiTheme.md). Literal CSS colors and arbitrary strings are not accepted.
+
+`accent` is an example of an optional complementary-emphasis role; a theme may implement it or support only the baseline. TypeScript vocabulary is project-wide; a type declaration does not prove that a particular installed theme implements the role. Runtime and manifest checks enforce actual support.
+
+The same vocabulary applies across components; there are no button-specific extension names. A role does not dictate action importance, layout, treatment, or control behavior. Danger does not trigger confirmation or deletion. `error` is not a baseline role; invalid-state feedback remains a separate concept. Omitted color and default selection belong to each consuming component's contract.
+
+## Usage
 
 ```ts
 import type { UiThemeColor } from '@uninterface/uninterface'
 const approvalColor: UiThemeColor = 'success'
 ```
-
-## Vocabulary
-
-`UiThemeColor = UiDefaultThemeColor | Extract<keyof UiThemeColorExtensions, string>`.
-
-The required baseline is `primary`, `success`, `danger`, `warning`, `info`, and `secondary`. These mean theme identity, positive outcome, dangerous/destructive meaning, caution, information, and supporting presentation respectively. Extensions add named semantic roles through [UiThemeColorExtensions](UiThemeColorExtensions.md) and runtime [definitions](../constants/uiTheme.md). Literal CSS colors and arbitrary strings are not accepted.
-
-`accent` is an example of an optional complementary-emphasis role; a theme may implement it or support only the baseline. TypeScript vocabulary is project-wide; a type declaration does not prove that a particular installed theme implements the role. Runtime and manifest checks enforce actual support.
-
-The same vocabulary applies across components; there are no button-specific extension names. A role does not dictate action importance, layout, treatment, or control behavior. Danger does not trigger confirmation or deletion. `error` is not a baseline role; invalid-state feedback remains a separate concept. Omitted color and default selection belong to each consuming component's contract.
 
 ## Implementation responsibilities
 

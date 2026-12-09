@@ -1,6 +1,54 @@
 # createUiEntryControl
 
-Creates a business-owned source/selection control. Import from `@uninterface/uninterface`.
+Creates a business-owned source/selection control.
+
+## API
+
+### Import
+
+```ts
+import { createUiEntryControl } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiEntryControl,
+  UiEntrySelection,
+  UiEntrySource,
+} from '@uninterface/uninterface'
+
+export declare function createUiEntryControl<P = unknown>(
+  source: UiEntrySource<P>,
+  options?: {
+    selection?: readonly UiEntrySelection[]
+  },
+): UiEntryControl<P>
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `P` | Payload carried by an entry. Defaults to `unknown`. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `source` | [`UiEntrySource`](../types/UiEntrySource.md)`<P>` | Static entries or an asynchronous provider that receives the current query and abort signal. |
+| `options` | `{ selection?: readonly` [`UiEntrySelection`](../types/UiEntrySelection.md)`[]; }` | Optional selection scopes configured at creation. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiEntryControl`](../types/UiEntryControl.md)`<P>` | An entry collection and selection control. The business owner manages its lifetime. |
+
+## Usage
+
+This Vue setup excerpt assumes imports of `createUiEntryControl` and Vue’s `onUnmounted`, plus the application’s choices endpoint.
 
 ```ts
 const entries = createUiEntryControl(async ({ signal, query }) => {
@@ -10,13 +58,6 @@ const entries = createUiEntryControl(async ({ signal, query }) => {
   return records.map(record => ({ key: record.id, label: record.name }))
 })
 onUnmounted(() => entries.dispose())
-```
-
-```ts
-createUiEntryControl<P = unknown>(
-  source: UiEntrySource<P>,
-  options?: { selection?: readonly UiEntrySelection[] },
-): UiEntryControl<P>
 ```
 
 Static entries and provider results can supply a typed `payload` on individual

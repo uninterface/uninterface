@@ -1,10 +1,29 @@
 # UiAppHosting
 
+Selects where [UiApp](../components/UiApp.md) obtains its initial vertical space. Document is the default and grows with content. Viewport occupies the dynamic browser viewport height and supplies a measured bounded height to its primary region layout. It does not independently choose which content scrolls.
+
+## API
+
+### Import
+
 ```ts
-type UiAppHosting = 'document' | 'viewport'
+import type { UiAppHosting } from '@uninterface/uninterface'
 ```
 
-Import from `@uninterface/uninterface`. Selects where [UiApp](../components/UiApp.md) obtains its initial vertical space. Document is the default and grows with content. Viewport occupies the dynamic browser viewport height and supplies a measured bounded height to its primary region layout. It does not independently choose which content scrolls.
+### Declaration
+
+```ts
+export type UiAppHosting = 'document' | 'viewport'
+```
+
+### Values
+
+| Value | Meaning |
+| --- | --- |
+| `'document'` | Grow with document content. This is the default. |
+| `'viewport'` | Occupy the dynamic browser viewport height and offer bounded space to the main layout. |
+
+## Usage
 
 Viewport hosting requires `hosting.viewport.v1` from the backend. The view reports actual available height, updates it on resize and disconnects observation on unmount. No document/body scroll lock or global style mutation is used. Use at the document application root, with body margin managed by application integration; it is not the allocated-height mode for an embedded frame.
 

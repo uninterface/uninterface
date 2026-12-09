@@ -1,6 +1,56 @@
 # useUiResponsive
 
-Observe the current responsive context as a read-only Vue ref. Business components and layout controls consume named context without knowing how it is detected. Call synchronously from component setup, or from a composable called during setup.
+Observes the active responsive context as a read-only Vue ref. Call synchronously during setup.
+
+## API
+
+### Import
+
+```ts
+import { useUiResponsive } from '@uninterface/uninterface'
+```
+
+<a name="signature-and-reactive-behavior"></a>
+
+### Declaration
+
+```ts
+import type {
+  UiResponsiveContext,
+  UiResponsiveProfile,
+} from '@uninterface/uninterface'
+import type { ComputedRef } from 'vue'
+
+export declare function useUiResponsive(): {
+  readonly context: ComputedRef<UiResponsiveContext>
+}
+export declare function useUiResponsive<Token extends string>(
+  profile: UiResponsiveProfile<Token>,
+): {
+  readonly context: ComputedRef<Token>
+}
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `Token` | Exact vocabulary of the supplied responsive profile. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `profile` | [`UiResponsiveProfile`](../types/UiResponsiveProfile.md)`<Token>` | Shared installed profile for typed consumption. Omit to observe the active context as a string. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| `{ readonly context: ComputedRef<`[`UiResponsiveContext`](../types/UiResponsiveContext.md)`> }` | Readonly computed context using the installed vocabulary. |
+| `{ readonly context: ComputedRef<Token> }` | Readonly computed context narrowed to the installed profile’s token type. |
+
+## Usage
 
 ```vue
 <script setup lang="ts">
@@ -17,21 +67,7 @@ const { context } = useUiResponsive()
 </template>
 ```
 
-## Signature and reactive behavior
-
-```ts
-function useUiResponsive(): {
-  readonly context: ComputedRef<UiResponsiveContext>
-}
-
-function useUiResponsive<Token extends string>(
-  profile: UiResponsiveProfile<Token>,
-): {
-  readonly context: ComputedRef<Token>
-}
-```
-
-Import the function and [UiResponsiveContext](../types/UiResponsiveContext.md) from `@uninterface/uninterface`. `ComputedRef` is a Vue type. Destructure the returned object to obtain `context`; JavaScript reads `context.value`, and templates unwrap a top-level ref. Reading `.value` once into an ordinary variable does not establish a reactive derived value: use `computed` for that.
+Destructure the returned object to obtain `context`; JavaScript reads `context.value`, and templates unwrap a top-level ref. Reading `.value` once into an ordinary variable does not establish a reactive derived value: use `computed` for that.
 
 Consumers cannot assign the detected context through this ref. Detection belongs to environment infrastructure, configured through [createUiResponsive](createUiResponsive.md) when needed. The composable has no UI, layout props, backend dependency, or form state. Multiple consumers observe the same default detector without creating independent browser listeners.
 
@@ -39,7 +75,7 @@ Consumers cannot assign the detected context through this ref. Detection belongs
 
 Without an argument, the composable observes whichever vocabulary is installed. Its context type is `string`; it cannot infer the application setup from a separate module. The first example deliberately stacks mobile and uses a horizontal layout for every other token. This is a consumer policy, not a built-in interpretation of custom tokens.
 
-Pass a shared [UiResponsiveProfile](../types/UiResponsiveProfile.md) for an exact typed vocabulary:
+Pass a shared [`UiResponsiveProfile`](../types/UiResponsiveProfile.md) for an exact typed vocabulary:
 
 ```ts
 const { context } = useUiResponsive(workspaceResponsive)

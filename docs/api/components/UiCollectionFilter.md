@@ -1,22 +1,28 @@
 # UiCollectionFilter
 
-A logical Vue render host for one reusable filter editor. Import from `@uninterface/uninterface`. It renders the binding's stable business view with no wrapper/backend view of its own; existing fields, inputs and popup hosts supply native surfaces.
+A logical Vue render host for one reusable filter editor.  It renders the binding's stable business view with no wrapper/backend view of its own; existing fields, inputs and popup hosts supply native surfaces.
 
 ## API
+
+### Import
+
+```ts
+import { UiCollectionFilter } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `binding` | `UiCollectionFilterBinding` | Required | Business filter editor binding and session. |
-| `presentation` | `Partial<UiFilterPresentationContext>` | Omitted | Overrides inherited or default filter presentation context. |
+| `binding` | [`UiCollectionFilterBinding`](../types/UiCollectionFilterBinding.md) | Required | Business filter editor binding and session. |
+| `presentation` | `Partial<`[`UiFilterPresentationContext`](../types/UiFilterPresentationContext.md)`>` | Omitted | Overrides inherited or default filter presentation context. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `default` | `UiCollectionFilterViewContext` | Replaces the view registered by the binding. The authored slot owns forwarding and editor cooperation. |
+| `default` | [`UiCollectionFilterViewContext`](../types/UiCollectionFilterViewContext.md) | Replaces the view registered by the binding. The authored slot owns forwarding and editor cooperation. |
 
 ### Events
 
@@ -34,9 +40,9 @@ A logical Vue render host for one reusable filter editor. Import from `@uninterf
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiSearchFilterPresentation`](../../strategies/uiSearchFilterPresentation.md) | `collection-filter` | Selects presentation for the built-in search editor. Controls within it resolve their own field and button strategies. |
-| [`uiChoiceFilterPresentation`](../../strategies/uiChoiceFilterPresentation.md) | `collection-filter` | Selects presentation for the built-in choice editor. Controls within it resolve their own field and button strategies. |
-| [`uiRangeFilterPresentation`](../../strategies/uiRangeFilterPresentation.md) | `collection-filter` | Selects presentation for the built-in range editor. Controls within it resolve their own field and button strategies. |
+| [`uiSearchFilterPresentation`](../strategies/uiSearchFilterPresentation.md) | `collection-filter` | Selects presentation for the built-in search editor. Controls within it resolve their own field and button strategies. |
+| [`uiChoiceFilterPresentation`](../strategies/uiChoiceFilterPresentation.md) | `collection-filter` | Selects presentation for the built-in choice editor. Controls within it resolve their own field and button strategies. |
+| [`uiRangeFilterPresentation`](../strategies/uiRangeFilterPresentation.md) | `collection-filter` | Selects presentation for the built-in range editor. Controls within it resolve their own field and button strategies. |
 
 ## Usage
 
@@ -58,4 +64,4 @@ Verify inherited/custom context, stable input/focus on reactive context changes,
 
 See [reusable collection filters](../../guides/collection-filters.md) for ownership, examples and acceptance.
 
-A custom default slot receives `editor`, the stable registered Vue view, alongside binding/presentation/operations. Render `<component :is="editor" />` once to wrap or arrange the existing business editor without reconstructing its field/session. Rendering multiple copies is outside the one-editor contract.
+A custom default slot can wrap the registered `editor` once. See [the single-editor contract](../../guides/collection-filters.md#observable-verification) for the complete slot and lifetime rules.

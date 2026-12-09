@@ -1,16 +1,31 @@
 # UiUploadRegionRole
 
-Derived destination role: retained for a field, service for a receiver. Presentation defaults follow this role; authors do not synchronize a second role prop. Import from `@uninterface/uninterface`.
+Derived destination role: retained for a field, service for a receiver. Presentation defaults follow this role; authors do not synchronize a second role prop.
 
 ## API
+
+### Import
+
+```ts
+import type { UiUploadRegionRole } from '@uninterface/uninterface'
+```
+
+### Declaration
 
 ```ts
 export type UiUploadRegionRole = 'retained' | 'service'
 ```
 
+### Values
+
+| Value | Meaning |
+| --- | --- |
+| `'retained'` | Deliver the file to a field that owns the retained value. |
+| `'service'` | Deliver the completed descriptor to an application receiver. |
+
 ## Ownership and implementation
 
-See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md). Controls own operations and business destinations; views own neither. Bindings remain stable reactive projections rather than copied snapshots. Local presentation cannot grant an operation forbidden by its owner.
+See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md).
 
 ## Observable verification
 

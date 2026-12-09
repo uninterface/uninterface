@@ -1,16 +1,51 @@
 # createUiSearchFilterControl
 
-Import from `@uninterface/uninterface`. Creates a reusable search filter session with its typed editor binding and registered default view.
+Creates a reusable search filter session with its typed editor binding and registered default view.
+
+## API
+
+### Import
 
 ```ts
-createUiSearchFilterControl<F>(
+import { createUiSearchFilterControl } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiCollectionFilterSource,
+  UiSearchFilterControl,
+  UiSearchFilterDefinition,
+} from '@uninterface/uninterface'
+
+export declare function createUiSearchFilterControl<F>(
   definition: UiSearchFilterDefinition<F>,
   source: UiCollectionFilterSource<F>,
 ): UiSearchFilterControl
 ```
 
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `F` | Shape of the source's filter data. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `definition` | [`UiSearchFilterDefinition`](../types/UiSearchFilterDefinition.md)`<F>` | String criterion mapping, commit policy and optional text editor settings. |
+| `source` | [`UiCollectionFilterSource`](../types/UiCollectionFilterSource.md)`<F>` | Owner of the current filter data and its updates. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiSearchFilterControl`](../types/UiSearchFilterControl.md) | A search filter session with a typed editor and binding. Dispose it with the business owner. |
+
 The business definition retains the existing filter contract and omits createEditor. Criterion: `string`. Optional codec/rules, placeholder and searchLabel. Ordinary consumers pass the resulting binding; they do not reconstruct fields/projections or native input wiring. Create once per business lifetime and dispose with its owner, independently of where its view is mounted.
 
-The control extends the common collection-filter binding with pattern and a typed editor. Common commit/clear/discard, summaries, activity, validation scheduling and stale-result guards remain authoritative. UiCollectionFilter renders the registered view and borrows this editor session; concurrent editors for one binding are rejected. Backends render the shared view's native-backed components, never a separate query engine.
+The returned search binding exposes a typed editor alongside the [common filter contract](../types/UiCollectionFilterBinding.md). Render it with one active `UiCollectionFilter` view per session.
 
-See [built-in filters](../../guides/filter-patterns.md) for defaults, detailed interactions, examples and limits, and [filter adaptations](../../guides/filter-adaptations.md) for presentation replacement. Verify valid/invalid/unchanged commits, external synchronization, clearing, disabled state, explicit/live policies, context switches without reads and disposal. Browser checks establish native geometry/keyboard behavior.
+See [built-in filter patterns](../../guides/filter-patterns.md) for search completion, defaults and acceptance, and [filter adaptation contract](../../guides/filter-adaptations.md) for context-dependent presentation.

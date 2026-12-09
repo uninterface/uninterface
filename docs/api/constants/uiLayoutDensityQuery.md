@@ -1,6 +1,31 @@
 # uiLayoutDensityQuery
 
-A `UiStrategyQuery<UiLayoutDensity>`, exported from `@uninterface/uninterface`, for querying optional peer-spacing intent and blocking incoming density contributions. Its symbol identity is shared by the common [uiLayoutDensity](../../strategies/uiLayoutDensity.md) family and custom contributors.
+Shared strategy query for the layout density concern.
+
+## API
+
+### Import
+
+```ts
+import { uiLayoutDensityQuery } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiLayoutDensity, UiStrategyQuery } from '@uninterface/uninterface'
+
+export declare const uiLayoutDensityQuery: UiStrategyQuery<
+  UiLayoutDensity,
+  void
+>
+```
+
+### Identity
+
+A `UiStrategyQuery<UiLayoutDensity>` for querying optional peer-spacing intent and blocking incoming density contributions. Its symbol identity is shared by the common [uiLayoutDensity](../strategies/uiLayoutDensity.md) family and custom contributors.
+
+## Usage
 
 ```ts
 uiLayoutDensityQuery.answer(-1)

@@ -4,6 +4,12 @@ Edits a text representation of a field value. Codecs determine what that text me
 
 ## API
 
+### Import
+
+```ts
+import { UiTextInput } from '@uninterface/uninterface'
+```
+
 ### Props
 
 | Prop | Type | Default | Meaning |
@@ -11,17 +17,17 @@ Edits a text representation of a field value. Codecs determine what that text me
 | `type` | `'text' \| 'password' \| 'search'` | `'text'` | Ordinary or masked single-line text; password mode does not encrypt or otherwise protect stored values |
 | `minWidthCharacters` | positive integer | Omitted | Minimum editor allocation in character cells inside UiInputFrame; does not limit input length |
 | `maxWidthCharacters` | positive integer | Omitted | Approximate maximum display width in character cells for a single-line editor inside UiInputFrame; does not limit input length |
-| `projection` | UiInputProjection | Omitted | Named string target inside UiInputFrame; omission selects its whole string draft |
+| `projection` | [`UiInputProjection`](../types/UiInputProjection.md) | Omitted | Named string target inside UiInputFrame; omission selects its whole string draft |
 | `multiline` | `boolean` | `false` | Edit text with line breaks using a native textarea or toolkit equivalent |
 | `readonly` | `boolean` | `false` | Prevent user edits while allowing focus, selection and copying; preserves validation/submission participation |
 | `disabled` | `boolean` | `false` | Additional editing restriction; see [common control API](../../guides/controls.md) |
 | `inputmode` | `'text' \| 'decimal'` | `'text'` | Input-method hint |
 | `autocomplete` | `string` | `'off'` | Browser autocomplete purpose/token |
-| `suggestions` | `UiTextSuggestionsBinding` | Omitted | Single-line text or search completion source |
+| `suggestions` | [`UiTextSuggestionsBinding`](../types/UiTextSuggestionsBinding.md) | Omitted | Single-line text or search completion source |
 | `passwordReveal` | `boolean` | Omitted | Enables local visibility control. Explicit false disables all reveal mechanisms. [Password reveal](#password-reveal) |
 | `passwordRevealed` | `boolean` | Local visibility | Controls visibility through [v-model:password-revealed](#events). |
 | `passwordRevealShortcut` | `string \| null` | No shortcut | An exact key and modifier combination. Null disables the shortcut. [Password reveal](#password-reveal) |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -34,7 +40,7 @@ Edits a text representation of a field value. Codecs determine what that text me
 | Event | Arguments | When it fires |
 | --- | --- | --- |
 | `update:passwordRevealed` | `(value: boolean)` | Reports an eligible password action or shortcut. Use `v-model:password-revealed` to control visibility. Local mode writes before emitting. Text edits use the field draft. |
-| `load-error` | `(error: Error, context: UiSearchLoadErrorContext)` | Reports each current failed search or refresh on the attached search binding. [UiSearchLoadErrorContext](../types/UiSearchLoadErrorContext.md) contains the requested query. [Search recovery](../../guides/search.md#failures-and-retry) |
+| `load-error` | `(error: Error, context:` [`UiSearchLoadErrorContext`](../types/UiSearchLoadErrorContext.md)`)` | Reports each current failed search or refresh on the attached search binding. [`UiSearchLoadErrorContext`](../types/UiSearchLoadErrorContext.md) contains the requested query. [Search recovery](../../guides/search.md#failures-and-retry) |
 
 ### Native listeners
 
@@ -46,7 +52,7 @@ Edits a text representation of a field value. Codecs determine what that text me
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `text-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `text-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
 
 ### Template refs
 
@@ -62,7 +68,7 @@ UiTextInput is an [input-styled control](../../contracts/input-styled-controls.m
 <UiField :field="amount" label="Amount"><UiTextInput inputmode="decimal" /></UiField>
 ```
 
-Import from `@uninterface/uninterface`. Must be inside [UiField](UiField.md), in an application initialized with `createUiApplication`. Use a field whose editing representation is a string, such as a string field or an amount field with a string codec.
+ Must be inside [UiField](UiField.md), in an application initialized with `createUiApplication`. Use a field whose editing representation is a string, such as a string field or an amount field with a string codec.
 
 Core writes reported text via `field.set`. On blur it awaits `field.validate()`, applying codec parse-and-format before publishing validation feedback. Automatic checks of an already checked field update feedback while preserving the text as typed. Malformed input stays available for correction; formatting a parseable draft does not establish a new baseline. The backend receives a value and accessibility/availability binding, displays the text without coercing it, and reports edits/blur. It owns the native input or equivalent component, DOM event translation, naming/description wiring, visible focus, and the focus handle. It must not parse business values or start a competing validation engine.
 

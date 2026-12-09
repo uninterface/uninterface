@@ -1,15 +1,21 @@
 # UiEmpty
 
-Presents an empty state in a table, list, card, panel or other business composition. Import from `@uninterface/uninterface`.
+Presents an empty state in a table, list, card, panel or other business composition.
 
 ## API
+
+### Import
+
+```ts
+import { UiEmpty } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](#stacking) |
-| `cause` | `UiEmptyCause` | `'no-data'` | Selects the localized default. No-data uses “No items.”, no-match uses “No matching items.”, and error uses “Items could not be loaded.” in English. |
+| `cause` | [`UiEmptyCause`](../types/UiEmptyCause.md) | `'no-data'` | Selects the localized default. No-data uses “No items.”, no-match uses “No matching items.”, and error uses “Items could not be loaded.” in English. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](#stacking) |
 
 ### Slots
 

@@ -1,19 +1,36 @@
 # UiTooltipPlacement
 
-Supplemental descriptions: `UiTooltipPlacement` is exported from `@uninterface/uninterface`.
+Supplemental descriptions: `UiTooltipPlacement`
 
 ## API
+
+### Import
+
+```ts
+import type { UiTooltipPlacement } from '@uninterface/uninterface'
+```
+
+### Declaration
 
 ```ts
 export type UiTooltipPlacement = 'top' | 'bottom' | 'left' | 'right'
 ```
 
+### Values
+
+| Value | Meaning |
+| --- | --- |
+| `'top'` | Place the tooltip above the host. |
+| `'bottom'` | Place the tooltip below the host. |
+| `'left'` | Place the tooltip at the physical left. |
+| `'right'` | Place the tooltip at the physical right. |
+
 ## Ownership and implementation
 
-The tooltip supplies supplemental noninteractive information. Its host slot forwards trigger attributes to one real target. The backend owns placement and native surface behavior; core owns requested visibility. Essential instructions must remain available independently.
+Placement is a request; the backend resolves the actual position within the viewport.
 
-See the [supplemental descriptions guide](../../guides/navigation-and-tooltips.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+See [supplemental descriptions](../../guides/navigation-and-tooltips.md).
 
 ## Observable verification
 
-Verify focus/hover activation, Escape dismissal, existing descriptions, and no blocked host action.
+Check physical left/right placement in both directions and viewport-constrained positioning.

@@ -1,32 +1,38 @@
 # UiMenu
 
-Presents commands and selectable choices from a shared entry control. Import from `@uninterface/uninterface`; requires application localization for statuses and backend capability `menu.v2`.
+Presents commands and selectable choices from a shared entry control. Provide application localization for statuses and select a backend that supports `menu.v2`.
 
 ## API
+
+### Import
+
+```ts
+import { UiMenu } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `control` | [UiEntryControl](../types/UiEntryControl.md) | Required | Supplies entries, source state and optional selection scopes. |
+| `control` | [`UiEntryControl`](../types/UiEntryControl.md) | Required | Supplies entries, source state and optional selection scopes. |
 | `mode` | `'inline' \| 'popup'` | `'inline'` | Selects inline content or a popup attached through the host slot. |
 | `ariaLabel` | `string` | Required | Nonempty accessible name for the command menu. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `host` | [`UiMenuHostBindings`](../types/UiMenuHostBindings.md) | Required in popup mode. Supplies the trigger or context target. Omit in inline mode. |
-| `entry` | `{ entry: Exclude<UiEntryViewNode['entry'], { kind: 'separator'; }>; }` | Renders noninteractive entry content. Omission uses entry.render, then the data label. |
-| `icon` | `{ entry: Exclude<UiEntryViewNode['entry'], { kind: 'separator'; }>; icon?: unknown; }` | Overrides the entry’s catalogue icon. Omission uses UiIcon for declared semantic artwork. |
+| `host` | [`UiMenuHostBindings`](../types/UiMenuHostBindings.md) | Required when using popup mode. Supplies the trigger or context target. Omit in inline mode. |
+| `entry` | `{ entry: Exclude<`[`UiEntryViewNode`](../backend/navigation.md#uientryviewnode)`['entry'], { kind: 'separator'; }>; }` | Renders noninteractive entry content. Omission uses entry.render, then the data label. |
+| `icon` | `{ entry: Exclude<`[`UiEntryViewNode`](../backend/navigation.md#uientryviewnode)`['entry'], { kind: 'separator'; }>; icon?: unknown; }` | Overrides the entry’s catalogue icon. Omission uses UiIcon for declared semantic artwork. |
 
 ### Events
 
 | Event | Arguments | When it fires |
 | --- | --- | --- |
 | `activate` | `(key: string)` | Reports an eligible command after the entry control accepts the interaction. Ordinary commands close a popup and selection-scope commands keep it open. |
-| `load-error` | `(error: Error, context: UiBranchLoadErrorContext)` | Reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
+| `load-error` | `(error: Error, context:` [`UiBranchLoadErrorContext`](../types/UiBranchLoadErrorContext.md)`)` | Reports each current failed load or refresh of the attached source, including programmatic operations. [`UiBranchLoadErrorContext`](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
 
 ### Native listeners
 
@@ -57,7 +63,7 @@ Inline displays the root collection directly. Popup requires a `host` slot. The 
 
 ## Host integration
 
-The `host` slot receives [UiMenuHostBindings](../types/UiMenuHostBindings.md). The surrounding composition renders its own elements and applies the relevant bindings through `v-bind`:
+The `host` slot receives [`UiMenuHostBindings`](../types/UiMenuHostBindings.md). The surrounding composition renders its own elements and applies the relevant bindings through `v-bind`:
 
 - `buttonTrigger` opens/toggles the popup from an actual button and supplies its accessibility state. Use UiButton or a native button with type="button".
 - `contextTrigger` requests the same popup through right-click, ContextMenu or Shift+F10 and supplies a named, focusable group. Use an appropriate native content element. Pair it with a visible trigger for touch/pointer discoverability.
@@ -99,4 +105,4 @@ Mixed icon entries align labels within each vertical level or popup surface: if 
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
-The outward declaration concerns the host/trigger composition. Its owned popup is separately registered in the owning Surface’s Floating layer; moving the host does not change that automatic attachment.
+The menu host and its popup have separate stacking registrations. The popup attaches automatically to its owning Surface’s Floating layer.

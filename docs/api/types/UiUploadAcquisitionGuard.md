@@ -1,20 +1,34 @@
 # UiUploadAcquisitionGuard
 
-View admission guard: capture revision before opening a chooser and supply a live available getter for local restrictions. The producer rechecks after validation. A stale chooser remains stale even if locks later clear. Import from `@uninterface/uninterface`.
+View admission guard: capture revision before opening a chooser and supply a live available getter for local restrictions. The producer rechecks after validation. A stale chooser remains stale even if locks later clear.
 
 ## API
+
+### Import
+
+```ts
+import type { UiUploadAcquisitionGuard } from '@uninterface/uninterface'
+```
+
+### Declaration
 
 ```ts
 export interface UiUploadAcquisitionGuard {
   readonly revision: number
-  // Live local restrictions; checked again after async validation.
   readonly available: () => boolean
 }
 ```
 
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `revision` | `number` | Read-only. Region revision observed when the acquisition started. |
+| `available` | `() => boolean` | Read-only. Recheck whether the originating view can still deliver its selection. |
+
 ## Ownership and implementation
 
-See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md). Controls own operations and business destinations; views own neither. Bindings remain stable reactive projections rather than copied snapshots. Local presentation cannot grant an operation forbidden by its owner.
+See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md).
 
 ## Observable verification
 

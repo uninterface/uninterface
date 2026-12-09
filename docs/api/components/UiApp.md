@@ -1,15 +1,21 @@
 # UiApp
 
-Establish the application frame's surface and space offer. Backend assembly supplies its documented document typography and native-content baseline; UiApp normally inherits that typography. Applications do not need CSS for these defaults. Import from `@uninterface/uninterface`.
+Establish the application frame's surface and space offer. Backend assembly supplies its documented document typography and native-content baseline; UiApp normally inherits that typography. Applications do not need CSS for these defaults.
 
 ## API
+
+### Import
+
+```ts
+import { UiApp } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `hosting` | [UiAppHosting](../types/UiAppHosting.md) | 'document' | Uses document flow or offers measured viewport height to a primary region layout. |
+| `hosting` | [`UiAppHosting`](../types/UiAppHosting.md) | 'document' | Uses document flow or offers measured viewport height to a primary region layout. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -47,7 +53,7 @@ None.
 
 ## API and business responsibility
 
-UiApp accepts optional `hosting: UiAppHosting`, default `document`. See [UiAppHosting](../types/UiAppHosting.md). It has no custom events or exposed methods. Its default slot accepts ordinary HTML, Uninterface components, and other Vue components. Standard attributes and listeners target the outer application surface. The backend may render additional inner wrappers; callers must not depend on that structure.
+UiApp accepts optional `hosting: UiAppHosting`, default `document`. See [`UiAppHosting`](../types/UiAppHosting.md). It has no custom events or exposed methods. Its default slot accepts ordinary HTML, Uninterface components, and other Vue components. Standard attributes and listeners target the outer application surface. The backend may render additional inner wrappers; callers must not depend on that structure.
 
 Use UiApp at the root of an application's visible composition. It is optional when using individual components. Application setup owns locale resources, native toolkit integration and capability requirements. UiApp owns its frame and hosting; it does not create controls or own message packs. See [getting started](../../getting-started.md).
 

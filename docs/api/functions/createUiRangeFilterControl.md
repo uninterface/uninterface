@@ -1,16 +1,52 @@
 # createUiRangeFilterControl
 
-Import from `@uninterface/uninterface`. Creates a reusable range filter session with its typed editor binding and registered default view.
+Creates a reusable range filter session with its typed editor binding and registered default view.
+
+## API
+
+### Import
 
 ```ts
-createUiRangeFilterControl<F, T>(
+import { createUiRangeFilterControl } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiCollectionFilterSource,
+  UiRangeFilterControl,
+  UiRangeFilterDefinition,
+} from '@uninterface/uninterface'
+
+export declare function createUiRangeFilterControl<F, T>(
   definition: UiRangeFilterDefinition<F, T>,
   source: UiCollectionFilterSource<F>,
 ): UiRangeFilterControl<T>
 ```
 
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `F` | Shape of the source's filter data. |
+| `T` | Business type of each bound in the range. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `definition` | [`UiRangeFilterDefinition`](../types/UiRangeFilterDefinition.md)`<F, T>` | Bound codec and comparison, criterion mapping, commit policy and optional editor settings. |
+| `source` | [`UiCollectionFilterSource`](../types/UiCollectionFilterSource.md)`<F>` | Owner of the current filter data and its updates. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiRangeFilterControl`](../types/UiRangeFilterControl.md)`<T>` | A range filter session with a typed editor and binding. Dispose it with the business owner. |
+
 The business definition retains the existing filter contract and omits createEditor. Criterion: `UiFilterRange<T>`. Required bound codec and finite comparator; optional invalidRange, whole-range rules, bound labels/placeholders, inputmode and action labels. Ordinary consumers pass the resulting binding; they do not reconstruct fields/projections or native input wiring. Create once per business lifetime and dispose with its owner, independently of where its view is mounted.
 
-The control extends the common collection-filter binding with pattern and a typed editor. Common commit/clear/discard, summaries, activity, validation scheduling and stale-result guards remain authoritative. UiCollectionFilter renders the registered view and borrows this editor session; concurrent editors for one binding are rejected. Backends render the shared view's native-backed components, never a separate query engine.
+The returned range binding exposes a typed editor alongside the [common filter contract](../types/UiCollectionFilterBinding.md). Render it with one active `UiCollectionFilter` view per session.
 
-See [built-in filters](../../guides/filter-patterns.md) for defaults, detailed interactions, examples and limits, and [filter adaptations](../../guides/filter-adaptations.md) for presentation replacement. Verify valid/invalid/unchanged commits, external synchronization, clearing, disabled state, explicit/live policies, context switches without reads and disposal. Browser checks establish native geometry/keyboard behavior.
+See [built-in filter patterns](../../guides/filter-patterns.md) for range completion, defaults and acceptance, and [filter adaptation contract](../../guides/filter-adaptations.md) for context-dependent presentation.

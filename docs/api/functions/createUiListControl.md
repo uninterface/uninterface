@@ -1,14 +1,68 @@
 # createUiListControl
 
-Creates an explicitly owned collection session. Import from `@uninterface/uninterface`.
+Creates an explicitly owned collection session.
+
+## API
+
+### Import
 
 ```ts
-createUiListControl<T, F = Record<string, unknown>, S extends string = string>(
-  options: UiListOptions<T, F, S>,
-): UiListControl<T, F, S>
+import { createUiListControl } from '@uninterface/uninterface'
 ```
 
-`T` is the business item, `F` the filter data and `S` the allowed sort-key vocabulary. Required options are `itemKey`, `query` and `source`; selection, pagination, restrictions and mutation/activation operations are optional. See [UiListOptions](../types/UiListOptions.md).
+### Declaration
+
+```ts
+import type { UiListControl, UiListOptions } from '@uninterface/uninterface'
+
+export declare function createUiListControl<
+  T,
+  F = Record<string, unknown>,
+  S extends string = string,
+>(options: UiListOptions<T, F, S>): UiListControl<T, F, S>
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Business item type. |
+| `F` | Filter data shape. Defaults to `Record<string, unknown>`. |
+| `S` | Allowed sort key type. Defaults to `string`. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `options` | [`UiListOptions`](../types/UiListOptions.md)`<T, F, S>` | Item identity, initial query and source, with optional sorting, pagination, selection, restrictions and operations. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiListControl`](../types/UiListControl.md)`<T, F, S>` | A list session with reactive observations and stable bindings. The owner starts reads and disposes the control. |
+
+See [`UiListOptions`](../types/UiListOptions.md) for the required options and their defaults.
+
+## Usage
+
+This setup excerpt creates a list over one in-memory record, loads it on mount and disposes it
+with the owner.
+
+```ts
+import { onMounted, onScopeDispose } from 'vue'
+import { createUiListControl } from '@uninterface/uninterface'
+
+const orders = createUiListControl({
+  itemKey: (item: { id: string }) => item.id,
+  query: { filters: {}, sort: [] },
+  source: () => ({ items: [{ id: 'order-1' }], complete: true }),
+})
+onMounted(() => void orders.refresh())
+onScopeDispose(() => orders.dispose())
+```
+
+## Ownership and implementation
 
 The factory does not fetch. Its owner explicitly calls `refresh()` and `dispose()`. The returned factory-created object has immutable reactive observations and stable list/paginator bindings. Borrowing does not start, reset or end a session. No backend, DOM, toolkit store or process-wide collection state is created.
 
@@ -16,4 +70,4 @@ Invalid configuration throws before a source call. Source failures and result-co
 
 Implementation responsibility: guard requests and item operations synchronously, retain accepted identity/query metadata, prevent obsolete publication, and expose source-supported navigation without invented counts. Verify independent sessions, synchronous/asynchronous source parity, retained failures, immutable query snapshots and idempotent disposal. Parent-form integration uses a separate [list-value control](createUiListValueControl.md). Consult the selected backend’s view capabilities and native table SSR/hydration limitations.
 
-The returned control also exposes reactive `hasColumnSort` and `hasColumnFilter` observations for coordinating header controls with a separate business section. See [UiListControl](../types/UiListControl.md) and [column filtering](../../guides/column-filtering.md) for aggregation, SSR and lifecycle semantics.
+The returned control also exposes reactive `hasColumnSort` and `hasColumnFilter` observations for coordinating header controls with a separate business section. See [`UiListControl`](../types/UiListControl.md) and [column filtering](../../guides/column-filtering.md) for aggregation, SSR and lifecycle semantics.

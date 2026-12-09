@@ -1,14 +1,20 @@
 # UiLoadingIndicator
 
-Displays busy activity, with optional visible default-slot text. Import from `@uninterface/uninterface`.
+Displays busy activity, with optional visible default-slot text.
 
 ## API
+
+### Import
+
+```ts
+import { UiLoadingIndicator } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -28,7 +34,7 @@ None. Attach interactions to surrounding content or authored controls.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `loading-indicator` | The backend resolves supported sizes and uses its default when no eligible request applies. |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `loading-indicator` | The backend resolves supported sizes and uses its default when no eligible request applies. |
 
 ## Usage
 

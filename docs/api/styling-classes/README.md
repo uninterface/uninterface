@@ -1,8 +1,9 @@
 # Public styling classes
 
-These CSS classes are application-integration utilities defined and supplied by Uninterface core. They are public API, distinct from JavaScript classes and private backend selectors. Load the core stylesheet once; applying a class requires no JavaScript API, Vue component or provider.
+These public CSS classes are application-integration utilities supplied by Uninterface Core.
+Apply each class to its documented host. The rules take effect as soon as the stylesheet loads.
 
-Each class has a narrow target, exact effect and explicit capability. Use the `uninterface-` namespace for public classes, document each individually, and declare required support through the capability manifest. A class is not permission to configure arbitrary toolkit spacing, colors or typography from business code. Backend-private classes are not part of this API.
+## Class reference
 
 | Class | Target | Effect | Required capability |
 |---|---|---|---|
@@ -11,4 +12,19 @@ Each class has a narrow target, exact effect and explicit capability. Use the `u
 | [uninterface-fill-width](uninterface-fill-width.md) | Wrapper with a bounded width allocation | Sets `width: 100%` and `min-width: 0` | `style.fill-width.v1` |
 | [uninterface-navigation-focus-target](uninterface-navigation-focus-target.md) | Explicit static navigation destination while focused | Suppresses its enclosing outline while retaining focus and descendant indicators | `style.navigation-focus-target.v1` |
 
-Import `@uninterface/uninterface/style.css` once as described in [project setup](../../getting-started.md). The [backend authoring contract](../backend/presentation.md#public-styling-classes) explains integration responsibilities. Backend-independent rules live centrally in core; toolkit-specific presentation remains backend-owned. These classes use normal CSS cascade behavior; they do not override deliberate higher-priority application rules.
+## Stylesheet and cascade
+
+Import `@uninterface/uninterface/style.css` once in the application entry. Core marks the
+stylesheet as a side effect so bundlers retain the import. The classes work with plain HTML
+before a Vue application mounts. [Project setup](../../getting-started.md)
+
+The rules use normal CSS specificity and cascade order. Higher-priority application rules
+can override them. Removing a class leaves the remaining styles in effect. Core owns the public
+selectors and rules. Backends fulfill toolkit-specific presentation through their own selectors
+and preserve the public rules on the documented hosts. [Backend authoring contract](../backend/presentation.md#public-styling-classes)
+
+## Capability requirements
+
+Declare the listed capability in application requirements when the application depends on that
+class. Capability checks confirm the declaration from Core. Add the requirement explicitly for
+an HTML class and verify stylesheet loading in the assembled application. [Core capability identifiers](../constants/uiCoreCapabilities.md#values)

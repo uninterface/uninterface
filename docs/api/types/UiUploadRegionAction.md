@@ -1,8 +1,16 @@
 # UiUploadRegionAction
 
-Semantic operation names for internal participation. The selection is neither display ordering nor authorization. remove releases association, cancel aborts transfer, retry repeats transfer, retryDelivery repeats only delivery. Import from `@uninterface/uninterface`.
+Semantic operation names for internal participation. The selection is neither display ordering nor authorization. remove releases association, cancel aborts transfer, retry repeats transfer, retryDelivery repeats only delivery.
 
 ## API
+
+### Import
+
+```ts
+import type { UiUploadRegionAction } from '@uninterface/uninterface'
+```
+
+### Declaration
 
 ```ts
 export type UiUploadRegionAction =
@@ -12,9 +20,18 @@ export type UiUploadRegionAction =
   | 'remove'
 ```
 
+### Values
+
+| Value | Meaning |
+| --- | --- |
+| `'cancel'` | Cancel the current attempt. |
+| `'retry'` | Retry the upload transport. |
+| `'retryDelivery'` | Deliver the completed upload result again. |
+| `'remove'` | Remove the retained file. |
+
 ## Ownership and implementation
 
-See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md). Controls own operations and business destinations; views own neither. Bindings remain stable reactive projections rather than copied snapshots. Local presentation cannot grant an operation forbidden by its owner.
+See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md).
 
 ## Observable verification
 

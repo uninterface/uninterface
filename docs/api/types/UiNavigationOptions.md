@@ -1,23 +1,40 @@
 # UiNavigationOptions
 
-Navigation destinations and bindings: `UiNavigationOptions` is exported from `@uninterface/uninterface`.
+Navigation destinations and bindings: `UiNavigationOptions`
 
 ## API
 
+### Import
+
 ```ts
+import type { UiNavigationOptions } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiNavigationLocation } from '@uninterface/uninterface'
+import type { MaybeRefOrGetter } from 'vue'
+
 export interface UiNavigationOptions {
   current: MaybeRefOrGetter<string | undefined>
-  /** Application handles confirmation and commits current separately. */
   navigate?: (location: UiNavigationLocation, event: MouseEvent) => void
 }
 ```
 
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `current` | `MaybeRefOrGetter<string \| undefined>` | Reactive confirmed destination key owned by the application. |
+| `navigate` | `(location:` [`UiNavigationLocation`](UiNavigationLocation.md)`, event: MouseEvent) => void` | Optional. Application handles confirmation and commits current separately. |
+
 ## Ownership and implementation
 
-Application navigation remains the owner of the current location. A request may be declined or confirmed asynchronously; only the application commits current. Link bindings expose ordinary navigation without intercepting modified clicks. Hierarchies require unique keys and acyclic parent relationships.
-
-See the [navigation destinations and bindings guide](../../guides/navigation-and-tooltips.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+Keep `current` tied to the application's confirmed key. Apply routing and guards
+in `navigate`. See the [example with a location source](../../guides/navigation-and-tooltips.md).
 
 ## Observable verification
 
-Verify ordinary activation requests navigation without committing current, modified clicks remain native, and the breadcrumb path ends at the current location.
+Decline a navigation request and verify `current` stays unchanged. For an
+accepted request, verify the bindings update when the application commits it.

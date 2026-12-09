@@ -1,15 +1,38 @@
 # uiDefaultInputEquals
 
-Editing-value equality: `uiDefaultInputEquals` is exported from `@uninterface/uninterface`.
-
-Draft equality only; never used to skip validation, revisions or notifications.
+Editing-value equality: `uiDefaultInputEquals`
 
 ## API
 
+### Import
+
 ```ts
-/** Draft equality only; never used to skip validation, revisions or notifications. */
-export function uiDefaultInputEquals(left: unknown, right: unknown): boolean;
+import { uiDefaultInputEquals } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+export declare function uiDefaultInputEquals(
+  left: unknown,
+  right: unknown,
+): boolean
+```
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `left` | `unknown` | First editing value to compare. |
+| `right` | `unknown` | Second editing value to compare. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| `boolean` | The default field dirty-state comparison result. It does not control whether validation or notifications run. |
+
+Draft equality only; never used to skip validation, revisions or notifications.
 
 ## Ownership and implementation
 

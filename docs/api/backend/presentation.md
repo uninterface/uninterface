@@ -4,7 +4,7 @@
 
 Shared styling, native integration, hidden content containment, typography and native HTML.
 
-### UiAvatarViewProps
+## UiAvatarViewProps
 
 `UiAvatar.vue` receives an optional validated square `size` in `px` or `em`,
 the agreed `sizeStep` (`-2 | -1 | 0 | 1 | 2`, neutral when unanswered),
@@ -59,7 +59,7 @@ Start with the toolkit's supported feature and composition, including its setup 
 Backend views may coordinate privately to realize combinations such as form/field/checkbox. A static per-component module interface does not prescribe an isolated DOM wrapper for each component. Retain custom behavior only for a documented semantic or integration gap, and verify that gap with an acceptance scenario. Native toolkit reference examples must include their complete document/configuration setup.
 
 
-### Visually hidden accessibility content
+## Visually hidden accessibility content
 
 Backend-generated announcements, hidden labels, required descriptions and accessible error text must not change visible layout or extend a scrollable area. Business authors supply the semantic inputs; the backend owns hiding and containment. See the [accessibility contract](../../contracts/accessibility.md).
 
@@ -92,14 +92,14 @@ Core-owned layouts need no matching backend view: UiFlowLayout composes UiLayout
 Theme authoring uses [uiTheme.colors.define](../constants/uiTheme.md) from `@uninterface/uninterface/theme`. The backend entry exports [assertUiCapabilities](../functions/assertUiCapabilities.md) for arbitrary candidate checks and [uiCoreCapabilities](../constants/uiCoreCapabilities.md) for core declarations. Descriptors carry extension definitions under themeColors; `theme.colors.v1` guarantees the six defaults and `theme.color.<name>.v1` declares an extension across all implemented themed components. `button.color.v1` consumes the palette rather than defining it. See the [theme-color guide](../../guides/theme-colors.md) for typed registration, manifest matching and obligations.
 
 
-### UiIconViewProps
+## UiIconViewProps
 
 `tone?: UiThemeColor`. The default slot is resolved noninteractive artwork; forwarded role/aria-label/aria-hidden and attributes apply to the icon surface. Supply 1em square occupancy by default and native themed foreground for an explicit tone; omitted tone inherits. Preserve artwork proportions and let the parent own spacing. Core resolves catalogue names, authored variants and mirroring. Export `UiIcon.vue` and declare `icon.catalogue.v1`. Catalogue mappings must follow the [backend artwork selection principles](../../contracts/icon.md#backend-artwork-selection): use suitable native-set artwork first, adapt only when needed, and document provenance and exceptions.
 
 Declare `icon.size.v1` when the icon view and button view support explicit sizing. Core validates the request and forwards square dimensions as style attributes with the internal marker `data-ui-icon-sized`. Apply the attributes to the icon surface, preserve the dimensions, and allow the artwork to fill the box proportionally. Keep the sizing marker available to the parent presentation.
 
 
-### UiBackendColorMode
+## UiBackendColorMode
 
 Native document selector descriptor exported as optional `UiBackendIntegration.colorMode`: `{ attribute: string; light: string; dark: string; default?: 'light' | 'dark' | 'system' }`. With `attribute: 'class'`, light/dark are distinct single class tokens; otherwise they are attribute values. Optional `default` describes a host without either selector; omitted means light. System observes the host document’s media preference without writing a selector. Explicit light/dark selectors take precedence over that default. The shared controller owns selection, system/storage policy, host observation and cleanup. Backends supply the native selector, native theme styles and `theme.color-mode.v1`; do not create a competing preference controller. Missing integration rejects explicit mode configuration.
 
@@ -144,5 +144,5 @@ overflowing text, different widths, RTL, and a reactive limit change or removal.
 
 ## Text-source resolution
 
-Business definition inputs may use [UiTextSource](../types/UiTextSource.md). Core resolves them in reactive presentation before forwarding labels, descriptions, shortcut hints, feedback content, table labels and resize names. Backend text bindings remain strings: do not invoke callbacks, stringify functions, translate business content again or own its loading. Menu entry/icon and notice feedback slots receive resolved text. Verify a locale change updates visible and accessible text without replacing controls, row drafts or action nodes; retain focus and native interaction behavior. See the [authoring guide](../../guides/text-sources.md).
+Business definition inputs may use [`UiTextSource`](../types/UiTextSource.md). Core resolves them in reactive presentation before forwarding labels, descriptions, shortcut hints, feedback content, table labels and resize names. Backend text bindings remain strings: do not invoke callbacks, stringify functions, translate business content again or own its loading. Menu entry/icon and notice feedback slots receive resolved text. Verify a locale change updates visible and accessible text without replacing controls, row drafts or action nodes; retain focus and native interaction behavior. See the [authoring guide](../../guides/text-sources.md).
 

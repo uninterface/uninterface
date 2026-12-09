@@ -1,15 +1,34 @@
 # UiFieldDraftChange
 
-Optional context describing an internal draft change reported by a business composition. Import this type from `@uninterface/uninterface`; it is a type-only interface.
+An interface for the optional context a business composition reports with an internal draft change.
+
+## API
+
+### Import
 
 ```ts
-interface UiFieldDraftChange {
+import type { UiFieldDraftChange } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+export interface UiFieldDraftChange {
   readonly origin?: 'user' | 'programmatic'
   readonly parts?: readonly string[]
 }
 ```
 
-Pass it to [UiFieldControl.notifyDraftChanged()](UiFieldControl.md#internal-draft-changes):
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `origin` | `'user' \| 'programmatic'` | Optional. Read-only. Initiating user interaction or programmatic workflow change; omitted means unknown. Every method call uses JavaScript, but that alone does not make its origin programmatic. |
+| `parts` | `readonly string[]` | Optional. Read-only. Composition-defined logical draft portions, such as unfinishedText or selection. Omitted/empty means unspecified scope. These are not DOM selectors, model paths or standardized keys. |
+
+## Usage
+
+Pass it to [`UiFieldControl.notifyDraftChanged()`](UiFieldControl.md#internal-draft-changes):
 
 ```ts
 field.notifyDraftChanged({
@@ -17,11 +36,6 @@ field.notifyDraftChanged({
   parts: ['unfinishedText'],
 })
 ```
-
-| Property | Meaning |
-|---|---|
-| `origin` | Initiating user interaction or programmatic workflow change; omitted means unknown. Every method call uses JavaScript, but that alone does not make its origin programmatic. |
-| `parts` | Composition-defined logical draft portions, such as unfinishedText or selection. Omitted/empty means unspecified scope. These are not DOM selectors, model paths or standardized keys. |
 
 The composition owns the draft and metadata meaning. Core invalidates the entire field snapshot regardless of metadata; these properties never select validation rules, authorize editing or establish validity. No old/new value is required because unfinished input may not have a valid business value. Do not use this object to carry live draft references, native events or validation results.
 

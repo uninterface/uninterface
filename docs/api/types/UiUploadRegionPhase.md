@@ -1,8 +1,16 @@
 # UiUploadRegionPhase
 
-Workflow phase, separate from transfer status. Failure/cancel returns to ready; delivery failure retains the successful result and blocks acquisition. Import from `@uninterface/uninterface`.
+Workflow phase, separate from transfer status. Failure/cancel returns to ready; delivery failure retains the successful result and blocks acquisition.
 
 ## API
+
+### Import
+
+```ts
+import type { UiUploadRegionPhase } from '@uninterface/uninterface'
+```
+
+### Declaration
 
 ```ts
 export type UiUploadRegionPhase =
@@ -15,9 +23,21 @@ export type UiUploadRegionPhase =
   | 'disposed'
 ```
 
+### Values
+
+| Value | Meaning |
+| --- | --- |
+| `'ready'` | Ready to accept a candidate under current restrictions. |
+| `'validating'` | Checking an acquired candidate. |
+| `'uploading'` | Transport is in progress. |
+| `'delivering'` | Passing the completed result to its destination. |
+| `'occupied'` | The region has a retained file. |
+| `'delivery-failed'` | A completed upload could not be delivered. |
+| `'disposed'` | The region's owner ended the session. |
+
 ## Ownership and implementation
 
-See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md). Controls own operations and business destinations; views own neither. Bindings remain stable reactive projections rather than copied snapshots. Local presentation cannot grant an operation forbidden by its owner.
+See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md).
 
 ## Observable verification
 

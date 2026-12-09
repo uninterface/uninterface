@@ -1,8 +1,14 @@
 # UiTab
 
-Declares one tab trigger inside [UiTabs](UiTabs.md). Import from `@uninterface/uninterface`.
+Declares one tab trigger inside [UiTabs](UiTabs.md).
 
 ## API
+
+### Import
+
+```ts
+import { UiTab } from '@uninterface/uninterface'
+```
 
 ### Props
 
@@ -10,7 +16,7 @@ Declares one tab trigger inside [UiTabs](UiTabs.md). Import from `@uninterface/u
 | --- | --- | --- | --- |
 | `value` | `string` | Required | Required stable, nonempty key, unique within the bar |
 | `disabled` | `boolean` | `false` | Default false; prevents user activation without erasing selection or panel contents |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -52,6 +58,6 @@ Use direct children, fragments or v-for under UiTabs. Keep value stable when tra
 
 ## Stacking
 
-`zOrder?: UiZOrder` describes outward stacking. The declaration host projects this identity onto its rendered tab or breadcrumb target. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope, lifetime, pending refs and observable overlap checks. Core owns order; the backend owns rendering targets.
+The tab declaration projects `zOrder` onto its rendered target. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope and lifetime.
 
-Declaration refs expose a stable stacking identity (`zHandle`), not a mounted component DOM API. Their ordering parent/layer belongs to the declaration host and cannot be overridden.
+The declaration ref exposes a stable `zHandle` in its host-owned layer. See [stacking ownership](../../contracts/dynamic-z-order.md#ownership-and-scope).

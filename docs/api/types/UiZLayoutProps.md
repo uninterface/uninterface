@@ -1,11 +1,35 @@
 # UiZLayoutProps
 
-Common stacking props for participating layouts. Exported from `@uninterface/uninterface`.
+Common stacking props for participating layouts.
 
 ## API
 
+### Import
+
+```ts
+import type { UiZLayoutProps } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiZOrderProps, UiZParts } from '@uninterface/uninterface'
+
+export interface UiZLayoutProps extends UiZOrderProps {
+  zParts?: UiZParts
+}
+```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `zParts` | [`UiZParts`](UiZParts.md) | Optional. Local stacking declarations for supported allocation names. |
+
 Extends `UiZOrderProps` with `zParts?: UiZParts`. Implemented by UiLayout, UiFlowLayout, UiStartEndLayout, UiGridLayout and UiRegionLayout. See the component reference for its allocation names or indices.
+
+See [`UiZOrderProps`](UiZOrderProps.md) for the shared fields.
 
 ## Ownership and verification
 
-Core owns identity, normalization, resolution and lifetime. Backend views attach actual rendering targets and preserve native interaction. Consumers supply relationships and preserve documented scope boundaries. Verify logical order and keyed identity through updates; use real-browser overlap and pointer checks for painting. See [dynamic stacking](../../guides/dynamic-z-order.md) and the [contract](../../contracts/dynamic-z-order.md) for examples, failures and browser projection limits.
+See the [stacking guide](../../guides/dynamic-z-order.md) for scope, lifetime and examples, and the [shared contract](../../contracts/dynamic-z-order.md) for implementation and verification.

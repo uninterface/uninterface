@@ -6,11 +6,17 @@ the first use of `UiInputFrameSpacer` in each app emits a Vue warning.
 
 ## API
 
+### Import
+
+```ts
+import { UiInputFrameSpacer } from '@uninterface/uninterface'
+```
+
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -30,7 +36,7 @@ None.
 
 ## Usage
 
-`UiInputFrameSpacer` remains exported from `@uninterface/uninterface` and accepts
+`UiInputFrameSpacer` remains  and accepts
 the same usage inside admitted input-frame content, including declared forwarders.
 It requires `input.frame.sizing.v2`. This older name is specific to input frames.
 

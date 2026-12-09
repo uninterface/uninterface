@@ -45,7 +45,7 @@ Without a depth limit, nested participating layouts inherit the request. Targets
 </UiStrategy>
 ```
 
-Import `uiLayoutDensityQuery` from `@uninterface/uninterface`. Blocking the query stops all incoming contributors; blocking `uiLayoutDensity` stops only that family. No answer or conflict restores backend defaults. See [strategies](strategies.md) and the [strategy reference](../strategies/uiLayoutDensity.md).
+Import `uiLayoutDensityQuery` from `@uninterface/uninterface`. Blocking the query stops all incoming contributors; blocking `uiLayoutDensity` stops only that family. No answer or conflict restores backend defaults. See [strategies](strategies.md) and the [strategy reference](../api/strategies/uiLayoutDensity.md).
 
 ## Observable checks
 

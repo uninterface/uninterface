@@ -1,14 +1,20 @@
 # UiCollectionFooter
 
-Arranges collection information and pagination controls according to the selected backend. Import from `@uninterface/uninterface`. Works independently of UiCollectionView and with tables or cards; no collection provider or parent/child relationship is required.
+Arranges collection information and pagination controls according to the selected backend.  Works independently of UiCollectionView and with tables or cards; no collection provider or parent/child relationship is required.
 
 ## API
+
+### Import
+
+```ts
+import { UiCollectionFooter } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

@@ -1,10 +1,64 @@
 # createUiInputProjection
 
-Defines a named string-property editing target for one field-owned structured draft. Import from `@uninterface/uninterface` and define it once inside a reusable business component.
+Defines a named string-property editing target for one field-owned structured draft. Define it once inside a reusable business component.
+
+## API
+
+### Import
 
 ```ts
-createUiInputProjection(field, key, { label, invalid? }): UiInputProjection
+import { createUiInputProjection } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+import type {
+  UiFieldControl,
+  UiInputProjection,
+} from '@uninterface/uninterface'
+import type { MaybeRefOrGetter } from 'vue'
+
+export declare function createUiInputProjection<
+  T,
+  D extends object,
+  K extends Extract<
+    {
+      [P in keyof D]-?: D[P] extends string ? P : never
+    }[keyof D],
+    string
+  >,
+>(
+  field: MaybeRefOrGetter<UiFieldControl<T, D>>,
+  key: K,
+  options: {
+    label: MaybeRefOrGetter<string>
+    invalid?: () => boolean
+  },
+): UiInputProjection
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Business value type owned by the field. |
+| `D` | Structured editing draft type. |
+| `K` | String key of a string-valued property in the draft. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `field` | `MaybeRefOrGetter<`[`UiFieldControl`](../types/UiFieldControl.md)`<T, D>>` | Owning field control or a ref or getter that resolves it. |
+| `key` | `K` | String property edited through the projection. |
+| `options` | `{ label: MaybeRefOrGetter<string>; invalid?: () => boolean; }` | Required text label and optional invalid-state predicate for attributing owner feedback. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiInputProjection`](../types/UiInputProjection.md) | An immutable projection referencing one property of the existing draft. |
 
 `field` accepts a UiFieldControl or a Vue ref/getter of it. `key` must be a nonempty string key whose draft property is a string; TypeScript rejects numeric/unknown properties. `label` is a string or reactive ref/getter. Optional `invalid(): boolean` attributes an existing owner failure for focus; omission attributes it to this editor. The immutable result exposes `key` and reactive `label`, not a second draft owner.
 

@@ -1,16 +1,34 @@
 # UiCollectionPresentationOptions
 
-Width preferences for [UiCollectionView](../components/UiCollectionView.md)’s `cards-grid` presentation. Import the type from `@uninterface/uninterface`.
+Width preferences for [UiCollectionView](../components/UiCollectionView.md)’s `cards-grid` presentation.
+
+## API
+
+### Import
 
 ```ts
-interface UiCollectionPresentationOptions {
+import type { UiCollectionPresentationOptions } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+export interface UiCollectionPresentationOptions {
   minWidth?: string
   maxWidth?: string | 'default'
   stretchSingleColumn?: boolean
 }
 ```
 
-`minWidth` requests a preferred minimum outer card/column width. `maxWidth` requests a finite maximum outer width, or explicitly keeps the backend’s default maximum with `default`. Lengths are positive `rem`, `em` or `px`; arbitrary CSS expressions, percentages, zero, negative and nonfinite values are rejected. `rem` resolves against the document root’s font size; `em` resolves against the rendered collection list’s font size. Padding and borders are included in the allocated card width. An explicit or resolved maximum below the effective minimum is rejected, including mixed units after client measurement.
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `minWidth` | `string` | Optional. Minimum inline size of the presentation. |
+| `maxWidth` | `string \| 'default'` | Optional. Maximum inline size. Use `'default'` for the normal presentation limit. |
+| `stretchSingleColumn` | `boolean` | Optional. Stretch a single content column when the layout can accommodate it. |
+
+### Variants
 
 | Options | Meaning |
 | --- | --- |
@@ -19,6 +37,10 @@ interface UiCollectionPresentationOptions {
 | `{ minWidth }` | Preferred minimum, no maximum; occupied columns stretch as in the original grid |
 | `{ maxWidth }` | Default minimum and explicit maximum |
 | `{ minWidth, maxWidth: 'default' }` | Explicit minimum and default maximum |
+
+## Usage
+
+`minWidth` requests a preferred minimum outer card/column width. `maxWidth` requests a finite maximum outer width, or explicitly keeps the backend’s default maximum with `default`. Lengths are positive `rem`, `em` or `px`; arbitrary CSS expressions, percentages, zero, negative and nonfinite values are rejected. `rem` resolves against the document root’s font size; `em` resolves against the rendered collection list’s font size. Padding and borders are included in the allocated card width. An explicit or resolved maximum below the effective minimum is rejected, including mixed units after client measurement.
 
 The object expresses a complete request, not a partial patch over default bounds: a minimum-only request must not acquire the default maximum. Properties set to undefined follow omission. Unknown keys and invalid values fail visibly. Options are validated when supplied, but sizing applies only to `cards-grid`; table and `cards-full-width` ignore its dimensions. Replace or update options reactively without replacing the binding, remounting content, reading the source or changing selection/drafts.
 

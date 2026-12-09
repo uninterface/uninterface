@@ -1,12 +1,44 @@
 # createUiPopoverControl
 
-Creates a factory-created `UiOverlayControl<T>` for an awaitable popover interaction. Import from `@uninterface/uninterface`.
+Creates a factory-created `UiOverlayControl<T>` for an awaitable popover interaction.
+
+## API
+
+### Import
+
+```ts
+import { createUiPopoverControl } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiOverlayControl } from '@uninterface/uninterface'
+
+export declare function createUiPopoverControl<T = void>(): UiOverlayControl<T>
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Value delivered on successful completion. Defaults to `void`. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiOverlayControl`](../types/UiOverlayControl.md)`<T>` | An awaitable popover control. Its owner attaches a view, starts runs and disposes the control. |
+
+## Usage
+
+Attach the popover view before starting a run. This excerpt assumes the business result type `Customer` and the run callbacks.
 
 ```ts
 const control = createUiPopoverControl<Customer>()
 const result = await control.run({ setup, opened, beforeClose, teardown })
 ```
 
-No factory arguments; the generic defaults to void. Attach one corresponding UiPopover view before run. The popover is nonmodal by default; its view can explicitly request modality. Encapsulate the control and hooks inside a business component, expose its business method with defineExpose, and dispose the control when that owner ends.
+Attach one corresponding UiPopover view before run. The popover is nonmodal by default; its view can explicitly request modality. Encapsulate the control and hooks inside a business component, expose its business method with defineExpose, and dispose the control when that owner ends.
 
-The shared lifecycle engine supplies exactly-once settlement after presentation cleanup and teardown, denial of concurrent invocations, stale-session protection and partial-setup cleanup. See [UiOverlayControl](../types/UiOverlayControl.md) and the [guide](../../guides/drawers-and-popovers.md). Verify sequential reuse, missing view, owner disposal, guarded dismissal and cleanup failures. Backend presentation does not replace the control's state.
+The popover uses the shared [`UiOverlayControl`](../types/UiOverlayControl.md) lifecycle. See [run composition](../../guides/drawers-and-popovers.md#encapsulate-the-business-operation) for setup, teardown, cancellation and reuse.

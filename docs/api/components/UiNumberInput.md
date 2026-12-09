@@ -1,8 +1,14 @@
 # UiNumberInput
 
-An editable number with increment and decrement actions. Import from `@uninterface/uninterface`. Place it inside a [UiField](UiField.md) whose [field control](../functions/createUiFieldControl.md) uses [createUiNumberCodec](../functions/createUiNumberCodec.md). The same field owns typed and stepped drafts, validation, reset and submission.
+An editable number with increment and decrement actions.  Place it inside a [UiField](UiField.md) whose [field control](../functions/createUiFieldControl.md) uses [createUiNumberCodec](../functions/createUiNumberCodec.md). The same field owns typed and stepped drafts, validation, reset and submission.
 
 ## API
+
+### Import
+
+```ts
+import { UiNumberInput } from '@uninterface/uninterface'
+```
 
 ### Props
 
@@ -12,7 +18,7 @@ An editable number with increment and decrement actions. Import from `@uninterfa
 | `variant` | `'stack' \| 'split'` | `'stack'` | `'stack'` (default) stacks increase above decrease at the trailing edge. `'split'` puts decrease at the leading edge and increase at the trailing edge. Positions follow the reading direction. |
 | `readonly` | `boolean` | `false` | Allows focus and inspection and prevents editing and stepping. |
 | `disabled` | `boolean` | `false` | Makes the editor and actions unavailable. Restrictions from the field and form operation also apply. |
-| `zOrder` | `UiZOrder` | Omitted | Optional `UiZOrder` for the whole input frame. See [dynamic stacking](../../guides/dynamic-z-order.md). |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Optional [`UiZOrder`](../types/UiZOrder.md) for the whole input frame. See [dynamic stacking](../../guides/dynamic-z-order.md). |
 
 ### Slots
 
@@ -32,7 +38,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | Built-in `input-frame`, `text-editor` and step `button` nodes | Each participant resolves supported sizes. Step buttons retain explicit text treatment and internal width restrictions. |
+| [`uiControlSize`](../strategies/uiControlSize.md) | Built-in `input-frame`, `text-editor` and step `button` nodes | Each participant resolves supported sizes. Step buttons retain explicit text treatment and internal width restrictions. |
 | [UiField strategies](UiField.md#strategies) | Owning `field` | Associated labels and feedback follow the owning field. |
 
 ### Template refs

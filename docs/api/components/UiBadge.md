@@ -1,16 +1,22 @@
 # UiBadge
 
-A passive text label for a status, category or count. Import from `@uninterface/uninterface`.
+A passive text label for a status, category or count.
 
 ## API
+
+### Import
+
+```ts
+import { UiBadge } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `color` | `UiThemeColor` | `'secondary'` | Semantic badge color. Include status meaning in text. |
-| `variant` | `UiBadgeVariant` | Backend treatment | Badge surface treatment from the backend theme. |
+| `color` | [`UiThemeColor`](../types/UiThemeColor.md) | `'secondary'` | Semantic badge color. Include status meaning in text. |
+| `variant` | [`UiBadgeVariant`](../types/UiBadgeVariant.md) | Backend treatment | Badge surface treatment from the backend theme. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -32,7 +38,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `badge` | The backend resolves supported sizes and uses its default when no eligible request applies. |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `badge` | The backend resolves supported sizes and uses its default when no eligible request applies. |
 
 ## Usage
 
@@ -63,7 +69,7 @@ long labels, dynamic text updates and absence from the keyboard tab sequence. Se
 
 ## Size
 
-[uiControlSize](../../strategies/uiControlSize.md) can size badges alongside
+[uiControlSize](../strategies/uiControlSize.md) can size badges alongside
 other components. To size only badges, use the `badge` target.
 
 ```vue

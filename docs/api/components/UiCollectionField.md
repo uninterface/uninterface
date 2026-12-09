@@ -1,14 +1,19 @@
 # UiCollectionField
 
-A logical business-field declaration inside [UiCollectionView](UiCollectionView.md), not an independent visible editor. Import from `@uninterface/uninterface`.
+A logical business-field declaration inside [UiCollectionView](UiCollectionView.md), not an independent visible editor.
 
 ## API
+
+### Import
+
+```ts
+import { UiCollectionField } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 | `fieldKey` | `string` | Required | Stable, nonempty key unique in this collection. |
 | `label` | `string` | Required | Localized table heading and card field label. |
 | `role` | `'title'` | Omitted | Identifies the single card title field. A title field cannot also specify cardPlacement. |
@@ -22,6 +27,7 @@ A logical business-field declaration inside [UiCollectionView](UiCollectionView.
 | `spring` | `boolean` | `true` in table mode | Lets the table column grow or shrink with the available width. A nonempty table requires at least one spring column. |
 | `resizable` | `boolean` | `true` in table mode | Allows manual table boundary resizing when both adjoining columns permit it. |
 | `align` | `'left' \| 'center' \| 'right'` | Backend alignment in table mode | Physical alignment of the table heading and cell content. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -68,8 +74,8 @@ Core registers fields synchronously and preserves keyed identity on declaration 
 
 ## Stacking
 
-`zOrder?: UiZOrder` describes outward stacking. The declaration host projects this identity onto the rendered column cells or collection field targets. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope, lifetime, pending refs and observable overlap checks. Core owns order; the backend owns rendering targets.
+The declaration projects `zOrder` onto its rendered collection field targets. See [dynamic stacking](../../guides/dynamic-z-order.md) for registration and overlap rules.
 
 ## Summary slot
 
-Optional #summary receives UiCollectionSummaryContext<T, D>: records(), scope, coverage, status, label and provided. The component's fourth generic D types summaryData; explicitly annotate direct declarations for typed payloads. The business slot selects the operation and formatting. Presence activates its owning collection/table summary. No item context, selection or editing operation is supplied. Field/column identity and alignment coordinate presentation. See [summary ownership, examples and checks](../../guides/collection-summaries.md).
+The `#summary` slot receives [`UiCollectionSummaryContext`](../types/UiCollectionSummaryContext.md)`<T, D>`; the fourth generic types the caller-supplied summary data. See [collection summary contract](../../guides/collection-summaries.md) for activation, slot context, business calculation and alignment.

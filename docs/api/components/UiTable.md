@@ -1,17 +1,22 @@
 # UiTable
 
-`UiTable` presents a [UiListBinding](../types/UiListBinding.md) through business-declared columns. Import from `@uninterface/uninterface`. It uses the same session as UiList; there is no second table controller or toolkit data authority.
+`UiTable` presents a [`UiListBinding`](../types/UiListBinding.md) through business-declared columns.  It uses the same session as UiList; there is no second table controller or toolkit data authority.
 
 ## API
+
+### Import
+
+```ts
+import { UiTable } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `binding` | `UiListBinding<T, F, S>` | Required | List session supplying accepted rows, item context and query operations. |
-| `addRow` | `UiButtonBinding` | Omitted | Button binding for the creation row. Requires `addRowLabel` and `table.add-row.v1`. |
-| `addRowLabel` | `string` | Required with addRow | Nonempty localized name for the creation action. |
+| `binding` | [`UiListBinding`](../types/UiListBinding.md)`<T, F, S>` | Required | List session supplying accepted rows, item context and query operations. |
+| `addRow` | [`UiButtonBinding`](../types/UiButtonBinding.md) | Omitted | Button binding for the creation row. Requires `addRowLabel` and `table.add-row.v1`. |
+| `addRowLabel` | `string` | Required when `addRow` is supplied | Nonempty localized name for the creation action. |
 | `ariaLabel` | `string` | Required | Nonempty accessible table name. |
 | `height` | `'content' \| 'full'` | `'content'` | Content height or a bounded full-height viewport. [Height and scrolling](#height-scrolling-and-headers) |
 | `scroll` | `'vertical' \| 'horizontal' \| 'none' \| 'both'` | `'none'` | Permitted scroll axes. Full height automatically enables vertical scrolling. |
@@ -19,10 +24,11 @@
 | `infinite` | `boolean` | `false` | Enables automatic continuation in a bounded vertical scrollport. |
 | `messages` | [`UiCollectionMessages`](../types/UiCollectionMessages.md) | Application messages | Per-view continuation and completion message overrides. |
 | `showSummary` | `boolean` | `false` | Shows the ready loaded-item count when no custom footer is supplied. |
-| `summaryScope` | [UiCollectionSummaryScope](../types/UiCollectionSummaryScope.md) | `'loaded'` | Rows included in the summary context. |
+| `summaryScope` | [`UiCollectionSummaryScope`](../types/UiCollectionSummaryScope.md) | `'loaded'` | Rows included in the summary context. |
 | `summaryLabel` | `string` | Localized “Summary” | Label for the business summary row. |
 | `summaryData` | `D` | Omitted | Business summary data passed to column summary slots. |
-| `summarySource` | `UiCollectionSummarySource<T>` | Omitted | Business-supplied summary source. [Business summaries](#business-summaries) |
+| `summarySource` | [`UiCollectionSummarySource`](../types/UiCollectionSummarySource.md)`<T>` | Omitted | Business-supplied summary source. [Business summaries](#business-summaries) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -39,7 +45,7 @@
 
 | Event | Arguments | When it fires |
 | --- | --- | --- |
-| `load-error` | `(error: Error, context: UiListLoadErrorContext<F, S>)` | Reports each current failed read of the attached list. The [context](../types/UiListLoadErrorContext.md) contains placement and the immutable requested query, including any failed cursor. [Recovery and ownership](../../guides/lists.md#read-failures-and-recovery) |
+| `load-error` | `(error: Error, context:` [`UiListLoadErrorContext`](../types/UiListLoadErrorContext.md)`<F, S>)` | Reports each current failed read of the attached list. The [context](../types/UiListLoadErrorContext.md) contains placement and the immutable requested query, including any failed cursor. [Recovery and ownership](../../guides/lists.md#read-failures-and-recovery) |
 
 ### Native listeners
 
@@ -63,17 +69,58 @@
 
 ## Usage
 
+In an [initialized app](../../getting-started.md), this component shows two orders in a
+table. The component owns the list session, loads the records on mount, and disposes
+the session when its scope ends.
+
+```vue
+<script setup lang="ts">
+  import { onMounted, onScopeDispose } from 'vue'
+  import {
+    createUiListControl,
+    createUiTableColumnBinding,
+    UiTable,
+    UiTableColumn,
+  } from '@uninterface/uninterface'
+
+  type Order = { id: string; customer: string }
+
+  const records: readonly Order[] = [
+    { id: 'order-101', customer: 'Ada' },
+    { id: 'order-102', customer: 'Grace' },
+  ]
+  const orders = createUiListControl<Order>({
+    itemKey: (order) => order.id,
+    query: { filters: {}, sort: [] },
+    source: () => ({ items: records, complete: true }),
+  })
+  const customerColumn = createUiTableColumnBinding(orders.bindings.list, () => ({
+    columnKey: 'customer',
+    label: 'Customer',
+  }))
+
+  onMounted(() => void orders.refresh())
+  onScopeDispose(() => orders.dispose())
+</script>
+
+<template>
+  <UiTable
+    :binding="orders.bindings.list"
+    aria-label="Orders"
+  >
+    <UiTableColumn :binding="customerColumn">
+      <template #default="{ item }">{{ item.customer }}</template>
+    </UiTableColumn>
+  </UiTable>
+</template>
+```
+
+The Customer column displays Ada and Grace. For API-backed records, see
+[list sessions and sources](../../guides/lists.md#own-one-session).
+
 Name the table and any separate scroll region at their respective targets. Arbitrary cells can contain forms and actions with ordinary table semantics.
 
 Column registration is local to this view and cleaned up on removal. Conditional and keyed declarations can preserve editor identity on reorder, subject to the backend’s documented table limitations. Compose declarations directly or through reusable business components. Async, Suspense and teleported declarations are unsupported. Changing binding identity requires a keyed remount.
-
-```vue
-<UiTable :binding="orders.bindings.list" aria-label="Orders">
-  <UiTableColumn :binding="nameColumn">
-    <template #default="{ item }">{{ item.name }}</template>
-  </UiTableColumn>
-</UiTable>
-```
 
 Core owns registration, ordered sort intent and binding guards. Backends own real tables and header controls; source-returned rows are never filtered/sorted/paged again. Dedicated selection controls do not activate rows.
 
@@ -106,7 +153,9 @@ Verify footer count after add/remove, action availability during submission, no 
 
 ## Loading
 
-`loading?: boolean` adds an external loading condition to the binding. Initial/replacement reads mask the visible data viewport; false never overrides binding loading. Appending shows a continuation indicator without blocking accepted rows. The mask blocks pointer/keyboard interaction and releases on completion. The owner remains responsible for ending external loading on failure or cancellation. See [loading](../../guides/loading.md) for surface ownership, native backend integration and verification.
+See [collection read states](../../guides/collection-views.md#queries-sizing-and-loading) for
+masks, external loading and retained records. See [read failures and recovery](../../guides/lists.md#read-failures-and-recovery)
+for the empty slot, error causes and retry.
 
 With `infinite`, continuation loading, append failure and completion follow
 accepted records inside the scrolling table body, before any creation row and
@@ -116,19 +165,16 @@ with and without a summary. Infinite mode requires a bounded vertical
 scrollport; switching to manual content-height accumulation removes this
 automatic continuation row.
 
-Successful empty results default to [UiEmpty](UiEmpty.md); `#empty` replaces the whole presentation. See [empty-state guidance](../../guides/empty-states.md) for messages, actions and ownership.
-
-Read failures follow the [collection recovery policy](../../guides/lists.md#read-failures-and-recovery). The source retains accepted data and selection while the failed main result area presents the error cause. Failed append keeps rows visible.
-
 ## Stacking
 
-`zOrder?: UiZOrder` describes outward stacking. It establishes a stable outward context containing native local decoration; its view attaches the actual rendered roots without an additional wrapper. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope, lifetime, pending refs and observable overlap checks. Core owns order; the backend owns rendering targets.
+Use `zOrder` for an outward context around the rendered collection. The
+[stacking guide](../../guides/dynamic-z-order.md) covers identity, lifetime and backend obligations.
 
-Sorting availability follows [UiListOptions.sorting](../types/UiListOptions.md): the source's allowed keys and `single`/`multiple` mode. Column `sortBy` offers an association; it does not grant source support. Omitted sorting configuration offers no user sorting. See [sorting capabilities](../../guides/collection-sorting.md).
+Sorting availability follows [`UiListOptions.sorting`](../types/UiListOptions.md): the source's allowed keys and `single`/`multiple` mode. Column `sortBy` offers an association; it does not grant source support. Omitted sorting configuration offers no user sorting. See [sorting capabilities](../../guides/collection-sorting.md).
 
 ## Business summaries
 
-Optional summaryScope (default loaded), summaryLabel (localized Summary by default), summaryData: D and summarySource: UiCollectionSummarySource<T> configure field/column summary slots. Component generics are T, F, S, D. Summary declarations activate the presentation; showSummary remains the independent ready-count option. Core supplies lazy iteration and source metadata without calculating aggregates or fetching. See [collection summaries](../../guides/collection-summaries.md) and [slot context](../types/UiCollectionSummaryContext.md) for complete semantics, consumer obligations and checks.
+Summary slots activate business summaries independently of `showSummary`, the ordinary ready-count option. Configure scope, data and source as described in the API table and [collection summary contract](../../guides/collection-summaries.md).
 
 Summary labels span leading table columns before the first declared summary value; a first-column value shares its cell with the label. Full-height table summaries stay visible at the bottom of the record viewport. Card summaries use a compact backend-owned surface outside the bounded record scrollport. Content-height summaries remain in normal flow. See the summary guide for placement and observable checks.
 
@@ -162,8 +208,8 @@ Verify that enabling the row adds one named action without adding editors/record
 
 ## Infinite feedback customization
 
-Optional `messages?: UiCollectionMessages` supplies per-view `listAppending`/`listComplete` string overrides; omitted keys retain application localization. Resolved text supplies visible defaults and the elected accessible announcement. Values are ordinary reactive string props; literal overrides remain literal on locale changes.
-
-Slots `#infinity-loading` and `#infinity-complete` receive [UiCollectionInfinitySlotProps](../types/UiCollectionInfinitySlotProps.md): `{ message, loadedCount }`. They replace inline message content while retaining the backend indicator, spacing, continuation placement and independent observation sentinel. Loading applies only to infinite appends; completion requires an idle, nonempty, successful, non-stale infinite result with no more source records. Initial/refresh masks, empty results and errors retain their separate paths. Slots absent or returning empty Vue content use default wording; neither is used in manual mode. `showSummary` does not suppress infinite completion.
+Use [continuation slots and message overrides](../../guides/collection-views.md#infinite-continuation-content)
+to customize loading, completion and retry feedback while preserving backend indicators and
+announcements.
 
 For an immediate editable-child workflow, [collection editor coordination](../../guides/collection-editors.md) supplies the addRow binding, keyed Remove bindings and view-local focus registration. The business factory still owns new-record defaults and identity. The table's existing add-row presentation and focusAddRow API are unchanged.

@@ -1,16 +1,22 @@
 # UiPaginatorJumper
 
-An independent page-number input borrowing an existing [UiPaginatorBinding](../types/UiPaginatorBinding.md). Import from `@uninterface/uninterface`.
+An independent page-number input borrowing an existing [`UiPaginatorBinding`](../types/UiPaginatorBinding.md).
 
 ## API
+
+### Import
+
+```ts
+import { UiPaginatorJumper } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `binding` | `UiPaginatorBinding<any, string>` | Required | Required paginator binding |
+| `binding` | [`UiPaginatorBinding`](../types/UiPaginatorBinding.md)`<any, string>` | Required | Required paginator binding |
 | `ariaLabel` | `string` | Localized “Go to page” | Optional accessible-label override; defaults to localized “Go to page” |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -30,7 +36,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiValidationFailure`](../../strategies/uiValidationFailure.md) | `paginator-jumper` | The default uses anchored feedback where supported. The strategy offers inline and suppressed treatments. |
+| [`uiValidationFailure`](../strategies/uiValidationFailure.md) | `paginator-jumper` | The default uses anchored feedback where supported. The strategy offers inline and suppressed treatments. |
 
 ## Usage
 
@@ -46,7 +52,7 @@ New accepted page/size metadata or a different binding resets the draft. Unrelat
 
 Core owns draft/validation/commit behavior. Backends own native input and label integration, error association, keyboard wiring and presentation. Labels sit inline and normal control-surface height must match or be similar to paginator buttons and size selection. Native sizing/density is preferred. The input has approximately five visible digit cells plus native padding and borders; the localized inline label adds its own width. This is visible capacity, not a five-digit input limit: longer page numbers remain editable and undergo the same safe-integer/bounds validation. No universal pixel height is prescribed.
 
-Validation feedback defaults to an automatically displayed anchored tooltip in supporting backends. Invalid Enter or blur requests feedback automatically. The tooltip appears when at least 50% of the input anchor is visible and takes no space in the footer. Editing clears the feedback. The input retains its accessible error description and focus. [uiValidationFailure](../../strategies/uiValidationFailure.md) applies at the `paginator-jumper` strategy target: `show-tooltip` selects floating feedback, `show-below` selects an inline message below the input, and `none` suppresses the failure message while retaining native invalid-state highlighting and preserving `aria-invalid` and rejection of invalid values. `show`, omission and the unsupported `show-embedded` fallback use the tooltip default. Below feedback may extend the surrounding row; consumers choosing `none` must explain failures elsewhere.
+Validation feedback defaults to an automatically displayed anchored tooltip in supporting backends. Invalid Enter or blur requests feedback automatically. The tooltip appears when at least 50% of the input anchor is visible and takes no space in the footer. Editing clears the feedback. The input retains its accessible error description and focus. [uiValidationFailure](../strategies/uiValidationFailure.md) applies at the `paginator-jumper` strategy target: `show-tooltip` selects floating feedback, `show-below` selects an inline message below the input, and `none` suppresses the failure message while retaining native invalid-state highlighting and preserving `aria-invalid` and rejection of invalid values. `show`, omission and the unsupported `show-embedded` fallback use the tooltip default. Below feedback may extend the surrounding row; consumers choosing `none` must explain failures elsewhere.
 
 ```vue
 <UiStrategy :use="uiValidationFailure('show-below', { scope: { targets: ['paginator-jumper'] } })">

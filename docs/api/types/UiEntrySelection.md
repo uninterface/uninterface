@@ -1,6 +1,36 @@
 # UiEntrySelection
 
-Selection rules supplied separately from entries to `createUiEntryControl`. Import from `@uninterface/uninterface`.
+Selection rules supplied separately from entries to `createUiEntryControl`.
+
+## API
+
+### Import
+
+```ts
+import type { UiEntrySelection } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+export interface UiEntrySelection {
+  readonly key: string
+  readonly mode: 'single' | 'multiple'
+  readonly keys?: readonly string[]
+  readonly selectedKeys?: readonly string[]
+}
+```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `key` | `string` | Read-only. Stable identifier of the selection scope. |
+| `mode` | `'single' \| 'multiple'` | Read-only. Whether that scope can retain one key or multiple keys. |
+| `keys` | `readonly string[]` | Read-only. Omit for all ordinary items. Scopes must not overlap. |
+| `selectedKeys` | `readonly string[]` | Optional. Read-only. Initial selection supplied for that scope. |
+
+## Usage
 
 ```ts
 { key: 'columns', mode: 'multiple', keys: ['name', 'email'], selectedKeys: ['name'] }

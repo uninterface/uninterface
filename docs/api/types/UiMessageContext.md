@@ -1,10 +1,40 @@
 # UiMessageContext
 
-Import from `@uninterface/uninterface/i18n`. Supplied to a message function.
+Supplied to a message function.
 
-- `locale: string`: effective message resource locale.
-- `params: Readonly<Record<string, string | number>>`: named arguments, default empty.
-- `plural(count, forms): string`: forms keyed by Intl plural category; `other` is required. Uses `Intl.PluralRules(locale)`.
-- `number(value, options?): string`: number formatting using the independent application formatting locale.
+## API
+
+### Import
+
+```ts
+import type { UiMessageContext } from '@uninterface/uninterface/i18n'
+```
+
+### Declaration
+
+```ts
+export interface UiMessageContext {
+  locale: string
+  params: Readonly<Record<string, string | number>>
+  plural(
+    count: number,
+    forms: Partial<Record<Intl.LDMLPluralRule, string>> & {
+      other: string
+    },
+  ): string
+  number(value: number, options?: Intl.NumberFormatOptions): string
+}
+```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `locale` | `string` | Locale of the resolved resource pack for this message. |
+| `params` | `Readonly<Record<string, string \| number>>` | Arguments supplied by the message descriptor. Defaults to an empty record. |
+| `plural` | `(count: number, forms: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string; }) => string` | Select a form using `Intl.PluralRules(locale)`. Falls back to the required `other` form when the selected form is absent. |
+| `number` | `(value: number, options?: Intl.NumberFormatOptions) => string` | Format a numeric substitution using the independent application formatting locale. |
+
+## Usage
 
 Authors interpolate values with ordinary TypeScript; Uninterface does not invent a message syntax. Verification must include one/other behavior and a language with additional categories when that language is added.

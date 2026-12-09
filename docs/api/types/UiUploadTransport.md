@@ -1,19 +1,53 @@
 # UiUploadTransport
 
-File acquisition and upload: `UiUploadTransport` is exported from `@uninterface/uninterface`.
+File acquisition and upload: `UiUploadTransport`
 
 ## API
 
+### Import
+
 ```ts
-export type UiUploadTransport<H,M=unknown>=(file:UiFileDescriptor<File>,context:UiUploadContext)=>Promise<UiFileDescriptor<H,M>>
+import type { UiUploadTransport } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+import type {
+  UiFileDescriptor,
+  UiUploadContext,
+} from '@uninterface/uninterface'
+
+export type UiUploadTransport<H, M = unknown> = (
+  file: UiFileDescriptor<File>,
+  context: UiUploadContext,
+) => Promise<UiFileDescriptor<H, M>>
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `H` | Retained file handle returned by upload. |
+| `M` | Application metadata attached to the uploaded file. Defaults to `unknown`. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `file` | [`UiFileDescriptor`](UiFileDescriptor.md)`<File>` | Descriptor of the selected browser file. |
+| `context` | [`UiUploadContext`](UiUploadContext.md) | Abort signal and progress reporting supplied by the upload controller. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| `Promise<`[`UiFileDescriptor`](UiFileDescriptor.md)`<H, M>>` | Resolves with the uploaded file descriptor. Reject to report a transport failure. |
 
 ## Ownership and implementation
 
-Local acquisition and remote persistence have separate owners. Descriptors carry identity and business values; transports own network requests and credentials. The upload controller owns task state and cancellation. Dispose it at the end of its business session. Views never invent a server endpoint.
-
-See the [file acquisition and upload guide](../../guides/files.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+The application transport owns the request, endpoint and credentials. The controller coordinates its task and cancellation. See [file acquisition and uploads](../../guides/files.md).
 
 ## Observable verification
 
-Verify rejected replacement preserves the current file, cancellation prevents late result commitment, retry creates a new task, and preview-owned object URLs are revoked.
+Check success, rejection, progress reporting and honoring the supplied cancellation signal.

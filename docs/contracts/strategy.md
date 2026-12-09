@@ -96,9 +96,9 @@ An application can still explicitly require a capability. Optional strategy fall
 
 ### Checkable-control labels
 
-Checkboxes, radio buttons and switches form the checkable-control presentation category. Their labels and group titles remain visible even under hidden. Whole-field arrangement uses [uiCheckablePresentation](../strategies/uiCheckablePresentation.md): adapt by default, or explicit flushed/control-aligned/separated. Individual option labels stay beside their controls; separated may place a standalone label in the field label area. See the [principles and acceptance checks](../guides/design-principles.md#checkable-control-labels).
+Checkboxes, radio buttons and switches form the checkable-control presentation category. Their labels and group titles remain visible even under hidden. Whole-field arrangement uses [uiCheckablePresentation](../api/strategies/uiCheckablePresentation.md): adapt by default, or explicit flushed/control-aligned/separated. Individual option labels stay beside their controls; separated may place a standalone label in the field label area. See the [principles and acceptance checks](../guides/design-principles.md#checkable-control-labels).
 
-Backends must fulfill the [implementation requirements and mode matrix](../strategies/uiCheckablePresentation.md#backend-implementation-requirements),
+Backends must fulfill the [implementation requirements and mode matrix](../api/strategies/uiCheckablePresentation.md#backend-implementation-requirements),
 including control-area descriptions/feedback in control-aligned mode,
 label-text descriptions for flushed standalone controls, reactive adapt
 resolution, native interaction and retained editor/association identity.
@@ -106,19 +106,19 @@ Responsive stacking does not change those responsibilities.
 
 ## Common vocabulary and support
 
-The [common strategy catalog](../strategies/README.md) links the canonical individual references. Each defines purpose, values, core recommendation, default/fallback relationships, responsibilities and verification.
+The [common strategy catalog](../api/strategies/README.md) links the canonical individual references. Each defines purpose, values, core recommendation, default/fallback relationships, responsibilities and verification.
 
 | Factory / corresponding query | Values | Core recommendation |
 |---|---|---|
-| [uiCollectionActionVariant](../strategies/uiCollectionActionVariant.md) / `uiCollectionActionVariantQuery` | `bordered`, `soft`, `text` | Backend collection variant |
-| [uiButtonVariant](../strategies/uiButtonVariant.md) / `uiButtonVariantQuery` | `filled`, `outline`, `neutral`, `soft`, `text`, `icon` | `filled` |
-| [uiLayoutDensity](../strategies/uiLayoutDensity.md) / `uiLayoutDensityQuery` | `-1`, `0`, `1` | `0` |
-| [uiControlSize](../strategies/uiControlSize.md) / `uiControlSizeQuery` | `-2`, `-1`, `0`, `1`, `2` | `0` |
-| [uiFieldLabels](../strategies/uiFieldLabels.md) / `uiFieldLabelsQuery` | `show`, `above`, `beside`, `beside-far`, `beside-near`, `floating`, `hidden` | `show` |
-| [uiCheckablePresentation](../strategies/uiCheckablePresentation.md) / `uiCheckablePresentationQuery` | `adapt`, `flushed`, `control-aligned`, `separated` | `adapt` (backend default) |
-| [uiRequiredAnnotations](../strategies/uiRequiredAnnotations.md) / `uiRequiredAnnotationsQuery` | `prefix`, `suffix`, `yes`, `no` | `yes` |
-| [uiFieldHelp](../strategies/uiFieldHelp.md) / `uiFieldHelpQuery` | `together`, `replace-help` | `replace-help` |
-| [uiValidationFailure](../strategies/uiValidationFailure.md) / `uiValidationFailureQuery` | `none`, `show`, `show-below`, `show-embedded`, `show-tooltip` | `show` |
+| [uiCollectionActionVariant](../api/strategies/uiCollectionActionVariant.md) / `uiCollectionActionVariantQuery` | `bordered`, `soft`, `text` | Backend collection variant |
+| [uiButtonVariant](../api/strategies/uiButtonVariant.md) / `uiButtonVariantQuery` | `filled`, `outline`, `neutral`, `soft`, `text`, `icon` | `filled` |
+| [uiLayoutDensity](../api/strategies/uiLayoutDensity.md) / `uiLayoutDensityQuery` | `-1`, `0`, `1` | `0` |
+| [uiControlSize](../api/strategies/uiControlSize.md) / `uiControlSizeQuery` | `-2`, `-1`, `0`, `1`, `2` | `0` |
+| [uiFieldLabels](../api/strategies/uiFieldLabels.md) / `uiFieldLabelsQuery` | `show`, `above`, `beside`, `beside-far`, `beside-near`, `floating`, `hidden` | `show` |
+| [uiCheckablePresentation](../api/strategies/uiCheckablePresentation.md) / `uiCheckablePresentationQuery` | `adapt`, `flushed`, `control-aligned`, `separated` | `adapt` (backend default) |
+| [uiRequiredAnnotations](../api/strategies/uiRequiredAnnotations.md) / `uiRequiredAnnotationsQuery` | `prefix`, `suffix`, `yes`, `no` | `yes` |
+| [uiFieldHelp](../api/strategies/uiFieldHelp.md) / `uiFieldHelpQuery` | `together`, `replace-help` | `replace-help` |
+| [uiValidationFailure](../api/strategies/uiValidationFailure.md) / `uiValidationFailureQuery` | `none`, `show`, `show-below`, `show-embedded`, `show-tooltip` | `show` |
 
 Size is ordinal, not a multiplier or additive offset. Zero requests ordinary size; negative/positive levels request smaller/larger controls. The three-level scale is -1/0/1; five-level support adds -2/2. Agreement compares requested levels; distinct requests do not become equal merely because a backend presents them alike. Size concerns control scale/footprint, not layout width or peer spacing. Density and visible mark size can differ; mappings must describe the actual effect.
 
@@ -146,7 +146,7 @@ Core declares `strategy.scope.v1`. A supporting backend declares `strategy.contr
 
 ### Button presentation
 
-[uiButtonVariant](../strategies/uiButtonVariant.md) supplies region-wide filled, outline, neutral, soft, text and icon preferences. An explicit UiButton.variant takes precedence; this is this concern's rule. Unanswered omission leaves the backend default. The icon slot remains a single semantic slot, with placement owned by the backend. Icon presentation retains the label for accessible naming and a native hint. See the strategy reference for defaults, fallback and verification.
+[uiButtonVariant](../api/strategies/uiButtonVariant.md) supplies region-wide filled, outline, neutral, soft, text and icon preferences. An explicit UiButton.variant takes precedence; this is this concern's rule. Unanswered omission leaves the backend default. The icon slot remains a single semantic slot, with placement owned by the backend. Icon presentation retains the label for accessible naming and a native hint. See the strategy reference for defaults, fallback and verification.
 
 ## Observable acceptance
 
@@ -160,7 +160,7 @@ cannot hide a backend-wide inconsistency.
 
 ## Hierarchy level
 
-[uiHierarchyLevel](../strategies/uiHierarchyLevel.md) answers uiHierarchyLevelQuery for card nodes. Its five values are -2/-1 for higher grouping, 0 ordinary/default, and 1/2 for subordinate grouping. Supporting backends accept all five and currently map -2 to -1; other levels remain differentiated. This is not control sizing or heading rank. Agreement compares original values before adaptation; conflicts/no answer yield zero. UiCard.level overrides the regional answer on that card only. Scope targets/depth/stopAt and family/query barriers retain the usual rules, without arithmetic nesting or native style inheritance bypasses.
+[uiHierarchyLevel](../api/strategies/uiHierarchyLevel.md) answers uiHierarchyLevelQuery for card nodes. Its five values are -2/-1 for higher grouping, 0 ordinary/default, and 1/2 for subordinate grouping. Supporting backends accept all five and currently map -2 to -1; other levels remain differentiated. This is not control sizing or heading rank. Agreement compares original values before adaptation; conflicts/no answer yield zero. UiCard.level overrides the regional answer on that card only. Scope targets/depth/stopAt and family/query barriers retain the usual rules, without arithmetic nesting or native style inheritance bypasses.
 
 ## Dynamic stacking integration
 
@@ -172,6 +172,6 @@ UiLayout, UiFlowLayout, UiStartEndLayout and UiGridLayout implement numeric peer
 
 ## Collection header adaptation selection
 
-The implemented uiCollectionHeaderPresentation concern is resolved in core at collection-header for participating backends. Its open adaptation objects supply Vue render implementations owning composition and presentation interactions; built-in defaults are long-row outside mobile and narrow-expandable in mobile. Selectors receive a typed current context and are evaluated before object-identity agreement. No answer/disagreement restores the default selection. Names are diagnostic, not registry keys or a finite strategy value catalog. This adds contextual agreement to typed queries without changing scope/block/support semantics for existing concerns. See the [strategy reference](../strategies/uiCollectionHeaderPresentation.md).
+The implemented uiCollectionHeaderPresentation concern is resolved in core at collection-header for participating backends. Its open adaptation objects supply Vue render implementations owning composition and presentation interactions; built-in defaults are long-row outside mobile and narrow-expandable in mobile. Selectors receive a typed current context and are evaluated before object-identity agreement. No answer/disagreement restores the default selection. Names are diagnostic, not registry keys or a finite strategy value catalog. This adds contextual agreement to typed queries without changing scope/block/support semantics for existing concerns. See the [strategy reference](../api/strategies/uiCollectionHeaderPresentation.md).
 
-The button-width concern exposes content/full through uiButtonWidth and uiButtonWidthQuery. supporting backends declare strategy.button-width.v1. It changes standalone text-button width within its allocation, excluding icon-only and parent-input-frame actions; equal values agree, conflict/no answer preserves defaults. See [button width](../strategies/uiButtonWidth.md).
+The button-width concern exposes content/full through uiButtonWidth and uiButtonWidthQuery. supporting backends declare strategy.button-width.v1. It changes standalone text-button width within its allocation, excluding icon-only and parent-input-frame actions; equal values agree, conflict/no answer preserves defaults. See [button width](../api/strategies/uiButtonWidth.md).

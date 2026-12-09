@@ -1,18 +1,61 @@
 # UiListItemContext
 
-Controller-backed interaction for one stable key, imported from `@uninterface/uninterface` as `UiListItemContext<T>`.
+Controller-backed interaction for one stable key  as `UiListItemContext<T>`.
 
-| Property / method | Meaning |
-|---|---|
-| `key` | Stable identity; never a view index |
-| `item: T \| undefined` | Current accepted record, absent while unloaded or removed |
-| `current?: boolean` | This item's key is the owner's confirmed current key. The standard control supplies a boolean. Custom producers may omit it. |
-| `selected`, `selectable` | Retained membership and present eligibility for selection |
-| `disabled` | Session/item restriction, disposal or no currently accepted record |
-| `pending`, `error` | Latest per-key controller action state; separate from read state |
-| `bindings.removeButton?` | [UiButtonBinding](UiButtonBinding.md) when removal is configured |
-| `bindings.activateButton?` | Independent action binding when activation is configured |
-| `requestSelected(boolean)` | Guarded selection request; does not activate or remove |
+## API
+
+### Import
+
+```ts
+import type { UiListItemContext } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiButtonBinding, UiListKey } from '@uninterface/uninterface'
+
+export interface UiListItemContext<T> {
+  readonly key: UiListKey
+  readonly item: T | undefined
+  readonly current?: boolean
+  readonly selected: boolean
+  readonly selectable: boolean
+  readonly disabled: boolean
+  readonly pending: boolean
+  readonly error: unknown | null
+  readonly bindings: {
+    readonly removeButton?: UiButtonBinding
+    readonly activateButton?: UiButtonBinding
+  }
+  requestSelected(selected: boolean): void
+}
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Business record represented by the collection. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `key` | [`UiListKey`](UiListKey.md) | Read-only. Stable identity; never a view index |
+| `item` | `T \| undefined` | Read-only. Current accepted record, absent while unloaded or removed |
+| `current` | `boolean` | Optional. Read-only. This item's key is the owner's confirmed current key. The standard control supplies a boolean. Custom producers may omit it. |
+| `selected` | `boolean` | Read-only. Whether this key belongs to the retained selection. |
+| `selectable` | `boolean` | Read-only. Whether this item can participate in selection. |
+| `disabled` | `boolean` | Read-only. Session/item restriction, disposal or no currently accepted record |
+| `pending` | `boolean` | Read-only. Whether an item operation is pending for this key. |
+| `error` | `unknown \| null` | Read-only. Failure of the current operation on this item, when present. |
+| `bindings.removeButton` | [`UiButtonBinding`](UiButtonBinding.md) | [`UiButtonBinding`](UiButtonBinding.md) when removal is configured |
+| `bindings.activateButton` | [`UiButtonBinding`](UiButtonBinding.md) | Independent action binding when activation is configured |
+| `requestSelected` | `(selected: boolean) => void` | Guarded selection request; does not activate or remove |
+| `bindings` | `{ readonly removeButton?:` [`UiButtonBinding`](UiButtonBinding.md)`; readonly activateButton?:` [`UiButtonBinding`](UiButtonBinding.md)`; }` | Read-only. Item-specific view actions supplied by the list session. |
+
+## Usage
 
 Contexts are cached by identity during the live session and resolve the newest same-key item. Buttons use `type: 'button'`. Loading belongs to the action being performed; all same-key controller actions are disabled while it is pending. Errors retain the item and permit an explicit action retry when restrictions allow it. Buttons can be invoked as detached callbacks and must guard availability before any rerender.
 

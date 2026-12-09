@@ -1,8 +1,18 @@
 # UiCollectionInfinitySlotProps
 
-Import from `@uninterface/uninterface`.
+Shared context for the loading and complete slots of an accumulating collection.
 
-## Meaning and API
+<a name="meaning-and-api"></a>
+
+## API
+
+### Import
+
+```ts
+import type { UiCollectionInfinitySlotProps } from '@uninterface/uninterface'
+```
+
+### Declaration
 
 ```ts
 export interface UiCollectionInfinitySlotProps {
@@ -10,6 +20,13 @@ export interface UiCollectionInfinitySlotProps {
   loadedCount: number
 }
 ```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `message` | `string` | Resolved message for the current continuation status. |
+| `loadedCount` | `number` | Accepted accumulated records, not the source's overall total. |
 
 Shared context for `#infinity-loading` and `#infinity-complete` on `UiCollectionView`, `UiTable` and `UiList`. `message` is resolved view wording, falling back to application localization. `loadedCount` is the accepted accumulated record count, not visible row count or overall source total. Accessing it performs no lazy-source iteration or data read.
 

@@ -1,28 +1,34 @@
 # UiNotice
 
-An inline message with meaning independent of announcement urgency. Import from `@uninterface/uninterface`.
+An inline message with meaning independent of announcement urgency.
 
 ## API
+
+### Import
+
+```ts
+import { UiNotice } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `binding` | `UiNoticeBinding` | Omitted | Supplies the current notice delivery and owns its dismissal. |
-| `kind` | `UiNoticeKind` | Delivery or `'info'` | info, success, warning, error or custom |
-| `color` | `UiThemeColor` | Delivery or neutral for custom | Custom kind only; omission is neutral. Standard kinds determine their own color. |
-| `variant` | `UiNoticeVariant` | Delivery or backend treatment | filled, outline or soft; omission uses the backend's less-solid default. |
+| `binding` | [`UiNoticeBinding`](../types/UiNoticeBinding.md) | Omitted | Supplies the current notice delivery and owns its dismissal. |
+| `kind` | [`UiNoticeKind`](../types/UiNoticeKind.md) | Delivery or `'info'` | info, success, warning, error or custom |
+| `color` | [`UiThemeColor`](../types/UiThemeColor.md) | Delivery or neutral for custom | Custom kind only; omission is neutral. Standard kinds determine their own color. |
+| `variant` | [`UiNoticeVariant`](../types/UiNoticeVariant.md) | Delivery or backend treatment | filled, outline or soft; omission uses the backend's less-solid default. |
 | `title` | `string` | Delivery title | Visible message title; not a document heading |
-| `announcement` | `UiNoticeAnnouncement` | Delivery or `'off'` | off, polite or assertive |
+| `announcement` | [`UiNoticeAnnouncement`](../types/UiNoticeAnnouncement.md) | Delivery or `'off'` | off, polite or assertive |
 | `dismissible` | `boolean` | Delivery or `false` | Offer a backend-presented close control |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `icon` | None | Supplies decorative, noninteractive artwork. Without the slot, standard kinds use their semantic icon and custom has none. An explicitly empty slot suppresses the icon. |
 | `default` | `{ feedback }` with resolved title, message, details and action labels, or undefined if there is no delivery | Body content. A bound delivery supplies the default message and details. |
+| `icon` | None | Supplies decorative, noninteractive artwork. Without the slot, standard kinds use their semantic icon and custom has none. An explicitly empty slot suppresses the icon. |
 | `actions` | `{ feedback }` with resolved title, message, details and action labels, or undefined if there is no delivery | Overrides the delivery actions with authored controls. |
 
 ### Events

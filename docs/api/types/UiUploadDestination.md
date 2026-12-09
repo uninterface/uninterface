@@ -1,10 +1,24 @@
 # UiUploadDestination
 
-Exactly one business destination: a retained descriptor field, or a synchronous service receiver returning undefined. The field owns the value; a receiver owns collection insertion. Async receivers and mixed owners are unsupported. Import from `@uninterface/uninterface`.
+Exactly one business destination: a retained descriptor field, or a synchronous service receiver returning undefined. The field owns the value; a receiver owns collection insertion. Async receivers and mixed owners are unsupported.
 
 ## API
 
+### Import
+
 ```ts
+import type { UiUploadDestination } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiFieldControl,
+  UiFileDescriptor,
+  UiUploadDeliveryContext,
+} from '@uninterface/uninterface'
+
 export type UiUploadDestination<H, M = unknown> =
   | {
       field: UiFieldControl<UiFileDescriptor<H, M> | null>
@@ -19,10 +33,31 @@ export type UiUploadDestination<H, M = unknown> =
     }
 ```
 
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `H` | Retained file handle returned by upload. |
+| `M` | Application metadata attached to the uploaded file. Defaults to `unknown`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `field` | [`UiFieldControl`](UiFieldControl.md)`<`[`UiFileDescriptor`](UiFileDescriptor.md)`<H, M> \| null,` [`UiFileDescriptor`](UiFileDescriptor.md)`<H, M> \| null>` | Required for the retained-field variant. Accepts the uploaded descriptor as the field value. |
+| `receive` | `(file:` [`UiFileDescriptor`](UiFileDescriptor.md)`<H, M>, context:` [`UiUploadDeliveryContext`](UiUploadDeliveryContext.md)`) => undefined` | Required for the service variant. Deliver the descriptor synchronously and return `undefined`. |
+
+### Variants
+
+| Variant | Meaning |
+| --- | --- |
+| Retained field | Supply `field` to let its owner retain the completed descriptor. |
+| Service receiver | Supply `receive` to deliver the completed descriptor to a synchronous application service. |
+
 ## Ownership and implementation
 
-See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md). Controls own operations and business destinations; views own neither. Bindings remain stable reactive projections rather than copied snapshots. Local presentation cannot grant an operation forbidden by its owner.
+See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md).
 
 ## Observable verification
 
-Exercise retained and service acquisition, validation/reset races, cancellation/retry, delivery failure and view unmount. Verify hidden progress/preview leaves acquisition locks intact, and disposal cannot publish a late result.
+Verify retained destinations keep the acquired file and service destinations commit only successful results. See [upload acceptance](../../contracts/upload-region.md#acceptance).

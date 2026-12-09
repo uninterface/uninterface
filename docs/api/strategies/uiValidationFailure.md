@@ -1,18 +1,43 @@
 # uiValidationFailure
 
-## Purpose
-
 Validation failure: Choose whether field failures are visible and how their messages appear. This changes presentation, never validation timing, semantic invalidity, requiredness or submission blocking.
 
-## API and values
+<a name="purpose"></a>
 
-Import from `@uninterface/uninterface`.
+<a name="api-and-values"></a>
+
+## API
+
+### Import
 
 ```ts
-uiValidationFailure(value: 'none' | 'show' | 'show-below' | 'show-embedded' | 'show-tooltip', options?: { scope?: UiStrategyScope }): UiStrategyDeclaration
+import { uiValidationFailure } from '@uninterface/uninterface'
 ```
 
-The common vocabulary is the recommended set of author-facing values:
+### Declaration
+
+```ts
+import type { UiStrategyFactory } from '@uninterface/uninterface'
+
+export declare const uiValidationFailure: UiStrategyFactory<
+  'none' | 'show' | 'show-below' | 'show-embedded' | 'show-tooltip'
+>
+```
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `value` | `'none' \| 'show' \| 'show-below' \| 'show-embedded' \| 'show-tooltip'` | Required. The [message treatment](#accepted-values) to request for invalid fields. |
+| `options` | `{ scope?:` [`UiStrategyScope`](../types/UiStrategyScope.md) `}` | Optional. Use `options.scope` to set [target, depth and boundary limits](../types/UiStrategyScope.md). Omit it to apply the regular logical scope. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) | An immutable declaration to pass to [UiStrategy.use](../components/UiStrategy.md#props). |
+
+### Accepted values
 
 | Value | Meaning |
 |---|---|
@@ -22,13 +47,15 @@ The common vocabulary is the recommended set of author-facing values:
 | `show-tooltip` | Show the message in an anchored floating bubble. |
 | `none` | Suppress the field’s visible failure message; retain native invalid-state highlighting. |
 
-## Recommended default
+### Scope and resolution
+
+#### Recommended default
 
 Use `show` to explain failures without choosing presentation details. Omission leaves backend defaults and supported native configuration intact; explicit show requests visible feedback.
 
 Core recommendations are best-default intent values, not mandatory active declarations. Backends may choose different defaults when unspecified.
 
-## Fallback relationships
+#### Fallback relationships
 
 Unsupported message placement generalizes to show: `show-below → show`, `show-embedded → show`, `show-tooltip → show`. Show uses the backend’s default visible treatment. `none` is terminal and must not become visible feedback.
 
@@ -36,17 +63,31 @@ An error border, icon, tooltip or below-field details row does not fulfill embed
 
 None preserves native invalid-state highlighting, aria-invalid, validation and submission blocking, removes hidden error description IDs, and restores helper text hidden only by the displayed error. Consumers choosing none must ensure failures are explained appropriately elsewhere. Form submission summaries are independent. Successful validation has no additional presentation through this strategy.
 
-## Use and implementation responsibility
+<a name="use-and-implementation-responsibility"></a>
 
-Use the declaration with `UiStrategy.use`. Its optional scope limits targets, depth and stop boundaries. Block the factory to stop this family, or its corresponding query to stop all incoming contributions to the concern. Common requests must agree before backend fulfillment; different requests do not become equal because they share a fallback. Conflicts retain backend defaults. See the [strategy guide](../guides/strategies.md) and [shared contract](../contracts/strategy.md).
+## Usage
 
-Backends own concrete markup, native integration, theme and fulfillment; strategies preserve business/control state and accessibility. Invalid common values throw. The corresponding shared query is [uiValidationFailureQuery](../api/constants/uiValidationFailureQuery.md).
+Request validation messages below the editors in a form section. Pass `belowFieldFeedback` to `UiStrategy.use` around that region.
+
+```ts
+import { uiValidationFailure } from '@uninterface/uninterface'
+
+const belowFieldFeedback = uiValidationFailure('show-below')
+```
+
+## Implementation responsibility
+
+Use the declaration with `UiStrategy.use`. See [strategy scope and barriers](../../guides/strategies.md#block-incoming-policy) and [strategy agreement](../../contracts/strategy.md#queries-and-agreement) for conflict and fallback rules.
+
+Backends own concrete markup, native integration, theme and fulfillment; strategies preserve business/control state and accessibility. Invalid common values throw. The corresponding shared query is [uiValidationFailureQuery](../constants/uiValidationFailureQuery.md).
 
 ### Independent page jumper
 
-[UiPaginatorJumper](../api/components/UiPaginatorJumper.md) participates without a UiField ancestor, at strategy target `paginator-jumper`. Supporting backends support tooltip and below feedback for this control, defaulting to an automatically visible tooltip so an invalid page does not enlarge its footer. `show` and unsupported `show-embedded` use that default; `none` preserves semantic invalidity and prevents invalid navigation. Editing clears its local error. This control-specific default does not change ordinary field defaults. Supporting backends also support explicit tooltip requests for ordinary fields; ordinary field defaults remain backend-owned.
+[UiPaginatorJumper](../components/UiPaginatorJumper.md) participates without a UiField ancestor, at strategy target `paginator-jumper`. Supporting backends support tooltip and below feedback for this control, defaulting to an automatically visible tooltip so an invalid page does not enlarge its footer. `show` and unsupported `show-embedded` use that default; `none` preserves semantic invalidity and prevents invalid navigation. Editing clears its local error. This control-specific default does not change ordinary field defaults. Supporting backends also support explicit tooltip requests for ordinary fields; ordinary field defaults remain backend-owned.
 
-## Verification
+<a name="verification"></a>
+
+## Observable verification
 
 Resolve show and unsupported placement to a concrete supported visible treatment
 before rendering. Omission resolves ordinary native configuration, including

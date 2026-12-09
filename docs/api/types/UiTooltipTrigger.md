@@ -1,19 +1,35 @@
 # UiTooltipTrigger
 
-Supplemental descriptions: `UiTooltipTrigger` is exported from `@uninterface/uninterface`.
+Supplemental descriptions: `UiTooltipTrigger`
 
 ## API
+
+### Import
+
+```ts
+import type { UiTooltipTrigger } from '@uninterface/uninterface'
+```
+
+### Declaration
 
 ```ts
 export type UiTooltipTrigger = 'hover' | 'focus' | 'click'
 ```
 
+### Values
+
+| Value | Meaning |
+| --- | --- |
+| `'hover'` | Pointer hover triggers the tooltip. |
+| `'focus'` | Focus triggers the tooltip. |
+| `'click'` | Activation triggers the tooltip. |
+
 ## Ownership and implementation
 
-The tooltip supplies supplemental noninteractive information. Its host slot forwards trigger attributes to one real target. The backend owns placement and native surface behavior; core owns requested visibility. Essential instructions must remain available independently.
+Triggers request supplemental descriptions through a single real host.
 
-See the [supplemental descriptions guide](../../guides/navigation-and-tooltips.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+See [supplemental descriptions](../../guides/navigation-and-tooltips.md).
 
 ## Observable verification
 
-Verify focus/hover activation, Escape dismissal, existing descriptions, and no blocked host action.
+Check the requested focus/hover triggers, Escape dismissal and preservation of host activation and existing descriptions.

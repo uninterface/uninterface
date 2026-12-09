@@ -1,18 +1,23 @@
 # UiCollectionView
 
-Presents one business collection as a table or selectable cards using shared field and action definitions. Import from `@uninterface/uninterface`. The owner supplies a `UiListBinding<T, F, S>`, explicitly loads/disposes its control, and owns queries, pagination and editing operations. The view never creates a second data/session owner.
+Presents one business collection as a table or selectable cards using shared field and action definitions.  The owner supplies a `UiListBinding<T, F, S>`, explicitly loads/disposes its control, and owns queries, pagination and editing operations. The view never creates a second data/session owner.
 
 ## API
+
+### Import
+
+```ts
+import { UiCollectionView } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `binding` | `UiListBinding<T, F, S>` | Required | List session supplying accepted rows, item context and query operations. |
+| `binding` | [`UiListBinding`](../types/UiListBinding.md)`<T, F, S>` | Required | List session supplying accepted rows, item context and query operations. |
 | `ariaLabel` | `string` | Required | Nonempty accessible name for the collection. |
 | `presentation` | `'table' \| 'cards-full-width' \| 'cards-grid'` | `'table'` | Chooses a table, full-width cards or a card grid. |
-| `presentationOptions` | `UiCollectionPresentationOptions` | Backend card-grid defaults | Card-grid width preferences. [Options](../types/UiCollectionPresentationOptions.md) |
+| `presentationOptions` | [`UiCollectionPresentationOptions`](../types/UiCollectionPresentationOptions.md) | Backend card-grid defaults | Card-grid width preferences. [Options](../types/UiCollectionPresentationOptions.md) |
 | `actionPresentation` | `'text' \| 'icon' \| 'icon+text'` | `'text'` | Default content mode for collection actions. |
 | `cardActionPlacement` | `'footer' \| 'top-end'` | `'footer'` | Positions the actions on record cards. Table actions keep their column. |
 | `height` | `'content' \| 'full'` | `'content'` | Content height or a bounded full-height viewport. [Height and scrolling](../../guides/lists.md#height-and-scrolling) |
@@ -21,10 +26,11 @@ Presents one business collection as a table or selectable cards using shared fie
 | `infinite` | `boolean` | `false` | Enables automatic continuation. Requires a bounded full-height scrollport and an accumulation binding. |
 | `messages` | [`UiCollectionMessages`](../types/UiCollectionMessages.md) | Application messages | Per-view continuation and completion message overrides. |
 | `showSummary` | `boolean` | `false` | Shows the localized ready count. |
-| `summaryScope` | [UiCollectionSummaryScope](../types/UiCollectionSummaryScope.md) | `'loaded'` | Rows included in the summary context. |
+| `summaryScope` | [`UiCollectionSummaryScope`](../types/UiCollectionSummaryScope.md) | `'loaded'` | Rows included in the summary context. |
 | `summaryLabel` | `string` | Localized “Summary” | Label for the business summary row. |
 | `summaryData` | `D` | Omitted | Business summary data passed to column summary slots. |
-| `summarySource` | `UiCollectionSummarySource<T>` | Omitted | Business-supplied summary source. [Collection summaries](../../guides/collection-summaries.md) |
+| `summarySource` | [`UiCollectionSummarySource`](../types/UiCollectionSummarySource.md)`<T>` | Omitted | Business-supplied summary source. [Collection summaries](../../guides/collection-summaries.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -41,7 +47,7 @@ Presents one business collection as a table or selectable cards using shared fie
 
 | Event | Arguments | When it fires |
 | --- | --- | --- |
-| `load-error` | `(error: Error, context: UiListLoadErrorContext<F, S>)` | Reports each current failed read of the attached list. [UiListLoadErrorContext](../types/UiListLoadErrorContext.md) contains the placement and immutable requested query, including any failed cursor. [Recovery and ownership](../../guides/lists.md#read-failures-and-recovery) |
+| `load-error` | `(error: Error, context:` [`UiListLoadErrorContext`](../types/UiListLoadErrorContext.md)`<F, S>)` | Reports each current failed read of the attached list. [`UiListLoadErrorContext`](../types/UiListLoadErrorContext.md) contains the placement and immutable requested query, including any failed cursor. [Recovery and ownership](../../guides/lists.md#read-failures-and-recovery) |
 
 ### Native listeners
 
@@ -83,15 +89,16 @@ See [Collection views](../../guides/collection-views.md) for examples, placement
 
 ## Loading
 
-`loading?: boolean` adds an external loading condition to the binding. Initial/replacement reads mask the visible data viewport; false never overrides binding loading. Appending shows a continuation indicator without blocking accepted rows. The mask blocks pointer/keyboard interaction and releases on completion. The owner remains responsible for ending external loading on failure or cancellation. See [loading](../../guides/loading.md) for surface ownership, native backend integration and verification.
+See [collection read states](../../guides/collection-views.md#queries-sizing-and-loading) for
+masks, external loading and retained records. See [read failures and recovery](../../guides/lists.md#read-failures-and-recovery)
+for the empty slot, error causes and retry.
 
-Successful empty results default to [UiEmpty](UiEmpty.md); `#empty` replaces the whole presentation. See [empty-state guidance](../../guides/empty-states.md) for messages, actions and ownership.
-
-Read failures follow the [collection recovery policy](../../guides/lists.md#read-failures-and-recovery). The source retains accepted data and selection while the failed main result area presents the error cause. Failed append keeps rows visible.
+The empty slot replaces the current presentation’s result area. Cards show continuation in their continuation area, while the table uses its continuation body row.
 
 ## Stacking
 
-`zOrder?: UiZOrder` describes outward stacking. It establishes a stable outward context containing native local decoration; its view attaches the actual rendered roots without an additional wrapper. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope, lifetime, pending refs and observable overlap checks. Core owns order; the backend owns rendering targets.
+Use `zOrder` for an outward context around the rendered collection. The
+[stacking guide](../../guides/dynamic-z-order.md) covers identity, lifetime and backend obligations.
 
 ## Card-grid allocation
 
@@ -105,12 +112,12 @@ Server rendering supplies a bounded CSS layout without a client measurement, pre
 
 ## Business summaries
 
-Optional summaryScope (default loaded), summaryLabel (localized Summary by default), summaryData: D and summarySource: UiCollectionSummarySource<T> configure field/column summary slots. Component generics are T, F, S, D. Summary declarations activate the presentation; showSummary remains the independent ready-count option. Core supplies lazy iteration and source metadata without calculating aggregates or fetching. See [collection summaries](../../guides/collection-summaries.md) and [slot context](../types/UiCollectionSummaryContext.md) for complete semantics, consumer obligations and checks.
+Summary slots activate business summaries independently of `showSummary`, the ordinary ready-count option. Configure scope, data and source as described in the API table and [collection summary contract](../../guides/collection-summaries.md).
 
 Summary labels span leading table columns before the first declared summary value; a first-column value shares its cell with the label. Full-height table summaries stay visible at the bottom of the record viewport. Card summaries use a separate title header above responsive field-name/value pairs, within a neutral tinted, solid-bordered, flat panel outside the bounded record scrollport. The backend reuses its card presentation; business authors supply no styling. Content-height summaries remain in normal flow. See the summary guide for placement and observable checks.
 
 ## Infinite feedback customization
 
-Optional `messages?: UiCollectionMessages` supplies per-view `listAppending`/`listComplete` string overrides; omitted keys retain application localization. Resolved text supplies visible defaults and the elected accessible announcement. Values are ordinary reactive string props; literal overrides remain literal on locale changes.
-
-Slots `#infinity-loading` and `#infinity-complete` receive [UiCollectionInfinitySlotProps](../types/UiCollectionInfinitySlotProps.md): `{ message, loadedCount }`. They replace inline message content while retaining the backend indicator, spacing, continuation placement and independent observation sentinel. Loading applies only to infinite appends; completion requires an idle, nonempty, successful, non-stale infinite result with no more source records. Initial/refresh masks, empty results and errors retain their separate paths. Slots absent or returning empty Vue content use default wording; neither is used in manual mode. `showSummary` does not suppress infinite completion.
+Use [continuation slots and message overrides](../../guides/collection-views.md#infinite-continuation-content)
+to customize loading, completion and retry feedback while preserving backend indicators and
+announcements.

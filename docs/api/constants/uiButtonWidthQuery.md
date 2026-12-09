@@ -1,6 +1,33 @@
 # uiButtonWidthQuery
 
-Import from `@uninterface/uninterface` or `@uninterface/uninterface/backend`. Shared UiStrategyQuery<'content' | 'full'> identity for [uiButtonWidth](../../strategies/uiButtonWidth.md).
+Shared UiStrategyQuery<'content' | 'full'> identity for [uiButtonWidth](../strategies/uiButtonWidth.md).
+
+## API
+
+### Import
+
+```ts
+import { uiButtonWidthQuery } from '@uninterface/uninterface'
+```
+
+Backend authors can also import from `@uninterface/uninterface/backend`.
+
+```ts
+import { uiButtonWidthQuery } from '@uninterface/uninterface/backend'
+```
+
+### Declaration
+
+```ts
+import type { UiStrategyQuery } from '@uninterface/uninterface'
+
+export declare const uiButtonWidthQuery: UiStrategyQuery<
+  'content' | 'full',
+  void
+>
+```
+
+### Identity
 
 Custom strategies answer with uiButtonWidthQuery.answer(value). Equal supported values agree; differing values leave the backend default. UiStrategy.block with this query blocks all incoming answers to this concern, including custom families. Blocking uiButtonWidth blocks only that factory's family.
 

@@ -1,20 +1,27 @@
 # UiFileInput
 
-Single local file acquisition. Import from `@uninterface/uninterface` in an application initialized by createUiApplication.
+Select, replace or clear a single local file. Follow [application setup](../../getting-started.md)
+and choose a backend that provides `input.file.v1`.
 
 ## API
+
+### Import
+
+```ts
+import { UiFileInput } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `file` | `UiFileDescriptor<File, unknown> \| null` | Omitted | Standalone file value through [v-model:file](#events). A surrounding UiField supplies its draft instead. |
+| `file` | [`UiFileDescriptor`](../types/UiFileDescriptor.md)`<File, unknown> \| null` | Omitted | Standalone file value through [v-model:file](#events). A surrounding UiField supplies its draft instead. |
 | `disabled` | `boolean` | `false` | Adds a local availability restriction. |
 | `readonly` | `boolean` | `false` | Preserves access to the current file information while preventing changes. |
 | `accept` | `string` | Omitted | Native chooser file type hint. |
 | `capture` | `'user' \| 'environment'` | Omitted | Native chooser capture hint. |
-| `validateFile` | `(file: UiFileDescriptor<File>) => string \| null \| Promise<string \| null>` | Omitted | Return an issue string to reject the acquired file or null to accept it. |
+| `validateFile` | `(file:` [`UiFileDescriptor`](../types/UiFileDescriptor.md)`<File>) => string \| null \| Promise<string \| null>` | Omitted | Return an issue string to reject the acquired file or null to accept it. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -24,8 +31,8 @@ None.
 
 | Event | Arguments | When it fires |
 | --- | --- | --- |
-| `update:file` | `(file: UiFileDescriptor<File> \| null)` | Requests the standalone value after accepted acquisition or clear. Field mode writes through the field draft. |
-| `file-rejected` | `(issue: string)` | Reports a current rejected acquisition in either mode after the display issue is updated and acquisition is no longer pending. An observer that clears or replaces the acquisition before delivery also retires its rejection event. The previous file remains selected. A new acquisition, clear, external draft change, field replacement, disable, readonly, deactivation or unmount supersedes pending acquisition. [Acquisition guide](../../guides/files.md#observe-candidate-rejection) |
+| `update:file` | `(file:` [`UiFileDescriptor`](../types/UiFileDescriptor.md)`<File> \| null)` | Requests the standalone value after accepted acquisition or clear. Field mode writes through the field draft. |
+| `file-rejected` | `(issue: string)` | Reports a current rejection after the issue is set and acquisition is no longer pending. The previous file remains selected. [Rejection and supersession](../../guides/files.md#observe-candidate-rejection) |
 
 ### Native listeners
 
@@ -37,7 +44,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `file-editor` | Affects the composed surface where the adapter consumes the query. Field or frame feedback follows the owning surface. |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `file-editor` | Affects the composed surface where the adapter consumes the query. Field or frame feedback follows the owning surface. |
 
 ### Template refs
 
@@ -47,15 +54,35 @@ None.
 
 ## Usage
 
+Use this component in an initialized application to select an optional image attachment.
+
+```vue
+<script setup lang="ts">
+  import { createUiFieldControl, UiField, UiFileInput } from '@uninterface/uninterface'
+  import type { UiFileDescriptor } from '@uninterface/uninterface'
+
+  const attachment = createUiFieldControl<UiFileDescriptor<File> | null>(null)
+</script>
+
+<template>
+  <UiField
+    :field="attachment"
+    label="Attachment"
+  >
+    <UiFileInput accept="image/*" />
+  </UiField>
+</template>
+```
+
+After selection, `attachment.state.input` holds the descriptor and its `value` is the selected
+`File`. Clearing returns the draft to `null`. For standalone ownership, use `v-model:file`
+outside `UiField`.
+
 UiFileInput is an [input-styled control](../../contracts/input-styled-controls.md): chooser trigger, selected filename as text, and clear action share one input surface. It normally fills the field-control allocation, aligns to logical start, and keeps meaningful visible focus across its interactive parts. It does not render a preview or accept a preview slot. Compose [UiFilePreview](UiFilePreview.md) separately when wanted.
 
 Multiple and directory acquisition are rejected.
 
 The `input.file.v1` focus handle, `focus(): Promise<boolean | null>`, requests focus on the chooser without opening it. It returns the backend chooser's result when the view is available and resolves `false` when the chooser view is absent, including while its messages load or after unmount.
-
-```vue
-<UiField :field="attachment" label="Attachment"><UiFileInput accept="image/*" /></UiField>
-```
 
 ## Ownership and implementation
 
@@ -63,7 +90,8 @@ Core validates a candidate before replacement, preserving the previous file on r
 
 Backends may use a visible native file input or an adapted chooser. Browser-owned wording follows browser localization; application-owned labels follow application localization. Accepted values, reset, replacement, rejection/cancellation and same-file reselection must remain synchronized without assigning a local path. The [HTML file-list API](https://html.spec.whatwg.org/multipage/input.html#dom-input-files) supports native coordination. Concrete chooser integration belongs in backend documentation; physical chooser behavior requires browser verification.
 
-See the [single local file acquisition guide](../../guides/files.md) for setup and composition.
+See the [files and uploads guide](../../guides/files.md#choose-the-component-by-responsibility)
+for how to combine acquisition with previews and uploads.
 
 ## Observable verification
 

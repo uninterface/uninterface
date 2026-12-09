@@ -1,8 +1,34 @@
 # UiNoticeKind
 
-Import this type from `@uninterface/uninterface`.
+Selects the semantic meaning of a notice.
 
-`'info' | 'success' | 'warning' | 'error' | 'custom'` describes a message's meaning. Error is a failed outcome, while danger is a theme color. This value does not choose announcement urgency.
+## API
+
+### Import
+
+```ts
+import type { UiNoticeKind } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+export type UiNoticeKind = 'info' | 'success' | 'warning' | 'error' | 'custom'
+```
+
+### Values
+
+Error is a failed outcome, while danger is a theme color. This value does not choose announcement urgency.
+
+| Value | Meaning |
+| --- | --- |
+| `'info'` | Informational feedback. |
+| `'success'` | Confirms a successful outcome. |
+| `'warning'` | Calls attention to a condition. |
+| `'error'` | Reports a failure. |
+| `'custom'` | Uses application-supplied feedback meaning. |
+
+## Usage
 
 Core validates this value; backends render the resolved semantics. Verify dynamic changes and the independent kind/urgency combinations using [UiNotice](../components/UiNotice.md).
 

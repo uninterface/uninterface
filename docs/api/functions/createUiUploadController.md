@@ -1,21 +1,61 @@
 # createUiUploadController
 
-File acquisition and upload: `createUiUploadController` is exported from `@uninterface/uninterface`.
+Creates a controller for application-supplied file transfers.
 
 ## API
 
+### Import
+
 ```ts
-export function createUiUploadController<H, M = unknown>(options: {
-    transport: UiUploadTransport<H, M>;
-}): UiUploadController<H, M>;
+import { createUiUploadController } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+import type {
+  UiUploadController,
+  UiUploadTransport,
+} from '@uninterface/uninterface'
+
+export declare function createUiUploadController<H, M = unknown>(options: {
+  transport: UiUploadTransport<H, M>
+}): UiUploadController<H, M>
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `H` | Business handle in a successful transport result. |
+| `M` | Optional metadata type for the successful descriptor. Defaults to `unknown`. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `options` | `{ transport:` [`UiUploadTransport`](../types/UiUploadTransport.md)`<H, M>; }` | Application-provided transport that uploads a local descriptor and returns a business descriptor. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiUploadController`](../types/UiUploadController.md)`<H, M>` | An upload controller that creates and tracks tasks. Its owner disposes it at the end of the business session. |
+
+## Usage
+
+Supply a compatible [transport](../types/UiUploadTransport.md) and call `upload(file)` on the
+returned [controller](../types/UiUploadController.md). See the
+[retained-file example](../../guides/files.md#retained-file-workflow) for acquisition, progress
+and delivery together.
 
 ## Ownership and implementation
 
-Local acquisition and remote persistence have separate owners. Descriptors carry identity and business values; transports own network requests and credentials. The upload controller owns task state and cancellation. Dispose it at the end of its business session. Views never invent a server endpoint.
-
-See the [file acquisition and upload guide](../../guides/files.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+The transport owns network requests and receives an abort signal. The controller owns task
+state and cancellation. Dispose it when its business owner ends. A failed or completed task's
+`retry()` creates a new task. A retry call on an active task returns that task.
 
 ## Observable verification
 
-Verify rejected replacement preserves the current file, cancellation prevents late result commitment, retry creates a new task, and preview-owned object URLs are revoked.
+Verify that cancelling an active task settles it and blocks late transport results. Check that
+retry after a failed task starts a separate attempt and that disposal cancels active tasks.

@@ -1,27 +1,45 @@
 # UiLinkBinding
 
-Navigation destinations and bindings: `UiLinkBinding` is exported from `@uninterface/uninterface`.
-
-A projection of application navigation, not a competing router.
+Navigation destinations and bindings: `UiLinkBinding`
 
 ## API
+
+### Import
+
+```ts
+import type { UiLinkBinding } from '@uninterface/uninterface'
+```
+
+### Declaration
 
 ```ts
 export interface UiLinkBinding {
   readonly href: string | undefined
   readonly current: boolean
   readonly disabled: boolean
-  /** Called only for ordinary same-window activation; the owner synchronously prevents default if routing. */
   request(event: MouseEvent): void
 }
 ```
 
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `href` | `string \| undefined` | Read-only. Native destination for ordinary and modified navigation. |
+| `current` | `boolean` | Read-only. Whether the link refers to the confirmed current location. |
+| `disabled` | `boolean` | Read-only. Whether UI activation is blocked. |
+| `request` | `(event: MouseEvent) => void` | Called only for ordinary same-window activation; the owner synchronously prevents default if routing. |
+
+## Usage
+
+A projection of application navigation, not a competing router.
+
 ## Ownership and implementation
 
-Application navigation remains the owner of the current location. A request may be declined or confirmed asynchronously; only the application commits current. Link bindings expose ordinary navigation without intercepting modified clicks. Hierarchies require unique keys and acyclic parent relationships.
-
-See the [navigation destinations and bindings guide](../../guides/navigation-and-tooltips.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+See the [link binding contract](../../contracts/control-binding.md#link-bindings)
+for current-location ownership and which activations use native navigation.
 
 ## Observable verification
 
-Verify ordinary activation requests navigation without committing current, modified clicks remain native, and the breadcrumb path ends at the current location.
+Check that an ordinary click reaches the request handler and a modified click
+keeps native navigation behavior.

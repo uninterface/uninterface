@@ -4,6 +4,12 @@ Assigns space to its children and arranges them in meaningful source order. A bu
 
 ## API
 
+### Import
+
+```ts
+import { UiLayout } from '@uninterface/uninterface'
+```
+
 ### Props
 
 | Prop | Type | Default | Meaning |
@@ -17,8 +23,8 @@ Assigns space to its children and arranges them in meaningful source order. A bu
 | `inline` | `boolean` | `false` | `false`; use phrasing-compatible wrappers and inline-level layout formatting |
 | `scroll` | `'vertical' \| 'horizontal' \| 'none' \| 'both'` | `none` | `none`; content can overflow to ancestors. Other values create a keyboard-focusable, named scroll region |
 | `ariaLabel` | `string` | Omitted | Required nonempty accessible name when the layout scrolls |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `zParts` | `UiZParts` | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+| `zParts` | [`UiZParts`](../types/UiZParts.md) | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -41,7 +47,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) | `layout` | Controls supported allocation spacing. The backend default applies when there is no eligible request. |
+| [`uiLayoutDensity`](../strategies/uiLayoutDensity.md) | `layout` | Controls supported allocation spacing. The backend default applies when there is no eligible request. |
 
 ### Backend capabilities
 
@@ -58,7 +64,7 @@ None.
 
 ## Usage
 
-Import `UiLayout` from `@uninterface/uninterface`. It works without a UI context wrapper. The wider [layout contract](../../contracts/layout.md) also describes future features; those are not all implemented here.
+ It works without a UI context wrapper. The wider [layout contract](../../contracts/layout.md) also describes future features; those are not all implemented here.
 
 ```vue
 <script setup lang="ts">
@@ -102,7 +108,7 @@ This arrangement retains each button's ordinary interaction; it introduces no to
 
 ## Props and defaults
 
-The props are [UiLayoutProps](../types/UiLayoutProps.md). Defaults are provisional API choices for this initial implementation.
+The props are [`UiLayoutProps`](../types/UiLayoutProps.md). Defaults are provisional API choices for this initial implementation.
 
 `aria-label` supplies an accessible name, not visible text. The backend applies it to the actual scrollable region rather than an arbitrary outer wrapper. It is used when scrolling is enabled; non-scroll layouts do not acquire a region role or accessible name from this prop. The current scrolling contract requires a nonempty `aria-label`; `aria-labelledby` alone does not satisfy that requirement.
 
@@ -195,7 +201,7 @@ This three-child example assumes header and footer are present. If a business co
 
 ## Implementation and capability obligations
 
-Core applies defaults, validates current options, flattens participating children, preserves their keys, and checks requirements. Backends receive [UiLayoutViewBinding](../backend/layout.md#uilayoutviewbinding), render child allocations, and own geometry, gaps, and scroll focus styling. Core does not generate CSS or prescribe backend DOM. Invalid options, nonpositive shares, mismatched counts, unnamed scrollports, and unsupported combinations throw. Build manifests must declare statically known [capability requirements](#backend-capabilities); runtime checking is not an arbitrary template scanner.
+Core applies defaults, validates current options, flattens participating children, preserves their keys, and checks requirements. Backends receive [`UiLayoutViewBinding`](../backend/layout.md#uilayoutviewbinding), render child allocations, and own geometry, gaps, and scroll focus styling. Core does not generate CSS or prescribe backend DOM. Invalid options, nonpositive shares, mismatched counts, unnamed scrollports, and unsupported combinations throw. Build manifests must declare statically known [capability requirements](#backend-capabilities); runtime checking is not an arbitrary template scanner.
 
 Use [UiGridLayout](UiGridLayout.md) for equal-width shared columns and automatic rows, [UiRegionLayout](UiRegionLayout.md) for adjustable adjacent region splits, and [UiDrawer](UiDrawer.md) with [UiDrawerLayout](UiDrawerLayout.md) for retained drawer expansion and docking. UiLayout itself supplies no resize or drawer state. General grid spans/placement, reversed order, compact rails, allocation persistence, and general strategy negotiation are outside these APIs. Use ordinary Vue composition for conditional children. Card/header/footer presentation belongs to separate frame/composition contracts.
 
@@ -207,8 +213,8 @@ The record editor uses this component for its desktop split/mobile stack. Contro
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
-`zParts?: UiZParts` orders owned allocations using zero-based participating source-order indices or direct child refs/handles. Shorthand maps and entry lists normalize identically. Keyed identities survive moves; indices follow current source order. Wrapper and child declarations remain distinct.
+The `zParts` prop addresses owned allocations by participating source-order index or direct child reference. See [layout allocation addressing](../../contracts/dynamic-z-order.md#layout-allocation-addressing) for normalization and keyed identity.
 
 ## Layout density
 
-[uiLayoutDensity](../../strategies/uiLayoutDensity.md) requests numeric peer spacing (-1 compact, 0 backend default, 1 spacious). It changes separation, including documented backend removal of surplus direct-item row whitespace, while preserving native control surfaces/hit targets, typography and content insets. No strategy or conflict retains the original backend default. Scope and query barriers apply to nested layouts; see the [usage guide](../../guides/layout-density.md) for local grouping and observable checks.
+Use [`uiLayoutDensity`](../strategies/uiLayoutDensity.md) for peer spacing. The [layout density guide](../../guides/layout-density.md) defines scope, defaults and preserved control geometry.

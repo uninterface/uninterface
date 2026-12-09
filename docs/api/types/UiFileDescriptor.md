@@ -1,29 +1,56 @@
 # UiFileDescriptor
 
-File acquisition and upload: `UiFileDescriptor` is exported from `@uninterface/uninterface`.
+File acquisition and upload: `UiFileDescriptor`
 
 ## API
 
+### Import
+
 ```ts
-export interface UiFileDescriptor<TValue=unknown,TMetadata=unknown> {
- key:string
- value:TValue
- name:string
- size?:number
- mediaType?:string
- lastModified?:number
- contentUrl?:string
- previewUrl?:string
- metadata?:TMetadata
+import type { UiFileDescriptor } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+export interface UiFileDescriptor<TValue = unknown, TMetadata = unknown> {
+  key: string
+  value: TValue
+  name: string
+  size?: number
+  mediaType?: string
+  lastModified?: number
+  contentUrl?: string
+  previewUrl?: string
+  metadata?: TMetadata
 }
 ```
 
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `TValue` | Value represented by the file descriptor. Defaults to `unknown`. |
+| `TMetadata` | Application metadata carried by the descriptor. Defaults to `unknown`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `key` | `string` | Stable application identifier for the file. |
+| `value` | `TValue` | Application value for the file, such as a selected File or a retained service handle. |
+| `name` | `string` | File name for display. |
+| `size` | `number` | Optional. Size in bytes, when known. |
+| `mediaType` | `string` | Optional. MIME type, when known. |
+| `lastModified` | `number` | Optional. Last-modified timestamp in milliseconds since the Unix epoch, when known. |
+| `contentUrl` | `string` | Optional. URL for the file's content, when available. |
+| `previewUrl` | `string` | Optional. URL for a preview, when available. |
+| `metadata` | `TMetadata` | Optional application-owned metadata. |
+
 ## Ownership and implementation
 
-Local acquisition and remote persistence have separate owners. Descriptors carry identity and business values; transports own network requests and credentials. The upload controller owns task state and cancellation. Dispose it at the end of its business session. Views never invent a server endpoint.
-
-See the [file acquisition and upload guide](../../guides/files.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+A descriptor carries the file identity and business value through acquisition and service handoff. See [file acquisition and uploads](../../guides/files.md).
 
 ## Observable verification
 
-Verify rejected replacement preserves the current file, cancellation prevents late result commitment, retry creates a new task, and preview-owned object URLs are revoked.
+Verify stable identity and metadata across same-key replacement and retained/service handoff.

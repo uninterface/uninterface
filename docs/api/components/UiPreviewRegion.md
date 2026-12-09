@@ -1,8 +1,14 @@
 # UiPreviewRegion
 
-A visibly framed, read-only field control for preview content. Import from `@uninterface/uninterface`. UiField owns the label, help and validation feedback; UiPreviewRegion supplies the control surface and allocation. UiImagePreview or another read-only renderer supplies the content.
+A visibly framed, read-only field control for preview content.  UiField owns the label, help and validation feedback; UiPreviewRegion supplies the control surface and allocation. UiImagePreview or another read-only renderer supplies the content.
 
 ## API
+
+### Import
+
+```ts
+import { UiPreviewRegion } from '@uninterface/uninterface'
+```
 
 ### Props
 
@@ -10,7 +16,7 @@ A visibly framed, read-only field control for preview content. Import from `@uni
 | --- | --- | --- | --- |
 | `extent` | `'compact' \| 'regular' \| 'large'` | `regular` | Backend-owned preview-area allocation |
 | `disabled` | `boolean` | `false` | Additional disabled presentation; field/control restrictions also apply |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -32,7 +38,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `preview-region` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `preview-region` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
 
 ## Usage
 

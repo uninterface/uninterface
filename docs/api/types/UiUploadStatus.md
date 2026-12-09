@@ -1,19 +1,40 @@
 # UiUploadStatus
 
-File acquisition and upload: `UiUploadStatus` is exported from `@uninterface/uninterface`.
+File acquisition and upload: `UiUploadStatus`
 
 ## API
 
+### Import
+
 ```ts
-export type UiUploadStatus='queued'|'uploading'|'complete'|'failed'|'cancelled'
+import type { UiUploadStatus } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+export type UiUploadStatus =
+  | 'queued'
+  | 'uploading'
+  | 'complete'
+  | 'failed'
+  | 'cancelled'
+```
+
+### Values
+
+| Value | Meaning |
+| --- | --- |
+| `'queued'` | Waiting to begin transfer. |
+| `'uploading'` | Transferring the file. |
+| `'complete'` | The transport returned the uploaded value. |
+| `'failed'` | The transport failed. |
+| `'cancelled'` | The attempt was cancelled. |
 
 ## Ownership and implementation
 
-Local acquisition and remote persistence have separate owners. Descriptors carry identity and business values; transports own network requests and credentials. The upload controller owns task state and cancellation. Dispose it at the end of its business session. Views never invent a server endpoint.
-
-See the [file acquisition and upload guide](../../guides/files.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+This status describes one transfer attempt; the controller owns its transitions. See [file acquisition and uploads](../../guides/files.md).
 
 ## Observable verification
 
-Verify rejected replacement preserves the current file, cancellation prevents late result commitment, retry creates a new task, and preview-owned object URLs are revoked.
+Check transitions from queued/uploading to the applicable terminal outcome.

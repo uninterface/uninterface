@@ -1,12 +1,42 @@
 # UiResponsiveProfile
 
-Interface exported from `@uninterface/uninterface` and `@uninterface/uninterface/responsive`:
+Interface
+
+## API
+
+### Import
 
 ```ts
-interface UiResponsiveProfile<Token extends string = string> {
+import type { UiResponsiveProfile } from '@uninterface/uninterface'
+```
+
+The same export is available from this entry point.
+
+```ts
+import type { UiResponsiveProfile } from '@uninterface/uninterface/responsive'
+```
+
+### Declaration
+
+```ts
+export interface UiResponsiveProfile<Token extends string = string> {
   readonly tokens: readonly Token[]
 }
 ```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `Token` | Token vocabulary supplied by the responsive profile. Constrained to `string`. Defaults to `string`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `tokens` | `readonly Token[]` | Read-only. Supported responsive tokens in the order used by the profile. |
+
+## Usage
 
 A shared responsive vocabulary, independent of its current value and detection algorithm. Create it with [defineUiResponsiveProfile](../functions/defineUiResponsiveProfile.md), which validates its members and freezes a copy. The default generic parameter is `string`; inferred literal types give consumers an exact union.
 

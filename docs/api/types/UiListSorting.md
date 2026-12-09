@@ -1,13 +1,38 @@
 # UiListSorting
 
-Import from `@uninterface/uninterface`. Source capabilities declared by the business integration and snapshotted by createUiListControl.
+Source capabilities declared by the business integration and snapshotted by createUiListControl.
+
+## API
+
+### Import
 
 ```ts
-interface UiListSorting<S extends string = string> {
+import type { UiListSorting } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+export interface UiListSorting<S extends string = string> {
   readonly mode: 'single' | 'multiple'
   readonly keys: readonly S[]
 }
 ```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `S` | Source sort-key vocabulary. Constrained to `string`. Defaults to `string`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `mode` | `'single' \| 'multiple'` | Read-only. Whether the source accepts one sort clause or multiple ordered clauses. |
+| `keys` | `readonly S[]` | Read-only. Declared source sort keys. An empty list disables user sorting. |
+
+## Usage
 
 Keys must be unique nonempty strings supported by the source, optionally restricted by the application. They need not be record properties. `single` permits zero or one clause; `multiple` permits an ordered list without duplicate keys. Empty keys mean no user sorting. Omitted UiListOptions.sorting normalizes to single/empty keys. Configuration is fixed for the session; create a new session to change it.
 

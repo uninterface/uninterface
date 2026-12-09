@@ -1,14 +1,66 @@
 # UiListChange
 
-A confirmed business mutation and the integration's knowledge of its effect on the accepted collection. Import from `@uninterface/uninterface`.
+A confirmed business mutation and the integration's knowledge of its effect on the accepted collection.
+
+## API
+
+### Import
 
 ```ts
-type UiListChange<T> =
-  | { kind: 'upsert'; item: T;
-      reconciliation: 'unknown' | { index?: number; exclude?: boolean; total?: number } }
-  | { kind: 'remove'; key: UiListKey;
-      reconciliation: 'unknown' | { total?: number } }
+import type { UiListChange } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+import type { UiListKey } from '@uninterface/uninterface'
+
+export type UiListChange<T> =
+  | {
+      readonly kind: 'upsert'
+      readonly item: T
+      readonly reconciliation:
+        | 'unknown'
+        | {
+            readonly index?: number
+            readonly exclude?: boolean
+            readonly total?: number
+          }
+    }
+  | {
+      readonly kind: 'remove'
+      readonly key: UiListKey
+      readonly reconciliation:
+        | 'unknown'
+        | {
+            readonly total?: number
+          }
+    }
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Business record represented by the collection. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `kind` | `"upsert" \| "remove"` | Read-only. Identifies a confirmed upsert or removal. |
+| `item` | `T` | Read-only. Required for `'upsert'`. Authoritative replacement or inserted record. |
+| `reconciliation` | `'unknown' \| { readonly index?: number; readonly exclude?: boolean; readonly total?: number } \| { readonly total?: number }` | Read-only. The integration's knowledge of the mutation's effect on the accepted query. Upserts can declare placement or exclusion and total. Removals can declare total. |
+| `key` | [`UiListKey`](UiListKey.md) | Read-only. Required for `'remove'`. Stable key of the removed record. |
+
+### Variants
+
+| Variant | Meaning |
+| --- | --- |
+| `upsert` | Supply an item and its reconciliation policy. |
+| `remove` | Supply the removed key and its reconciliation policy. |
+
+## Usage
 
 For known upserts, omission of `index` preserves the existing same-key position; insertion requires an explicit zero-based final index within accepted membership. Supplied index repositions a replacement. `exclude: true` removes it from this query's projection without claiming business deletion or clearing retained selection. Known removal clears the key from accepted records and selection. The application must actually know query membership and order; `{}` is an assertion, not an instruction to guess.
 

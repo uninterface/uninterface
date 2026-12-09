@@ -2,14 +2,42 @@
 
 A codec translates between an accepted business value and an editing representation, keeping parsing/formatting out of presentation components.
 
+## API
+
+### Import
+
 ```ts
-interface UiCodec<T, D = string> {
+import type { UiCodec } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiParseResult } from '@uninterface/uninterface'
+
+export interface UiCodec<T, D = string> {
   parse(input: D): UiParseResult<T> | Promise<UiParseResult<T>>
   format(value: T): D
 }
 ```
 
-Import from `@uninterface/uninterface`. `parse` accepts the full editing representation and returns an explicit success/value or failure/issue. Ordinary invalid user input should return failure, not throw. `format` supplies the canonical editing representation used for initialization, explicit validation, and accepted baselines. Parsing may return immediately or resolve asynchronously. Formatting remains synchronous. Both must preserve their documented interpretation for the supplied configuration and must not mutate control state or persist data. Throwing or rejecting signals failure to complete parsing, not ordinary invalid input.
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Accepted business value produced by parsing. |
+| `D` | Editing draft representation. Defaults to `string`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `parse` | `(input: D) =>` [`UiParseResult`](UiParseResult.md)`<T> \| Promise<`[`UiParseResult`](UiParseResult.md)`<T>>` | Convert the draft into an accepted value or an explicit parse issue. Asynchronous parsing can return a promise. |
+| `format` | `(value: T) => D` | Synchronously convert an accepted value into an editable draft. |
+
+## Usage
+
+`parse` accepts the full editing representation and returns an explicit success/value or failure/issue. Ordinary invalid user input should return failure, not throw. `format` supplies the canonical editing representation used for initialization, explicit validation, and accepted baselines. Parsing may return immediately or resolve asynchronously. Formatting remains synchronous. Both must preserve their documented interpretation for the supplied configuration and must not mutate control state or persist data. Throwing or rejecting signals failure to complete parsing, not ordinary invalid input.
 
 For localized decimal numbers and exact scaled integers, use [createUiNumberCodec](../functions/createUiNumberCodec.md). The [numbers and money guide](../../guides/number-and-money.md) shows how to choose the editing representation and use read-only currency formatting.
 
@@ -23,6 +51,6 @@ Acceptance: valid values round-trip according to the codec's declared normalizat
 
 The shared field control awaits parsing and applies parse-and-format during explicit `await validate()`, before evaluating business rules. A parseable value can be formatted even when a business rule rejects it. Unparseable input remains unchanged. `read()` and automatic feedback checks during `set()` preserve the editing representation. Formatting the draft does not update the accepted baseline or persist data. Codecs supply only `parse` and `format`; application-specific rules remain separate.
 
-Validation and codec issues may be literal strings or [UiMessageDescriptor](UiMessageDescriptor.md) objects. Views resolve descriptors against application resources so existing feedback changes language without revalidation. Literal strings remain unchanged.
+Validation and codec issues may be literal strings or [`UiMessageDescriptor`](UiMessageDescriptor.md) objects. Views resolve descriptors against application resources so existing feedback changes language without revalidation. Literal strings remain unchanged.
 
 Choice groups pass their complete raw value to the codec: string or undefined for UiRadioGroup, and a duplicate-free string array for UiCheckboxGroup. Format returns the same representation. See [choice groups](../../guides/choice-groups.md) for typed single/collection examples and membership dirty comparison.

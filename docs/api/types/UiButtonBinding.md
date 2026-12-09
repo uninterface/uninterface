@@ -1,9 +1,19 @@
 # UiButtonBinding
 
-A read-only, reactive connection from a control to a button. Import this interface from `@uninterface/uninterface`. The button understands this target contract, not the producer's form, list, or business rules. It does not copy state or own the producer's lifetime.
+A read-only, reactive connection from a control to a button.  The button understands this target contract, not the producer's form, list, or business rules. It does not copy state or own the producer's lifetime.
+
+## API
+
+### Import
 
 ```ts
-interface UiButtonBinding {
+import type { UiButtonBinding } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+export interface UiButtonBinding {
   readonly target: 'button'
   readonly type: 'button' | 'submit' | 'reset'
   readonly disabled: boolean
@@ -12,13 +22,17 @@ interface UiButtonBinding {
 }
 ```
 
-| Member | Meaning |
-|---|---|
-| `target` | Identifies the compatible component contract; must be `button` |
-| `type` | Ordinary activation, native form submission, or native form reset |
-| `disabled` | The producer currently prohibits activation |
-| `loading` | Present ongoing activity and prevent button activation |
-| `activate` | Optional invocation callback for `type: 'button'` only |
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `target` | `'button'` | Read-only. Identifies the compatible component contract; must be `button` |
+| `type` | `'button' \| 'submit' \| 'reset'` | Read-only. Ordinary activation, native form submission, or native form reset |
+| `disabled` | `boolean` | Read-only. The producer currently prohibits activation |
+| `loading` | `boolean` | Read-only. Present ongoing activity and prevent button activation |
+| `activate` | `() => void \| Promise<void>` | Read-only. Optional invocation callback for `type: 'button'` only |
+
+## Usage
 
 Use getters over reactive control state or a Vue reactive object so reads stay live. Do not spread or destructure a binding into a snapshot. `readonly` means consumers must not assign its properties; the producer updates its underlying state. A binding is not a DOM-prop bag or a backend render binding.
 

@@ -1,6 +1,61 @@
 # UiFormSubmissionError
 
-Use this error when a validation or save operation needs to report a user-facing failure, optionally associated with named fields. Import it from `@uninterface/uninterface`. The application translates its API responses into this shape; Uninterface does not prescribe an HTTP response format.
+Reports a user-facing validation or save failure, with optional issues for named fields. The application maps its API responses to this shape.
+
+## API
+
+### Import
+
+```ts
+import { UiFormSubmissionError } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiMessageDescriptor } from '@uninterface/uninterface/i18n'
+
+export declare class UiFormSubmissionError extends Error {
+  readonly stage: 'validate' | 'submit'
+  readonly fields: Readonly<Record<string, readonly (string | UiMessageDescriptor)[]>>
+  constructor(options: {
+    stage: 'validate' | 'submit'
+    message: string
+    fields?: Readonly<Record<string, readonly (string | UiMessageDescriptor)[]>>
+    cause?: unknown
+  })
+}
+```
+
+<a name="constructor-and-properties"></a>
+
+### Constructor
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `options` | `ConstructorParameters<typeof` [`UiFormSubmissionError`](UiFormSubmissionError.md)`>[0]` | Required. Supply the failure stage and public message, with any field issues and diagnostic cause. |
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `stage` | `'validate' \| 'submit'` | Required. Use `'validate'` for checks before the submit callback runs and `'submit'` for failures from the callback, including server validation. |
+| `message` | `string` | Required. Safe public text. Pass an empty string when there is no general message. The application chooses any fallback. |
+| `fields` | `Readonly<Record<string, readonly (string \|` [`UiMessageDescriptor`](../types/UiMessageDescriptor.md)`)[]>>` | Optional. Issues keyed by the exact names in the form control's field collection. Defaults to an empty mapping. |
+| `cause` | `unknown` | Optional. Original diagnostic cause. |
+
+### Properties
+
+| Property | Type | Meaning |
+| --- | --- | --- |
+| `stage` | `'validate' \| 'submit'` | Read-only. The phase supplied at construction. Both phases can carry field issues or general feedback. |
+| `fields` | `Readonly<Record<string, readonly (string \|` [`UiMessageDescriptor`](../types/UiMessageDescriptor.md)`)[]>>` | Read-only. The mapping and its issue arrays are copied and frozen at construction. |
+
+### Inherited behavior
+
+The class extends `Error` and sets `name` to `'UiFormSubmissionError'`. Use `message` for public feedback and keep `cause` and stack information for diagnostics.
+
+## Usage
+
+Throw this error from the save callback to attach a server validation issue to a form field. In this example, `originalError` is the caught server error.
 
 ```ts
 import { UiFormSubmissionError } from '@uninterface/uninterface'
@@ -13,38 +68,11 @@ throw new UiFormSubmissionError({
 })
 ```
 
-## Constructor and properties
-
-```ts
-class UiFormSubmissionError extends Error {
-  constructor(options: {
-    stage: 'validate' | 'submit'
-    message: string
-    fields?: Readonly<Record<string, readonly (string | UiMessageDescriptor)[]>>
-    cause?: unknown
-  })
-  readonly stage: 'validate' | 'submit'
-  readonly fields: Readonly<Record<string, readonly (string | UiMessageDescriptor)[]>>
-}
-```
-
-The class extends standard `Error`, sets `name` to `'UiFormSubmissionError'`, and supports standard `message`, `cause` and stack diagnostics. `stage` and `fields` are read-only properties. Field mappings and issue arrays are copied and frozen; omitted fields become an empty mapping.
-
-| Input | Meaning |
-|---|---|
-| `stage: 'validate'` | Failure during checks before invoking the submit operation |
-| `stage: 'submit'` | Failure from the submit operation, including server-returned validation errors |
-| `message` | Public message data. An empty string supplies no general message; the business composition chooses any fallback |
-| `fields` | Optional issues keyed by the exact names in the form control's explicit collection |
-| `cause` | Original diagnostic cause; never rendered automatically |
-
-Stage identifies the phase, not the failure's category or origin. Either stage may include field issues or only a general message. A server rejecting an email uses `submit`; a service outage also uses `submit`, usually without fields. The form preserves the declared stage.
-
-Field keys are literal collection keys, not dotted paths into nested models. Map API paths at the application boundary. Empty issue arrays do not invalidate a field. Unknown keys remain in the error for application inspection but are not assigned to another field or automatically shown as whole-form issues; supply an adequate general message. Messages must be safe public text. General messages are literal strings; field issues may also use [UiMessageDescriptor](../types/UiMessageDescriptor.md) for reactive localization.
+Map API paths to literal field collection keys at the application boundary. Only recognized keys with nonempty issue arrays mark fields invalid. Unknown keys stay attached to the error for application inspection. Supply a general message when the application needs to explain a failure with unknown keys. Field issues can use [`UiMessageDescriptor`](../types/UiMessageDescriptor.md) for reactive localization.
 
 ## Form handling and ownership
 
-[UiFormControl.submit()](../types/UiFormControl.md#submission-and-lifetime) catches this error, retains it in `state.error`, exposes its general message through `state.failure`, and distributes the first issue of each recognized field to its existing feedback. All additional issues remain available on `error.fields`. Recognized nonempty field issues mark the form invalid, allowing UiForm's existing invalid-focus behavior. General-only failures do not invent field invalidity. The control then rejects with the same error instance, after restoring availability. UiForm handles that rejection for native submit events; programmatic callers use `try`/`catch`.
+[`UiFormControl.submit()`](../types/UiFormControl.md#submission-and-lifetime) catches this error, retains it in `state.error`, exposes its general message through `state.failure`, and distributes the first issue of each recognized field to its existing feedback. All additional issues remain available on `error.fields`. Recognized nonempty field issues mark the form invalid, allowing UiForm's existing invalid-focus behavior. General-only failures do not invent field invalidity. The control then rejects with the same error instance, after restoring availability. UiForm handles that rejection for native submit events; programmatic callers use `try`/`catch`.
 
 Ordinary invalid codec/rule results do not need to throw. At the submission boundary the form rejects with a `validate`-stage error retained in `state.error`, with an empty message and the current field issues. Whole-form rule messages remain in `state.issues`. The outcome remains `invalid`. An exception from a codec, rule or submission callback produces outcome `failed`, regardless of stage. Direct field/form validation keeps its existing result/rejection contract.
 

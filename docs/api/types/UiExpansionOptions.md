@@ -1,13 +1,34 @@
 # UiExpansionOptions
 
-Options accepted by createUiExpansionControl. Import from `@uninterface/uninterface`.
+Options accepted by createUiExpansionControl.
+
+## API
+
+### Import
 
 ```ts
-interface UiExpansionOptions {
+import type { UiExpansionOptions } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiExpansionMode } from '@uninterface/uninterface'
+
+export interface UiExpansionOptions {
   mode?: UiExpansionMode
   initialExpanded?: readonly string[]
 }
 ```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `mode` | [`UiExpansionMode`](UiExpansionMode.md) | Optional. Choose the supported number of simultaneously expanded keys. |
+| `initialExpanded` | `readonly string[]` | Optional. Keys expanded at creation. |
+
+## Usage
 
 Defaults are single mode and no expanded keys. Keys must be unique, nonempty strings. Single mode rejects more than one initial key. Inputs are copied; mutating the original array does not update the control. Keys may exist before any view is mounted and are not DOM IDs.
 

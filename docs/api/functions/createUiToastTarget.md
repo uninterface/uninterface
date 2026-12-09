@@ -1,9 +1,50 @@
 # createUiToastTarget
 
-Import from `@uninterface/uninterface`.
+Creates a toast destination in the current application. Call during component setup.
 
-`createUiToastTarget(options?: UiFeedbackTargetOptions): UiFloatingFeedbackTarget` creates a toast destination in the current application during component setup. The creating component scope owns its lifetime. Connect createUiFeedbackRoute and send ordinary messages or per-delivery rich content. There is no required host/provider component. The creation scope captures logical providers (including modal portal/theme/i18n), and automatically disposes the target on teardown; application disposal also cleans up SSR request state. Explicit dispose is idempotent. Creation outside component setup/createUiApplication is rejected.
+## API
 
-Options configure default duration, visible/pending capacity, overflow, placement and hover/focus/document pause. Core owns queue identity and the one expiry clock; the backend owns native surfaces, transitions and layout. Queued deliveries do not mount content or consume display time. Verify isolation, pre-presentation delivery, custom content identity, capacity/exit coordination, expiry and teardown. See [toasts and notifications](../../guides/toasts-and-notifications.md) for defaults, full examples, limitations and observable acceptance.
+### Import
 
-Ordinarily create the target in a page- or application-lifetime owner and share routes with business operations. A modal initiating an operation does not imply modal ownership of its feedback. Creating a target inside modal content is an explicit local-lifetime choice; it is not automatically promoted to page ownership.
+```ts
+import { createUiToastTarget } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiFeedbackTargetOptions,
+  UiFloatingFeedbackTarget,
+} from '@uninterface/uninterface'
+
+export declare function createUiToastTarget(
+  options?: UiFeedbackTargetOptions,
+): UiFloatingFeedbackTarget<'toast'>
+```
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `options` | [`UiFeedbackTargetOptions`](../types/UiFeedbackTargetOptions.md) | Optional capacity, overflow, duration, placement and pause policy. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiFloatingFeedbackTarget`](../types/UiFloatingFeedbackTarget.md)`<'toast'>` | A toast target scoped to the creating Vue component and application. |
+
+## Usage
+
+Create the target in component setup and connect a [feedback route](createUiFeedbackRoute.md). A toast supplies transient feedback, typically for a completed action. See [target options](../../guides/toasts-and-notifications.md#target-options) for duration,
+placement, capacity, overflow and pause policies.
+
+## Ownership and implementation
+
+The target belongs to the creating Vue scope; choose a surviving owner for page-level delivery. See [floating feedback lifetime](../../guides/toasts-and-notifications.md#delivery-and-rich-content-lifetime).
+
+## Observable verification
+
+Use the [floating feedback checks](../../guides/toasts-and-notifications.md#observable-verification)
+to verify delivery, accessible dismissal and cleanup in the chosen owner.

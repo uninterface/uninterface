@@ -4,14 +4,14 @@
 
 Overlay views, lifecycle, motion, positioning and drawer allocation.
 
-### UiModalViewProps
+## UiModalViewProps
 
 Modal render inputs are title, localized closeLabel, closeOn (a readonly UiModalCloseTrigger array), pendingClose, width (auto/available), preferredWidth, minWidth and maxWidth. Width props use the shared [modal width contract](../../contracts/modal-sizing.md); modal.width.v1 declares support. Views show their native close button only for `close-button` and emit cancel with `escape`/`backdrop`/`close-button` for enabled routes. While pendingClose, disable the close affordance and suppress repeated dismissal requests. Core rechecks live policy before accepting view events. Default `bodyScroll: 'body'` retains content-sized body scrolling. Optional `bodyScroll: 'content'` supplies a shrinking bounded body allocation for full-height content layouts while short content remains naturally sized. Declare `modal.content-scroll.v1`. Keep the actual body and any required native intermediate wrappers shrinkable; preserve the viewport cap and retain named overflow fallback for fixed content that cannot fit. Nested collections/layouts own ordinary row scrolling. Do not force all modals to full viewport height or alter defaults. Make the actual scrollport a focusable region named by the dialog title so noninteractive long content is reachable by keyboard; use backend focus presentation. `header-extra`/default/actions/footer slots are available; actions and footer are mutually exclusive. Render actions through a backend-owned arrangement, preserving component identity and DOM/declaration order. The backend chooses inline or reverse-inline placement without changing text direction, adding toolbar behavior, sorting, inferring importance or invoking session actions. A custom footer retains author arrangement; supplementary header content follows the required title without replacing it or the close affordance. Required semantics and callbacks must override consumer attributes. Native close operations must route through core policy, never directly complete a business operation.
 
 Owned popup infrastructure must not change modal geometry or region presentation merely by mounting, opening, closing or unmounting. Backend authors own the DOM and CSS isolation: divider/spacing/child-position selectors must apply to their intended regions, including when toolkit portals insert hidden placeholders. A private inner themed surface is one solution, not a required shared DOM tree. Keep popup targets in the modal's native interaction scope and preserve registered z-order ownership. When animation moves to an inner surface, motion hooks must await that element before releasing modality. Consumers supply business content and must not compensate with wrappers or styles. Verify unchanged modal rectangles and separators throughout tooltip/select transitions with a closed selector present, both with and without a footer, at narrow/wide widths and in LTR/RTL. Also verify long-content scrolling, nested modality and focus restoration; DOM wiring alone does not establish geometry.
 
 
-### UiModalViewHandle
+## UiModalViewHandle
 
 The view exposes `open(): Promise<void>` after establishing modality and `close(): Promise<void>` after releasing its interaction resources and restoring focus. Calls may occur during partial startup or teardown. The view must clean up on unmount too. Core owns exactly-once result settlement and run hooks.
 
@@ -21,7 +21,7 @@ The view exposes `open(): Promise<void>` after establishing modality and `close(
 
 Native UiPopover views pass a getter for their mounted session to `useUiOverlayTarget`. The helper retains that session's portal target through dismissal. Changing the provided target during a drawer mode switch would move the native popover out of the browser's top layer. The next session resolves the current target.
 
-### useUiOverlayEscape
+## useUiOverlayEscape
 
 `useUiOverlayEscape()` returns the enclosing shared overlay's Escape handler or
 `undefined`. A backend adapter may call it with the original keyboard event
@@ -35,22 +35,22 @@ before the key reaches the overlay or native dialog dismissal. See the
 and dismissal sequence.
 
 
-### UiModalViewMotion
+## UiModalViewMotion
 
 Optional third argument to useUiModalView, also accepted as the sixth argument to useUiOverlayView: backend-owned `beforeEnter(element): void`, `enter(element): Promise<void>` and `leave(element): Promise<void>` hooks. The modal element is the native HTMLDialogElement; nonmodal overlays supply their popover surface, so shared motion hooks should use HTMLElement facilities only. Modality and initial focus precede enter settlement; normal close awaits leave before releasing modality and restoring focus. Forced view removal releases resources independently. Hooks must terminate and cooperate with removal; they own presentation only. Persistent panels serialize physical motion and reconcile the latest expansion request; their stacking registration remains live until exit finishes.
 
 
-### createUiModalCssMotion
+## createUiModalCssMotion
 
 Creates UiModalViewMotion using the backend's native Vue-style transition class prefix. Core coordinates `*-enter/leave-from/active/to` classes and settlement, supplying no visual values. Pass `includeBackdrop: true` in the optional second argument when the backend animates the native dialog backdrop. Reduced motion and missing Web Animations support skip motion. Backends must ensure the corresponding native styles are loaded.
 
 
-### settleUiModalMotion
+## settleUiModalMotion
 
 Awaits the element's current finite Web Animations/CSS motion with cancellation-safe settlement. The optional `{ includeBackdrop: true }` also waits for the element's own `::backdrop`. Animated descendants and infinite indicators are excluded. Detached elements or environments without `getAnimations` settle immediately.
 
 
-### UiTooltipViewProps
+## UiTooltipViewProps
 
 Render host slot with trigger bindings and default noninteractive content in a native tooltip. useUiTooltipView supplies explicit host attachment, visibility requests, descriptions and dismissal. Forward modal hosting using useUiOverlayTarget. Native placement may adapt the preferred side. Register the actual stacking wrapper with `useUiZPopup`. Supply `tooltip: { anchor, visible, bubble? }` through callbacks that return the reference element, effective visibility and optional paint element. The paint element defaults to the registered wrapper. Supply it when a smaller descendant draws the actual bubble. Modal adapters attach `useUiModalView`’s header and footer directives to the actual themed surfaces and scope authored content with its renderless `ModalPart` component.
 
@@ -66,7 +66,7 @@ export interface UiTooltipViewProps {
 ```
 
 
-### UiOverlayViewProps
+## UiOverlayViewProps
 
 Resolved inputs for backend UiDrawer.vue and UiPopover.vue: id, title/name, active/mounted, panel/modal, edge, placement/align, closeOn, closeLabel, pendingClose and disabled. Forward named slots without interpreting opaque content. Expose open()/close() with UiModalViewHandle semantics for run presentations; panel presentations observe active and retain mounted content. Report cancel(reason), failure(error), and update:expanded(boolean) intent. Only a panel trigger directly requests expansion; run hosts leave initial invocation to the business handler.
 
@@ -92,34 +92,34 @@ Use backend native surface tokens/slots; no application CSS or provider boundary
 `useUiModalView` also accepts a fourth options argument `{ nativeSizing: true }` for other dialog-based frames. This leaves dimensions to backend-owned drawer/popover styles; UiModal keeps its existing shared width contract by default. Native sizing preserves the shared dialog lifecycle and focus behavior. Standard UiModal sections use the modal tooltip and header/footer allocations.
 
 
-### UiFloatingViewProps
+## UiFloatingViewProps
 
 Backend UiFloating.vue receives edge, normalized position, draggable, active, requestPosition(position), moveLabel, positionLabel and doneLabel. Render the default slot as one viewport floating unit with no normal-flow allocation. Forward ordinary attributes to the actual root. Keep activation separate from movement and register the actual root through the shared z-order protocol. Do not elevate it into an unrelated native top layer.
 
 
-### useUiFloatingView
+## useUiFloatingView
 
 Optional markup-free mechanics for independent views. Accepts reactive UiFloatingViewProps; returns root, ready, moving, style, attributes, editor, editing, movePanel, moveStyle, closeMove and move(percent). Bind root/style/attributes to the actual host; use ready to defer teleporting until mount, into useUiOverlayTarget or the document body. Render a named range while editing, bind editor to it, movePanel/moveStyle to its viewport-clamped containing surface and route input percentages through move. Stop pointerdown/contextmenu on that editor container so it cannot start another host movement. Supply a normal button for closeMove. Backend clearance comes from --ui-floating-clearance (unitless pixels); the helper accounts for safe areas, visual viewport and host size. It supplies drag threshold/cancellation/click suppression, Alt-arrow/context-menu/touch-hold alternatives, focus return, active-lifetime cleanup and actual CSS target registration. Backend owns all markup/theme treatment.
 
 
-### UiDrawerLayoutViewProps
+## UiDrawerLayoutViewProps
 
 Backend UiDrawerLayout.vue receives height (content/full), resolved edge, active, pixel extent, measure(width, height) and optional core-resolved zItems for main/drawer allocations. Register these bindings through useUiZPart and retain their slot ancestry; core orders drawer above main without competing CSS ranks. Forward required main/drawer slots without interpreting business content. Measure the actual allocation and retain both child trees while changing tracks. Active reserves the extent at edge; inactive reserves no drawer track. Ordinary stacking remains core-owned.
 
 
-### useUiDrawerLayoutView
+## useUiDrawerLayoutView
 
 Optional shared geometry mechanics, accepting reactive UiDrawerLayoutViewProps and returning root, style, mainStyle and drawerStyle. Attach root to the measured grid host, style to it and the corresponding style objects to independent main/drawer allocations. The helper observes actual host dimensions, projects all logical edges and registers the actual root. It creates no markup, scrolling policy, decorative insets or second split state. Full height needs a definite parent height; top/bottom docking needs that bounded axis.
 
 Docking retains the same grid tracks while inactive extent is zero. The helper marks active-state transitions with `data-ui-drawer-motion`; backend CSS supplies grid transition timing and reduced-motion handling. Resizing otherwise updates immediately. Edge changes additionally mark `data-ui-drawer-reconfigure` while replacing incompatible track topology and settling native enter classes. Suppress allocation transitions and docked surface transforms/transitions for this short reconfiguration, then retain ordinary entry/exit motion. The backend docking frame clips moving content separately from its boundary/depth decoration, while the surface retains its resolved extent. The allocation itself must permit the decoration to paint toward main; do not clip the whole allocation or add another layout border. The supporting backends use private DrawerDock/DrawerDepth compositions, orienting the native shadow plane toward main for each edge/RTL. Its decoration stays out of hit testing and scrolling and uses native theme border/shadow treatment. `useUiOverlayView` exposes `visible` for physical entry/exit lifetime; a docked surface must remain rendered until both active and visible are false. Enter/leave hooks apply to docked surfaces too. Preserve retained children and native popup hosting.
 
 
-### UiDrawerSizingBinding
+## UiDrawerSizingBinding
 
 Optional UiOverlayViewProps.drawerSizing carries resolved extent/min/max pixels, enabled, localized label, measure(available, font, root) and resize(value). measure reports visual-viewport space and current em/rem metrics. Core uses host bounds instead in docked mode. resize requests are constrained/availability-checked by core. UiOverlayViewProps.docked indicates an ordinary retained allocation: omit native popover, disable outward motion/modality, return the surface to its logical host and hide collapsed content. Preserve the same surface/component identity across panel/docked changes. Modal ownership stays fixed per mount. The view exposes its actual element along with open/close for ordinary docked target registration.
 
 
-### useUiDrawerResize
+## useUiDrawerResize
 
 Optional markup-free helper accepting a current-props getter and the actual surface ref. Returns attributes() for a named focusable separator and style() for current visible-viewport drawer bounds (omit those bounds when docked). Render the handle on the opposite edge from attachment, outside body scrolling, with touch-action:none, adequate hit area and visible focus. Apply style after resolved extent styling. It supplies physical/RTL-aware arrows (8px, Shift 40px), Home/End, current/min/max values, pointer cleanup and native gesture exclusion via data-vaul-no-drag. The helper neither closes nor expands a drawer. Backends must keep native drag dismissal independent, preserve header/footer access and avoid content remounts or competing size state.
 

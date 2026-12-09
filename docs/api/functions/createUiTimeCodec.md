@@ -1,19 +1,46 @@
 # createUiTimeCodec
 
-Dates, times and intervals: `createUiTimeCodec` is exported from `@uninterface/uninterface`.
+Parses and formats time-only drafts.
 
 ## API
 
+### Import
+
 ```ts
-export function createUiTimeCodec(options?: UiTemporalOptions): UiCodec<UiTemporalValue, UiTemporalValue>;
+import { createUiTimeCodec } from '@uninterface/uninterface'
 ```
 
-## Ownership and implementation
+### Declaration
 
-The temporal control owns a field and semantic validation; presentation controls formatting only. Date-only ranges include both endpoint dates; A-to-A is one calendar day. Time and datetime ranges include the start and exclude the end. A null endpoint is explicitly unbounded. UTC editing requires an explicit timezone; a local datetime is not an instant. Keep the control alive for the editing session and dispose it afterward.
+```ts
+import type {
+  UiCodec,
+  UiTemporalOptions,
+  UiTemporalValue,
+} from '@uninterface/uninterface'
 
-See the [dates, times and intervals guide](../../guides/temporal-inputs.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+export declare function createUiTimeCodec(
+  options?: UiTemporalOptions,
+): UiCodec<UiTemporalValue, UiTemporalValue>
+```
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `options` | [`UiTemporalOptions`](../types/UiTemporalOptions.md) | Time-of-day and interval options. Omit to use the codec defaults. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiCodec`](../types/UiCodec.md)`<`[`UiTemporalValue`](../types/UiTemporalValue.md)`,` [`UiTemporalValue`](../types/UiTemporalValue.md)`>` | A codec for time-only drafts and values, including an extended end when the options permit it. |
+
+## Usage
+
+Time ranges include the start and exclude the end. An extended end can represent an overnight interval where enabled. See [temporal input and interval rules](../../guides/temporal-inputs.md) for supported
+formats, range options and unbounded endpoints.
 
 ## Observable verification
 
-Verify impossible dates and DST gaps fail, reset restores the baseline, extended-hour time ranges retain their end, and invalid text stays editable.
+Check that an extended-hour end round-trips under the matching options.

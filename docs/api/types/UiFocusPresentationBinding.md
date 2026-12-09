@@ -1,12 +1,36 @@
 # UiFocusPresentationBinding
 
-Import this type from `@uninterface/uninterface`, or from `@uninterface/uninterface/backend` when implementing a backend. It describes presentation applied to an existing focus target.
+It describes presentation applied to an existing focus target.
+
+## API
+
+### Import
 
 ```ts
-interface UiFocusPresentationBinding {
+import type { UiFocusPresentationBinding } from '@uninterface/uninterface'
+```
+
+Backend authors can also import from `@uninterface/uninterface/backend`.
+
+```ts
+import type { UiFocusPresentationBinding } from '@uninterface/uninterface/backend'
+```
+
+### Declaration
+
+```ts
+export interface UiFocusPresentationBinding {
   readonly class: string
 }
 ```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `class` | `string` | Read-only. Class hook for the resolved focus treatment. |
+
+## Usage
 
 Obtain it through [useUiFocusPresentation](../functions/useUiFocusPresentation.md) and apply the complete object using Vue `v-bind`. The class is opaque backend-owned presentation, not a public styling-class name to select or reconstruct. Vue merges it with other classes on the same element.
 

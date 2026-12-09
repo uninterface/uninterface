@@ -1,17 +1,35 @@
 # uninterface-navigation-focus-target
 
-Identifies a static destination for moving the reading/navigation position. The focused destination has no enclosing outline. Use it on content such as the main landmark reached after navigation or by a skip link; it does not move focus or make an element interactive.
+Suppresses the enclosing outline of a focused static navigation destination, such as the main
+landmark reached after navigation or by a skip link.
 
-## Usage
+## API
 
-Application assembly imports the selected backend stylesheet and the core utility stylesheet once:
+### Import
+
+Load the [Core stylesheet](README.md#stylesheet-and-cascade) once in the application entry.
 
 ```ts
-import '@uninterface/backend/style.css'
 import '@uninterface/uninterface/style.css'
 ```
 
-Business composition applies the class to the actual static focus destination:
+### Declaration
+
+```css
+.uninterface-navigation-focus-target:focus {
+  outline: none;
+}
+```
+
+### Applicability
+
+| Item | Requirement |
+| --- | --- |
+| Host | The actual static navigation destination. Keep visible focus on buttons, links, editors, and keyboard-operated scroll regions. |
+| Focus | The navigation owner moves focus after rendering. Use `tabindex="-1"` to allow programmatic focus while keeping a static landmark outside the normal Tab sequence. |
+| Capability | `style.navigation-focus-target.v1` |
+
+## Usage
 
 ```html
 <main
@@ -25,23 +43,22 @@ Business composition applies the class to the actual static focus destination:
 </main>
 ```
 
-The navigation owner decides when to call `focus()` after the destination is rendered, how to reveal it, and whether to preserve or restore an existing focus position. The class does not prescribe automatic focus on load. `tabindex="-1"` permits programmatic focus without adding a static container to the ordinary Tab sequence. Supply suitable document structure and accessible naming; the class adds neither.
-
-Declare `style.navigation-focus-target.v1` in application requirements. Core provides this capability; arbitrary HTML class strings are not automatically scanned. Capability checks do not verify that the stylesheet was imported. There is no JavaScript or TypeScript value export.
+The navigation owner chooses when to call `focus()`, how to reveal the destination, and when to
+preserve or restore an existing focus position. Supply the landmark and its accessible name
+in the markup.
 
 ## Exact contract and scope
 
-Only the element carrying the class, while it is itself focused, receives `outline: none`. Focus remains on that element. The rule does not target descendants or use `:focus-within`; descendant links and controls keep their own focus indicators. Unmarked neighboring content and separately focusable scroll regions retain their presentation.
-
-This class adds no behavior, roles, attributes, listeners, tab stops, scrolling, layout, borders or shadows. It does not blur the destination, hide it from assistive technology, or clear text selection. Removing the class restores the remaining cascade. The rule uses no `!important` and does not override deliberate higher-priority application styles.
-
-Use it only for static navigation destinations. Do not apply it to buttons, links, editors, keyboard-operated scrollports, or other operational focus targets, even if they use `tabindex="-1"`. Do not combine it with [useUiFocusPresentation](../functions/useUiFocusPresentation.md) on the same element: that binding requests visible operational focus. An element's tag or the fact that JavaScript focused it is insufficient to choose this treatment.
+The selector applies while the marked element itself has focus. Descendant links and controls
+keep their own focus indicators. Choose this treatment by the destination's purpose. Use
+[`useUiFocusPresentation`](../functions/useUiFocusPresentation.md) for visible operational
+focus on an interactive element or scroll region. Keep the two treatments on separate elements.
 
 ## Implementation responsibility
 
-Business code identifies the destination's purpose and owns focus timing. Core defines the public meaning, capability and backend-independent suppression rule in `@uninterface/uninterface/style.css`. Backends preserve that treatment while supplying their own visible focus presentation for operational regions and descendant controls. They must not duplicate the utility, infer it for every `main` or `[tabindex="-1"]`, or add an enclosing focus shadow to this static destination. A component that owns an equivalent static navigation destination can apply the class internally; native business-authored destinations opt in explicitly.
-
-The class works without UiApp, a provider, a particular backend, or runtime initialization. It is not a general focus reset. See the [focus guide](../../guides/focus-presentation.md#static-navigation-destinations) for the rationale and the [backend contract](../backend/presentation.md#public-styling-classes) for integration obligations.
+Backends preserve this treatment for static destinations and supply visible focus for operational
+regions and descendant controls. A component that owns a static destination can apply the class
+internally. The treatment requires an explicit choice for each host. [Focus guide](../../guides/focus-presentation.md#static-navigation-destinations) · [Backend contract](../backend/presentation.md#public-styling-classes)
 
 ## Observable verification
 

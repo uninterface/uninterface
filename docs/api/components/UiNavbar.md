@@ -1,8 +1,14 @@
 # UiNavbar
 
-Present application branding, navigation links and related actions as a navigation bar. The business supplies destinations and behavior; the backend supplies bar presentation, spacing, alignment and wrapping. Import from `@uninterface/uninterface`.
+Present application branding, navigation links and related actions as a navigation bar. The business supplies destinations and behavior; the backend supplies bar presentation, spacing, alignment and wrapping.
 
 ## API
+
+### Import
+
+```ts
+import { UiNavbar } from '@uninterface/uninterface'
+```
 
 ### Props
 

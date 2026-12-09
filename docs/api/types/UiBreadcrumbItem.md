@@ -1,10 +1,20 @@
 # UiBreadcrumbItem
 
-Navigation destinations and bindings: `UiBreadcrumbItem` is exported from `@uninterface/uninterface`.
+Navigation destinations and bindings: `UiBreadcrumbItem`
 
 ## API
 
+### Import
+
 ```ts
+import type { UiBreadcrumbItem } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiLinkBinding } from '@uninterface/uninterface'
+
 export interface UiBreadcrumbItem {
   readonly key: string
   readonly label: string
@@ -12,12 +22,20 @@ export interface UiBreadcrumbItem {
 }
 ```
 
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `key` | `string` | Read-only. Stable key for this occurrence in the path. |
+| `label` | `string` | Read-only. Resolved text displayed for the location. |
+| `binding` | [`UiLinkBinding`](UiLinkBinding.md) | Read-only. Optional link interaction. Omit for a text-only crumb. |
+
 ## Ownership and implementation
 
-Application navigation remains the owner of the current location. A request may be declined or confirmed asynchronously; only the application commits current. Link bindings expose ordinary navigation without intercepting modified clicks. Hierarchies require unique keys and acyclic parent relationships.
-
-See the [navigation destinations and bindings guide](../../guides/navigation-and-tooltips.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+See [breadcrumb construction](../../guides/navigation-menus.md#lazy-paths-and-breadcrumbs)
+for text-only ancestors, navigable ancestors and the final current item.
 
 ## Observable verification
 
-Verify ordinary activation requests navigation without committing current, modified clicks remain native, and the breadcrumb path ends at the current location.
+Check that an ancestor without a destination renders as text and that the
+final item exposes current-page semantics.

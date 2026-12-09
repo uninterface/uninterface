@@ -1,24 +1,30 @@
 # UiCard
 
-Present one coherent subject as a visibly bounded content unit: an invoice, customer summary, settings category or subordinate business group. Import from `@uninterface/uninterface`. The backend supplies boundary, surface and interior insets; the author supplies content and meaningful hierarchy. See the [card guide](../../guides/cards.md).
+Present one coherent subject as a visibly bounded content unit: an invoice, customer summary, settings category or subordinate business group.  The backend supplies boundary, surface and interior insets; the author supplies content and meaningful hierarchy. See the [card guide](../../guides/cards.md).
 
 ## API
+
+### Import
+
+```ts
+import { UiCard } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `loading` | `boolean` | `false` | Masks the entire card, including header and footer, while retaining mounted content. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `level` | `UiHierarchyLevel` | Scoped preference or `0` | Explicit hierarchy level, ahead of the scoped hierarchy preference. |
-| `color` | `UiThemeColor \| null` | Profile color or neutral | Overrides the presentation profile’s color. Null requests a neutral surface. |
+| `level` | [`UiHierarchyLevel`](../types/UiHierarchyLevel.md) | Scoped preference or `0` | Explicit hierarchy level, ahead of the scoped hierarchy preference. |
+| `color` | [`UiThemeColor`](../types/UiThemeColor.md) `\| null` | Profile color or neutral | Overrides the presentation profile’s color. Null requests a neutral surface. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `layout` | None | Replaces the ordinary body and its inset. The custom layout owns interior spacing. |
 | `default` | None | Main card body. |
+| `layout` | None | Replaces the ordinary body and its inset. The custom layout owns interior spacing. |
 | `header` | None | Nonempty custom header replaces title and description. |
 | `title` | None | Optional title in backend-owned typography. Supply a meaningful heading where appropriate. |
 | `description` | None | Optional supporting introduction beneath the title. |
@@ -39,26 +45,34 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiHierarchyLevel`](../../strategies/uiHierarchyLevel.md) | `card` | Requests a hierarchy level. An explicit level prop takes precedence. |
-| [`uiCardPresentation`](../../strategies/uiCardPresentation.md) | `card` | Requests a treatment for the resolved level. The theme supplies that level’s default treatment. |
+| [`uiHierarchyLevel`](../strategies/uiHierarchyLevel.md) | `card` | Requests a hierarchy level. An explicit level prop takes precedence. |
+| [`uiCardPresentation`](../strategies/uiCardPresentation.md) | `card` | Requests a treatment for the resolved level. The theme supplies that level’s default treatment. |
 
 ## Usage
 
-See [Props](#props) for appearance and loading options and [Slots](#slots) for content composition.
+Use the title slot for a heading and the default slot for its content. This excerpt assumes
+an initialized application and a `UiCard` import.
+
+```vue
+<UiCard>
+  <template #title><h2>Delivery address</h2></template>
+  <p>18 Market Street</p>
+</UiCard>
+```
 
 No component-specific events, methods or control are introduced. Title/description wrappers do not imply a heading rank or accessible name. A direct heading in the title slot adopts its title typography; the header slot remains opaque. Standard attributes and listeners target the outward container. The card introduces no interactive role, tab stop or landmark. A header is not automatically an accessible name; authors supply meaningful HTML headings and standard naming attributes where the chosen semantic role requires them. A hierarchy level never determines heading rank.
 
 ## Hierarchy and strategies
 
-[UiHierarchyLevel](../types/UiHierarchyLevel.md) is `-2 | -1 | 0 | 1 | 2`. Negative levels express broader/higher grouping, zero an ordinary unit, and positive levels subordinate grouping. These are ordinal values, not dimensions, heading ranks, control sizes or z-index values. They do not imply greater business importance or a color role.
+[`UiHierarchyLevel`](../types/UiHierarchyLevel.md) is `-2 | -1 | 0 | 1 | 2`. Negative levels express broader/higher grouping, zero an ordinary unit, and positive levels subordinate grouping. These are ordinal values, not dimensions, heading ranks, control sizes or z-index values. They do not imply greater business importance or a color role.
 
-An omitted prop uses the agreed [uiHierarchyLevel](../../strategies/uiHierarchyLevel.md) preference, otherwise `0`. Explicit `0` overrides a regional preference just like other explicit levels. The prop affects only this card; it does not install a strategy for descendants. Nesting never automatically increments the level. Strategies use normal logical scope and barriers, with target `card`.
+An omitted prop uses the agreed [uiHierarchyLevel](../strategies/uiHierarchyLevel.md) preference, otherwise `0`. Explicit `0` overrides a regional preference just like other explicit levels. The prop affects only this card; it does not install a strategy for descendants. Nesting never automatically increments the level. Strategies use normal logical scope and barriers, with target `card`.
 
-All five requested values are supported. An implementation may fulfill `-2` with its `-1` treatment. That is the only permitted level collapse: `-1`, `0`, `1` and `2` have differentiated treatments and retain discernible grouping boundaries. Agreement compares original requests, so conflicting -2/-1 declarations do not agree merely because they can look alike. No answer/disagreement restores zero. The default treatment map shares -2/-1. A [uiCardPresentation](../../strategies/uiCardPresentation.md) strategy can customize every level independently; explicit -2 differences are retained. Authors can deliberately make custom levels look alike and own evaluating that choice.
+All five requested values are supported. An implementation may fulfill `-2` with its `-1` treatment. That is the only permitted level collapse: `-1`, `0`, `1` and `2` have differentiated treatments and retain discernible grouping boundaries. Agreement compares original requests, so conflicting -2/-1 declarations do not agree merely because they can look alike. No answer/disagreement restores zero. The default treatment map shares -2/-1. A [uiCardPresentation](../strategies/uiCardPresentation.md) strategy can customize every level independently; explicit -2 differences are retained. Authors can deliberately make custom levels look alike and own evaluating that choice.
 
 ## Color and portable presentation
 
-The [card presentation strategy](../../strategies/uiCardPresentation.md) customizes color, header treatment, footer emphasis, density, surface, elevation, border and title typography per level. Core selects an agreed map or the documented default map; backends own concrete values and native integration. This concern is independent of level selection. No strategy is required for ordinary use.
+The [card presentation strategy](../strategies/uiCardPresentation.md) customizes color, header treatment, footer emphasis, density, surface, elevation, border and title typography per level. Core selects an agreed map or the documented default map; backends own concrete values and native integration. This concern is independent of level selection. No strategy is required for ordinary use.
 
 A card's explicit `color` overrides its profile color; `null` explicitly clears the role, while omission uses the profile. Without a configured role the card is neutral. Shared `UiThemeColor` validation includes installed extensions; unsupported effective roles fail instead of falling back. Boundary and tinted body regions use the role; headers coordinate their band treatment with the native footer; ordinary foreground content and child control roles remain unchanged. This is neither implicit descendant color inheritance nor alert/validation behavior.
 
@@ -74,7 +88,7 @@ Cards introduce neither a scrollport nor sticky regions. Content-height cards do
 
 ## Implementation responsibility
 
-Core registers one logical `card` node, validates the explicit level, resolves the hierarchy preference and default, omits known-empty supporting slots, and statically imports `@uninterface/backend/UiCard.vue`. The view receives [UiCardViewProps](../backend/feedback.md#uicardviewprops) with the original requested level, effective color, complete treatment and supported slots. It owns all concrete DOM, theme treatment, slot insets and native integration. It may compose surfaces rather than use a toolkit's Card widget. Declare `card.v1`, `card.color.v1`, `strategy.hierarchy-level.v1` and `strategy.card-presentation.v1`; missing support is an error.
+Core registers one logical `card` node, validates the explicit level, resolves the hierarchy preference and default, omits known-empty supporting slots, and statically imports `@uninterface/backend/UiCard.vue`. The view receives [`UiCardViewProps`](../backend/feedback.md#uicardviewprops) with the original requested level, effective color, complete treatment and supported slots. It owns all concrete DOM, theme treatment, slot insets and native integration. It may compose surfaces rather than use a toolkit's Card widget. Declare `card.v1`, `card.color.v1`, `strategy.hierarchy-level.v1` and `strategy.card-presentation.v1`; missing support is an error.
 
 Use a stable render structure so presentation changes preserve child controls and focus. Do not turn a lower level into an alert, selectable list, disclosure or navigation action. Concrete mappings belong in the supplying backend's presentation documentation.
 

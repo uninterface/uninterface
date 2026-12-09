@@ -1,6 +1,46 @@
 # UiMenuHostBindings
 
-The integration bindings supplied to UiMenu's `host` slot. Import the type from `@uninterface/uninterface` when typing a reusable host composition; ordinary templates receive it through the slot.
+The integration bindings supplied to UiMenu's `host` slot. Use it to type a reusable host composition; ordinary templates receive it through the slot.
+
+## API
+
+### Import
+
+```ts
+import type { UiMenuHostBindings } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+export interface UiMenuHostBindings {
+  buttonTrigger: {
+    'aria-haspopup': 'menu'
+    'aria-expanded': boolean
+    'aria-controls': string | undefined
+    onClick(event: MouseEvent): void
+  }
+  contextTrigger: {
+    class?: string
+    role: 'group'
+    tabindex: 0
+    'aria-label': string
+    'aria-haspopup': 'menu'
+    'aria-controls': string | undefined
+    onContextmenu(event: MouseEvent): void
+    onKeydown(event: KeyboardEvent): void
+  }
+}
+```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `buttonTrigger` | `{ 'aria-haspopup': 'menu'; 'aria-expanded': boolean; 'aria-controls': string \| undefined; onClick(event: MouseEvent): void; }` | Binding for the menu's button activation. |
+| `contextTrigger` | `{ /** Opaque backend-owned focus presentation; apply with the complete binding. */ class?: string; role: 'group'; tabindex: 0; 'aria-label': string; 'aria-haspopup': 'menu'; 'aria-controls': string \| undefined; onContextmenu(event: MouseEvent): void; onKeydown(event: KeyboardEvent): void; }` | Binding for contextual activation on a target. |
+
+## Usage
 
 `buttonTrigger` provides `aria-haspopup: 'menu'`, `aria-expanded: boolean`, optional `aria-controls`, and `onClick(event: MouseEvent)`. Apply it with v-bind to UiButton or a native button of type button. It toggles the popup and uses the rendered event currentTarget as its anchor and focus-return destination.
 

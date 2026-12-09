@@ -1,30 +1,36 @@
 # UiFileCollection
 
-Existing file collection presentation. Import from `@uninterface/uninterface` in an application initialized by createUiApplication.
+Existing file collection presentation. Use in an application initialized by createUiApplication.
 
 ## API
+
+### Import
+
+```ts
+import { UiFileCollection } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `files` | `readonly UiFileDescriptor[]` | Required | Existing file descriptors with unique keys. |
+| `files` | `readonly` [`UiFileDescriptor`](../types/UiFileDescriptor.md)`[]` | Required | Existing file descriptors with unique keys. |
 | `removable` | `boolean` | `false` | Offers removal for eligible files. |
 | `disabled` | `boolean` | `false` | Prevents user removal. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `default` | `{ file: UiFileDescriptor }` | Replaces the preview of one descriptor. Defaults to UiFilePreview. |
+| `default` | `{ file:` [`UiFileDescriptor`](../types/UiFileDescriptor.md) `}` | Replaces the preview of one descriptor. Defaults to UiFilePreview. |
 
 ### Events
 
 | Event | Arguments | When it fires |
 | --- | --- | --- |
-| `remove` | `(file: UiFileDescriptor)` | Reports an eligible removal request before the array update. |
-| `update:files` | `(files: UiFileDescriptor[])` | Requests the filtered array. The parent supplies the authoritative list and owns persistence. |
+| `remove` | `(file:` [`UiFileDescriptor`](../types/UiFileDescriptor.md)`)` | Reports an eligible removal request before the array update. |
+| `update:files` | `(files:` [`UiFileDescriptor`](../types/UiFileDescriptor.md)`[])` | Requests the filtered array. The parent supplies the authoritative list and owns persistence. |
 
 ### Native listeners
 

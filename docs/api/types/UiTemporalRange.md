@@ -1,19 +1,41 @@
 # UiTemporalRange
 
-Dates, times and intervals: `UiTemporalRange` is exported from `@uninterface/uninterface`.
+Represents the start and end of a date, time, or datetime interval.
 
 ## API
 
+### Import
+
 ```ts
-export interface UiTemporalRange<T=string> {start:T|null;end:T|null}
+import type { UiTemporalRange } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+export interface UiTemporalRange<T = string> {
+  start: T | null
+  end: T | null
+}
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | The type of each boundary value. Defaults to `string`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `start` | `T \| null` | Starting boundary. Use `null` for an open start when the options permit it. |
+| `end` | `T \| null` | Ending boundary. Use `null` for an open end when the options permit it. |
 
 ## Ownership and implementation
 
-Temporal value, range and session rules are defined in the [temporal guide](../../guides/temporal-inputs.md); this type does not create a control or own its lifetime.
-
-See the [dates, times and intervals guide](../../guides/temporal-inputs.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+Use a range for one business interval. Date ranges include both endpoints; time and datetime ranges exclude the end. See the [range contract](../../contracts/date-time.md#ranges) for open boundaries and overnight values.
 
 ## Observable verification
 
-Verify impossible dates and DST gaps fail, reset restores the baseline, extended-hour time ranges retain their end, and invalid text stays editable.
+Verify equal-date, overnight, exclusive-end and allowed open-boundary normalization.

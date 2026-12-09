@@ -23,7 +23,7 @@ The API reference defines usable exports and local limitations. Conceptual contr
 | Present records as a table or cards | [Collection views](guides/collection-views.md) |
 | Coordinate column filters with a separate query section | [Column filtering](guides/column-filtering.md) |
 | Group content with visible boundaries | [Cards and hierarchy](guides/cards.md) |
-| Apply scoped presentation preferences | [Strategies](guides/strategies.md), [common strategy catalog](strategies/README.md) |
+| Apply scoped presentation preferences | [Strategies](guides/strategies.md), [common strategy catalog](api/strategies/README.md) |
 | Style keyboard focus on author-supplied elements | [Reusable focus presentation](guides/focus-presentation.md) |
 | Focus static content after navigation without an enclosing outline | [Navigation focus destinations](api/styling-classes/uninterface-navigation-focus-target.md) |
 | Coordinate a hamburger trigger, modal drawer and vertical menu | [Composed drawer navigation](guides/drawer-navigation.md) |
@@ -76,7 +76,7 @@ Start with the [presentation selection reference](guides/collection-presentation
 | Source-supported sorting | [Sorting capabilities](guides/collection-sorting.md) |
 | Paging and information placement | [UiCollectionFooter](api/components/UiCollectionFooter.md) |
 
-[Button width strategy](strategies/uiButtonWidth.md) controls whether scoped text actions fill their layout allocations, including stacked mobile actions.
+[Button width strategy](api/strategies/uiButtonWidth.md) controls whether scoped text actions fill their layout allocations, including stacked mobile actions.
 
 ## Documentation ownership
 

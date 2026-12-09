@@ -1,19 +1,25 @@
 # UiImagePreview
 
-Show only an image within its allocated bounds. Import from `@uninterface/uninterface`. There is no border, rounding, avatar treatment, filename, caption, metadata, action or click-to-open behavior. The parent may clip it when needed.
+Show only an image within its allocated bounds.  There is no border, rounding, avatar treatment, filename, caption, metadata, action or click-to-open behavior. The parent may clip it when needed.
 
 ## API
+
+### Import
+
+```ts
+import { UiImagePreview } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `file` | `UiFileDescriptor<unknown, unknown>` | Required | Source descriptor; previewUrl, contentUrl, then a locally owned Blob URL |
+| `file` | [`UiFileDescriptor`](../types/UiFileDescriptor.md)`<unknown, unknown>` | Required | Source descriptor; previewUrl, contentUrl, then a locally owned Blob URL |
 | `alt` | `string` | File name | Accessible alternative text, never an additional visible caption |
 | `fit` | `'contain' \| 'stretch'` | `contain` | Contain centers the whole image without cropping/distortion; stretch fills both dimensions and permits distortion |
 | `width` | `string \| number` | Container allocation | Explicit width; numbers are nonnegative finite CSS pixels, strings are CSS lengths/percentages or auto |
 | `height` | `string \| number` | Container allocation | Explicit height with the same value rules |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

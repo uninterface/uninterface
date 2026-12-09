@@ -1,19 +1,40 @@
 # UiUploadProgressValue
 
-File acquisition and upload: `UiUploadProgressValue` is exported from `@uninterface/uninterface`.
+Byte counts reported by an upload transport.
 
 ## API
 
+### Import
+
 ```ts
-export interface UiUploadProgressValue {loaded:number;total:number|null}
+import type { UiUploadProgressValue } from '@uninterface/uninterface'
 ```
 
-## Ownership and implementation
+### Declaration
 
-Local acquisition and remote persistence have separate owners. Descriptors carry identity and business values; transports own network requests and credentials. The upload controller owns task state and cancellation. Dispose it at the end of its business session. Views never invent a server endpoint.
+```ts
+export interface UiUploadProgressValue {
+  loaded: number
+  total: number | null
+}
+```
 
-See the [file acquisition and upload guide](../../guides/files.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+### Fields
 
-## Observable verification
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `loaded` | `number` | Transferred bytes, finite and nonnegative. |
+| `total` | `number \| null` | Total bytes, finite and at least `loaded`. Use `null` when the total is unknown. |
 
-Verify rejected replacement preserves the current file, cancellation prevents late result commitment, retry creates a new task, and preview-owned object URLs are revoked.
+## Usage
+
+Report measured counts through the transport's [context](UiUploadContext.md). This excerpt assumes
+`context` is the second argument supplied to the transport.
+
+```ts
+context.reportProgress({ loaded: 512, total: 1024 })
+```
+
+An invalid report from an active transport throws. The control ignores reports from inactive or
+aborted tasks. See [progress presentation](../../guides/progress.md) for how unknown and zero
+totals appear during upload.

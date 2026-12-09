@@ -1,25 +1,35 @@
 # UiTemporalPresentation
 
-Dates, times and intervals: `UiTemporalPresentation` is exported from `@uninterface/uninterface`.
+Dates, times and intervals: `UiTemporalPresentation`
 
 ## API
 
+### Import
+
+```ts
+import type { UiTemporalPresentation } from '@uninterface/uninterface'
+```
+
+### Declaration
+
 ```ts
 export interface UiTemporalPresentation {
- locale?:string
- hourCycle?:'h12'|'h23'
-
+  locale?: string
+  hourCycle?: 'h12' | 'h23'
 }
 ```
 
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `locale` | `string` | Optional. Locale used to present dates and times. |
+| `hourCycle` | `'h12' \| 'h23'` | Optional. Supply a 12-hour or 24-hour clock presentation. |
+
 ## Ownership and implementation
 
-Locale and hourCycle are presentation preferences fulfilled by the backend. Arbitrary display format/parse adapters are not part of this API. Codecs convert between the fixed temporal string representation and business values; they do not determine appearance.
-
-Temporal value, range and session rules are defined in the [temporal guide](../../guides/temporal-inputs.md); this type does not create a control or own its lifetime.
-
-See the [dates, times and intervals guide](../../guides/temporal-inputs.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+Locale and hourCycle are presentation preferences fulfilled by the backend. Arbitrary display format/parse adapters are outside this API. See [canonical values and presentation](../../contracts/date-time.md#values-codecs-and-presentation).
 
 ## Observable verification
 
-Change locale and hourCycle while retaining the field value, raw draft and focus. Verify the backend changes display preferences without changing codec or timezone semantics.
+Change locale and hourCycle while retaining the field value, raw draft and focus. Verify that display preferences preserve codec and timezone semantics.

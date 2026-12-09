@@ -1,8 +1,14 @@
 # UiDrawerLayout
 
-Identifies the main content that yields space to one docked UiDrawer. Import from `@uninterface/uninterface`; requires `drawer.docked.v1`. See [floating panels](../../guides/floating-panels.md).
+Identifies the main content that yields space to one docked `UiDrawer`. The backend must support `drawer.docked.v1`. See [floating panels](../../guides/floating-panels.md).
 
 ## API
+
+### Import
+
+```ts
+import { UiDrawerLayout } from '@uninterface/uninterface'
+```
 
 ### Props
 
@@ -10,7 +16,7 @@ Identifies the main content that yields space to one docked UiDrawer. Import fro
 | --- | --- | --- | --- |
 | `height` | `'content' \| 'full'` | `'content'` | Uses content height or fills a bounded parent. |
 | `minMainExtent` | `number` | `96` | Nonnegative minimum allocation in pixels retained for the main content. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

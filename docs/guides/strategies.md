@@ -87,7 +87,7 @@ Verify the actual business task with the selected backend. Differences in native
 
 ## Common recommendations and fallback
 
-The [common strategy catalog](../strategies/README.md) gives every strategy the same reference format: purpose, vocabulary, recommendation, fallback, responsibilities and verification. Recommendations express best-default intent; omission allows backends to select different ordinary defaults. Applying a recommendation explicitly requests that intent.
+The [common strategy catalog](../api/strategies/README.md) gives every strategy the same reference format: purpose, vocabulary, recommendation, fallback, responsibilities and verification. Recommendations express best-default intent; omission allows backends to select different ordinary defaults. Applying a recommendation explicitly requests that intent.
 
 General values leave unspecified details to the backend. More detailed label placements generalize through beside or show when unsupported; required-marker placement generalizes to yes; failure placement generalizes to show. Size levels generalize toward zero. Together and replace-help are alternative policies rather than a hierarchy. These relationships are implicit fulfillment, not another author option. Hidden/no/none remain exact suppression requests. Agreement still compares original requests.
 
@@ -106,7 +106,7 @@ change that resolved treatment while preserving the editor and draft.
 
 ## Checkable controls and group headings
 
-Use [uiCheckablePresentation](../strategies/uiCheckablePresentation.md) for regional checkbox, switch and radio/checkbox-group arrangement. Omission selects `adapt`: effective beside placement aligns controls to the value area; other effective placements use the logical start. Label defaults and unsupported requests resolve before adapt selects the arrangement. Explicit `flushed`, `control-aligned` and `separated` express the three arrangements. Backend support governs fulfillment: unsupported aligned/separated requests fall back through adapt to a supported arrangement, with flushed as the baseline. Separate group titles from option labels: titles occupy the field label area in the latter two modes, while individual option labels stay beside controls.
+Use [uiCheckablePresentation](../api/strategies/uiCheckablePresentation.md) for regional checkbox, switch and radio/checkbox-group arrangement. Omission selects `adapt`: effective beside placement aligns controls to the value area; other effective placements use the logical start. Label defaults and unsupported requests resolve before adapt selects the arrangement. Explicit `flushed`, `control-aligned` and `separated` express the three arrangements. Backend support governs fulfillment: unsupported aligned/separated requests fall back through adapt to a supported arrangement, with flushed as the baseline. Separate group titles from option labels: titles occupy the field label area in the latter two modes, while individual option labels stay beside controls.
 
 Checkable labels and group titles remain visible under `hidden`. The separated mode may put a standalone checkbox/switch label in the label area; it does not detach the label's activation or accessible association. Narrow layouts may stack the two areas. Ordinary non-checkable fields keep their own hidden-label behavior. See [the principles and acceptance checks](design-principles.md#checkable-control-labels).
 
@@ -130,12 +130,12 @@ import { UiStrategy, uiRequiredAnnotations } from '@uninterface/uninterface'
 
 ## Button presentation
 
-Use [uiButtonVariant](../strategies/uiButtonVariant.md) to apply a regional button treatment. Each explicit UiButton.variant takes precedence over the regional preference. The vocabulary is filled, outline, neutral, soft, text and icon; the selected backend documents fulfillment and fallback. Icon placement remains backend-owned; provide a single icon slot plus meaningful default-slot label. See [UiButton](../api/components/UiButton.md).
+Use [uiButtonVariant](../api/strategies/uiButtonVariant.md) to apply a regional button treatment. Each explicit UiButton.variant takes precedence over the regional preference. The vocabulary is filled, outline, neutral, soft, text and icon; the selected backend documents fulfillment and fallback. Icon placement remains backend-owned; provide a single icon slot plus meaningful default-slot label. See [UiButton](../api/components/UiButton.md).
 
-Use [uiCollectionActionVariant](../strategies/uiCollectionActionVariant.md) for collection record-action surfaces: bordered, soft or text. The collection's text/icon+text/icon content mode remains independent. Default leaves the collection variant to the backend. Bordered preserves each action's ordinary treatment, including mixed filled/outline buttons. Composition defaultVariant supplies that per-action treatment; explicit variant remains authoritative. This concern and the generic button variant must agree on a surface when both answer. See the reference for scope, barriers and defaults.
+Use [uiCollectionActionVariant](../api/strategies/uiCollectionActionVariant.md) for collection record-action surfaces: bordered, soft or text. The collection's text/icon+text/icon content mode remains independent. Default leaves the collection variant to the backend. Bordered preserves each action's ordinary treatment, including mixed filled/outline buttons. Composition defaultVariant supplies that per-action treatment; explicit variant remains authoritative. This concern and the generic button variant must agree on a surface when both answer. See the reference for scope, barriers and defaults.
 
-Use [uiHierarchyLevel](../strategies/uiHierarchyLevel.md) for regional card hierarchy. Negative values are higher, zero ordinary, positive values subordinate; see [cards and hierarchy](cards.md).
+Use [uiHierarchyLevel](../api/strategies/uiHierarchyLevel.md) for regional card hierarchy. Negative values are higher, zero ordinary, positive values subordinate; see [cards and hierarchy](cards.md).
 
 See [layout density](layout-density.md) for numeric compact/default/spacious spacing of related items while retaining independent controls.
 
-Collection headers also support [reactive adaptation selection](../strategies/uiCollectionHeaderPresentation.md). Select built-in or custom objects directly; the header supplies current context, and the query agrees on selected objects rather than selector functions or names. Ordinary headers automatically use the built-in responsive choice.
+Collection headers also support [reactive adaptation selection](../api/strategies/uiCollectionHeaderPresentation.md). Select built-in or custom objects directly; the header supplies current context, and the query agrees on selected objects rather than selector functions or names. Ordinary headers automatically use the built-in responsive choice.

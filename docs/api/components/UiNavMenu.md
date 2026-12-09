@@ -1,29 +1,35 @@
 # UiNavMenu
 
-Navigation from an entry collection, with confirmed current state. Import from `@uninterface/uninterface`; requires `navigation.menu.v2` and a nonempty `aria-label`.
+Presents navigation entries and their confirmed current state. Supply a nonempty `aria-label` and select a backend that supports `navigation.menu.v2`.
 
 ## API
+
+### Import
+
+```ts
+import { UiNavMenu } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `binding` | `UiNavMenuBinding` | Omitted | Navigation owner supplying the confirmed location and destination requests. Use binding or control. |
-| `control` | `UiEntryControl<unknown>` | Omitted | Entry control for manual navigation. Use control or binding. |
+| `binding` | [`UiNavMenuBinding`](../types/UiNavMenuBinding.md) | Omitted | Navigation owner supplying the confirmed location and destination requests. Use binding or control. |
+| `control` | [`UiEntryControl`](../types/UiEntryControl.md)`<unknown>` | Omitted | Entry control for manual navigation. Use control or binding. |
 | `modelValue` | `string` | Omitted | Confirmed current key in manual mode. The parent accepts activation through the activate event. |
 | `ariaLabel` | `string` | Required | Nonempty accessible name for the navigation surface. |
 | `presentation` | `'horizontal' \| 'vertical-tree' \| 'vertical-popup' \| 'icon-popup'` | `'horizontal'` | Selects the navigation arrangement. |
 | `width` | `'content' \| 'full'` | Backend presentation default | Requests full allocation or content width where supported. |
 | `expandedKeys` | `readonly string[]` | Local expansion | Controlled expanded keys for persistent tree presentation. [Expansion event](#events) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `entry` | `{ entry: Exclude<UiEntryViewNode['entry'], { kind: 'separator'; }>; }` | Replaces the label content for a rendered entry. Uses its data label by default. |
-| `icon` | `{ entry: Exclude<UiEntryViewNode['entry'], { kind: 'separator'; }>; icon?: unknown; }` | Supplies custom entry artwork. Omission uses the entry or presentation default icon. |
-| `end` | `{ entry: Exclude<UiEntryViewNode['entry'], { kind: 'group' \| 'separator' \| 'submenu'; }>; }` | Adds passive content at the logical end of a vertical-tree leaf row, including nested leaves. Empty output omits it for that row. Requires navigation.menu.end.v1. |
+| `entry` | `{ entry: Exclude<`[`UiEntryViewNode`](../backend/navigation.md#uientryviewnode)`['entry'], { kind: 'separator'; }>; }` | Replaces the label content for a rendered entry. Uses its data label by default. |
+| `icon` | `{ entry: Exclude<`[`UiEntryViewNode`](../backend/navigation.md#uientryviewnode)`['entry'], { kind: 'separator'; }>; icon?: unknown; }` | Supplies custom entry artwork. Omission uses the entry or presentation default icon. |
+| `end` | `{ entry: Exclude<`[`UiEntryViewNode`](../backend/navigation.md#uientryviewnode)`['entry'], { kind: 'group' \| 'separator' \| 'submenu'; }>; }` | Adds passive content at the logical end of a vertical-tree leaf row, including nested leaves. Empty output omits it for that row. Requires navigation.menu.end.v1. |
 
 ### Events
 
@@ -31,7 +37,7 @@ Navigation from an entry collection, with confirmed current state. Import from `
 | --- | --- | --- |
 | `activate` | `(key: string)` | Requests manual navigation for an available ordinary item. The parent confirms current location. Bound mode uses the navigation binding. |
 | `update:expandedKeys` | `(keys: readonly string[])` | Requests persistent tree expansion after disclosure or automatic current-path reveal. The supplied keys determine which transitions take effect. Use `v-model:expanded-keys`. |
-| `load-error` | `(error: Error, context: UiBranchLoadErrorContext)` | Reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) Reopening or re-expanding a failed eligible branch retries it. A new controlled expansion takes effect when the supplied model accepts it. Root recovery uses the entry control's `refresh()`. |
+| `load-error` | `(error: Error, context:` [`UiBranchLoadErrorContext`](../types/UiBranchLoadErrorContext.md)`)` | Reports each current failed load or refresh of the attached source, including programmatic operations. [`UiBranchLoadErrorContext`](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) Reopening or re-expanding a failed eligible branch retries it. A new controlled expansion takes effect when the supplied model accepts it. Root recovery uses the entry control's `refresh()`. |
 
 ### Native listeners
 

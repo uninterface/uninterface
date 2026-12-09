@@ -1,12 +1,36 @@
 # useUiListItemState
 
 Read the nearest [UiList](../components/UiList.md) item's live context.
-Import from `@uninterface/uninterface` and call during setup in a component
+Call during setup in a component
 rendered inside the list's item slot.
 
+## API
+
+### Import
+
 ```ts
-function useUiListItemState(): UiListItemContext<unknown> | undefined
+import { useUiListItemState } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+import type { UiListItemContext } from '@uninterface/uninterface'
+
+export declare function useUiListItemState():
+  | UiListItemContext<unknown>
+  | undefined
+```
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiListItemContext`](../types/UiListItemContext.md)`<unknown> \| undefined` | The nearest active list-item context, or `undefined` when outside an item scope. |
+
+## Usage
+
+In component setup, import Vue’s `computed` and `useUiListItemState` to observe current-item state.
 
 ```ts
 const row = useUiListItemState()
@@ -23,5 +47,8 @@ outside any enclosing row context.
 
 The list control owns the current key. The query exposes it through
 the item's `current` observation and leaves checkbox selection independent.
+
+## Observable verification
+
 Verify that changing the current key updates both slot and descendant
 readers, and that nested lists resolve their own context.

@@ -1,16 +1,22 @@
 # UiStrategy
 
-A renderless logical attachment boundary for presentation strategies. Import from `@uninterface/uninterface`. No backend view or stylesheet is needed for the boundary itself.
+A renderless logical attachment boundary for presentation strategies.  No backend view or stylesheet is needed for the boundary itself.
 
 ## API
+
+### Import
+
+```ts
+import { UiStrategy } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `use` | `UiStrategyDeclaration \| readonly UiStrategyDeclaration[]` | Omitted | Attaches presentation preferences that participate in logical descendant queries. |
-| `block` | `UiStrategyBlock \| readonly UiStrategyBlock[]` | Omitted | Stops incoming family or query contributions at the attachment node. Local and descendant declarations remain eligible. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `use` | [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) `\| readonly` [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md)`[]` | Omitted | Attaches presentation preferences that participate in logical descendant queries. |
+| `block` | [`UiStrategyBlock`](../types/UiStrategyBlock.md) `\| readonly` [`UiStrategyBlock`](../types/UiStrategyBlock.md)`[]` | Omitted | Stops incoming family or query contributions at the attachment node. Local and descendant declarations remain eligible. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

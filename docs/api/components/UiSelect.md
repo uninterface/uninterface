@@ -1,19 +1,29 @@
 # UiSelect
 
-Chooses one string editing value from a shared static or asynchronous entry control. Import from `@uninterface/uninterface`. Place inside UiField with application localization installed. Requires `input.select.single.v1` and `input.select.source.v1`.
+Chooses one string editing value from a shared static or asynchronous entry control.
+Place it inside `UiField` with application localization installed.
+Requires `input.select.single.v1` and `input.select.source.v1`.
 
 ## API
+
+### Import
+
+```ts
+import { UiSelect } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `control` | `UiEntryControl<P>` | Required for ordinary choices | Business-owned static or asynchronous entry source. Supply exactly one of `control` or `search`. |
-| `search` | `UiSearchBinding<any>` | Required for searchable choices | Query-driven candidate source. Supply exactly one of `control` or `search`. |
+| `control` | [`UiEntryControl`](../types/UiEntryControl.md)`<P>` | Required when using ordinary choices | Business-owned static or asynchronous entry source. |
+| `search` | [`UiSearchBinding`](../types/UiSearchBinding.md)`<any>` | Required when using query-driven suggestions | Query-driven candidate source. |
 | `placeholder` | `string` | Omitted | Optional empty-value hint. |
 | `autoLoad` | `boolean` | `true` | Loads ordinary entries initially and when the source or auto-load setting changes. |
 | `disabled` | `boolean` | `false` | Adds a local availability restriction. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+> **Source selection.** `control` and `search` are mutually exclusive. Supply exactly one.
 
 ### Slots
 
@@ -28,7 +38,7 @@ Chooses one string editing value from a shared static or asynchronous entry cont
 | Event | Arguments | When it fires |
 | --- | --- | --- |
 | `selection-change` | `(key: string, previousKey: string)` | Reports an eligible change from picker or search acceptance once, after writing the field draft and before the explicit validation request. An already checked field can start its automatic check inside the write. External assignments, unchanged choices and search typing do not emit. [Authoring example](../../guides/menus-and-choices.md#react-to-a-user-selection) |
-| `load-error` | `(error: Error, context: UiBranchLoadErrorContext \| UiSearchLoadErrorContext)` | Reports each current failed attached-source attempt. Use [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) for entry mode and [UiSearchLoadErrorContext](../types/UiSearchLoadErrorContext.md) for searchable mode. Test for `query` in the context when one handler covers both. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
+| `load-error` | `(error: Error, context:` [`UiBranchLoadErrorContext`](../types/UiBranchLoadErrorContext.md) `\|` [`UiSearchLoadErrorContext`](../types/UiSearchLoadErrorContext.md)`)` | Reports each current failed attached-source attempt. Use [`UiBranchLoadErrorContext`](../types/UiBranchLoadErrorContext.md) for entry mode and [`UiSearchLoadErrorContext`](../types/UiSearchLoadErrorContext.md) for searchable mode. Test for `query` in the context when one handler covers both. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
 
 ### Native listeners
 
@@ -42,7 +52,7 @@ Chooses one string editing value from a shared static or asynchronous entry cont
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `selection-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `selection-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
 
 ### Template refs
 

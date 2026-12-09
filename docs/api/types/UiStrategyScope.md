@@ -1,15 +1,35 @@
 # UiStrategyScope
 
-Import type from `@uninterface/uninterface`.
+Limits where a strategy declaration applies. supply it as `options.scope` when calling a [strategy factory](UiStrategyFactory.md).
+
+## API
+
+### Import
 
 ```ts
-interface UiStrategyScope {
+import type { UiStrategyScope } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiStrategyTarget } from '@uninterface/uninterface'
+
+export interface UiStrategyScope {
   depth?: number
   targets?: readonly UiStrategyTarget[]
   stopAt?: readonly UiStrategyTarget[]
 }
 ```
 
-Per-declaration applicability. Depth is inclusive from attachment zero; omitted is unbounded. Targets filter receiving roles; omitted matches all, empty none. StopAt stops at a matching descendant and its subtree; it does not stop the introducing node. Core enforces scope; authors choose appropriate limits.
+### Fields
 
-See the [strategy contract](../../contracts/strategy.md) for ownership, support fallback, scope, agreement and observable acceptance. The [usage guide](../../guides/strategies.md) shows common/custom declarations. Implementations must preserve typed identities, control state and accessibility; a supported type vocabulary does not imply every backend implements every value. Verify this type through the corresponding factory/query, scope and blocking scenarios rather than assuming toolkit behavior.
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `depth` | `number` | Optional maximum logical depth, inclusive. The attachment node is `0`. Omit for unbounded depth. Supply a nonnegative integer. |
+| `targets` | `readonly` [`UiStrategyTarget`](UiStrategyTarget.md)`[]` | Optional filter for receiving roles. Omit to match all roles. An empty list matches none. |
+| `stopAt` | `readonly` [`UiStrategyTarget`](UiStrategyTarget.md)`[]` | Optional roles that stop the declaration at a matching descendant and its subtree. The attachment node is excluded from this rule. |
+
+## Usage
+
+See the strategy contract for [logical depth, role matching, and scope limits](../../contracts/strategy.md#logical-scope-and-limits).

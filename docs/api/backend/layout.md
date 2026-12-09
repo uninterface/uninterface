@@ -4,7 +4,7 @@
 
 Layout bindings, theme spacing, density and adjustable regions.
 
-### UiContentViewProps
+## UiContentViewProps
 
 `UiContentViewProps` contains resolved `inset: 'default' | 'compact' | 'spacious' | 'none'`, `height: 'content' | 'full'`, `scroll: 'none' | 'horizontal' | 'vertical' | 'both'`, and `label?: string`. The backend preserves root attributes/listeners and opaque slot content, fills the available width, and includes padding in full-height sizing and inside the scrolling boundary. With inset none, omit only this host's padding and use contained focus paint when scrolling. Non-scrolling content adds no role or tab stop. Scrolling adds region, label and tabindex on the actual scroll root. Keep mounted children stable when options change, provide an inward host focus indicator and preserve native focus scrolling.
 
@@ -19,7 +19,7 @@ it alongside `content.inset.v2` and continue to honor the ordinary and flush
 inset contract. See [compatibility across capability versions](../../contracts/capability.md#compatibility-across-capability-versions).
 
 
-### UiLayoutViewBinding
+## UiLayoutViewBinding
 
 Vertical content-sized tracks must retain intrinsic content height under a bounded host, including `content` entries in mixed division. The supplied views use `max-content` for those rows: CSS Grid `auto` can shrink toward the allocation wrappers' zero minimum height. Numeric tracks retain their allocation rules, and horizontal tracks retain their existing wrapping/sizing behavior. Let the requested scrollport expose excess content; do not clip overflowing native editors or reduce their dimensions to conceal undersized content rows.
 
@@ -95,25 +95,25 @@ element, tracking scrolling and clipping its own decoration.
 | Prop | Type | Purpose |
 |---|---|---|
 | `root` | `HTMLElement \| undefined` | The layout root. Pass the view's element ref, which can be undefined until mount. |
-| `binding` | `UiLayoutViewBinding` | Required. Supplies allocation keys, separator pairs, and the arrangement direction. |
+| `binding` | [`UiLayoutViewBinding`](layout.md#uilayoutviewbinding) | Required. Supplies allocation keys, separator pairs, and the arrangement direction. |
 | `itemId` | `(key: string) => string` | Required. Returns the allocation wrapper's DOM ID. Each wrapper with that ID must be a direct child of `root`. |
 | `color` | `string` | Required. The backend's CSS color for the line. |
 | `thickness` | `string` | Required. The backend's CSS border width for the line. |
 | `length` | `string` | CSS length for the short vertical line, capped at the peers' combined cross-axis span. Defaults to `1rem`. |
 
-### UiAppViewProps
+## UiAppViewProps
 
 `hosting: UiAppHosting` selects document or viewport hosting. UiApp.vue reports `availableHeight` with the measured usable height for viewport hosting, or undefined for document flow, initially on mount and whenever the offer changes. Disconnect observers/listeners on unmount. The core publishes the offer through its internal logical context; no backend consumer reads viewport tokens or global route state. Viewport hosting requires hosting.viewport.v1 and must not mutate body overflow. The application root integration owns document margins. No scroll policy is implied by hosting alone. Core layout/content boundaries mask the outer offer where no local allocation is defined, so nested consumers cannot mistake the whole application height for their own available space.
 
 
-### UiRegionLayoutViewBinding
+## UiRegionLayoutViewBinding
 
 `height: number`, `regions: readonly ('start' | 'main' | 'end')[]`, `group: UiRegionScrollPolicy['groups'][number]`, and `'aria-label': string`. The number is an implementation-facing measured space offer, not a business spacing parameter. Regions are named slots, rendered in order. Keep the declared grouped content in one named, keyboard-focusable scrollport; supporting regions outside it reserve natural space. The root fills the supplied height; group content grows naturally and scrolls within the remainder. Allocation boundaries adjoin: no root/group gap, outer margin or padding may insert spacing between retained regions and the scrollport or between grouped regions. Insets supplied by content remain inside that content and scroll with it. Preserve intentional descendant spacing. The initial capability supports one vertical group with stable membership. Optional regions can appear/disappear without replacing remaining content. Zero height may occur during initial measurement.
 
 Provide a named, keyboard-accessible outer overflow escape when retained content exhausts the allocation. The reference implementations reserve a 3rem minimum group height; exact usable minimum belongs to backend presentation. In that insufficient-space condition the outer layout can scroll and retention is relaxed to preserve reachability. Both axes remain reachable on overflow. Resize and accessible-name updates preserve descendants, input/focus and the existing scrollport. Do not generate CSS fixed positioning or global document locks as a required behavior. Shared browser acceptance must measure actual scroll ownership; DOM simulation cannot establish geometry.
 
 
-### UiLayoutPresentation
+## UiLayoutPresentation
 
 Exported from `@uninterface/uninterface/backend`. A backend supporting `layout.spacing.v1` exports `uiLayoutPresentation: UiLayoutPresentation` from `@uninterface/backend/layout` (package subpath `./layout`). This is a static, side-effect-free presentation policy; it must not import or initialize a toolkit or a component registry.
 
@@ -135,7 +135,7 @@ Supply a nonempty native spacing class, a valid CSS gap expression, or both. Cla
 Core's shared UiGridLayout consumes this policy directly. Linear backend views can reuse the same policy so their ordinary peer separation agrees with grids; region allocation still suppresses gaps. There is no business-facing gap property, global style class or arbitrary CSS registry implied by this interface. Backend authors own the values and must verify actual computed spacing with the assembled stylesheet. Core owns the shared grid geometry; no backend UiGridLayout view is required.
 
 
-### UiLayoutResizeViewBinding
+## UiLayoutResizeViewBinding
 
 Optional UiLayoutViewBinding.resizeBoundaries entries contain stable key, first/second allocation keys, accessible label, min/max/value percentages and resize(value). Core clamps finite requests and ignores stale callbacks after an allocation-policy change or unmount. Values describe the first allocation's fraction of the pair. Backends supply an interactive separator with label, orientation, current value, bounds and aria-controls referencing that allocation.
 
@@ -173,7 +173,7 @@ For multiple resize boundaries, core supplies current effective min/max values a
 Supplied views report effective minimum, maximum and current percentages with the same two-decimal precision, keeping the announced current value within its announced interval. Core calculations retain full precision.
 
 
-### Layout density mappings
+## Layout density mappings
 
 UiLayoutPresentation additionally accepts `peerSpacingLevels?: Partial<Record<-1 | 1, UiLayoutPresentation['peerSpacing']>>`. Supply complete spacing descriptors for supported compact/spacious levels; zero always selects peerSpacing. Missing levels are unsupported and filtered before query agreement. The module remains static and side-effect-free. Concrete spacing belongs to the backend, and each supported nonzero mapping must supply a valid gap or spacing class, just like peerSpacing.
 

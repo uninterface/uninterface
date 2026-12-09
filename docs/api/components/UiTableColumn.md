@@ -1,17 +1,22 @@
 # UiTableColumn
 
-`UiTableColumn` declares one business column inside UiTable. It does not render a cell wrapper or require an accessor. Import from `@uninterface/uninterface`.
+`UiTableColumn` declares one business column inside UiTable. It does not render a cell wrapper or require an accessor.
 
 ## API
+
+### Import
+
+```ts
+import { UiTableColumn } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `binding` | `UiTableColumnBinding<T, F, S>` | Omitted | Existing column binding. Supply the sizing and other definition values through the binding or through the definition props. |
-| `columnKey` | `string` | Required in definition mode | Stable, nonempty column key in definition mode. |
-| `label` | `string` | Omitted | Localized column heading. Required in definition mode unless the label slot supplies a meaningful heading. |
+| `binding` | [`UiTableColumnBinding`](../types/UiTableColumnBinding.md)`<T, F, S>` | Omitted | An existing column definition. |
+| `columnKey` | `string` | Required when defining a column | Stable, nonempty column key in definition mode. |
+| `label` | `string` | Omitted | Localized column heading. Required when defining a column unless the label slot supplies a meaningful heading. |
 | `sortBy` | `S` | Omitted | Associates the column with an allowed source sort key. |
 | `filterBy` | `Extract<keyof F, string>` | Omitted | Associates the column with a business filter key. |
 | `filterActive` | `boolean` | `false` | Supplies the applied state of the filter affordance. |
@@ -20,6 +25,9 @@
 | `spring` | `boolean` | `true` | Lets the column grow or shrink with the available width. A nonempty table requires at least one spring column. |
 | `resizable` | `boolean` | `true` | Allows manual boundary resizing when both adjoining columns permit it. |
 | `align` | `'left' \| 'center' \| 'right'` | Backend alignment | Physical alignment of the heading and cell content. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+> **Column definition.** Supply either `binding` or the local definition props from `columnKey` through `align`. `zOrder` also applies to a bound column.
 
 ### Slots
 
@@ -60,12 +68,12 @@ For content-sized action columns, set both widths to `content` and `spring` to `
 
 ## Stacking
 
-`zOrder?: UiZOrder` describes outward stacking. The declaration host projects this identity onto the rendered column cells or collection field targets. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope, lifetime, pending refs and observable overlap checks. Core owns order; the backend owns rendering targets.
+The declaration projects `zOrder` onto its rendered column cells. See [dynamic stacking](../../guides/dynamic-z-order.md) for registration and overlap rules.
 
 See [column filtering](../../guides/column-filtering.md) for responsibility boundaries, synchronization and acceptance.
 
-Declare actual source support through `UiListOptions.sorting` (`mode` and allowed `keys`). Omission means no user sorting. Column `sortBy` only offers an association whose key is allowed by that declaration. Single mode replaces the previous column; multiple mode preserves ordered clauses. Initial and programmatic queries enforce the same restrictions before requests. See [sorting capabilities](../../guides/collection-sorting.md).
+Source configuration controls column sort eligibility, mode and validation. See [sorting capabilities](../../guides/collection-sorting.md).
 
 ## Summary slot
 
-Optional #summary receives UiCollectionSummaryContext<T, D>: records(), scope, coverage, status, label and provided. The component's fourth generic D types summaryData; explicitly annotate direct declarations for typed payloads. The business slot selects the operation and formatting. Presence activates its owning collection/table summary. No item context, selection or editing operation is supplied. Field/column identity and alignment coordinate presentation. See [summary ownership, examples and checks](../../guides/collection-summaries.md).
+The `#summary` slot receives [`UiCollectionSummaryContext`](../types/UiCollectionSummaryContext.md)`<T, D>`; the fourth generic types the caller-supplied summary data. See [collection summary contract](../../guides/collection-summaries.md) for activation, slot context, business calculation and alignment.

@@ -1,9 +1,15 @@
 # UiSeparator
 
 Draw a decorative line between two peers in [UiLayout](UiLayout.md) or
-[UiFlowLayout](UiFlowLayout.md). Import from `@uninterface/uninterface`.
+[UiFlowLayout](UiFlowLayout.md).
 
 ## API
+
+### Import
+
+```ts
+import { UiSeparator } from '@uninterface/uninterface'
+```
 
 ### Props
 

@@ -1,7 +1,28 @@
 # filterSearchInput
 
-Import from `@uninterface/uninterface`. A stable frozen UiFilterAdaptation for pattern search. Search input frame with context-aware labels, explicit search action.
+A stable frozen UiFilterAdaptation for pattern search. Search input frame with context-aware labels, explicit search action.
+
+## API
+
+### Import
+
+```ts
+import { filterSearchInput } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiFilterAdaptation,
+  UiSearchFilterEditorBinding,
+} from '@uninterface/uninterface'
+
+export declare const filterSearchInput: UiFilterAdaptation<UiSearchFilterEditorBinding>
+```
+
+### Identity
 
 Its view function implements the actual Vue composition; native controls and themes come from the selected backend. Use directly or return it from uiSearchFilterPresentation. Object identity is authoritative; its diagnostic name is not a registry key. Shared surfaces retain validation/field context and completion operations without interpreting a layout description.
 
-See [filter adaptations](../../guides/filter-adaptations.md) for default selection rules, forcing/customizing presentations and strategy agreement; [built-in filters](../../guides/filter-patterns.md) covers exact completion and native limitations. Selection does not change commit policy, criterion semantics or owner lifetime. Verify context switching without reads, unchanged drafts, availability, accessible names/actions, disposal and real-browser layout.
+Selection, completion and retained-session checks follow the [filter adaptation contract](../../guides/filter-adaptations.md) and [built-in filter patterns](../../guides/filter-patterns.md).

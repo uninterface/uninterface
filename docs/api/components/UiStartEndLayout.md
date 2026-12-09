@@ -1,17 +1,22 @@
 # UiStartEndLayout
 
-Place two content groups at opposite logical edges. Import from
-`@uninterface/uninterface`.
+Place two content groups at opposite logical edges.
 
 ## API
+
+### Import
+
+```ts
+import { UiStartEndLayout } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `inline` | `boolean` | `false` | Uses inline layout participation. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `zParts` | `UiZParts` | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+| `zParts` | [`UiZParts`](../types/UiZParts.md) | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -34,7 +39,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) | `layout` | Controls supported allocation spacing. The backend default applies when there is no eligible request. |
+| [`uiLayoutDensity`](../strategies/uiLayoutDensity.md) | `layout` | Controls supported allocation spacing. The backend default applies when there is no eligible request. |
 
 ## Usage
 
@@ -66,7 +71,7 @@ width. Content that cannot shrink or wrap may overflow.
 Reading and keyboard order follow start then end. Resizing or changing writing
 direction keeps both groups mounted, preserving editor values and focus.
 Attributes and listeners apply to the layout root, which adds no landmark or
-tab stop. [uiLayoutDensity](../../strategies/uiLayoutDensity.md) controls the
+tab stop. [uiLayoutDensity](../strategies/uiLayoutDensity.md) controls the
 theme-owned gap between the two groups, including between wrapped rows.
 
 `inline?: boolean` selects the shared [inline wrapper mode](UiLayout.md#inline-layouts).

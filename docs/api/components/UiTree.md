@@ -4,11 +4,17 @@ Browse a hierarchy and select one or more entries inline. Create the source with
 
 ## API
 
+### Import
+
+```ts
+import { UiTree } from '@uninterface/uninterface'
+```
+
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `control` | `UiTreeControl<T>` | Required | Shared hierarchy with keyed nodes and direct-child collections. |
+| `control` | [`UiTreeControl`](../types/UiTreeControl.md)`<T>` | Required | Shared hierarchy with keyed nodes and direct-child collections. |
 | `label` | `string` | Omitted | Standalone tree name. Standard ARIA naming attributes are also supported. Inside a field, use the field label. |
 | `selection` | `'single' \| 'multiple'` | `'single'` | Choose one key or cascade checks to eligible leaves. In standalone mode, the view owns selection unless v-model is supplied. In field mode the draft owns selection. |
 | `expandedKeys` | `readonly string[]` | Local expansion | Controlled expansion through `v-model:expanded-keys`. If omitted, each mounted view keeps its own expansion. |
@@ -32,7 +38,7 @@ Browse a hierarchy and select one or more entries inline. Create the source with
 | --- | --- | --- |
 | `update:modelValue` | `(value: string \| null) in single mode, (value: string[]) in multiple mode` | An eligible standalone choice requests a new value. Deferred branch resolution can complete a pending check. Field mode writes its draft. |
 | `update:expandedKeys` | `(keys: readonly string[])` | Reports a changed expansion request. Use `v-model:expanded-keys` to accept it. In local mode the mounted view writes the keys first. |
-| `load-error` | `(error: Error, context: UiBranchLoadErrorContext)` | Reports each current failed load or refresh of the attached source, including programmatic operations. The [context](../types/UiBranchLoadErrorContext.md) includes the parent key for branches and is empty for the root. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
+| `load-error` | `(error: Error, context:` [`UiBranchLoadErrorContext`](../types/UiBranchLoadErrorContext.md)`)` | Reports each current failed load or refresh of the attached source, including programmatic operations. The [context](../types/UiBranchLoadErrorContext.md) includes the parent key for branches and is empty for the root. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
 
 ### Native listeners
 
@@ -45,8 +51,8 @@ Browse a hierarchy and select one or more entries inline. Create the source with
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `selection-editor` | The backend implements supported row and control sizes and supplies its default when no eligible request applies. Size changes preserve selection and expansion. |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | Built-in `loading-indicator` | Each busy indicator resolves its own size at its logical target. |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `selection-editor` | The backend implements supported row and control sizes and supplies its default when no eligible request applies. Size changes preserve selection and expansion. |
+| [`uiControlSize`](../strategies/uiControlSize.md) | Built-in `loading-indicator` | Each busy indicator resolves its own size at its logical target. |
 
 ### Template refs
 

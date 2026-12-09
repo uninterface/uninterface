@@ -4,6 +4,12 @@ Arrange one main region with optional supporting regions along an axis. The regi
 
 ## API
 
+### Import
+
+```ts
+import { UiRegionLayout } from '@uninterface/uninterface'
+```
+
 ### Props
 
 | Prop | Type | Default | Meaning |
@@ -11,15 +17,15 @@ Arrange one main region with optional supporting regions along an axis. The regi
 | `navigationRegion` | `'start' \| 'end'` | Omitted | Omitted; designate the whole supporting allocation as navigation, coordinate its adjoining boundary and orient UiNavbar to its side or top/bottom placement; ordinary arrangements only |
 | `direction` | `'vertical' \| 'horizontal'` | `vertical` | `vertical` |
 | `align` | `'center' \| 'start' \| 'end' \| 'stretch'` | `stretch` | `stretch`; cross-axis alignment of region allocations, following UiLayout |
-| `division` | `UiRegionLayoutDivision` | Omitted | Named allocation overrides; outer regions use content size, main uses the remainder when the arrangement axis is full, otherwise content size |
+| `division` | [`UiRegionLayoutDivision`](../types/UiRegionLayoutDivision.md) | Omitted | Named allocation overrides; outer regions use content size, main uses the remainder when the arrangement axis is full, otherwise content size |
 | `width` | `'content' \| 'full'` | `'full'` | `full`, within the parent's offer |
 | `height` | `'content' \| 'full'` | `content` | `content` |
-| `scrollPolicy` | `UiRegionScrollPolicy` | Omitted | Omitted; one named vertical scroll group within a bounded host |
+| `scrollPolicy` | [`UiRegionScrollPolicy`](../types/UiRegionScrollPolicy.md) | Omitted | Omitted; one named vertical scroll group within a bounded host |
 | `scroll` | `'vertical' \| 'horizontal' \| 'none' \| 'both'` | `none` | `none`; when enabled, scrolls the entire arrangement |
 | `ariaLabel` | `string` | Required when whole-arrangement scrolling is enabled | Required nonempty name when whole-arrangement scrolling is enabled |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `zParts` | `UiZParts` | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
-| `resizeBoundaries` | `readonly UiRegionResizeBoundary[]` | No resize boundaries | Declares resizing on named region boundaries, including optional snap points. [Framing and resizing](#framing-resizing-and-layers) |
+| `zParts` | [`UiZParts`](../types/UiZParts.md) | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+| `resizeBoundaries` | `readonly` [`UiRegionResizeBoundary`](../types/UiRegionResizeBoundary.md)`[]` | No resize boundaries | Declares resizing on named region boundaries, including optional snap points. [Framing and resizing](#framing-resizing-and-layers) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -44,11 +50,11 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiLayoutFraming`](../../strategies/uiLayoutFraming.md) | `region-layout` | Controls the arrangement’s framing. Authored child layouts resolve their own density. |
+| [`uiLayoutFraming`](../strategies/uiLayoutFraming.md) | `region-layout` | Controls the arrangement’s framing. Authored child layouts resolve their own density. |
 
 ## Usage
 
-Import `UiRegionLayout` from `@uninterface/uninterface`. It works without a UI context wrapper. Ordinary arrangements share [UiLayout](UiLayout.md) allocation logic with adjoining region boundaries, while grouped scrolling uses a dedicated backend region view. Backends realize the geometry and fulfill the spacing contract below. By default it adds no border, heading, drawer behavior or page landmark. Optional framing separates its allocations without wrapping their content in cards.
+ It works without a UI context wrapper. Ordinary arrangements share [UiLayout](UiLayout.md) allocation logic with adjoining region boundaries, while grouped scrolling uses a dedicated backend region view. Backends realize the geometry and fulfill the spacing contract below. By default it adds no border, heading, drawer behavior or page landmark. Optional framing separates its allocations without wrapping their content in cards.
 
 ```vue
 <UiRegionLayout direction="vertical" height="full">
@@ -78,7 +84,7 @@ Existing regions are keyed by their names. Removing start or end and changing di
 
 ## Props and defaults
 
-The public type is [UiRegionLayoutProps](../types/UiRegionLayoutProps.md). Ordinary Vue expressions, computed objects, or control-produced bindings can supply props through `v-bind`; there are no detector, token, or control dependencies.
+The public type is [`UiRegionLayoutProps`](../types/UiRegionLayoutProps.md). Ordinary Vue expressions, computed objects, or control-produced bindings can supply props through `v-bind`; there are no detector, token, or control dependencies.
 
 Optional `resizeBoundaries` and `zParts` configure adjustable splits and relative sibling drawing order in ordinary arrangements. See [layout framing](../../guides/layout-framing.md) for strategy presentation, examples, reset rules and limitations.
 
@@ -145,7 +151,7 @@ Acceptance covers adjoining boundaries in both directions, scrollports meeting r
 
 ## Framing, resizing and layers
 
-[uiLayoutFraming](../../strategies/uiLayoutFraming.md) requests separators and named region elevation. The layout owns full-length shared boundaries even when a child navbar is shorter. Start–Main uses a stronger line than Main–End without changing depth; equal-level neighbours retain requested ordinary separators. See [boundary ownership, depth and emphasis](../../guides/layout-framing.md#boundary-ownership-depth-and-emphasis). `resizeBoundaries?: readonly UiRegionResizeBoundary[]` permits any selected adjacent numeric-share pairs to be resized; `zParts?: UiZParts` requests relative allocation order. Framing requires `layout.framing.v1`. Regular resizing requires `layout.resize.v1`, and a layout with a participating snap-enabled boundary requires `layout.resize.v2`. Framing and resizing are incompatible with `scroll-policy`. `zParts` also supports grouped scrolling. Unsupported framing and resizing attempts fail explicitly. Whole-arrangement scrolling moves the complete framed arrangement. Nested scrolling keeps framing stationary.
+[uiLayoutFraming](../strategies/uiLayoutFraming.md) requests separators and named region elevation. The layout owns full-length shared boundaries even when a child navbar is shorter. Start–Main uses a stronger line than Main–End without changing depth; equal-level neighbours retain requested ordinary separators. See [boundary ownership, depth and emphasis](../../guides/layout-framing.md#boundary-ownership-depth-and-emphasis). `resizeBoundaries?: readonly UiRegionResizeBoundary[]` permits any selected adjacent numeric-share pairs to be resized; `zParts?: UiZParts` requests relative allocation order. Framing requires `layout.framing.v1`. Regular resizing requires `layout.resize.v1`, and a layout with a participating snap-enabled boundary requires `layout.resize.v2`. Framing and resizing are incompatible with `scroll-policy`. `zParts` also supports grouped scrolling. Unsupported framing and resizing attempts fail explicitly. Whole-arrangement scrolling moves the complete framed arrangement. Nested scrolling keeps framing stationary.
 
 The layout owns adjustment for its mount lifetime. Direction, extent, declared shares, region participation or limits changes reset it; translated labels and framing changes do not. Numeric minimum/maximum percentages bound the pair, with defaults 10/90; an invalid initial split throws. External control/persistence and actual content overlays remain unsupported. See the [guide](../../guides/layout-framing.md) and per-type references for behavior and acceptance.
 

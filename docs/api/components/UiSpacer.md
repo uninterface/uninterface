@@ -1,15 +1,20 @@
 # UiSpacer
 
-Place spare space at a chosen position inside a flow layout or input frame. Import
-`UiSpacer` from `@uninterface/uninterface`.
+Place spare space at a chosen position inside a flow layout or input frame.
 
 ## API
+
+### Import
+
+```ts
+import { UiSpacer } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -48,7 +53,7 @@ A spacer absorbs room left over on the arrangement axis after content and ordina
 peer gaps. It adds no fixed gap or minimum extent. Multiple spacers on a line share
 the remaining space equally. A leading or trailing spacer can place a peer group at
 the opposite edge. Horizontal placement follows writing direction. Vertical expansion
-requires full height inside a bounded parent. Content-sized layouts and full layouts
+Requires full height inside a bounded parent. Content-sized layouts and full layouts
 without room left over allocate zero spare space.
 
 In a wrapped horizontal flow, the spacer adds no line break of its own. An interior

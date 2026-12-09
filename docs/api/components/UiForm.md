@@ -4,18 +4,24 @@ Connects an editing session to a business save operation. The business supplies 
 
 ## API
 
+### Import
+
+```ts
+import { UiForm } from '@uninterface/uninterface'
+```
+
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `id` | `string` | Omitted | Native form ID; generated when omitted. Supply a document-unique, nonempty ID without whitespace when external buttons target this form |
-| `control` | `UiFormControl` | Required | Business-owned editing session |
+| `control` | [`UiFormControl`](../types/UiFormControl.md) | Required | Business-owned editing session |
 | `save` | `(value: any) => Promise<unknown>` | Required | Receives parsed, valid, copied values; rejects on failure |
 | `accept` | `(result: any, submitted: any) => Record<string, any>` | Omitted | Pure synchronous mapper selecting a complete canonical reset baseline after successful save |
 | `focusInvalid` | `() => Promise<boolean>` | Omitted | Optional composed-field reveal/focus; true handles recovery, false permits the normal fallback for a still-current invalid result |
 | `height` | `'content' \| 'full'` | `'content'` | Default content; full passes the bounded parent allocation to one authored layout |
 | `label` | `string` | Required | Accessible form name |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -58,7 +64,7 @@ None.
 </UiForm>
 ```
 
-Import from `@uninterface/uninterface`, in an application initialized with `createUiApplication`.
+Use in an application initialized with `createUiApplication`.
 
 The save callback is the submission integration point. The component boundary erases model typing, so use the inferred `createUiFormControl<T>` control and a typed application save function. Keep forms unnested.
 

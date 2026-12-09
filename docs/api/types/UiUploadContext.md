@@ -1,19 +1,41 @@
 # UiUploadContext
 
-File acquisition and upload: `UiUploadContext` is exported from `@uninterface/uninterface`.
+The second argument to a [`UiUploadTransport`](UiUploadTransport.md).
 
 ## API
 
+### Import
+
 ```ts
-export interface UiUploadContext {signal:AbortSignal;reportProgress(progress:UiUploadProgressValue):void}
+import type { UiUploadContext } from '@uninterface/uninterface'
 ```
 
-## Ownership and implementation
+### Declaration
 
-Local acquisition and remote persistence have separate owners. Descriptors carry identity and business values; transports own network requests and credentials. The upload controller owns task state and cancellation. Dispose it at the end of its business session. Views never invent a server endpoint.
+```ts
+import type { UiUploadProgressValue } from '@uninterface/uninterface'
 
-See the [file acquisition and upload guide](../../guides/files.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+export interface UiUploadContext {
+  signal: AbortSignal
+  reportProgress(progress: UiUploadProgressValue): void
+}
+```
 
-## Observable verification
+### Fields
 
-Verify rejected replacement preserves the current file, cancellation prevents late result commitment, retry creates a new task, and preview-owned object URLs are revoked.
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `signal` | `AbortSignal` | Pass to requests so the transport can cooperate with cancellation. |
+| `reportProgress` | `(progress:` [`UiUploadProgressValue`](UiUploadProgressValue.md)`) => void` | Reports measured [bytes and total](UiUploadProgressValue.md) for the active task. |
+
+## Usage
+
+This excerpt assumes `context` is the argument supplied to an active transport. Pass
+`context.signal` to the request and report progress when the transport can measure it.
+
+```ts
+context.reportProgress({ loaded: 512, total: null })
+```
+
+The upload controller ignores progress from cancelled or completed tasks. See the
+[file workflow guide](../../guides/files.md#retained-file-workflow) for a transport example.

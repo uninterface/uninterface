@@ -1,16 +1,22 @@
 # UiBreadcrumbs
 
-Hierarchical location trail. Import from `@uninterface/uninterface` in an application initialized by createUiApplication.
+Hierarchical location trail. Use in an application initialized by createUiApplication.
 
 ## API
+
+### Import
+
+```ts
+import { UiBreadcrumbs } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `binding` | `UiBreadcrumbsBinding` | Omitted | Supplies the location trail from a navigation owner. Omit for authored steps. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `binding` | [`UiBreadcrumbsBinding`](../types/UiBreadcrumbsBinding.md) | Omitted | Supplies the location trail from a navigation owner. Omit for authored steps. |
 | `ariaLabel` | `string` | Localized “Location” | Names the navigation landmark. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -22,7 +28,7 @@ Hierarchical location trail. Import from `@uninterface/uninterface` in an applic
 
 | Event | Arguments | When it fires |
 | --- | --- | --- |
-| `load-error` | `(error: Error, context: UiBreadcrumbLoadErrorContext)` | Reports current failed resolution from the attached asynchronous navigation binding. `context.locationKey` identifies the requested location. Manual breadcrumbs have no source events. [Navigation recovery](../../guides/navigation-menus.md#lazy-paths-and-breadcrumbs) |
+| `load-error` | `(error: Error, context:` [`UiBreadcrumbLoadErrorContext`](../types/UiBreadcrumbLoadErrorContext.md)`)` | Reports current failed resolution from the attached asynchronous navigation binding. `context.locationKey` identifies the requested location. Manual breadcrumbs have no source events. [Navigation recovery](../../guides/navigation-menus.md#lazy-paths-and-breadcrumbs) |
 
 ### Native listeners
 

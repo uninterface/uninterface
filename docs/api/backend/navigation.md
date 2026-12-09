@@ -4,7 +4,7 @@
 
 Application navigation, entries, menus, breadcrumbs and context-menu hosting.
 
-### UiNavbar implementation guidance
+## UiNavbar implementation guidance
 
 UiNavbar needs no binding type. It forwards the optional brand, default and actions slots in that order and standard attributes to its navigation landmark. Core supplies `data-navbar-orientation="horizontal" | "vertical"` and `data-navigation-boundary` on the view. Preserve both on the rendered root. See [UiNavbar](../components/UiNavbar.md) for the complete `navbar.v1` contract.
 
@@ -20,25 +20,25 @@ Verify start/end navigation allocations in both layout directions, framed/unfram
 
 UiApp receives UiAppViewProps: the backend owns its root presentation, and the default slot supplies content. It must work without a UI context wrapper, preserve descendant order and identity, and apply fallthrough attributes to its outer surface. It must not invent landmarks, ARIA application semantics, implicit viewport sizing in document mode, clipping, or control ownership. See [UiApp](../components/UiApp.md) for the complete `app.root.v1` contract. Backend wrappers must pass the full available width through to content without root padding, gutters, centering, or maximum-width constraints. Inner layout remains a separate concern.
 
-All types below are exported from `@uninterface/uninterface/backend`. They are data contracts for backend authors, not visual decisions the business must make. Bindings are reactive snapshots supplied by core; treat them as read-only. All non-optional members are required. [UiBackendDescriptor](../types/UiBackendDescriptor.md) is exported only from this backend-authoring entry. Business code inspects the active assembly through [getUiRuntime](../functions/getUiRuntime.md) from core.
+All types below are exported from `@uninterface/uninterface/backend`. They are data contracts for backend authors, not visual decisions the business must make. Bindings are reactive snapshots supplied by core; treat them as read-only. All non-optional members are required. [`UiBackendDescriptor`](../types/UiBackendDescriptor.md) is exported only from this backend-authoring entry. Business code inspects the active assembly through [getUiRuntime](../functions/getUiRuntime.md) from core.
 
 
-### UiEntryStatusViewBinding
+## UiEntryStatusViewBinding
 
 `pending`, `failed` and localized `message`. Render passive failure status distinctly from business entries. Core handles when to retry; UiSelect receives the collection state (`idle`, `loading`, `refreshing`, `ready`, `error`), pending and message, and leaves recovery actions to business source controls. Never infer source state from localized text. Do not fetch or publish competing result state.
 
 
-### UiEntryViewNode
+## UiEntryViewNode
 
 `entry: UiEntryViewNode["entry"]` is a projection of UiEntry with string-valued label, description and shortcut metadata, plus resolved loaded descendants. Optional children, expanded, selected, selectionMode, current, containsCurrent, request(event?) and status describe the view tree. Submenu children in this projection are loaded arrays, never business loader functions; use node children/status for presentation. Core resolves structure, scopes and branch state. Backends apply appropriate menu/check/radio or navigation semantics, never infer selection or current destination from focus. Cached child nodes may be supplied while collapsed; expanded alone controls visibility.
 
 
-### UiMenuViewBinding
+## UiMenuViewBinding
 
 `entries`, `status`, `label`, `mode: 'inline' | 'popup'`, `open`. UiMenu.vue receives `binding` and emits open(), close(), activate(key), expand(key, open). Slots are entry({ entry }), icon({ entry, icon }) and host(UiMenuHostBindings). Backends forward the host slot without supplying its button/target. Generate buttonTrigger/contextTrigger DOM-event and ARIA bindings using the shared open state; the actual event currentTarget supplies anchor and focus return, and a contextual pointer event supplies its location. Keyboard context requests anchor to their own target. Concrete DOM, popup placement, keyboard focus and indicators belong to the backend. Supply contextTrigger focus presentation through its opaque class; match backend theme conventions, preserve forced-colors visibility, and scope styling to the bound element rather than its descendants. On KeepAlive deactivation, close any floating surface and release global listeners, invalidate pending opening work, and avoid restoring focus to the inactive page. Core resets popup open state; backends do not dispose entry controls. See the entry contract for all required interactions.
 
 
-### UiNavMenuViewBinding
+## UiNavMenuViewBinding
 
 `entries`, `status`, `label`, `presentation`, optional `boundary`. UiNavMenu.vue receives binding and emits activate(key), expand(key, open). Slots are entry/icon. Render the selected navigation presentation with native toolkit keyboard/focus behavior. Invoke node.request(event) once when supplied; otherwise emit activate. Hrefs retain native modified-link operations. Current ancestry never forces a transient popup open. Persistent branches expand in flow. Drawer hosting is outside UiNavMenu. Routing remains application-owned. See the navigation presentation obligations below.
 
@@ -76,7 +76,7 @@ placement and hides the empty span from layout. Adapters may render the
 binding directly instead.
 
 
-### useUiMenuView
+## useUiMenuView
 
 Optional backend-authoring composable for command-menu interaction. Call it once in a backend view's setup with a reactive `() => UiMenuViewBinding` getter and its typed `open`, `close`, `activate` and `expand(key, open)` emitter.
 
@@ -87,34 +87,34 @@ The helper implements command-menu roving focus, directional navigation, Home/En
 An optional third argument accepts `contextTriggerClass?: string`, an opaque backend-owned class forwarded on the contextual binding, and `nativeInteraction?: (event?: KeyboardEvent) => boolean`. The latter delegates keyboard handling and roving focus to the toolkit while that callback returns true. Keyboard dispatch supplies the event, allowing a backend to delegate supported keys while supplementing genuine gaps; the roving-focus check calls it without an event. Host bindings, outside dismissal, surface registration and explicit focus-return operations remain available. The native adapter must handle Escape/Tab closure and report activation, and register teleported surfaces with `useUiMenuPopup`. This lets a backend retain native interaction while supplementing unsupported keys. The callback must not allow both handlers to process the same key event.
 
 
-### useUiMenuPopup
+## useUiMenuPopup
 
 Optional companion for a backend popup. Call it in setup with the popup's `Ref<HTMLElement | undefined>`. It registers that surface and its logical descendant popup surfaces with the nearest menu view, independently of DOM containment or teleport destination. It returns `contains(target: Node | null): boolean`, useful when a toolkit's outside-dismissal callback must distinguish an actual outside target from a descendant overlay. Registrations are removed when the surface changes or its scope ends.
 
 Backend views still own overlay placement, direction/theme propagation, available viewport bounds and toolkit lifecycle. Navigation views may use this registration with their appropriate native keyboard pattern. Verify nested teleported menus, sibling switching, outside dismissal, unmount/deactivation, lazy content, disabled commands and focus return; no particular popup element or native Popover API attribute is required.
 
 
-### useUiMenuIconColumn
+## useUiMenuIconColumn
 
 `useUiMenuIconColumn(entries: () => readonly UiEntryViewNode[], options?: { group?: () => boolean; enabled?: () => boolean; reserve?: () => boolean }): ComputedRef<boolean>` is an optional setup helper for backend menu views. It detects icons at the current level, descending through groups but not submenus. Set `group` for a transparent group to inherit the parent surface's reactive decision. Ordinary recursive submenu calls start a fresh scope. Set reserve to retain the column for vertical navigation roots and persistent tree descendants even when artwork is absent. Set `enabled` to false for horizontal root navigation; child popup scopes remain independent.
 
 The helper only shares icon presence. Backends render native leading slots or equal-width empty, aria-hidden columns without invoking an icon slot for entries lacking an icon. Dimensions, label spacing, trailing carets, group decoration and RTL styling remain backend-owned. Unknown lazy children acquire a column when entries arrive; retained entries preserve their current column during refresh. Verify mixed siblings, icons occurring only inside a group, icon-free submenus under icon-bearing parents, horizontal roots, and lazy/update removal of the last icon.
 
 
-### syncUiTargetAttributes
+## syncUiTargetAttributes
 
 `syncUiTargetAttributes(target: Element, attributes: Record<string, unknown>): void` applies ordinary native attributes and Vue-style event listeners to a toolkit's actual focus target when the toolkit cannot forward them correctly. Call it after mount and updates. Pass only attributes that this helper owns, merging protected binding attributes after caller attributes. Class/style remain surface-owned; value/checked remain toolkit-model-owned and are ignored.
 
 It removes previously managed attributes/listeners that are absent, preserves Vue `Once`/`Capture`/`Passive` suffix semantics, updates handler values without rearming fired once listeners, and respects `stopImmediatePropagation` for handler arrays. `syncUiTargetAttributes(target, {})` releases managed attributes/listeners when an adapter retains a target past its own lifetime. Storage is weakly keyed by target. Do not use it to override a toolkit's own model/events; prefer supported native-target props where they preserve the contract. Unit coverage verifies listener phase/options, updates and removal; integration must additionally verify the actual rendered target.
 
-### uiNativeAttributes
+## uiNativeAttributes
 
 `uiNativeAttributes(attributes, target)` accepts a Vue attribute record and a target of `'root'`, `'anchor'`, `'button'`, `'form'`, `'input'`, or `'select'`. It returns a fresh record with common HTML attributes, including microdata, `data-*`, `aria-*`, and ordinary DOM listeners such as `auxclick`, with their Vue modifiers intact. The control target adds ordinary attributes for that control, such as anchor download metadata or text input length and textarea rows. The adapter owns the actual link destination and each component's model, state and actions.
 
 Disable implicit attribute inheritance when using this helper at a toolkit boundary. Supply controlled props explicitly after binding caller attributes. Apply the component's ownership rules to the resulting record, including ARIA and focus-related inputs. Review overlapping names against the pinned toolkit and route permitted inputs to the promised native target. For example, a passive root's HTML `title` stays advisory even if the toolkit defines a title prop that renders a heading. See the [caller attribute and listener guidelines](../../agents/backend-compliance.md#audit-caller-attributes-at-toolkit-boundaries).
 
 
-### UiLinkViewProps
+## UiLinkViewProps
 
 Render a native destination with optional semantic color and current-page indication. Preserve standard target/download attributes and capture listeners. For a disabled destination, forward Core's link role to the actual target, keep its accessible name, expose `aria-disabled="true"` and omit the active href. An application-only binding uses button semantics. Core guards and routes binding requests.
 Forward click capture listeners to the actual target. Core uses Vue's vnode
@@ -159,7 +159,7 @@ export interface UiLinkViewProps {
 ```
 
 
-### UiBreadcrumbsViewProps
+## UiBreadcrumbsViewProps
 
 Render a named navigation landmark and ordered trail. The default scoped slot receives item and supplies label content only. The backend owns each link/text target and its native breadcrumb treatment. Forward item.attributes (including capture listeners) to that target, use item.href for its destination, and expose exactly one current-page marker. Disabled and current items have no active destination. Separators are decorative. Do not infer application hierarchy.
 Bind `item.attributes` to the actual target or to a component with that
@@ -190,7 +190,7 @@ Render leading icons and forward entry/icon slots at every depth, including grou
 `UiBreadcrumbsViewProps` adds optional status and per-item actionable. Text-only ancestors stay text; key-only actionable ancestors need keyboard-operable buttons; hrefs remain links. Render localized status for the current location and leave recovery actions to the application. Root/nav landmark and live-region markup stay backend-owned.
 
 
-### useUiNavigationPresentation
+## useUiNavigationPresentation
 
 `useUiNavigationPresentation(binding: () => UiNavMenuViewBinding, surface: Ref<HTMLElement | undefined>)` is an optional backend helper for mode-switch mechanics. It measures the backend surface before/after a presentation change, animates changed width/height with reduced-motion support, cancels interrupted motion and retains focus on an available entry or ancestor. It returns hint, hintId and target event bindings for rail labels on hover/focus; the backend renders the themed tooltip in its overlay target (body when none), with the supplied position and identity. Escape/scroll/teardown dismisses it without consuming native menu interaction. An expanded rail root suppresses its hint, including a hint already visible before native expansion. Render only one hint mechanism per item; do not add a second native tooltip alongside it. Backends render their own surface and rows; data-entry-key identifies focus targets. This helper does not determine row dimensions or icon artwork.
 
@@ -205,12 +205,12 @@ sizes in custom icon slots and keep labelled flyouts at their own scale. The
 default catalogue includes `menu-item` for missing rail artwork.
 
 
-### Keyboard context-menu event ownership
+## Keyboard context-menu event ownership
 
 When consuming ContextMenu or Shift+F10 for a UiMenu context trigger, cancel the shortcut and preserve its trigger as the keyboard anchor/focus-return target. A browser may dispatch a subsequent `contextmenu` after focus enters a teleported popup; the original host listener cannot catch that event. The optional useUiMenuView helper guards one pending context event within the trigger/registered popup family, including key-release dispatch, and resets on subsequent keydown, pointerdown, close or lifecycle cleanup. Do not globally disable native context menus, suppress unrelated targets, or reinterpret the follow-up as a new pointer invocation. Verify Escape return to the original trigger and ordinary later right-click behavior; DOM event wiring does not establish browser-native UI acceptance.
 
 
-### Context-menu point and viewport resizing
+## Context-menu point and viewport resizing
 
 `useUiMenuPoint(source, anchor)` is an optional backend helper. Both arguments are getters: `source` supplies the original readonly `{ x: number; y: number } | undefined` in client coordinates, and `anchor` supplies the invoking `HTMLElement | undefined`. It returns a computed effective point, clamped independently to the current document viewport width/height. The source point is never mutated; growing the viewport restores the original point where possible. Undefined leaves button/keyboard element anchoring intact.
 

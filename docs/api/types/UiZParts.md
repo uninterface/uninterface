@@ -1,11 +1,37 @@
 # UiZParts
 
-Ordering declarations for layout-owned allocations. Exported from `@uninterface/uninterface`.
+Ordering declarations for layout-owned allocations.
 
 ## API
 
-A readonly name/index record of `UiZPartOrder`, or a readonly list of `{ part: UiZPartSelector; order: UiZPartOrder }`. Region names and canonical zero-based indices follow the owning layout contract. Alias normalization precedes duplicate validation.
+### Import
+
+```ts
+import type { UiZParts } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiZPartOrder, UiZPartSelector } from '@uninterface/uninterface'
+
+export type UiZParts =
+  | Readonly<Record<string, UiZPartOrder>>
+  | readonly {
+      part: UiZPartSelector
+      order: UiZPartOrder
+    }[]
+```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `part` | [`UiZPartSelector`](UiZPartSelector.md) | Identifies the layout allocation to order. |
+| `order` | [`UiZPartOrder`](UiZPartOrder.md) | Local stacking declaration applied to that allocation. |
+
+Supply a readonly name/index record of [`UiZPartOrder`](UiZPartOrder.md) values or a readonly array of entries with the following fields. Region names and canonical zero-based indices follow the owning layout contract. Alias normalization precedes duplicate validation.
 
 ## Ownership and verification
 
-Core owns identity, normalization, resolution and lifetime. Backend views attach actual rendering targets and preserve native interaction. Consumers supply relationships and preserve documented scope boundaries. Verify logical order and keyed identity through updates; use real-browser overlap and pointer checks for painting. See [dynamic stacking](../../guides/dynamic-z-order.md) and the [contract](../../contracts/dynamic-z-order.md) for examples, failures and browser projection limits.
+See the [stacking guide](../../guides/dynamic-z-order.md) for scope, lifetime and examples, and the [shared contract](../../contracts/dynamic-z-order.md) for implementation and verification.

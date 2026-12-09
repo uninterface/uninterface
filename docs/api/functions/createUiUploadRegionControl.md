@@ -1,29 +1,71 @@
 # createUiUploadRegionControl
 
-Creates a business-owned single-acquisition workflow. Import from `@uninterface/uninterface`. It coordinates local candidates, optional transfer, retained association or synchronous handoff, recovery and lifetime. It does not render or own a destination field's baseline.
+Creates a business-owned single-acquisition workflow.  It coordinates local candidates, optional transfer, retained association or synchronous handoff, recovery and lifetime. It does not render or own a destination field's baseline.
 
 ## API
 
-```ts
-createUiUploadRegionControl<H, M = unknown>(options: UiUploadRegionOptions & {
-  uploadController: UiUploadController<H, M>
-  destination: UiUploadDestination<H, M>
-}): UiUploadRegionControl<H, M>
+### Import
 
-createUiUploadRegionControl(options: UiUploadRegionOptions & {
-  uploadController?: never
-  destination: UiUploadDestination<File>
-  retry?: never
-}): UiUploadRegionControl<File>
+```ts
+import { createUiUploadRegionControl } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+import type {
+  UiUploadController,
+  UiUploadDestination,
+  UiUploadRegionControl,
+  UiUploadRegionOptions,
+} from '@uninterface/uninterface'
+
+export declare function createUiUploadRegionControl<H, M = unknown>(
+  options: UiUploadRegionOptions & {
+    uploadController: UiUploadController<H, M>
+    destination: UiUploadDestination<H, M>
+  },
+): UiUploadRegionControl<H, M>
+export declare function createUiUploadRegionControl(
+  options: UiUploadRegionOptions & {
+    uploadController?: never
+    destination: UiUploadDestination<File>
+    retry?: never
+  },
+): UiUploadRegionControl<File>
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `H` | Successful business handle type in the upload overload. |
+| `M` | Metadata type for the uploaded descriptor. Defaults to `unknown`. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `options` | [`UiUploadRegionOptions`](../types/UiUploadRegionOptions.md) `& { uploadController:` [`UiUploadController`](../types/UiUploadController.md)`<H, M>; destination:` [`UiUploadDestination`](../types/UiUploadDestination.md)`<H, M>; }`<br>[`UiUploadRegionOptions`](../types/UiUploadRegionOptions.md) `& { uploadController?: never; destination:` [`UiUploadDestination`](../types/UiUploadDestination.md)`<File>; retry?: never; }` | Destination, acquisition policy and optional transfer controller. A transfer destination must match the controller's descriptor type. Selection-only mode uses a File destination. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiUploadRegionControl`](../types/UiUploadRegionControl.md)`<H, M>` | Acquisition and transfer workflow for the supplied business descriptor type. |
+| [`UiUploadRegionControl`](../types/UiUploadRegionControl.md)`<File>` | Acquisition-only workflow for local File descriptors. |
+
+## Configure the workflow
 
 A destination has exactly one of `field` (a descriptor-or-null field with the same draft type) or `receive(file, { deliveryId }): undefined`. An upload destination receives the transport's typed descriptor; selection-only receives a local File descriptor. A field can have one active upload workflow. Candidate validation runs before transfer. Browser accept/capture are hints; servers still validate content.
 
 `retry` defaults false. Optional `disabled`, `readonly` and `canCancel` getters supply live restrictions; effective field restrictions also apply. `describeError(error, stage)` maps exceptions to safe localized feedback; omission uses built-in messages. See [options](../types/UiUploadRegionOptions.md).
 
+### Workflow operations
+
 | Operation | Result and meaning |
 |---|---|
-| `acquire(files)` | Promise of UiUploadOutcome; admits exactly one file atomically, validates, uploads if configured and delivers. Locked/disposed requests return blocked. Multiple files/directories are rejected |
+| `acquire(files)` | Promise of [`UiUploadOutcome`](../types/UiUploadOutcome.md); admits exactly one file atomically, validates, uploads if configured and delivers. Locked/disposed requests return blocked. Multiple files/directories are rejected |
 | `retry()` | Revalidates the retained failed/cancelled candidate and creates a new task. A newly accepted candidate supersedes old recovery |
 | `retryDelivery()` | Delivers pendingResult again with its original delivery ID; never transfers bytes again |
 | `cancel()` | Boolean indicating cancellation of a queued/uploading task or abandonment of a failed transfer. Failed-transfer Cancel clears the issue, task association and retry candidate without editing the destination. Active cancellation settles immediately even when transport ignores abort. The target and live disabled restrictions are checked after the cancellation guard |

@@ -1,6 +1,22 @@
 # UiThemeColorExtensions
 
-An initially empty interface exported from `@uninterface/uninterface/theme` for TypeScript declaration merging. Its string keys extend [UiThemeColor](UiThemeColor.md); members conventionally have type `true`.
+An initially empty interface for TypeScript declaration merging. Its string keys extend [`UiThemeColor`](UiThemeColor.md); members conventionally have type `true`.
+
+## API
+
+### Import
+
+```ts
+import type { UiThemeColorExtensions } from '@uninterface/uninterface/theme'
+```
+
+### Declaration
+
+```ts
+export interface UiThemeColorExtensions {}
+```
+
+## Usage
 
 ```ts
 import type {} from '@uninterface/uninterface/theme'

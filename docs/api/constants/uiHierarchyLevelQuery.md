@@ -1,6 +1,36 @@
 # uiHierarchyLevelQuery
 
-Import from `@uninterface/uninterface` or `@uninterface/uninterface/backend`. This shared `UiStrategyQuery<UiHierarchyLevel>` identity underlies [uiHierarchyLevel](../../strategies/uiHierarchyLevel.md).
+This shared `UiStrategyQuery<UiHierarchyLevel>` identity underlies [uiHierarchyLevel](../strategies/uiHierarchyLevel.md).
+
+## API
+
+### Import
+
+```ts
+import { uiHierarchyLevelQuery } from '@uninterface/uninterface'
+```
+
+Backend authors can also import from `@uninterface/uninterface/backend`.
+
+```ts
+import { uiHierarchyLevelQuery } from '@uninterface/uninterface/backend'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiHierarchyLevel,
+  UiStrategyQuery,
+} from '@uninterface/uninterface'
+
+export declare const uiHierarchyLevelQuery: UiStrategyQuery<
+  UiHierarchyLevel,
+  void
+>
+```
+
+### Identity
 
 Custom strategies answer with `uiHierarchyLevelQuery.answer(value)`. The card's core logical node resolves supported contributions using unanimity on original requested values. An explicit card level overrides the agreed preference; no answer/conflict uses zero. Backend adaptation happens afterward, so -2 and -1 remain conflicting answers even when presented alike.
 

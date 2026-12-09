@@ -1,14 +1,20 @@
 # UiKeyValueList
 
-Groups read-only business properties as a semantic definition list. Import from `@uninterface/uninterface`.
+Groups read-only business properties as a semantic definition list.
 
 ## API
+
+### Import
+
+```ts
+import { UiKeyValueList } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

@@ -1,18 +1,24 @@
 # UiTimeInput
 
-Time field editor. Import from `@uninterface/uninterface` in an application initialized by createUiApplication.
+Time field editor. Use in an application initialized by createUiApplication.
 
 ## API
+
+### Import
+
+```ts
+import { UiTimeInput } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `binding` | [UiTemporalInputBinding](../types/UiTemporalInputBinding.md) | Required | Temporal editor binding of kind time. In UiField, it must reference the same field. |
+| `binding` | [`UiTemporalInputBinding`](../types/UiTemporalInputBinding.md) | Required | Temporal editor binding of kind time. In UiField, it must reference the same field. |
 | `disabled` | `boolean` | `false` | Adds a local availability restriction. |
 | `readonly` | `boolean` | `false` | Allows inspection and prevents edits. |
-| `presentation` | `UiTemporalPresentation` | Backend default | Requests a supported temporal editor presentation. [Temporal inputs](../../guides/temporal-inputs.md) |
+| `presentation` | [`UiTemporalPresentation`](../types/UiTemporalPresentation.md) | Backend default | Requests a supported temporal editor presentation. [Temporal inputs](../../guides/temporal-inputs.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -32,7 +38,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `time-editor` | Affects the composed surface where the adapter consumes the query. Native picker internals and field feedback follow their respective presentation contracts. |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `time-editor` | Affects the composed surface where the adapter consumes the query. Native picker internals and field feedback follow their respective presentation contracts. |
 
 ### Template refs
 
@@ -52,13 +58,13 @@ For standalone use, supply an accessible name with `aria-label`. Use a grouped U
 
 ## Ownership and implementation
 
-The control owns canonical values, range boundaries and validation. Backends own lossless text editing, native picker integration, localized formatting and accessible naming. Invalid text remains visible. Codecs parse fixed-format temporal strings into business values and format business values back into those strings. Backends own visible formatting and native editing; there is no business-provided display parser.
+The editor preserves clock values, including next-day range ends. See [temporal control and presentation responsibilities](../../contracts/date-time.md#values-codecs-and-presentation) and [the temporal guide](../../guides/temporal-inputs.md).
 
 See the [time field editor guide](../../guides/temporal-inputs.md) for setup and composition.
 
 ## Observable verification
 
-Verify text and picker edits share validation, reset restores the baseline, explicit open bounds differ from incomplete text, and readonly/disabled prevent all editing. A range has one coherent frame, retains frame focus treatment while an adapter-owned picker is open (browser-owned pickers follow native focus behavior), and preserves invalid drafts and native editing. Check range geometry at narrow allocations and supported sizes in a real browser.
+Follow the [common temporal acceptance rules](../../contracts/date-time.md#implementation-responsibility-and-acceptance) for drafts, reset, availability, frame engagement and browser geometry. Check overnight normalization and the 24-hour duration limit.
 
 ## Stacking
 

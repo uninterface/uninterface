@@ -1,18 +1,24 @@
 # UiSegmentedSelect
 
-Selects one field value from a small set of joined, always-visible choices. Import from `@uninterface/uninterface`; place inside an ordinary `UiField` (omit `group`). This is value selection, with radio semantics; navigation tabs and independent toggle actions have separate contracts. See the [segmented selection guide](../../guides/segmented-selection.md).
+Selects one field value from a small set of joined, always-visible choices, with radio semantics. Place it inside an ordinary `UiField` with `group` omitted. See the [segmented selection guide](../../guides/segmented-selection.md).
 
 ## API
+
+### Import
+
+```ts
+import { UiSegmentedSelect } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `control` | `UiEntryControl<unknown>` | Required | Owner-supplied flat static or asynchronous choices |
+| `control` | [`UiEntryControl`](../types/UiEntryControl.md)`<unknown>` | Required | Owner-supplied flat static or asynchronous choices |
 | `disabled` | `boolean` | `false` | Additional restriction, combined with field/source availability |
 | `autoLoad` | `boolean` | `true` | Load on mount, source replacement or enabling autoLoad |
 | `orientation` | `'vertical' \| 'horizontal'` | horizontal | Joined segments along the specified axis |
-| `zOrder` | `UiZOrder` | Omitted | Shared outward stacking specification |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Shared outward stacking specification |
 
 ### Slots
 
@@ -22,7 +28,7 @@ None.
 
 | Event | Arguments | When it fires |
 | --- | --- | --- |
-| `load-error` | `(error: Error, context: UiBranchLoadErrorContext)` | Reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
+| `load-error` | `(error: Error, context:` [`UiBranchLoadErrorContext`](../types/UiBranchLoadErrorContext.md)`)` | Reports each current failed load or refresh of the attached source, including programmatic operations. [`UiBranchLoadErrorContext`](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
 
 ### Native listeners
 
@@ -34,7 +40,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `selection-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `selection-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
 
 ### Template refs
 

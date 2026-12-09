@@ -1,31 +1,37 @@
 # UiModal
 
-Hosts a named blocking interaction driven by a factory-created [UiModalControl](../types/UiModalControl.md). Import from `@uninterface/uninterface`. See the [modal guide](../../guides/modals.md) for ownership, usage and verification, and [form-integrated modals](../../guides/form-modals.md) for the recommended create/edit composition.
+Hosts a named blocking interaction driven by a factory-created [`UiModalControl`](../types/UiModalControl.md).  See the [modal guide](../../guides/modals.md) for ownership, usage and verification, and [form-integrated modals](../../guides/form-modals.md) for the recommended create/edit composition.
 
 ## API
+
+### Import
+
+```ts
+import { UiModal } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `control` | `UiModalControl<T>` | Required | One authoritative run owner; one attached view at a time |
+| `control` | [`UiModalControl`](../types/UiModalControl.md)`<T>` | Required | One authoritative run owner; one attached view at a time |
 | `bodyScroll` | `'body' \| 'content'` | `'body'` | Selects modal-body scrolling or content-owned scrolling. |
 | `title` | `string` | Required | Visible, nonempty dialog title and accessible name |
 | `closeOn` | [`readonly UiModalCloseTrigger[]`](../types/UiModalCloseTrigger.md) | `['close-button', 'escape']` | Routes that request dismissal through the guard. An explicit array replaces the default. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 | `width` | `'auto' \| 'available'` | `'auto'` | Chooses intrinsic dialog width or the available width within its constraints. |
 | `preferredWidth` | `string \| number` | Omitted | Preferred width of the dialog surface. |
 | `minWidth` | `string \| number` | Omitted | Lower width bound. |
 | `maxWidth` | `string \| number` | Omitted | Upper width bound. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `default` | `{ session: UiModalSession<T>; }` | Main dialog body for the active session. |
-| `header-extra` | `{ session: UiModalSession<T>; }` | Supplements the required heading. The title and close control keep their own positions. |
-| `actions` | `{ session: UiModalSession<T>; }` | Footer actions in the shared action layout. Use actions or footer. |
-| `footer` | `{ session: UiModalSession<T>; }` | Custom footer composition. Use footer or actions. |
+| `default` | `{ session:` [`UiModalSession`](../types/UiModalSession.md)`<T>; }` | Main dialog body for the active session. |
+| `header-extra` | `{ session:` [`UiModalSession`](../types/UiModalSession.md)`<T>; }` | Supplements the required heading. The title and close control keep their own positions. |
+| `actions` | `{ session:` [`UiModalSession`](../types/UiModalSession.md)`<T>; }` | Footer actions in the shared action layout. Use actions or footer. |
+| `footer` | `{ session:` [`UiModalSession`](../types/UiModalSession.md)`<T>; }` | Custom footer composition. Use footer or actions. |
 
 ### Events
 
@@ -45,7 +51,7 @@ None.
 
 Default, `header-extra`, `actions` and footer slots receive `{ session: UiModalSession<T> }` while the run is presented. `header-extra` content follows and supplements the required title; it does not replace the title or close button; footer hosts business actions outside the body scrollport. Backend title styling and frame insets remain implementation-owned; outer width follows the shared sizing props below. There is no description prop or dedicated description slot. Include body text only when it helps the user make a decision or complete the interaction; a modal does not need introductory explanation. Attributes reach the dialog surface; its required naming and lifecycle handlers cannot be replaced by consumer attributes. Native `method="dialog"` submissions and direct DOM `close()` calls are outside the control contract; use the session methods.
 
-`closeOn` accepts `close-button`, `escape` and `backdrop`; order and duplicates have no effect. Including `close-button` renders the backend-native close affordance. Use `:close-on="[]"` to disable all built-in dismissal routes, or `:close-on="['close-button', 'escape', 'backdrop']"` to enable all three. Explicit session completion/cancellation and terminal cleanup remain available independently. Enabled routes consult `beforeClose`; the close button is temporarily disabled while a decision is pending. Prop changes apply to the current run without remounting its content. See [UiModalCloseTrigger](../types/UiModalCloseTrigger.md).
+`closeOn` accepts `close-button`, `escape` and `backdrop`; order and duplicates have no effect. Including `close-button` renders the backend-native close affordance. Use `:close-on="[]"` to disable all built-in dismissal routes, or `:close-on="['close-button', 'escape', 'backdrop']"` to enable all three. Explicit session completion/cancellation and terminal cleanup remain available independently. Enabled routes consult `beforeClose`; the close button is temporarily disabled while a decision is pending. Prop changes apply to the current run without remounting its content. See [`UiModalCloseTrigger`](../types/UiModalCloseTrigger.md).
 
 ## Footer authoring
 

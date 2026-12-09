@@ -1,23 +1,29 @@
 # UiCollectionButton
 
-A specialized [UiButton](UiButton.md) for the actions slot of [UiCollectionView](UiCollectionView.md). Import from `@uninterface/uninterface`. It reuses UiButton rather than adding a second action engine. No action key is required; use ordinary Vue keys in repeated declarations.
+A specialized [UiButton](UiButton.md) for the actions slot of [UiCollectionView](UiCollectionView.md).  It reuses UiButton rather than adding a second action engine. No action key is required; use ordinary Vue keys in repeated declarations.
 
 ## API
+
+### Import
+
+```ts
+import { UiCollectionButton } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `binding` | `UiButtonBinding` | Omitted | Borrows the action state and activation from UiButtonBinding. |
+| `binding` | [`UiButtonBinding`](../types/UiButtonBinding.md) | Omitted | Borrows the action state and activation from UiButtonBinding. |
 | `disabled` | `boolean` | Binding or `false` | Adds an availability restriction. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 | `loading` | `boolean` | Binding or `false` | Adds a pending restriction and loading treatment. |
-| `color` | `UiThemeColor` | Omitted | Semantic color request for the delegated button. |
+| `color` | [`UiThemeColor`](../types/UiThemeColor.md) | Omitted | Semantic color request for the delegated button. |
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` unbound | Native button type for an unbound action. |
 | `form` | `string` | Omitted | Associates a native action with the named form. |
-| `variant` | `UiButtonVariant` | Omitted | Explicit button treatment. A non-icon variant takes precedence over collection strategies. |
-| `defaultVariant` | `UiButtonVariant` | Backend text or native icon treatment | Ordinary action treatment used under the bordered collection presentation. |
+| `variant` | [`UiButtonVariant`](../types/UiButtonVariant.md) | Omitted | Explicit button treatment. A non-icon variant takes precedence over collection strategies. |
+| `defaultVariant` | [`UiButtonVariant`](../types/UiButtonVariant.md) | Backend text or native icon treatment | Ordinary action treatment used under the bordered collection presentation. |
 | `presentation` | `'text' \| 'icon' \| 'icon+text'` | Collection action content mode | Overrides the collection action content mode. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -42,7 +48,7 @@ A specialized [UiButton](UiButton.md) for the actions slot of [UiCollectionView]
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiCollectionActionVariant`](../../strategies/uiCollectionActionVariant.md) | Delegated `button` | Controls the collection action treatment. An explicit non-icon variant takes precedence. The content mode determines icon treatment and fallback. |
+| [`uiCollectionActionVariant`](../strategies/uiCollectionActionVariant.md) | Delegated `button` | Controls the collection action treatment. An explicit non-icon variant takes precedence. The content mode determines icon treatment and fallback. |
 | [UiButton strategies](UiButton.md#strategies) | Delegated `button` | The button resolves size, variant and applicable width in the collection action context. |
 
 ### Template refs

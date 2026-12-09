@@ -1,17 +1,46 @@
 # UiI18nTranslator
 
-Import this type from `@uninterface/uninterface/i18n`. The namespace-bound result of `useUiI18n<Key>(namespace)` supplies business translation without repetitive forwarding functions.
+The namespace-bound result of `useUiI18n<Key>(namespace)` supplies business translation without repetitive forwarding functions.
 
 ## API
 
+### Import
+
 ```ts
-interface UiI18nTranslator<Key extends string = string> {
+import type { UiI18nTranslator } from '@uninterface/uninterface/i18n'
+```
+
+### Declaration
+
+```ts
+import type { UiTextSource } from '@uninterface/uninterface'
+import type {
+  UiI18nControl,
+  UiMessageDescriptor,
+} from '@uninterface/uninterface/i18n'
+
+export interface UiI18nTranslator<Key extends string = string> {
   readonly i18n: UiI18nControl
   t(key: Key, params?: UiMessageDescriptor['params']): string
   lt(key: Key, params?: UiMessageDescriptor['params']): UiTextSource
   msg(key: Key, params?: UiMessageDescriptor['params']): UiMessageDescriptor
 }
 ```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `Key` | Message keys belonging to the namespace. Constrained to `string`. Defaults to `string`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `i18n` | [`UiI18nControl`](UiI18nControl.md) | Read-only. Application localization control used by this translator. |
+| `t` | `(key: Key, params?:` [`UiMessageDescriptor`](UiMessageDescriptor.md)`["params"]) => string` | Resolve a message key immediately. |
+| `lt` | `(key: Key, params?:` [`UiMessageDescriptor`](UiMessageDescriptor.md)`["params"]) =>` [`UiTextSource`](UiTextSource.md) | Create a reactive text source for a message key. |
+| `msg` | `(key: Key, params?:` [`UiMessageDescriptor`](UiMessageDescriptor.md)`["params"]) =>` [`UiMessageDescriptor`](UiMessageDescriptor.md) | Create a descriptor that can be resolved later. |
 
 `msg` creates an unresolved descriptor without resource lookup or locale capture. Its consuming application resolves it. `t` translates immediately. `lt` creates a deferred text source resolving against the current locale when read. Unlike unscoped control `text`/`lt`, these functions interpret their string argument as a message key in the selected namespace. All three functions are safe to destructure and preserve the same key/parameter types.
 

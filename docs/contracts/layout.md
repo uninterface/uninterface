@@ -298,7 +298,7 @@ The [dynamic z-order contract](dynamic-z-order.md) defines core-owned ordering a
 
 ## Implemented optional density
 
-UiLayout, UiFlowLayout and UiGridLayout accept scoped presentation intent through [uiLayoutDensity](../strategies/uiLayoutDensity.md): -1 compact, 0 backend default, 1 spacious. Exact gaps remain backend-owned; this is not a numeric CSS spacing API. Peer separation may include documented backend removal of surplus row whitespace around direct control items, without scaling native control surfaces or hit targets. UiRegionLayout's adjoining allocation contract, control sizing and content/frame insets are unaffected. See [layout density](../guides/layout-density.md) for ownership, examples and verification.
+UiLayout, UiFlowLayout and UiGridLayout accept scoped presentation intent through [uiLayoutDensity](../api/strategies/uiLayoutDensity.md): -1 compact, 0 backend default, 1 spacious. Exact gaps remain backend-owned; this is not a numeric CSS spacing API. Peer separation may include documented backend removal of surplus row whitespace around direct control items, without scaling native control surfaces or hit targets. UiRegionLayout's adjoining allocation contract, control sizing and content/frame insets are unaffected. See [layout density](../guides/layout-density.md) for ownership, examples and verification.
 
 
 ## Drawer and popover implementation

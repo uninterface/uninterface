@@ -1,10 +1,20 @@
 # UiUploadProgressProps
 
-Standalone progress inputs. cancel and retry default to true when available; announcement defaults to off. A business-selected external host may request polite announcements. There is no required region ancestor. Import from `@uninterface/uninterface`.
+Standalone progress inputs. cancel and retry default to true when available; announcement defaults to off. A business-selected external host may request polite announcements. There is no required region ancestor.
 
 ## API
 
+### Import
+
 ```ts
+import type { UiUploadProgressProps } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiUploadProgressBinding } from '@uninterface/uninterface'
+
 export interface UiUploadProgressProps {
   binding: UiUploadProgressBinding
   cancel?: boolean
@@ -13,10 +23,19 @@ export interface UiUploadProgressProps {
 }
 ```
 
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `binding` | [`UiUploadProgressBinding`](UiUploadProgressBinding.md) | Upload task state and actions observed by the view. |
+| `cancel` | `boolean` | Optional. Whether to expose the bound cancel action. |
+| `retry` | `boolean` | Optional. Whether to expose the bound retry action. |
+| `announcement` | `'off' \| 'polite'` | Optional. Whether progress updates use a polite announcement. |
+
 ## Ownership and implementation
 
-See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md). Controls own operations and business destinations; views own neither. Bindings remain stable reactive projections rather than copied snapshots. Local presentation cannot grant an operation forbidden by its owner.
+See the [upload workflow guide](../../guides/files.md) and [upload-region contract](../../contracts/upload-region.md).
 
 ## Observable verification
 
-Exercise retained and service acquisition, validation/reset races, cancellation/retry, delivery failure and view unmount. Verify hidden progress/preview leaves acquisition locks intact, and disposal cannot publish a late result.
+Check progress and recovery presentation against the supplied binding. See [upload acceptance](../../contracts/upload-region.md#acceptance).

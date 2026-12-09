@@ -1,6 +1,45 @@
 # useUiThemeMeasurement
 
-Read a named [theme measurement](../types/UiThemeMeasurements.md) from the current Vue application. Import from `@uninterface/uninterface` and call during Vue setup.
+Read a named [theme measurement](../types/UiThemeMeasurements.md) from the current Vue application. Call during Vue setup.
+
+## API
+
+### Import
+
+```ts
+import { useUiThemeMeasurement } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiThemeMeasurements } from '@uninterface/uninterface'
+import type { ComputedRef } from 'vue'
+
+export declare function useUiThemeMeasurement<
+  Key extends keyof UiThemeMeasurements,
+>(name: Key): ComputedRef<UiThemeMeasurements[Key]>
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `Key` | Name from the theme measurement catalogue. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `name` | `Key` | Measurement to read for the current Vue application. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| `import('vue').ComputedRef<`[`UiThemeMeasurements`](../types/UiThemeMeasurements.md)`[Key]>` | A readonly computed measurement using the application's override or the catalogue fallback. |
+
+## Usage
 
 ```ts
 const railSize = useUiThemeMeasurement('navigation-rail-inline-size')

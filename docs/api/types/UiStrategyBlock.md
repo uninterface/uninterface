@@ -1,11 +1,32 @@
 # UiStrategyBlock
 
-Import type from `@uninterface/uninterface`.
-
-```ts
-type UiStrategyBlock = UiStrategyIdentity | UiStrategyQuery<any, any>
-```
-
 An incoming propagation barrier selector. Family identity removes matching declarations; query identity blocks all incoming answers to that concern while preserving other answers. Local/descendant declarations remain eligible. No declaration order precedence is introduced.
 
-See the [strategy contract](../../contracts/strategy.md) for ownership, support fallback, scope, agreement and observable acceptance. The [usage guide](../../guides/strategies.md) shows common/custom declarations. Implementations must preserve typed identities, control state and accessibility; a supported type vocabulary does not imply every backend implements every value. Verify this type through the corresponding factory/query, scope and blocking scenarios rather than assuming toolkit behavior.
+## API
+
+### Import
+
+```ts
+import type { UiStrategyBlock } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiStrategyIdentity,
+  UiStrategyQuery,
+} from '@uninterface/uninterface'
+
+export type UiStrategyBlock = UiStrategyIdentity | UiStrategyQuery<any, any>
+```
+
+### Variants
+
+Use the family identity to block that family. Use a [query identity](UiStrategyQuery.md) to block incoming contributions to the whole concern. See [`UiStrategyIdentity`](UiStrategyIdentity.md) for the object fields.
+
+## Usage
+
+See the strategy contract for [family and query barriers](../../contracts/strategy.md#attachment-and-blocking).
+
+See [`UiStrategyIdentity`](UiStrategyIdentity.md), [`UiStrategyQuery`](UiStrategyQuery.md) for the fields of the object variants.

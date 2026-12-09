@@ -6,7 +6,7 @@ Query resolution, field policy, alignment and size integration.
 
 ## Strategy queries
 
-Core creates logical strategy nodes for its public components and gives backend views the existing node. Backend wrappers must not add depth. Use `useUiStrategy(query, supports, context?)` from `@uninterface/uninterface/backend` during setup. It returns `ComputedRef<UiStrategyResolution<T>>`; `supports` is a readonly value array or a predicate. Queries with a required context type require its getter as the third argument. Common query identities include `uiButtonVariantQuery`, `uiControlSizeQuery`, `uiFieldLabelsQuery`, `uiCheckablePresentationQuery`, `uiRequiredAnnotationsQuery`, `uiFieldHelpQuery`, and `uiValidationFailureQuery`. The [strategy catalog](../../strategies/README.md) links each concern and its query reference; this list is not exhaustive.
+Core creates logical strategy nodes for its public components and gives backend views the existing node. Backend wrappers must not add depth. Use `useUiStrategy(query, supports, context?)` from `@uninterface/uninterface/backend` during setup. It returns `ComputedRef<UiStrategyResolution<T>>`; `supports` is a readonly value array or a predicate. Queries with a required context type require its getter as the third argument. Common query identities include `uiButtonVariantQuery`, `uiControlSizeQuery`, `uiFieldLabelsQuery`, `uiCheckablePresentationQuery`, `uiRequiredAnnotationsQuery`, `uiFieldHelpQuery`, and `uiValidationFailureQuery`. The [strategy catalog](../strategies/README.md) links each concern and its query reference; this list is not exhaustive.
 
 ```ts
 const size = useUiStrategy(uiControlSizeQuery, [-2, -1, 0, 1, 2])
@@ -125,7 +125,7 @@ above in flushed mode and concrete beside alignment in aligned/separated modes;
 standalone labels use adjacent unless separated. `checkableLabelAlignment` is
 the checkable alias of resolved `labelAlignment`. Backends own columns,
 responsive stacking and description alignment; fulfill the
-[mode matrix and lifecycle requirements](../../strategies/uiCheckablePresentation.md#backend-implementation-requirements).
+[mode matrix and lifecycle requirements](../strategies/uiCheckablePresentation.md#backend-implementation-requirements).
 
 `failureModes` lists supported visible treatments in preference order (below if
 omitted). `defaultFailure` reports ordinary native message configuration,

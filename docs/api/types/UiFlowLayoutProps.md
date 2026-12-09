@@ -2,15 +2,29 @@
 
 The inherited `inline` option selects [phrasing-compatible wrappers](../components/UiLayout.md#inline-layouts).
 
-Type alias exported from `@uninterface/uninterface`:
+## API
+
+### Import
 
 ```ts
-type UiFlowLayoutProps = Omit<UiLayoutProps, 'division'>
+import type { UiFlowLayoutProps } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+import type { UiLayoutProps } from '@uninterface/uninterface'
+
+export type UiFlowLayoutProps = Omit<UiLayoutProps, 'division'>
+```
+
+## Usage
+
+Type alias
 
 Describes direction, cross-axis alignment, wrapping, extent, scrolling and accessible scroll naming for [UiFlowLayout](../components/UiFlowLayout.md). All members are optional. Content allocation is fixed; proportional division belongs to UiLayout.
 
-Inherits [UiLayoutProps](UiLayoutProps.md), including `width`, `height`, `'aria-label'`, `zOrder` and `zParts`. The [stacking props](UiZLayoutProps.md) order the composition or its participating allocations independently of content division.
+Inherits [`UiLayoutProps`](UiLayoutProps.md), including `width`, `height`, `'aria-label'`, `zOrder` and `zParts`. The [stacking props](UiZLayoutProps.md) order the composition or its participating allocations independently of content division.
 
 Use it to type a computed object or a business control's target-named binding passed through v-bind. Coordinate direction and wrapping together: vertical wrapping is unsupported. No responsive tokens, backend styles, control instances or child content are stored in this type; items use the component's default slot.
 

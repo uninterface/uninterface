@@ -1,23 +1,28 @@
 # UiIndicator
 
-A compact, passive marker for a state or count. Import from
-`@uninterface/uninterface` in an application initialized by
+A compact, passive marker for a state or count. Use in an application initialized by
 [`createUiApplication`](../../getting-started.md).
 
 ## API
+
+### Import
+
+```ts
+import { UiIndicator } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 | `binding` | [`UiIndicatorBinding`](../types/UiIndicatorBinding.md) | Omitted | Owns the marker’s visible state, count and description. Omit local `count` and `label` when bound. |
 | `count` | `number` | Omitted | Nonnegative safe integer. Zero hides the marker. Omission presents a dot. |
 | `max` | `number` | Omitted | Positive safe integer. A larger count is displayed as the localized maximum followed by +. |
 | `visible` | `boolean` | `true` | False hides the marker, including one supplied by the binding. |
 | `placement` | `'top-end' \| 'top-start' \| 'bottom-start' \| 'bottom-end'` | `'top-end'` | Logical corner of the host. |
-| `color` | `UiThemeColor` | Binding or backend default | Semantic color request for the marker. |
+| `color` | [`UiThemeColor`](../types/UiThemeColor.md) | Binding or backend default | Semantic color request for the marker. |
 | `label` | `string` | Localized count when present | Optional description in standalone mode. Omission uses the exact count when present. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -152,5 +157,5 @@ Requires `indicator.v1`. Core resolves bindings and formats counts.
 Backends own markup, styling, and attachment. Verify both placements with
 dots and counts, zero and capped states, directional corners, theme contrast,
 keyboard activation, retained focus and changing descriptions. See
-[UiIndicatorBinding](../types/UiIndicatorBinding.md) and [stacking](../../guides/dynamic-z-order.md)
+[`UiIndicatorBinding`](../types/UiIndicatorBinding.md) and [stacking](../../guides/dynamic-z-order.md)
 for `zOrder`.

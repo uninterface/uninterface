@@ -1,6 +1,35 @@
 # uninterface-fill-width
 
-Use this class when a native wrapper must carry a width allocation to its content. Load [the core stylesheet](README.md) and declare `style.fill-width.v1` in application requirements.
+Carries a width allocation from an outer layout through a native wrapper to its content.
+
+## API
+
+### Import
+
+Load the [Core stylesheet](README.md#stylesheet-and-cascade) once in the application entry.
+
+```ts
+import '@uninterface/uninterface/style.css'
+```
+
+### Declaration
+
+```css
+.uninterface-fill-width {
+  width: 100%;
+  min-width: 0;
+}
+```
+
+### Applicability
+
+| Item | Requirement |
+| --- | --- |
+| Host | A native wrapper that fills the width offered by its layout. |
+| Containing block | Supplies the width against which `width: 100%` resolves. |
+| Capability | `style.fill-width.v1` |
+
+## Usage
 
 ```html
 <section class="uninterface-fill-width" aria-labelledby="results-title">
@@ -8,6 +37,11 @@ Use this class when a native wrapper must carry a width allocation to its conten
 </section>
 ```
 
-Core supplies exactly `width: 100%` and `min-width: 0` on the marked wrapper. The percentage resolves against the containing block. The zero minimum allows the wrapper to shrink below its content's minimum width when the layout is constrained. Long content follows its existing wrapping and overflow rules. Padding, borders and box sizing follow the normal cascade.
+The zero minimum lets the wrapper shrink below its content's minimum width in a constrained
+layout. Long content follows the wrapper's existing wrapping and overflow rules. Apply
+[`uninterface-fill-height`](uninterface-fill-height.md) independently for a height allocation.
 
-Verify that the wrapper can shrink beside siblings when space is limited, including with long content, and that the intended region owns wrapping or scrolling. [uninterface-fill-height](uninterface-fill-height.md) can be applied independently or on the same wrapper.
+## Observable verification
+
+Narrow the containing layout with long content and siblings present. Check that the wrapper
+can shrink and that wrapping or scrolling occurs in the intended region.

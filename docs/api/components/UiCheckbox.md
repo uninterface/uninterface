@@ -4,15 +4,21 @@ Edits a binary or explicitly enabled three-value field. Both `true` and `false` 
 
 ## API
 
+### Import
+
+```ts
+import { UiCheckbox } from '@uninterface/uninterface'
+```
+
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 | `disabled` | `boolean` | `false` | Adds a local availability restriction. |
 | `binary` | `boolean` | Binary mode when both mode props are omitted | Selects two-value mode when true and three-value mode when false. Supply only one mode prop. |
 | `tristate` | `boolean` | Omitted | Enables three-value mode when true. Supply only one mode prop. |
 | `cycleIndeterminate` | `boolean` | `false` | Allows users to cycle through indeterminate in three-value mode. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -32,7 +38,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `boolean-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `boolean-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
 
 ### Template refs
 
@@ -46,7 +52,7 @@ None.
 <UiField :field="form.fields.enabled" label="Enabled"><UiCheckbox /></UiField>
 ```
 
-Import from `@uninterface/uninterface`. Must be inside [UiField](UiField.md), in an application initialized with `createUiApplication`, with a boolean editing representation by default. `tristate` or `:binary="false"` enables `true | false | 'indeterminate'`. `binary` or `:tristate="false"` selects binary mode; omitting both defaults to binary. Supplying both mode props is an error. State comes solely from the field; there is no separate indeterminate prop. Optional `disabled?: boolean` defaults to false and adds a local restriction. A template ref exposes `focus(): Promise<boolean | null>`. See the [common control API](../../guides/controls.md) for restriction ownership and focus outcomes. There are no slots or public emitted events. Standard target attributes/listeners are forwarded; do not override generated value/availability/accessibility bindings.
+ Must be inside [UiField](UiField.md), in an application initialized with `createUiApplication`, with a boolean editing representation by default. `tristate` or `:binary="false"` enables `true | false | 'indeterminate'`. `binary` or `:tristate="false"` selects binary mode; omitting both defaults to binary. Supplying both mode props is an error. State comes solely from the field; there is no separate indeterminate prop. Optional `disabled?: boolean` defaults to false and adds a local restriction. A template ref exposes `focus(): Promise<boolean | null>`. See the [common control API](../../guides/controls.md) for restriction ownership and focus outcomes. There are no slots or public emitted events. Standard target attributes/listeners are forwarded; do not override generated value/availability/accessibility bindings.
 
 Core reports changes through `field.set(value)` and validates that field after the change. Business rules decide whether checked is required. The backend provides native-equivalent checkbox semantics, associated naming/help/errors, keyboard Space toggling, visible checked/unchecked/disabled/focus states, and boolean update reports. It does not interpret `false` as absent or mutate a business model directly.
 
@@ -64,7 +70,7 @@ Requires backend `control.focus.v1` for the shared focus handle.
 
 ## Label presentation
 
-Labels and group headings remain visible even under `uiFieldLabels('hidden')`. Individual option labels stay beside their controls. Standalone checkbox/switch labels are adjacent except with the explicitly selected separated arrangement. [uiCheckablePresentation](../../strategies/uiCheckablePresentation.md) selects flushed, control-aligned or separated placement; omission uses `adapt`. Backends own native markup, responsive stacking and logical-direction alignment. Changes preserve the control, value, focus and label activation. See the [shared principles](../../guides/design-principles.md#checkable-control-labels).
+The label remains visible; the separated arrangement moves it into the label area. See [checkable label presentation](../../guides/design-principles.md#checkable-control-labels) for defaults, alignment and retained interaction.
 
 ## Spacing
 

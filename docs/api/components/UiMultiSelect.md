@@ -1,18 +1,24 @@
 # UiMultiSelect
 
-Edits membership in several choices through one field. Import from `@uninterface/uninterface`. Raw input is a duplicate-free `string[]`, including an empty array for no selection. A field codec translates the complete array to business values. UiSelect remains single-value; this component has its own backend capability and module.
+Edits membership in several choices through one field.  Raw input is a duplicate-free `string[]`, including an empty array for no selection. A field codec translates the complete array to business values. UiSelect remains single-value; this component has its own backend capability and module.
 
 ## API
+
+### Import
+
+```ts
+import { UiMultiSelect } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `control` | `UiEntryControl<P>` | Required | Business-owned static/asynchronous candidate source with optional typed item payloads |
+| `control` | [`UiEntryControl`](../types/UiEntryControl.md)`<P>` | Required | Business-owned static/asynchronous candidate source with optional typed item payloads |
 | `disabled` | `boolean` | `false` | Additional availability restriction |
 | `autoLoad` | `boolean` | `true` | Load initially and when the source or enabled auto-load setting changes |
 | `placeholder` | `string` | Omitted | Optional empty display hint for collapsed presentations; native multiple listboxes do not display a placeholder |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -26,7 +32,7 @@ Edits membership in several choices through one field. Import from `@uninterface
 | Event | Arguments | When it fires |
 | --- | --- | --- |
 | `selection-change` | `(keys: readonly string[], previousKeys: readonly string[])` | Reports an eligible picker change or integrated clear once, after writing the draft and before the explicit validation request. The arrays are independent snapshots. An already checked field can start its automatic check inside the write. External assignments and unchanged membership do not emit. [Authoring example](../../guides/menus-and-choices.md#react-to-a-user-selection) |
-| `load-error` | `(error: Error, context: UiBranchLoadErrorContext)` | Reports each current failed load or refresh of the attached source, including programmatic operations. [UiBranchLoadErrorContext](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
+| `load-error` | `(error: Error, context:` [`UiBranchLoadErrorContext`](../types/UiBranchLoadErrorContext.md)`)` | Reports each current failed load or refresh of the attached source, including programmatic operations. [`UiBranchLoadErrorContext`](../types/UiBranchLoadErrorContext.md) carries the parent key when a branch failed. The root context is empty. [Owner observation](../../guides/loading.md#handle-failed-source-attempts) |
 
 ### Native listeners
 
@@ -39,7 +45,7 @@ Edits membership in several choices through one field. Import from `@uninterface
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `selection-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `selection-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
 
 ### Template refs
 

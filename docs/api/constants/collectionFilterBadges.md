@@ -1,6 +1,27 @@
 # collectionFilterBadges
 
-Import from `@uninterface/uninterface`. Frozen `UiCollectionPanelAdaptation<UiCollectionFilterPanelContext>` named `filter-badges`.
+Frozen `UiCollectionPanelAdaptation<UiCollectionFilterPanelContext>` named `filter-badges`.
+
+## API
+
+### Import
+
+```ts
+import { collectionFilterBadges } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiCollectionFilterPanelContext,
+  UiCollectionPanelAdaptation,
+} from '@uninterface/uninterface'
+
+export declare const collectionFilterBadges: UiCollectionPanelAdaptation<UiCollectionFilterPanelContext>
+```
+
+### Identity
 
 Pass as UiCollectionHeader's `filterPanel` together with `filterBindings`, or call `.view({ bindings, render })` in a custom host. Requires an explicit binding collection (an empty array is valid); duplicate keys reject. The adaptation uses bindings directly, without evaluating the context's render callback.
 

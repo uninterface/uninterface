@@ -1,8 +1,14 @@
 # UiGridLayout
 
-Arrange peer items in equal-width columns that align across rows. Items fill each row in source order and continue onto the next row after the specified column count. Import from `@uninterface/uninterface`.
+Arrange peer items in equal-width columns that align across rows. Items fill each row in source order and continue onto the next row after the specified column count.
 
 ## API
+
+### Import
+
+```ts
+import { UiGridLayout } from '@uninterface/uninterface'
+```
 
 ### Props
 
@@ -13,8 +19,8 @@ Arrange peer items in equal-width columns that align across rows. Items fill eac
 | `scroll` | `'vertical' \| 'horizontal' \| 'none' \| 'both'` | `'none'` | Whole-grid overflow policy; scrolling requires a nonempty `aria-label`. |
 | `inline` | `boolean` | `false` | `false`; [inline wrapper mode](UiLayout.md#inline-layouts), fixed for the mount. |
 | `ariaLabel` | `string` | Required when scrolling | Accessible name for the actual scrollport, when scrolling is enabled. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `zParts` | `UiZParts` | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+| `zParts` | [`UiZParts`](../types/UiZParts.md) | Omitted | Named stacking identities for layout parts. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -37,7 +43,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiLayoutDensity`](../../strategies/uiLayoutDensity.md) | `grid-layout` | Controls supported allocation spacing. The backend default applies when there is no eligible request. |
+| [`uiLayoutDensity`](../strategies/uiLayoutDensity.md) | `grid-layout` | Controls supported allocation spacing. The backend default applies when there is no eligible request. |
 
 ## Usage
 
@@ -79,7 +85,7 @@ Like other allocation containers, the grid masks the enclosing application's hei
 
 ## Implementation and acceptance
 
-Core supplies `layout.grid.v1`: validation, child allocation, keyed identity, CSS Grid geometry and scroll semantics. No backend `UiGridLayout.vue` is required. Backends supply `layout.spacing.v1` and their static `./layout` module's [UiLayoutPresentation](../backend/layout.md#uilayoutpresentation). That policy supplies peer gaps through native spacing classes or CSS gap expressions. It must not add decoration, reorder children or override core geometry. Business components never import this module or choose pixel spacing.
+Core supplies `layout.grid.v1`: validation, child allocation, keyed identity, CSS Grid geometry and scroll semantics. No backend `UiGridLayout.vue` is required. Backends supply `layout.spacing.v1` and their static `./layout` module's [`UiLayoutPresentation`](../backend/layout.md#uilayoutpresentation). That policy supplies peer gaps through native spacing classes or CSS gap expressions. It must not add decoration, reorder children or override core geometry. Business components never import this module or choose pixel spacing.
 
 Declare both capabilities when requiring this component. Missing modules fail during assembly; missing capabilities and invalid props fail visibly. The component does not require the backend linear-layout view, toolkit initialization, a responsive detector or a form control.
 
@@ -93,8 +99,8 @@ Grid scrolling remains an allocation-only surface; it adds no outer content inse
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
-`zParts?: UiZParts` orders owned allocations using zero-based participating source-order indices or direct child refs/handles. Shorthand maps and entry lists normalize identically. Keyed identities survive moves; indices follow current source order. Wrapper and child declarations remain distinct.
+The `zParts` prop addresses owned allocations by participating source-order index or direct child reference. See [layout allocation addressing](../../contracts/dynamic-z-order.md#layout-allocation-addressing) for normalization and keyed identity.
 
 ## Layout density
 
-[uiLayoutDensity](../../strategies/uiLayoutDensity.md) requests numeric peer spacing (-1 compact, 0 backend default, 1 spacious). It changes separation, including documented backend removal of surplus direct-item row whitespace, while preserving native control surfaces/hit targets, typography and content insets. No strategy or conflict retains the original backend default. Scope and query barriers apply to nested layouts; see the [usage guide](../../guides/layout-density.md) for local grouping and observable checks.
+Use [`uiLayoutDensity`](../strategies/uiLayoutDensity.md) for peer spacing. The [layout density guide](../../guides/layout-density.md) defines scope, defaults and preserved control geometry.

@@ -1,26 +1,72 @@
 # createUiTimeControl
 
-Dates, times and intervals: `createUiTimeControl` is exported from `@uninterface/uninterface`.
+Creates an owned field and presentation binding for time input.
 
 ## API
 
+### Import
+
 ```ts
-export function createUiTimeControl<T = UiTemporalValue>(initial: T, options?: UiTemporalOptions & {
-    codec?: UiCodec<T, UiTemporalValue>;
-    rules?: UiValidationRule<T>[];
-}): UiTemporalControl<T> & {
-    bindings: {
-        timeInput: UiTemporalInputBinding<T>;
-    };
-};
+import { createUiTimeControl } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+import type {
+  UiCodec,
+  UiTemporalControl,
+  UiTemporalInputBinding,
+  UiTemporalOptions,
+  UiTemporalValue,
+  UiValidationRule,
+} from '@uninterface/uninterface'
+
+export declare function createUiTimeControl<T = UiTemporalValue>(
+  initial: T,
+  options?: UiTemporalOptions & {
+    codec?: UiCodec<T, UiTemporalValue>
+    rules?: UiValidationRule<T>[]
+  },
+): UiTemporalControl<T> & {
+  bindings: {
+    timeInput: UiTemporalInputBinding<T>
+  }
+}
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Business value type. Defaults to [`UiTemporalValue`](../types/UiTemporalValue.md). |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `initial` | `T` | Accepted starting value for the editor. |
+| `options` | [`UiTemporalOptions`](../types/UiTemporalOptions.md) `& { codec?:` [`UiCodec`](../types/UiCodec.md)`<T,` [`UiTemporalValue`](../types/UiTemporalValue.md)`>; rules?:` [`UiValidationRule`](../types/UiValidationRule.md)`<T>[]; }` | Time interpretation, with optional codec and field rules. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiTemporalControl`](../types/UiTemporalControl.md)`<T>` with `bindings.timeInput` | A field-owning temporal control with `bindings.timeInput`. Dispose it with the editing session. |
+
+## Usage
+
+Pass the corresponding input binding to [UiTimeInput](../components/UiTimeInput.md). See
+[temporal inputs](../../guides/temporal-inputs.md) for single values, intervals and examples.
 
 ## Ownership and implementation
 
-The temporal control owns a field and semantic validation; presentation controls formatting only. Date-only ranges include both endpoint dates; A-to-A is one calendar day. Time and datetime ranges include the start and exclude the end. A null endpoint is explicitly unbounded. UTC editing requires an explicit timezone; a local datetime is not an instant. Keep the control alive for the editing session and dispose it afterward.
-
-See the [dates, times and intervals guide](../../guides/temporal-inputs.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+The control owns the field, validation and reset baseline. Its business owner ends the session
+with `dispose()`. The backend renders the time editor from the binding. See
+[createUiTimeCodec](createUiTimeCodec.md) for the default codec and [`UiTemporalOptions`](../types/UiTemporalOptions.md)
+for the applicable options.
 
 ## Observable verification
 
-Verify impossible dates and DST gaps fail, reset restores the baseline, extended-hour time ranges retain their end, and invalid text stays editable.
+Verify that invalid time text remains editable, prevents successful validation and can be
+reset to the accepted value.

@@ -1,19 +1,33 @@
 # UiTemporalKind
 
-Dates, times and intervals: `UiTemporalKind` is exported from `@uninterface/uninterface`.
+Identifies the kind of value a temporal editor handles.
 
 ## API
 
+### Import
+
 ```ts
-export type UiTemporalKind='date'|'time'|'datetime'
+import type { UiTemporalKind } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+export type UiTemporalKind = 'date' | 'time' | 'datetime'
+```
+
+### Values
+
+| Value | Meaning |
+| --- | --- |
+| `'date'` | Calendar date, such as `2026-12-07`. |
+| `'time'` | Time of day, such as `14:30`. |
+| `'datetime'` | Date and time together. [`UiTemporalOptions`](UiTemporalOptions.md) governs whether the value represents local wall-clock time or a UTC instant. |
 
 ## Ownership and implementation
 
-Temporal value, range and session rules are defined in the [temporal guide](../../guides/temporal-inputs.md); this type does not create a control or own its lifetime.
-
-See the [dates, times and intervals guide](../../guides/temporal-inputs.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+The kind selects calendar dates, clock times or datetimes. See the [value and range rules](../../contracts/date-time.md#ranges).
 
 ## Observable verification
 
-Verify impossible dates and DST gaps fail, reset restores the baseline, extended-hour time ranges retain their end, and invalid text stays editable.
+Check that each kind uses its corresponding format and boundary semantics.

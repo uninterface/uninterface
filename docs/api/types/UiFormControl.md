@@ -1,37 +1,70 @@
 # UiFormControl
 
-Import this type from `@uninterface/uninterface` when accepting an existing form session, as [UiForm](../components/UiForm.md) does. Use `UiFormControl<T>` or the inferred return from `createUiFormControl<T>` to preserve model/field typing. The unparameterized type erases the model for generic view integration; it is a factory-created object type, not a class.
+Describes the form session borrowed by [UiForm](../components/UiForm.md). Use `UiFormControl<T>` or the inferred return from `createUiFormControl<T>` to preserve model and field types. The unparameterized form is available for generic view integration.
 
-## Observations
+## API
 
-| Member | Meaning |
-|---|---|
-| `bindings.submitButton` | Stable [UiButtonBinding](UiButtonBinding.md): submit role, pending activity, pending/disposed availability |
-| `bindings.resetButton` | Stable [UiButtonBinding](UiButtonBinding.md): reset role, no loading, pending/disposed availability |
-| `fields` | Named field controls supplied at creation |
-| `dirty: ComputedRef<boolean>` | Any field differs from baseline or has a registered unfinished draft |
-| `state.validating: boolean` | Current whole-form validation pass is in progress |
-| `state.pending: boolean` | Validation/save request in progress |
-| `state.validity` | `'unchecked'`, `'valid'`, or `'invalid'` from the whole-form check or distributed submission field issues |
-| `state.outcome` | `'idle'`, `'invalid'`, `'saved'`, or `'failed'` submission outcome |
-| `state.failure: string` | Public UiFormSubmissionError message, or empty when no public message was supplied |
-| `state.error: unknown` | Complete submission error, including ordinary invalid results represented as UiFormSubmissionError; initially/when cleared `null` |
-| `state.issues: (string \| UiMessageDescriptor)[]` | Whole-form rule issues; field issues live on fields |
-| `state.resetRevision: number` | Reset signal for business compositions with internal drafts |
+### Import
+
+```ts
+import type { UiFormControl } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { createUiFormControl } from '@uninterface/uninterface'
+
+export type UiFormControl<T extends Record<string, any> = any> = ReturnType<
+  typeof createUiFormControl<T>
+>
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Form model assembled from its field controls. Constrained to `Record<string, any>`. Defaults to `any`. |
+
+### Fields
+
+#### Observations
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `bindings.submitButton` | [`UiButtonBinding`](UiButtonBinding.md) | Stable [`UiButtonBinding`](UiButtonBinding.md): submit role, pending activity, pending/disposed availability |
+| `bindings.resetButton` | [`UiButtonBinding`](UiButtonBinding.md) | Stable [`UiButtonBinding`](UiButtonBinding.md): reset role, no loading, pending/disposed availability |
+| `fields` | `{ [K in keyof T]:` [`UiFieldControl`](UiFieldControl.md)`<T[K], any> }` | Named field controls supplied at creation |
+| `dirty` | `ComputedRef<boolean>` | Any field differs from baseline or has a registered unfinished draft |
+| `state.validating` | `boolean` | Current whole-form validation pass is in progress |
+| `state.pending` | `boolean` | Validation/save request in progress |
+| `state.validity` | `'unchecked' \| 'valid' \| 'invalid'` | `'unchecked'`, `'valid'`, or `'invalid'` from the whole-form check or distributed submission field issues |
+| `state.outcome` | `'idle' \| 'invalid' \| 'saved' \| 'failed'` | `'idle'`, `'invalid'`, `'saved'`, or `'failed'` submission outcome |
+| `state.failure` | `string` | Public UiFormSubmissionError message, or empty when no public message was supplied |
+| `state.error` | `unknown` | Complete submission error, including ordinary invalid results represented as UiFormSubmissionError; initially/when cleared `null` |
+| `state.issues` | `(string \|` [`UiMessageDescriptor`](UiMessageDescriptor.md)`)[]` | Whole-form rule issues; field issues live on fields |
+| `state.resetRevision` | `number` | Reset signal for business compositions with internal drafts |
 
 Whole-form validation and submission apply each field’s parse-and-format policy before collecting business values. Formatting does not establish a new baseline.
 
 A field revision change invalidates previous whole-form validity/issues and, outside pending submission, clears the previous outcome/failure/error. Reset, a new submission and a new standalone form validation also clear the retained error. Editing and revalidation replace the affected field's distributed issue. Unknown field names are retained in the error without assignment; map API paths to the explicit collection keys in business code. Field validation alone does not establish whole-form validity. Observe state rather than assigning it directly.
 
-## Operations
+#### Operations
 
-| Method | Contract |
-|---|---|
-| `validate(): Promise<boolean>` | Publish field checks; if all pass, run all form rules; no persistence |
-| `submit<R>(onSubmit: (value: T) => Promise<R>, options?: { accept?: (result: R, submitted: T) => T }): Promise<R>` | Validate once, invoke the callback with required copied values, return its result; reject on validation, operation or lifecycle failure |
-| `onReset(listener: () => void): () => void` | Subscribe after accepted reset; returns unsubscribe; rejects subscription after disposal |
-| `reset(): void` | Restore field baselines and clear validity/outcome/failure/issues; increment reset signal; no-op while pending |
-| `dispose(): void` | Idempotently stop internal effects, invalidate old work, release field participation and operation locks; reject future validate/submit/reset calls |
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `validate` | `() => Promise<boolean>` | Publish field checks; if all pass, run all form rules; no persistence |
+| `submit` | `<R>(onSubmit: (value: T) => Promise<R>, submission?: { accept?: ((result: R, submitted: T) => T) \| undefined; } \| undefined) => Promise<R>` | Validate once, invoke the callback with required copied values, return its result; reject on validation, operation or lifecycle failure |
+| `onReset` | `(listener: () => void) => () => void` | Subscribe after accepted reset; returns unsubscribe; rejects subscription after disposal |
+| `reset` | `() => void` | Restore field baselines and clear validity/outcome/failure/issues; increment reset signal; no-op while pending |
+| `dispose` | `() => void` | Idempotently stop internal effects, invalidate old work, release field participation and operation locks; reject future validate/submit/reset calls |
+
+#### Control object
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `bindings` | `Readonly<{ submitButton:` [`UiButtonBinding`](UiButtonBinding.md)`; resetButton:` [`UiButtonBinding`](UiButtonBinding.md)`; }>` | View binding shared with form presentation. |
+| `state` | `Readonly<{ readonly pending: boolean; readonly validating: boolean; readonly validity: "invalid" \| "valid" \| "unchecked"; readonly outcome: "idle" \| "invalid" \| "failed" \| "saved"; readonly failure: string; readonly error: unknown; readonly issues: (string \|` [`UiMessageDescriptor`](UiMessageDescriptor.md)`)[]; readonly resetRevision: number; }>` | Reactive validation, pending submission and outcome observations listed under Observations. |
 
 ## Using `validate()` without submitting
 
@@ -72,7 +105,7 @@ The operation has these observable effects:
 
 Invoke it at a settled editing boundary, not on every keystroke: parse-and-format can rewrite input. A direct form validate call during submission awaits its existing validation pass rather than starting another. Invalid user input should produce `false` through codec/rule results. Calling a disposed control rejects; unexpected exceptions from codecs/rules/checks also propagate from direct `validate()` calls.
 
-For one field, use [UiFieldControl.validate()](UiFieldControl.md). Field validation alone does not establish whole-form validity. A direct control validation call does not perform the invalid-focus behavior that `UiForm` applies after a rejected submit.
+For one field, use [`UiFieldControl.validate()`](UiFieldControl.md). Field validation alone does not establish whole-form validity. A direct control validation call does not perform the invalid-focus behavior that `UiForm` applies after a rejected submit.
 
 ## Submission and lifetime
 
@@ -88,10 +121,17 @@ try {
 
 Programmatic callers must await or handle the promise. For normal UI submission, UiForm consumes rejection at the native-event boundary and performs invalid-focus handling; its view does not expose the callback's success value.
 
-
 Submit acquires temporary field locks before validation and releases only its own locks on completion or disposal. These locks combine with the business-owned `field.state.disabled` restriction in read-only `field.state.effectiveDisabled`. Business restrictions may change while pending and are never overwritten by lock cleanup. Disabled fields remain part of the model and validation. Repeated pending submit rejects with [UiFormSubmissionStateError](../classes/UiFormSubmissionStateError.md), reason `pending`, without dispatching again or changing the active attempt's state.
 
 Submission awaits validation and saves that pass's copied value snapshot, without parsing or running rules again. Loading covers both validation and persistence. A stale pass never invokes save. Without a per-submission mapper, successful `acceptOnSave: true` uses the submitted snapshot. A supplied `accept(result, submitted)` mapper explicitly selects a complete canonical model instead and takes precedence over `acceptOnSave`. The business callback accepts the required validated model and returns `Promise<R>`. `submit()` resolves with that exact result, preserving its inferred type and identity, including `undefined` for a void callback. Any resolved value, including `false` or `null`, means success. A returned model is not automatically applied to the draft or baseline.
+
+### Form lifetime and disposal
+
+Form effects belong to the control's detached scope, so the caller's scope ending does not implicitly dispose it. The actual business owner must register cleanup; see [reliable owner cleanup](../../guides/business-components.md#reliable-owner-cleanup). See the [factory's field participation rules](../functions/createUiFormControl.md#ownership-and-implementation) for construction checks and borrowing.
+
+First disposal stops the internal effects and retires the form’s validation, including passes it started in built-in record and list children. Those passes cannot start a parser or publish late feedback after a handoff. Independently started field checks retain their own lifetime. Disposal also prevents subsequent save dispatch and baseline adoption. It immediately releases its submission locks and field participation. Supplied fields remain live and can be validated or attached to a new form after disposal returns. Old async cleanup cannot release a new form's lock or publish into its fields, and repeated disposal changes nothing. A disposed form must no longer be used. Disposal does not cancel an already dispatched business operation; its external effects are the application's responsibility. Do not change field baselines or the field set during pending work. Control input values must meet the copying constraints documented on [createUiFieldControl](../functions/createUiFieldControl.md).
+
+Core owns these mechanics. Business code owns policy and lifetime. Backends observe bindings and report interactions; unmounting a form view cannot dispose or reset its control on its own.
 
 ### Accepting a canonical save result
 
@@ -111,18 +151,11 @@ Throw [UiFormSubmissionError](../classes/UiFormSubmissionError.md) for public fe
 
 Obsolete completions reject with UiFormSubmissionStateError (`obsolete` or `disposed`) without publishing feedback; an obsolete rejected operation is retained as its cause. Recognized field issues make the form invalid, independently of stage. The full mapping is retained, while each field displays its first issue. General-only failures do not mark fields invalid.
 
-Form effects belong to the control's detached scope, so the caller's scope ending does not implicitly dispose it. The actual business owner must register cleanup; see [reliable owner cleanup](../../guides/business-components.md#reliable-owner-cleanup). A field has at most one active form coordinator, checked atomically at creation; multiple views may borrow that same session.
-
-First disposal stops the internal effects and retires the form’s validation, including passes it started in built-in record and list children. Those passes cannot start a parser or publish late feedback after a handoff. Independently started field checks retain their own lifetime. Disposal also prevents subsequent save dispatch and baseline adoption. It immediately releases its submission locks and field participation. Supplied fields remain live and can be validated or attached to a new form after disposal returns. Old async cleanup cannot release a new form's lock or publish into its fields, and repeated disposal changes nothing. A disposed form must no longer be used. Disposal does not cancel an already dispatched business operation; its external effects are the application's responsibility. Do not change field baselines or the field set during pending work. Control input values must meet the copying constraints documented on [createUiFieldControl](../functions/createUiFieldControl.md).
-
-Core owns these mechanics. Business code owns policy and lifetime. Backends observe bindings and report interactions; unmounting a form view cannot dispose or reset its control on its own.
-
 Acceptance includes isolated drafts, validation scopes, whole-model rules, failed-save retry, duplicate prevention, independent business restrictions and operation locks, and explicit baseline adoption. Request cancellation, dependency scheduling, and live edits during save are not implemented.
-
 
 Standalone validation leaves editing enabled. Changes to any participating field invalidate that pass's model; pending form-rule results cannot overwrite newer feedback. Reset and disposal also invalidate the pass. A newer standalone form validation supersedes an older one. Obsolete standalone validation completions return false without publishing success. A current callback failure rejects direct validation; submission also rejects, records its failed outcome and never saves. See [asynchronous validation](../../guides/validation.md) for examples and error handling.
 
-Validation and codec issues may be literal strings or [UiMessageDescriptor](UiMessageDescriptor.md) objects. Views resolve descriptors against application resources so existing feedback changes language without revalidation. Literal strings remain unchanged.
+See [validation issue translation](../../contracts/form.md#asynchronous-validation) for literal messages and reactive translation.
 
 Reset also prepares all fields before publishing their restored values. A preparation failure preserves existing drafts and baselines; staged collection editors are discarded. Successful reset publishes all restored drafts, nested collection membership and order, cleared feedback, and the new reset revision together.
 

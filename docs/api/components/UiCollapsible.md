@@ -1,20 +1,28 @@
 # UiCollapsible
 
-A labeled expandable content region. Import from `@uninterface/uninterface`. Expansion belongs either to the caller's boolean v-model or to a target-specific binding. It does not imply a document heading or a visually joined accordion group.
+A labeled expandable content region.  Expansion belongs either to the caller's boolean v-model or to a target-specific binding. It does not imply a document heading or a visually joined accordion group.
 
 ## API
+
+### Import
+
+```ts
+import { UiCollapsible } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `label` | `string` | Omitted | Nonempty visible toggle text when no summary slot is supplied |
-| `modelValue` | `boolean` | Required in standalone mode | Controlled expansion through [v-model](#events). Supply modelValue or binding. |
-| `binding` | `UiCollapsibleBinding` | Omitted | Alternative owner of expansion and user request routing |
+| `modelValue` | `boolean` | Required when controlling expansion directly | Controlled expansion through [v-model](#events). |
+| `binding` | [`UiCollapsibleBinding`](../types/UiCollapsibleBinding.md) | Omitted | Alternative owner of expansion and user request routing |
 | `disabled` | `boolean` | `false` | Prevent user toggling; can only tighten binding availability |
 | `lazy` | `boolean` | `false` | Defer first content mount until expanded |
-| `color` | `UiThemeColor` | Omitted | Optional semantic color request; ignored when the backend does not support collapsible color |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `color` | [`UiThemeColor`](../types/UiThemeColor.md) | Omitted | Optional semantic color request; ignored when the backend does not support collapsible color |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+
+> **Expansion ownership.** Supply either `modelValue` or `binding`. With a binding, omit the `update:modelValue` listener as well.
 
 ### Slots
 
@@ -65,7 +73,7 @@ Root attributes/listeners target the backend's root wrapper. No imperative handl
 
 Collapsed content is hidden from interaction and retained after mounting. Lazy content remains mounted after its first expansion. Native exit motion may briefly display the closing surface, but its content is already inert. Hiding never disposes controls or suspends validation, timers or business work. Reveal a section and await Vue rendering before focusing an invalid field. If business code hides currently focused content, it must restore focus to a meaningful visible destination.
 
-Core owns request validation and retention; backends adapt native presentation without a competing expansion owner. Strategy target `collapsible`; backend capability `collapsible.v1`; bindings use core `collapsible.binding.v1`. See [UiCollapsibleBinding](../types/UiCollapsibleBinding.md), [createUiExpansionControl](../functions/createUiExpansionControl.md) and the [panels guide](../../guides/panels.md).
+Core owns request validation and retention; backends adapt native presentation without a competing expansion owner. Strategy target `collapsible`; backend capability `collapsible.v1`; bindings use core `collapsible.binding.v1`. See [`UiCollapsibleBinding`](../types/UiCollapsibleBinding.md), [createUiExpansionControl](../functions/createUiExpansionControl.md) and the [panels guide](../../guides/panels.md).
 
 Verify controlled denial, disabled and live owner changes, summary naming/scoped state, no implicit headings, lazy mounting, retained draft identity, binding conflicts, multiple-view synchronization and owner disposal. Browser checks must verify Enter/Space, hidden-focus exclusion, native motion, narrow/RTL layouts and visible focus.
 

@@ -1,8 +1,14 @@
 # UiBreadcrumb
 
-Manual breadcrumb declaration. Import from `@uninterface/uninterface` in an application initialized by createUiApplication.
+Manual breadcrumb declaration. Use in an application initialized by createUiApplication.
 
 ## API
+
+### Import
+
+```ts
+import { UiBreadcrumb } from '@uninterface/uninterface'
+```
 
 ### Props
 
@@ -10,8 +16,8 @@ Manual breadcrumb declaration. Import from `@uninterface/uninterface` in an appl
 | --- | --- | --- | --- |
 | `disabled` | `boolean` | `false` | Prevents navigation from this step. |
 | `href` | `string` | Omitted | Destination for a manual step. |
-| `binding` | `UiLinkBinding` | Omitted | Navigation binding for a manual step. Supply one destination route. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `binding` | [`UiLinkBinding`](../types/UiLinkBinding.md) | Omitted | Navigation binding for a manual step. Supply one destination route. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -59,6 +65,6 @@ Verify declaration order, current-page text, and an explicit error outside UiBre
 
 ## Stacking
 
-`zOrder?: UiZOrder` describes outward stacking. The declaration host projects this identity onto its rendered tab or breadcrumb target. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope, lifetime, pending refs and observable overlap checks. Core owns order; the backend owns rendering targets.
+The breadcrumb declaration projects `zOrder` onto its rendered target. See [dynamic stacking](../../guides/dynamic-z-order.md) for scope and lifetime.
 
-Declaration refs expose a stable stacking identity (`zHandle`), not a mounted component DOM API. Their ordering parent/layer belongs to the declaration host and cannot be overridden.
+The declaration ref exposes a stable `zHandle` in its host-owned layer. See [stacking ownership](../../contracts/dynamic-z-order.md#ownership-and-scope).

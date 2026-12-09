@@ -1,19 +1,25 @@
 # UiLink
 
-Navigation link. Import from `@uninterface/uninterface` in an application initialized by createUiApplication.
+Navigation link. Use in an application initialized by createUiApplication.
 
 ## API
+
+### Import
+
+```ts
+import { UiLink } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 | `href` | `string` | Omitted | Destination for a direct link. Supply href or binding. |
-| `binding` | `UiLinkBinding` | Omitted | Navigation owner for a bound link. Supply binding or href. |
-| `color` | `UiThemeColor` | Omitted | Requests a semantic link color. |
+| `binding` | [`UiLinkBinding`](../types/UiLinkBinding.md) | Omitted | Navigation owner for a bound link. Supply binding or href. |
+| `color` | [`UiThemeColor`](../types/UiThemeColor.md) | Omitted | Requests a semantic link color. |
 | `disabled` | `boolean` | `false` | Adds a navigation restriction. |
 | `presentation` | `'unstyled'` | Omitted | Selects an unstyled, block-sized link target when specified. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

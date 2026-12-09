@@ -1,6 +1,57 @@
 # UiListQuery
 
-`UiListQuery<F = Record<string, unknown>, S extends string = string>` describes one source request. Import from `@uninterface/uninterface`.
+`UiListQuery<F = Record<string, unknown>, S extends string = string>` describes one source request.
+
+## API
+
+### Import
+
+```ts
+import type { UiListQuery } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+export interface UiListQuery<
+  F = Record<string, unknown>,
+  S extends string = string,
+> {
+  readonly filters: Readonly<F>
+  readonly sort: readonly {
+    readonly key: S
+    readonly direction: 'asc' | 'desc'
+  }[]
+  readonly pagination?:
+    | {
+        readonly kind: 'numbered'
+        readonly number: number
+        readonly size: number
+      }
+    | {
+        readonly kind: 'cursor'
+        readonly cursor: string | null
+        readonly size: number
+      }
+}
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `F` | Business filter payload carried by the collection query. Defaults to `Record<string, unknown>`. |
+| `S` | Source sort-key vocabulary. Constrained to `string`. Defaults to `string`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `filters` | `Readonly<F>` | Read-only. Current business filter payload. |
+| `sort` | `readonly { readonly key: S; readonly direction: 'asc' \| 'desc'; }[]` | Read-only. Ordered sort keys and directions sent to the source. |
+| `pagination` | `{ readonly kind: 'numbered'; readonly number: number; readonly size: number; } \| { readonly kind: 'cursor'; readonly cursor: string \| null; readonly size: number; }` | Optional. Read-only. Requested numbered or cursor position and size, when paginated. |
+
+## Usage
 
 ```ts
 {

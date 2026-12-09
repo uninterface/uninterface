@@ -5,7 +5,7 @@ This is a core presentation requirement for backend implementers. A field label 
 ## Ownership and alignment anchors
 
 Checkable fields additionally follow the [checkable mode matrix and backend
-requirements](../strategies/uiCheckablePresentation.md#backend-implementation-requirements):
+requirements](../api/strategies/uiCheckablePresentation.md#backend-implementation-requirements):
 always-visible labels/titles, adjacent individual option labels, explicit
 standalone separation, and descriptions/feedback aligned according to mode.
 Use the [backend review checklist](../agents/backend-compliance.md#checkable-presentation-review)

@@ -1,28 +1,66 @@
-# UiListValueControl
+# createUiRecordValueControl
 
-`UiListValueControl<T, E extends UiListValueEditor<T> = UiListValueEditor<T>>` is a factory-created object, imported from `@uninterface/uninterface`. It owns an editable collection independently of its presentation.
+Coordinates named fields as one record value for a parent form.
 
-| Member | Meaning |
-|---|---|
-| `field` | `UiFieldControl<readonly T[]>`; contributes all children to one parent form |
-| `state.items` | Full keyed order with copied last successfully parsed typed values; read-only projection, not an editing API |
-| `state.revision` | Reactive projection/membership revision; owners can refresh a local list source |
-| `state.pending` | Some child projection is still parsing |
-| `state.stale` | At least one raw draft is not represented by its last successful projection; waiting for a validation boundary is stale without being pending |
-| `state.invalidKeys` / `firstInvalidKey` | Invalid children in full business order, including hidden ones |
-| `state.disposed` | Owner has ended |
-| `editor(key)` | The owned typed editor; unknown/disposed keys reject |
-| `insert(item, { before? })` | Insert before a known key, otherwise append; duplicate keys reject |
-| `remove(key)` | Remove and dispose its editor exactly once |
-| `replace(key, item, { discardDraft? })` | Same identity only; dirty replacement requires explicit `discardDraft: true`; retains the accepted baseline |
-| `move(key, { before? })` | Reorder membership without replacing editors; omission moves to end |
-| `revealInvalid(reveal, focus)` | Await business reveal of the first invalid key, then call `focus(editor, key)`; returns `Promise<boolean>` |
-| `dispose()` | Stop coordination, release claims/locks, invalidate asynchronous results, and dispose owned editors |
+## API
 
-Membership methods return `Promise<boolean>`. Disabled sessions return false without mutation; invalid identities/operations reject. Use these methods instead of mutating state arrays. A whole `field.set()` replacement conflicts with a dirty collection; deliberate `field.accept()` is authoritative baseline adoption. Canonical parent acceptance is normally selected through `form.submit(save, { accept })` or UiForm.accept.
+### Import
 
-`revealInvalid` takes `(key) => Promise<void>` and `(editor, key) => boolean | Promise<boolean>`. Clear filters/select the page and await rendering in reveal; use a view's public focus handle in focus. Changes to membership/draft, owner disposal or a newer recovery cancel stale focus. Business reveal callbacks must not mutate the validated draft.
+```ts
+import { createUiRecordValueControl } from '@uninterface/uninterface'
+```
 
-Last valid projection values are retained while raw input is invalid. Check `stale`, `pending` and `invalidKeys` before treating totals as current; do not submit this projection. Under `projection: 'validate'`, edits mark the projection stale immediately and retain values until explicit child validation (text blur) or coordinated parent validation. No automatic initial inspection runs in this mode. The parent submits freshly validated full values. Same-key canonical acceptance reuses editors. Changed keys dispose old editors and create clean new ones; use stable local identities when persistence should preserve editor identity.
+### Declaration
 
-Implementation responsibilities include staged preparation before publication, exclusive claims/cycle protection, private child validation, independent locks and asynchronous currentness checks. Verify complete hidden-child validation, failures without partial membership/baseline changes, retention across views and cleanup exactly once. See [the guide](../../guides/editable-collections.md).
+```ts
+import type {
+  UiFieldControl,
+  UiRecordValueControl,
+} from '@uninterface/uninterface'
+
+export declare function createUiRecordValueControl<
+  T extends Record<string, any>,
+>(
+  initialValue: T,
+  fields: {
+    [K in keyof T]: UiFieldControl<NoInfer<T[K]>, any>
+  },
+): UiRecordValueControl<T>
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Business record type whose named fields are coordinated. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `initialValue` | `T` | Accepted record used to establish the starting baseline. |
+| `fields` | `{ [K in keyof T]:` [`UiFieldControl`](../types/UiFieldControl.md)`<NoInfer<T[K]>, any>; }` | Named field controls for the record's properties. The initial record determines their value types. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiRecordValueControl`](../types/UiRecordValueControl.md)`<T>` | A record value control that coordinates those fields as one parent field. |
+
+## Ownership and implementation
+
+The returned [`UiRecordValueControl`](../types/UiRecordValueControl.md) coordinates validation,
+reset and baseline adoption through its record-valued field. It borrows the supplied fields
+for exclusive participation until `dispose()` releases them. Use their own codecs and rules
+for individual values.
+
+## Usage
+
+Use the record-valued field in a larger form or as an editor in an
+[editable collection](../../guides/editable-collections.md). The guide shows how a collection
+owner creates and releases a record editor for each business item.
+
+## Observable verification
+
+Check that an invalid child prevents acceptance of the record, reset restores the accepted
+child values, and the fields can be reused after the record control is disposed.

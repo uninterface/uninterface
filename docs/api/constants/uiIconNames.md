@@ -1,6 +1,81 @@
 # uiIconNames
 
-Import from `@uninterface/uninterface/icons`. Frozen readonly tuple of the 58 required semantic names. A backend's catalogue must fulfill all names; applications can add namespaced extensions. This list describes availability, not the artwork itself.
+Frozen readonly tuple of the 58 required semantic names. A backend's catalogue must fulfill all names; applications can add namespaced extensions. This list describes availability, not the artwork itself.
+
+## API
+
+### Import
+
+```ts
+import { uiIconNames } from '@uninterface/uninterface/icons'
+```
+
+### Declaration
+
+```ts
+export declare const uiIconNames: readonly [
+  'add',
+  'edit',
+  'delete',
+  'save',
+  'cancel',
+  'confirm',
+  'search',
+  'refresh',
+  'copy',
+  'upload',
+  'download',
+  'close',
+  'menu',
+  'menu-item',
+  'more',
+  'more-horizontal',
+  'more-vertical',
+  'previous',
+  'next',
+  'expand',
+  'collapse',
+  'info',
+  'success',
+  'warning',
+  'error',
+  'show',
+  'hide',
+  'create',
+  'remove',
+  'reset',
+  'clear',
+  'retry',
+  'home',
+  'help',
+  'bookmark',
+  'location',
+  'globe',
+  'calendar',
+  'time',
+  'file',
+  'image',
+  'attachment',
+  'email',
+  'filter',
+  'sort',
+  'sort-ascending',
+  'sort-descending',
+  'move-up',
+  'move-down',
+  'arrow-up',
+  'arrow-down',
+  'arrow-left',
+  'arrow-right',
+  'first',
+  'last',
+  'link',
+  'external-link',
+  'settings',
+]
+```
+
+### Values
 
 | Name | Meaning |
 | --- | --- |
@@ -60,6 +135,8 @@ Import from `@uninterface/uninterface/icons`. Frozen readonly tuple of the 58 re
 | `last` | Last logical item/page; mirror directional artwork in RTL. |
 | `link` | A hyperlink or reference, represented by chain links; does not imply an external destination or a new window/tab. |
 | `external-link` | Destination outside the current application/site; does not imply a new window or tab. |
+
+## Usage
 
 Distinct meanings may share artwork while retaining independent override keys. Prefer `create`/`delete` for resources and `add`/`remove` for membership; existing creation uses of `add` remain supported. Deletion may be recoverable: undoability does not distinguish it from removal. None implies a tone or business action by itself. Domain names are extensions. Loading indicators remain backend presentations rather than a required animated icon.
 

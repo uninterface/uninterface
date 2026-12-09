@@ -4,52 +4,52 @@
 
 Editor and action bindings, form association, focus handles, search and segmented selection.
 
-### UiButtonViewProps
+## UiButtonViewProps
 
-`type: 'button' | 'submit' | 'reset'`, `form?: string`, `color?: UiThemeColor`, `variant?: UiButtonVariant`, `disabled?: boolean`, `loading: boolean`, `loadingLabel: string`. The two type aliases are documented under [UiThemeColor](../types/UiThemeColor.md) and [UiButtonVariant](../types/UiButtonVariant.md). Core normalizes the default type to `button` and preserves omitted presentation options. Resolve color and variant independently; every declared color must work with all six UiButtonVariant values. The core recommends filled, while omitted props/strategies use a core composition default when supplied, otherwise the backend default. The backend documents its default color and translates treatments to its toolkit privately. See [UiButton](../components/UiButton.md) for role meanings and versioned capability obligations. Forward click/keyboard/accessible-name attributes to the actionable element. No view-specific event is defined; expose `UiFocusHandle`. Loading must display perceivable activity, expose accessible state/status using the supplied localized loadingLabel, preserve the action name and useful focus, and honor reduced motion. Indicator structure, spacing and animation are backend-owned; the shared contract does not require reserved space or constant button dimensions. Loading prevents activation: effective disabled is `disabled || loading`. Core includes loading when resolving disabled and guards live activation; backends must render the effective disabled state and suppress pointer/keyboard activation accordingly. Loading still supplies the activity indication, while disabled alone does not. The backend receives these resolved props, never the public control binding or its owner. A polite live status outside the busy element is one way to expose activity without changing the action name. Declare `button.loading.v1` for this contract.
+`type: 'button' | 'submit' | 'reset'`, `form?: string`, `color?: UiThemeColor`, `variant?: UiButtonVariant`, `disabled?: boolean`, `loading: boolean`, `loadingLabel: string`. The two type aliases are documented under [`UiThemeColor`](../types/UiThemeColor.md) and [`UiButtonVariant`](../types/UiButtonVariant.md). Core normalizes the default type to `button` and preserves omitted presentation options. Resolve color and variant independently; every declared color must work with all six UiButtonVariant values. The core recommends filled, while omitted props/strategies use a core composition default when supplied, otherwise the backend default. The backend documents its default color and translates treatments to its toolkit privately. See [UiButton](../components/UiButton.md) for role meanings and versioned capability obligations. Forward click/keyboard/accessible-name attributes to the actionable element. No view-specific event is defined; expose `UiFocusHandle`. Loading must display perceivable activity, expose accessible state/status using the supplied localized loadingLabel, preserve the action name and useful focus, and honor reduced motion. Indicator structure, spacing and animation are backend-owned; the shared contract does not require reserved space or constant button dimensions. Loading prevents activation: effective disabled is `disabled || loading`. Core includes loading when resolving disabled and guards live activation; backends must render the effective disabled state and suppress pointer/keyboard activation accordingly. Loading still supplies the activity indication, while disabled alone does not. The backend receives these resolved props, never the public control binding or its owner. A polite live status outside the busy element is one way to expose activity without changing the action name. Declare `button.loading.v1` for this contract.
 
 Button views receive `default` and optional `icon` slots. The icon is decorative. Use native toolkit icon slots where available; backends own placement and spacing. With icon presentation, retain the default label in accessible hidden markup and show the icon. Without an icon slot retain visible text. Native title hints supplement the retained name; they do not guarantee focus/touch tooltip behavior. Declare `button.icon.v1`.
 
-When providing `icon.size.v1`, accommodate the explicit square in the icon slot with sufficient target area. Preserve the control size strategy and native padding where they can fit the requested artwork. Keep the action centered in icon presentation and preserve its footprint when loading substitutes an indicator. A constrained parent can clip overflow. See [UiIconViewProps](presentation.md#uiiconviewprops) for the forwarded attributes.
+When providing `icon.size.v1`, accommodate the explicit square in the icon slot with sufficient target area. Preserve the control size strategy and native padding where they can fit the requested artwork. Keep the action centered in icon presentation and preserve its footprint when loading substitutes an indicator. A constrained parent can clip overflow. See [`UiIconViewProps`](presentation.md#uiiconviewprops) for the forwarded attributes.
 
 `useUiButtonPresentation(props: UiButtonViewProps)` from `@uninterface/uninterface/backend` runs in backend setup at the existing button node. It returns render-time functions `variant(): UiButtonVariant | undefined`, `iconOnly(): boolean`, `hint(): string | undefined`, and `width(): 'content' | 'full' | undefined`. Explicit variant wins over the agreed uiButtonVariantQuery answer; unanswered omission uses the private contextual default supplied by core when present, otherwise remains undefined for backend defaults. Ordinary buttons directly authored in UiNotice actions receive text through this helper; explicit variants and agreed strategies still take precedence. Custom component interiors do not inherit this default. Functions observe current slots/text when called during render; do not cache their results in a nonreactive setup variable. The hint preserves explicit title, otherwise extracts plain default-slot text for icon presentation, falling back to aria-label. Opaque child component labels need an explicit title for a hint. The helper does not render markup or choose native geometry. Declare `strategy.button-variant.v1` when integrating the query.
 
 
-### UiFieldViewBinding
+## UiFieldViewBinding
 
 `id: string`, `label: string`, `help?: string`, `issue: string | null`, `validating: boolean`, `describedBy?: string`, `requiredLabel?: string`, `group?: boolean`, `checkable?: boolean`. For a simple field, associate the label with the target `id`. For a group, supply native fieldset/legend semantics or equivalent named-group semantics and a focusable invalid group. When shown, render help under `${id}-help` and the issue under `${id}-issue`; `describedBy` lists candidate IDs for the supplied content. The backend must coordinate its field and input views when presentation suppresses a message: if its policy omits help while an error is displayed, omit the helper’s description identifier too, then restore both when the issue clears. Preserve other supplied associations. `requiredLabel` is localized annotation text, not a validation rule or a requirement to display that text verbatim. A backend may use a visual marker while preserving accessible required information. Ordinary controls support `aria-required`; generic groups do not, so required groups need an appropriate localized description. A decorative marker must not be the only source of required semantics. For groups, expose `validating` through accessible busy state. Slot content must remain in the logical field context. Use the [field policy helpers](strategies.md#field-policy-integration-helpers) to coordinate visibility and associations without owning validation.
 
-`checkable` identifies a core-registered standalone checkbox/switch or radio/checkbox group; do not inspect opaque editor internals to infer it. Implement the [checkable presentation requirements](../../strategies/uiCheckablePresentation.md#backend-implementation-requirements): default adapt, supported explicit arrangements and unsupported-mode fallback, always-visible labels/titles (including under hidden), and mode-specific description/feedback alignment. Standalone labels stay adjacent in flushed/control-aligned modes and move to the label area in separated mode. Individual option labels always remain adjacent; group titles remain separate. Coordinate field/editor views privately, retaining native labeling, activation, editor identity, checked/mixed state, focus and accessible associations. Dropdowns and segmented selectors do not enter this category through their native implementation.
+`checkable` identifies a core-registered standalone checkbox/switch or radio/checkbox group; do not inspect opaque editor internals to infer it. Implement the [checkable presentation requirements](../strategies/uiCheckablePresentation.md#backend-implementation-requirements): default adapt, supported explicit arrangements and unsupported-mode fallback, always-visible labels/titles (including under hidden), and mode-specific description/feedback alignment. Standalone labels stay adjacent in flushed/control-aligned modes and move to the label area in separated mode. Individual option labels always remain adjacent; group titles remain separate. Coordinate field/editor views privately, retaining native labeling, activation, editor identity, checked/mixed state, focus and accessible associations. Dropdowns and segmented selectors do not enter this category through their native implementation.
 
 
-### UiControlViewBinding
+## UiControlViewBinding
 
 `id: string`, `describedBy?: string`, `required?: boolean`, `invalid: boolean`, `validating: boolean`, `disabled: boolean`. Disabled is already resolved from control, UiField and local editor restrictions; backends must not replace it with an attribute override. Apply the identifier and associations to the interactive target or an equivalent accessible widget, expose required/invalid state appropriately, and honor disabled behavior. A visual wrapper alone is not the label target. Expose `validating` as accessible busy state on the control; it does not independently disable editing. Use `invalid` for toolkit invalid styling; never let CSS pseudo-validity replace it.
 
 
-### UiTextInputViewProps
+## UiTextInputViewProps
 
 `binding: UiControlViewBinding`, `value: string`, `type: 'text' | 'password'`, `multiline?: boolean`, `readonly?: boolean`, `inputmode: 'text' | 'decimal'`, `autocomplete: string`. Render the complete string unchanged, translate target edits to `update(string)`, and loss of focus to `blur()`. Supply the `UiFocusHandle`. A custom widget must forward keyboard listeners to its editing target. Do not parse or format the business value here. Use native password masking or native multiline/textarea behavior as requested. Readonly prevents editing while preserving focus/selection; apply it independently of disabled. The current focus handle and forwarded attributes/listeners must reach either input or textarea. Backend-native labels, errors and size strategies must work in both modes. Password and multiline cannot be combined. Declare `input.text.readonly.v1`, `input.text.password.v1` and `input.text.multiline.v1` for these features.
 
 
-### UiCheckboxViewProps
+## UiCheckboxViewProps
 
 `binding: UiControlViewBinding`, `value: boolean | 'indeterminate'`. Present checked/unchecked/mixed and report `update(boolean)`. Do not use the string value of a native checkbox as the business boolean. Required semantics come from the binding; business rules decide which boolean is acceptable.
 
 
-### UiSelectOption
+## UiSelectOption
 
 `value: string`, `label: string`. The stable submitted value is separate from the visible/localized name. Option values must be unique within the supplied list. Optional `disabled` prevents user selection; optional `hidden` excludes the option from the opened candidate list while allowing its label to represent the current value. Optional `group` supplies a group label. Core uses hidden disabled options for placeholders and retained absent selections. Options contain no backend CSS or widget instances.
 
 
-### UiSelectViewProps
+## UiSelectViewProps
 
 `binding: UiControlViewBinding`, `value: string`, `options: readonly UiSelectOption[]`. Present the selected label, report `update(string)` for selection and `blur()` on focus exit. Do not infer a new value when options change; reconciliation policy belongs to the business/control contract. Also accepts `status` with collection `state: 'idle' | 'loading' | 'refreshing' | 'ready' | 'error'`, `pending: boolean` and localized `message: string`. Core also supplies `available: boolean`, true only for ready collections with candidate items. When false, preserve the selected/placeholder display and present the source state as nonselectable content inside the opened picker. For loading, prefer the toolkit's native presentation and localized wording; `status.message` is a fallback for manual implementations, not a required override of native text or indicators. Keep busy state and accessible announcements meaningful, using the toolkit locale for its native loading wording. Native selects use disabled status options; composite pickers may use native loading/empty/status areas. Status must not become selected or replace the collapsed label. A native status option must not share a field/candidate value. Hidden options supply display-only labels, not selectable choices. A native implementation may use hidden option elements; a composite picker omits those records from its candidate surface while using their supplied label for the collapsed value. Do not present cached alternatives as choices. Only `binding.disabled` disables the select itself; source state must leave it openable. Reject interactions with hidden/disabled/status options without changing the current value. Emit `requestLoad()` for pointer activation and keyboard selection intent, without suppressing the picker’s normal opening behavior. Core decides whether the source needs loading. Mere focus is not a loading request.
 
 Availability must not be inferred from translated text. Keep source failure distinct from field invalidity. Source recovery controls belong to the business composition; the select view renders no recovery button or retry event. Maintain a visually hidden polite status region outside the busy select for announcements and associate it as an additional description when it has content. Forward ordinary control attributes to the actual native select or composite picker interaction target. Native and composite popup updates, keyboard interaction and retained selected-label display require real-browser acceptance; DOM tests alone cannot establish picker rendering.
 
 
-### UiFormViewBinding
+## UiFormViewBinding
 
 Render the form root without a decorative border or padding. The enclosing content area or surface owns those insets. Preserve backend focus presentation and spacing between form children.
 
@@ -58,7 +58,7 @@ Optional `height: 'content' | 'full'` defaults to content. Full passes a bounded
 `id: string`, `label: string`, `pending: boolean`. ID identifies the actual native form for external actions. Label names the form; pending exposes busy state for validation or submission. Render the default slot only: the view must not add form-wide feedback, live regions or result notices. Core distributes named UiFormSubmissionError issues onto field controls; backends use their ordinary field presentation and focus paths and never decode API errors. Report submit without running validation or persistence locally. Suppress native reset and emit `reset()` so core restores its own baselines. Declare `form.reset.v1`; do not maintain a second native reset baseline.
 
 
-### UiSelectViewSlots
+## UiSelectViewSlots
 
 For `input.select.single.v2`, accept optional `option(option: UiSelectOption)`
 and `value()` slots. Invoke the option slot inside a real candidate's native
@@ -77,34 +77,34 @@ including known selected values during refresh, absent candidates, locale
 changes, and keyboard dismissal. The adapter implementation determines the
 rendering path.
 
-### UiFocusHandle
+## UiFocusHandle
 
 `focus(): Promise<boolean | null>`. Views covered by [`control.focus.v1`](../../contracts/capability.md#control-focus) expose this handle. The [shared focus contract](../../guides/controls.md#focus) requires verifying the actual target after any required rendering or scheduled work. Resolve true or false for observed outcomes. A disabled, absent, or unmounted target resolves false. Use null only when an issued request cannot be verified, and reject unexpected errors. Focusing must not activate, toggle, change or open the control. Core delegates from the public component to the view.
 
 `focusUiTarget(target: () => HTMLElement | null | undefined, disabled: () => boolean): Promise<boolean | null>` is an optional backend utility. It waits for Vue updates, checks live disabled state and target connection, and focuses the DOM target. After another update it verifies that the control is still enabled and the same target holds `:focus`. It returns true or false and propagates unexpected errors. Backends with additional scheduling or opaque widgets implement the handle themselves.
 
 
-### useUiFallbackFocus
+## useUiFallbackFocus
 
 Optional `useUiFallbackFocus(): (element: HTMLElement) => boolean` creates scope-owned programmatic fallback mechanics. Calling it adds `tabindex="-1"` only if absent, focuses synchronously and verifies the active element. It removes its temporary attribute on blur, failed focus or scope disposal; an existing tabindex remains owned by its original author. The adapter supplies the actual named target and backend focus presentation. This helper creates no ordinary Tab stop, markup or naming.
 
 
-### useUiFormFocus
+## useUiFormFocus
 
 Optional `useUiFormFocus(root: () => HTMLElement | undefined): () => void` supplies failed-submit recovery for a backend's actual form root. It selects the first invalid usable field, preserves input-frame focus, descends to the selected enabled/first enabled radio or first enabled checkbox, and falls back to the named choice/status group when no choice is usable. Generic grouped editors and the named form remain supported fallbacks. Disabled, hidden and inert targets are skipped. Fallback tabindex is temporary through `useUiFallbackFocus`; ordinary controls retain native focusability. Backends independently own markup, naming, description associations and focus-visible presentation.
 
 
-### UiFormViewHandle
+## UiFormViewHandle
 
 `focusInvalid(): void`. Focus the first invalid, operable control or composite group in this form's meaningful order. Checkable groups descend to their first enabled checkbox or selected enabled/first enabled radio without changing selection; a named group/status fallback is used only when no option is usable. Temporary fallback focusability is removed on blur. Options keep native focus indicators and feedback descriptions, while fallback containers use the backend's consistent focus-visible treatment. If there is no operable invalid field, focus the programmatically focusable named form. Support visible focus and allow descriptions to be announced. Core invokes this after rejected submission and a Vue update; the backend owns DOM/toolkit-specific focus mechanics.
 
 
-### UiChoiceGroupOption
+## UiChoiceGroupOption
 
 `{ key: string; label: string; description?: string; disabled: boolean; selected: boolean }` describes one current flat option. Core computes selected state from the field. Disabled is interaction eligibility, not field invalidity.
 
 
-### UiChoiceGroupViewProps
+## UiChoiceGroupViewProps
 
 Shared by backend `./UiRadioGroup.vue`, `./UiCheckboxGroup.vue` and `./UiSegmentedSelect.vue`:
 
@@ -121,20 +121,20 @@ Emit `choose(key: string)` for the activated eligible option, and `blur()` only 
 UiCheckboxViewProps.value accepts the indeterminate sentinel as well as booleans. The backend maps it to native mixed state with an underlying unchecked value where needed; activation emits true, then normal boolean updates. Do not render the sentinel as truthy checked or invent a three-state cycle. Tristate is a separate capability.
 
 
-### Standalone focus presentation
+## Standalone focus presentation
 
 The backend `./focus` module exports `uiFocusPresentation: UiFocusPresentationBinding`, a stable immutable object containing only an opaque `class`. Export the module explicitly in package.json. The core's `useUiFocusPresentation()` resolves it statically and checks `focus.presentation.v1`. Backends supply the associated CSS in their normal stylesheet; no additional app provider or consumer stylesheet is required.
 
 Use theme-consistent visible keyboard-focus treatment with dark/forced-colors support. Style only the bound element, preserving focus indication on nested controls independently. Do not add tabindex, roles, handlers, runtime DOM work or component imports to this module. The binding must work on arbitrary suitable native elements outside a navbar or menu. The backend chooses its own default boundary shape; never inspect descendants to copy theirs. `contextTrigger` should reuse this presentation, for example by passing `uiFocusPresentation.class` through `useUiMenuView`'s `contextTriggerClass` option. See the [public guide](../../guides/focus-presentation.md) for consumer obligations and verification.
 
 
-### UiMultiSelectViewProps
+## UiMultiSelectViewProps
 
 `binding` supplies field identity, availability and feedback; `value` is a readonly string array. `options` contains current choices plus retained selected values, with unavailable wording already localized. `available` gates mutation, while `status` reports source state separately. `placeholder` is an optional collapsed-display hint. `clearLabel` and `clearable` define the explicit clear action. Native listboxes may ignore placeholder.
 
 Views emit update with the entire proposed raw membership, clear, blur and requestLoad. Core validates additions and preserves locked members; views must also prevent disabled interactions. Retained options are removable only when core marks them eligible. Source status is nonselectable and must never enter the raw array. Expose the shared UiFocusHandle and target attributes at the real editor. Toolkit popup targets use useUiOverlayTarget when hosted by a modal.
 
-### UiMultiSelectViewSlots
+## UiMultiSelectViewSlots
 
 For `input.select.multiple.v2`, accept optional `option(option: UiSelectOption)` and `value(option: Pick<UiSelectOption, 'value' | 'label'>)` slots. Pass each displayed option and each individually presented selected item to its respective slot. Keep toolkit selection controls, collapsed summaries and clear behavior. Use the corresponding core-supplied label for accessible identification, text fallback and type-ahead. Status rows, group headers, placeholders and aggregate counts do not invoke either slot.
 
@@ -149,7 +149,7 @@ Core validates ownership using application-scoped host registrations and disable
 UiCollapsible color is optional: only declare `collapsible.color.v1` when the view maps the installed theme's supported semantic roles. Core validates roles only for a color-capable backend and otherwise drops the request. An undefined color preserves native defaults. Color must not change expansion, availability, child identity or focus. Native treatment may color different parts or appear only when expanded; document the mapping. The optional fallback is specific to UiCollapsible and does not weaken required capabilities on other components. 
 
 
-### UiSwitchViewProps
+## UiSwitchViewProps
 
 Render a named boolean switch followed by its label. Emit update(boolean) only for allowed user interaction; readonly and disabled block changes. Expose UiFocusHandle. Reuse field associations and native size presentation.
 
@@ -162,7 +162,7 @@ export interface UiSwitchViewProps {
 ```
 
 
-### UiSuggestionsViewProps
+## UiSuggestionsViewProps
 
 Render host slot with host bindings and an associated listbox of candidates. Disabled candidates remain unavailable. Query, refresh and accept delegate to core; source status is separate from candidates. useUiSuggestionsView supplies optional active-descendant/IME/keyboard mechanics; backends own native popup presentation.
 
@@ -189,7 +189,7 @@ export interface UiSuggestionsViewProps {
 ```
 
 
-### UiTemporalInputViewProps
+## UiTemporalInputViewProps
 
 Render scalar or range editing, explicit open-boundary controls and clear action. Keep canonical values separate from presentation. Use display/candidate for timezone projection and eligible for native candidate restrictions. Forward update/blur and UiFocusHandle; name both range endpoints and preserve group feedback.
 
@@ -215,7 +215,7 @@ export interface UiTemporalInputViewProps {
 ```
 
 
-### UiTemporalEditorViewProps
+## UiTemporalEditorViewProps
 
 Backend-private editor integration for one boundary. useUiTemporalEditor preserves unfinished/invalid text, locale formatting and focus. The backend owns the complete input and picker experience, including popup choice, trigger placement, focus and native toolkit composition. The helper does not prescribe a separate disclosure or a concrete DOM tree. Native candidates must call the editor view’s update directly; useUiTemporalEditor.update parses display text and must not parse canonical picker output again. Never silently truncate precision or extended-hour values. Core validates accepted candidates. Current adapters use private leading/trailing slots on their own UiTextInput views; this is not a public UiTextInput slot contract.
 
@@ -235,31 +235,31 @@ export interface UiTemporalEditorViewProps {
 ```
 
 
-### Reviewed component integration helpers
+## Reviewed component integration helpers
 
 `useUiTooltipView` attaches only an explicit forwarded host marker, preserves descriptions, coordinates hover/focus/click requests and cleans listeners on disposal. `useUiTooltipAnchorVisibility(anchor, requested)` returns a reactive check for at least half of the anchor area within known clipping and paint boundaries while a bubble is requested. Field-failure and supplemental presenters use this check for visual display. `useUiTooltipPlacement` resolves header and footer anchors toward the modal body. `useUiTooltipPosition` supplies viewport-clamped floating geometry and follows the anchor when layout moves it. A native presenter can call `useUiTooltipPositionUpdate(anchor, surface, visible, update)` to refresh its native positioner when the anchor or the surface’s containing block changes geometry. Both helpers batch geometry reads while the bubble is open and release tracking on close or disposal. `useUiSuggestionsView` supplies an editor host binding and keyboard/IME/listbox coordination without rendering. `useUiTemporalEditor` supplies locale text parsing, draft retention and native picker synchronization without owning business validation. These helpers are exported from @uninterface/uninterface/backend and are optional implementation mechanisms, not business authoring APIs.
 
 UiTextInputViewProps.reveal is an optional resolved visibility projection: shown, localized label, toggle and keydown. Render a non-submit named control, preserve the editor node when type changes, and retain live disabled checks. Suggestions host attributes must target the real editor; adapt native attribute handling if it would overwrite required semantics.
 
 
-### useUiTemporalRange and UiTemporalBoundaryMode
+## useUiTemporalRange and UiTemporalBoundaryMode
 
 `useUiTemporalRange(props: UiTemporalInputViewProps)` coordinates boundary modes, retained endpoint drafts and canonical candidate updates. `UiTemporalBoundaryMode` is `'bounded' | 'start' | 'end' | 'unrestricted'`. It returns computed `range`, `mode`, `modes` (value/label/symbol), localized `messages`, `nextDay`, `display(side)`, `selectMode(mode)`, `updateEndpoint(side, value)`, `updateRange({ start, end })` and `clear()`. Modes are limited by allowOpenStart/allowOpenEnd/allowUnrestricted. Mutations guard disabled/readonly. Retention belongs to the mounted editing view and clears on external synchronization or Clear. Display projects valid canonical next-day time ends back to ordinary clocks; unsupported values remain visible. Shared parsing owns overnight normalization and the 24-hour bound. Backends own mode widget, native range/scalar selection, formatting and segment-context synchronization. See the [temporal guide](../../guides/temporal-inputs.md).
 
 
-### Segmented single selection
+## Segmented single selection
 
 `UiSegmentedSelect.vue` represents an ordinary field editor (no UiField group), while encapsulating internal radio-group accessibility. Its field label follows ordinary placement and must focus the current/first enabled segment without selecting; supporting backends opt into the choice-view helper fieldLabel integration for external labels. It consumes `UiChoiceGroupViewProps`, emits choose/blur and exposes UiFocusHandle. Declare `input.segmented-select.v1`. Use single-selection radio semantics with a joined segment surface, preserving no-selection, empty keys, disabled/missing selections and source guards. Keep native toolkit control integration, size defaults/query barriers and local theme tokens. Adapt native joined-choice facilities to the radio contract; native mandatory-selection behavior must not force an initial selection. Concrete native mappings belong in backend documentation.
 
 Horizontal segments default to a single locally scrollable strip, vertical segments remain joined vertically. Contain hidden native inputs inside their option; do not let them extend surrounding scrolling. Expose group and option naming, description, required and invalid state on the correct targets; preserve visible native focus. The shared arrow helper resolves horizontal movement against the rendered text direction. Validate actual browser geometry, focus and keyboard behavior separately from DOM wiring.
 
 
-### Button width strategy
+## Button width strategy
 
 useUiButtonPresentation additionally returns width(): 'content' | 'full' | undefined. It resolves uiButtonWidthQuery at the existing button node and excludes icon-only and parent-input-frame actions. Apply full width to both the containment host and actual control; content width fits content. Undefined preserves native defaults. Use compatible native block facilities or fill the existing containment host. Declare strategy.button-width.v1; do not make an ancestor layout selector stretch unrelated descendants.
 
 
-### Neutral button treatment
+## Neutral button treatment
 
 The neutral UiButtonVariant retains neutral resting text/boundary/surface and uses the requested semantic color for hover, keyboard focus or pressed feedback. Preserve native dimensions, focus, disabled/loading restrictions and theme customization. Prefer native default/outlined treatments, adapting native tokens where needed. A native full hover fill is permitted; identical tint opacity across backends is not required. All supported semantic colors remain valid, although author guidance keeps destructive actions visibly danger-colored at rest. No new theme color is introduced. Remove neutral-only token overrides on reactive variant changes. Include neutral in button.variant.v1 and strategy.button-variant.v1 support and verification.
 

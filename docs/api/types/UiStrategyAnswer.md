@@ -1,14 +1,33 @@
 # UiStrategyAnswer
 
-Import type from `@uninterface/uninterface`.
+An erased contribution record stored by declarations. Construct with query.answer(value) for type checking; participants recover the type through shared query identity. Authors keep structured values immutable.
+
+## API
+
+### Import
 
 ```ts
-interface UiStrategyAnswer {
+import type { UiStrategyAnswer } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiStrategyQuery } from '@uninterface/uninterface'
+
+export interface UiStrategyAnswer {
   readonly query: UiStrategyQuery<any, any>
   readonly value: unknown
 }
 ```
 
-An erased contribution record stored by declarations. Construct with query.answer(value) for type checking; participants recover the type through shared query identity. Authors keep structured values immutable.
+### Fields
 
-See the [strategy contract](../../contracts/strategy.md) for ownership, support fallback, scope, agreement and observable acceptance. The [usage guide](../../guides/strategies.md) shows common/custom declarations. Implementations must preserve typed identities, control state and accessibility; a supported type vocabulary does not imply every backend implements every value. Verify this type through the corresponding factory/query, scope and blocking scenarios rather than assuming toolkit behavior.
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `query` | [`UiStrategyQuery`](UiStrategyQuery.md)`<any, any>` | Read-only. Strategy concern addressed by the contribution. |
+| `value` | `unknown` | Read-only. Value published to that query by the strategy. |
+
+## Usage
+
+See the strategy contract for [query contributions and agreement](../../contracts/strategy.md#queries-and-agreement).

@@ -1,6 +1,28 @@
 # UiResponsiveContext
 
-`type UiResponsiveContext = string`, exported from `@uninterface/uninterface` and `@uninterface/uninterface/responsive`, describes a token from the installed responsive vocabulary. [useUiResponsive()](../functions/useUiResponsive.md) cannot infer an application's configuration from an import, so its unqualified return type makes no assumption about which tokens may arrive.
+`type UiResponsiveContext = string` describes a token from the installed responsive vocabulary. [useUiResponsive()](../functions/useUiResponsive.md) cannot infer an application's configuration from an import, so its unqualified return type makes no assumption about which tokens may arrive.
+
+## API
+
+### Import
+
+```ts
+import type { UiResponsiveContext } from '@uninterface/uninterface'
+```
+
+The same export is available from this entry point.
+
+```ts
+import type { UiResponsiveContext } from '@uninterface/uninterface/responsive'
+```
+
+### Declaration
+
+```ts
+export type UiResponsiveContext = string
+```
+
+## Usage
 
 The built-in detector supplies `desktop` or `mobile`. Additional or different tokens are declared with [defineUiResponsiveProfile](../functions/defineUiResponsiveProfile.md) and supplied through [createUiResponsive](../functions/createUiResponsive.md). Runtime validation remains finite and strict: arbitrary detector strings are not accepted merely because this consumer type is broad.
 

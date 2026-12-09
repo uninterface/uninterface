@@ -1,10 +1,38 @@
 # defineUiInputFrameContract
 
-Declares a component's discoverable participation responsibilities before setup/mount. Import from `@uninterface/uninterface`.
+Declares a component's discoverable participation responsibilities before setup/mount.
+
+## API
+
+### Import
 
 ```ts
-defineUiInputFrameContract({ role, forwards? }): UiInputFrameContract
+import { defineUiInputFrameContract } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+import type { UiInputFrameContract } from '@uninterface/uninterface'
+
+export declare function defineUiInputFrameContract(
+  options: Pick<UiInputFrameContract, 'role'> & {
+    forwards?: boolean
+  },
+): UiInputFrameContract
+```
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `options` | `Pick<`[`UiInputFrameContract`](../types/UiInputFrameContract.md)`, 'role'> & { forwards?: boolean; }` | Participation role and whether the component explicitly forwards selected children. Forwarding defaults to false. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiInputFrameContract`](../types/UiInputFrameContract.md) | Immutable metadata for the component's `uiInputFrame` option. |
 
 `role` is editor, action, content or composition. `forwards` defaults false. The returned immutable metadata contains protocol `uninterface.input-frame`, version `1`, role and forwarding permission. Attach it as the Vue component definition's `uiInputFrame` option, using defineOptions in script setup or defineComponent in a render component.
 

@@ -1,26 +1,56 @@
 # UiUploadTaskState
 
-File acquisition and upload: `UiUploadTaskState` is exported from `@uninterface/uninterface`.
+File acquisition and upload: `UiUploadTaskState`
 
 ## API
 
+### Import
+
 ```ts
-export interface UiUploadTaskState<H,M=unknown> {
- id:string
- file:UiFileDescriptor<File>
- status:UiUploadStatus
- progress:UiUploadProgressValue
- error:unknown
- value:UiFileDescriptor<H,M>|null
+import type { UiUploadTaskState } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiFileDescriptor,
+  UiUploadProgressValue,
+  UiUploadStatus,
+} from '@uninterface/uninterface'
+
+export interface UiUploadTaskState<H, M = unknown> {
+  id: string
+  file: UiFileDescriptor<File>
+  status: UiUploadStatus
+  progress: UiUploadProgressValue
+  error: unknown
+  value: UiFileDescriptor<H, M> | null
 }
 ```
 
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `H` | Retained file handle returned by upload. |
+| `M` | Application metadata attached to the uploaded file. Defaults to `unknown`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `string` | Identity of the attempt. |
+| `file` | [`UiFileDescriptor`](UiFileDescriptor.md)`<File>` | Browser file supplied to this attempt. |
+| `status` | [`UiUploadStatus`](UiUploadStatus.md) | Current transport state. |
+| `progress` | [`UiUploadProgressValue`](UiUploadProgressValue.md) | Latest reported byte counts. |
+| `error` | `unknown` | Transport error, when present. |
+| `value` | [`UiFileDescriptor`](UiFileDescriptor.md)`<H, M> \| null` | Successful retained descriptor, or `null` until available. |
+
 ## Ownership and implementation
 
-Local acquisition and remote persistence have separate owners. Descriptors carry identity and business values; transports own network requests and credentials. The upload controller owns task state and cancellation. Dispose it at the end of its business session. Views never invent a server endpoint.
-
-See the [file acquisition and upload guide](../../guides/files.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+Observe this state for the current attempt rather than inferring progress from a view. See [file acquisition and uploads](../../guides/files.md).
 
 ## Observable verification
 
-Verify rejected replacement preserves the current file, cancellation prevents late result commitment, retry creates a new task, and preview-owned object URLs are revoked.
+Check progress, status and failure observations for a single attempt, including cancellation.

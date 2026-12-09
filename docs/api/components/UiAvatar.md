@@ -1,10 +1,15 @@
 # UiAvatar
 
-Show a person's or organization's identity in a stable square footprint. Import
-from `@uninterface/uninterface`. The avatar can appear beside an identity label
+Show a person's or organization's identity in a stable square footprint.  The avatar can appear beside an identity label
 or carry the name on its own.
 
 ## API
+
+### Import
+
+```ts
+import { UiAvatar } from '@uninterface/uninterface'
+```
 
 ### Props
 
@@ -15,7 +20,7 @@ or carry the name on its own.
 | `shape` | `'circle' \| 'square'` | `circle` | Clips the image and fallback. The theme sets corner styling for a square. |
 | `fit` | `'cover' \| 'contain'` | `cover` | Cover fills the area and may crop the image. Contain fits the whole image within the square bounds before shape clipping. Both preserve aspect ratio. |
 | `ariaLabel` | `string` | Omitted | Name for a standalone avatar. Omit it when adjacent text identifies the person or organization. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -37,7 +42,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `avatar` | Explicit size takes precedence. Otherwise the backend resolves eligible requests or uses its configured default. |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `avatar` | Explicit size takes precedence. Otherwise the backend resolves eligible requests or uses its configured default. |
 
 ## Usage
 
@@ -62,7 +67,7 @@ fallback can fill the slot area to supply its own background.
 />
 ```
 
-The avatar follows the agreed [uiControlSize](../../strategies/uiControlSize.md)
+The avatar follows the agreed [uiControlSize](../strategies/uiControlSize.md)
 step at the `avatar` target. With no agreed step it uses the backend's neutral
 size. The recommended neutral diameter is 3.25 times the theme's default
 avatar fallback text size. An explicit size takes precedence.

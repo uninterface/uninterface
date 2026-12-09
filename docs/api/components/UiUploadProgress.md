@@ -1,18 +1,24 @@
 # UiUploadProgress
 
-Reusable presentation of an upload attempt, including activity and transfer-failure recovery, independent of a region or popup. Import from `@uninterface/uninterface`. Backends own progress, failure feedback and Cancel/Retry presentation.
+Reusable presentation of an upload attempt, including activity and transfer-failure recovery, independent of a region or popup.  Backends own progress, failure feedback and Cancel/Retry presentation.
 
 ## API
+
+### Import
+
+```ts
+import { UiUploadProgress } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `binding` | `UiUploadProgressBinding` | Required | Upload attempt binding supplying progress and operations. |
+| `binding` | [`UiUploadProgressBinding`](../types/UiUploadProgressBinding.md) | Required | Upload attempt binding supplying progress and operations. |
 | `cancel` | `boolean` | `true` | Controls whether the available Cancel action is shown. |
 | `retry` | `boolean` | `true` | Controls whether the available Retry action is shown. |
 | `announcement` | `'off' \| 'polite'` | `'off'` | Opts into polite status announcements or turns them off. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -50,7 +56,7 @@ Cancel appears only when requested and available. Its localized visible label is
 
 The host chooses placement/visibility and one announcing instance; the component never owns task lifetime. UiUploadRegion reuses this presentation internally without author slots. Its progress flag controls the activity indicator; essential transfer feedback and selected Retry remain available when that indicator is omitted. Its actions selection controls the single Cancel, hosted alongside Retry in transfer recovery. External hosts can reuse this component without copying progress state. See [files](../../guides/files.md).
 
-Byte progress is described by [UiUploadProgressValue](../types/UiUploadProgressValue.md). This component composes [UiProgressBar](UiProgressBar.md), requires `progress.bar.v1`, uses `upload.progress.v1` and has an independently imported backend view.
+Byte progress is described by [`UiUploadProgressValue`](../types/UiUploadProgressValue.md). This component composes [UiProgressBar](UiProgressBar.md), requires `progress.bar.v1`, uses `upload.progress.v1` and has an independently imported backend view.
 
 The supplied fileName is visible within the component during activity and recovery and also names the presentation group. Long names may ellipsize while retaining the full text in the DOM and title. UiUploadRegion omits its separate filename when this presentation supplies it; the component does not become a new file owner. Retry describes its associated failure through aria-describedby. Candidate rejection and delivery failure are not transfer errors and must not be presented as a request to retransmit bytes.
 

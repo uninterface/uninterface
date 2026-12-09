@@ -1,8 +1,37 @@
 # UiIconDefinition
 
-Import from `@uninterface/uninterface/icons`.
-
 SVG files are supported through core's optional [createUiIconLoader](../functions/createUiIconLoader.md): import `./icon.svg?ui-icon` and use the result in `component` or `tones`. The loader compiles the asset to an inline Vue component, preserving the same catalogue and backend contract without requiring a Vue wrapper file. A normal SVG URL is not a component.
+
+## API
+
+### Import
+
+```ts
+import type { UiIconDefinition } from '@uninterface/uninterface/icons'
+```
+
+### Declaration
+
+```ts
+import type { UiThemeColor } from '@uninterface/uninterface/theme'
+import type { Component } from 'vue'
+
+export interface UiIconDefinition {
+  component: Component
+  mirrorInRtl?: boolean
+  tones?: Readonly<Partial<Record<UiThemeColor, Component>>>
+}
+```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `component` | `Component` | Vue component that draws the icon. |
+| `mirrorInRtl` | `boolean` | Optional. Opt in to mirroring for directional icons in right-to-left layouts. |
+| `tones` | `Readonly<Partial<Record<`[`UiThemeColor`](UiThemeColor.md)`, Component>>>` | Optional. A multicolor asset may explicitly select authored tone variants. |
+
+## Usage
 
 `{ component: Component; mirrorInRtl?: boolean; tones?: Readonly<Partial<Record<UiThemeColor, Component>>> }` maps semantic identity to scalable artwork. `component` is the default/untinted artwork; optional `tones` selects authored variants for explicit tones, rejecting missing variants. Without a variants map, the backend supplies the requested themed foreground. Multicolor artwork can retain authored colors.
 

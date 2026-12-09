@@ -47,6 +47,9 @@ Control factories and composables from core, plus focused setup, localization, r
 
 ## Collections and editable values
 
+- [createUiCollectionEditorControl](createUiCollectionEditorControl.md) — Own a view-independent editable collection projection
+- [useUiCollectionEditor](useUiCollectionEditor.md) — Attach a borrowing view for focus recovery
+
 - [createUiListControl](createUiListControl.md) — Owned collection queries, selection, pagination and confirmed operations
 - [useUiListItemState](useUiListItemState.md) — Read the enclosing list item's live context
 - [createUiListValueControl](createUiListValueControl.md) — editable collection/record composition.
@@ -117,12 +120,9 @@ Control factories and composables from core, plus focused setup, localization, r
 - [useUiColorMode](useUiColorMode.md) — Read effective light/dark mode and its preference control
 - [useUiI18n](useUiI18n.md) — Read application localization and request language changes
 
-[All API categories](../README.md)
-
-- [createUiCollectionEditorControl](createUiCollectionEditorControl.md)
-- [useUiCollectionEditor](useUiCollectionEditor.md)
-
 ## Source failure handlers
 
 - [createUiNotificationLoadErrorHandler](createUiNotificationLoadErrorHandler.md)
 - [createUiToastLoadErrorHandler](createUiToastLoadErrorHandler.md)
+
+[All API categories](../README.md)

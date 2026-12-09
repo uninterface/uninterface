@@ -1,16 +1,22 @@
 # UiPaginator
 
-`UiPaginator` is the navigation-only view of an existing [UiPaginatorBinding](../types/UiPaginatorBinding.md). Import it from `@uninterface/uninterface`. Required props are `binding` and a meaningful `aria-label` for the navigation landmark.
+`UiPaginator` is the navigation-only view of an existing [`UiPaginatorBinding`](../types/UiPaginatorBinding.md).  Required props are `binding` and a meaningful `aria-label` for the navigation landmark.
 
 ## API
+
+### Import
+
+```ts
+import { UiPaginator } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `binding` | `UiPaginatorBinding<any, string>` | Required | Paginator binding supplying navigation state and requests. |
+| `binding` | [`UiPaginatorBinding`](../types/UiPaginatorBinding.md)`<any, string>` | Required | Paginator binding supplying navigation state and requests. |
 | `ariaLabel` | `string` | Required | Nonempty name for the navigation landmark. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

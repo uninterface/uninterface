@@ -116,7 +116,7 @@ These hooks do not supply a general draft-preparation protocol or a built-in tag
 
 Browser and assistive-technology checks are needed for focus, announcements and visual presentation; control-level tests alone cannot establish those guarantees.
 
-Field presentation strategies are implemented for labels, required annotations, help and validation failures. They do not change codecs, rules or participation. See the [strategy catalog](../strategies/README.md).
+Field presentation strategies are implemented for labels, required annotations, help and validation failures. They do not change codecs, rules or participation. See the [strategy catalog](../api/strategies/README.md).
 
 ## Proposed extensions — not implemented
 

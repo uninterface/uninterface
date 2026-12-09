@@ -1,16 +1,22 @@
 # UiLoadingRegion
 
-Displays a blocking loading mask on a surface supplied by a specialized visual component. Import from `@uninterface/uninterface`. Ordinary business compositions use a container's loading prop instead; see [loading guidance](../../guides/loading.md).
+Displays a blocking loading mask on a surface supplied by a specialized visual component.  Ordinary business compositions use a container's loading prop instead; see [loading guidance](../../guides/loading.md).
 
 ## API
+
+### Import
+
+```ts
+import { UiLoadingRegion } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `surface` | `UiLoadingSurface` | Required | Reactive references to the owner’s overlay host, interaction target and status target. |
+| `surface` | [`UiLoadingSurface`](../types/UiLoadingSurface.md) | Required | Reactive references to the owner’s overlay host, interaction target and status target. |
 | `loading` | `boolean` | Required | Controls the blocking loading mask. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -30,8 +36,8 @@ None. Attach listeners to the authored content surface. The loading condition co
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `loading-region` | Affects the default indicator where the backend uses the strategy. A native loading service can supply its own default. |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | Authored `loading-indicator` | A UiLoadingIndicator supplied in the default slot resolves size at its own node. |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `loading-region` | Affects the default indicator where the backend uses the strategy. A native loading service can supply its own default. |
+| [`uiControlSize`](../strategies/uiControlSize.md) | Authored `loading-indicator` | A UiLoadingIndicator supplied in the default slot resolves size at its own node. |
 
 ## Usage
 
@@ -41,7 +47,7 @@ The owner initiates requests and handles errors. References may be unavailable b
 
 ## Responsibility and verification
 
-The owner establishes allocated size and clipping; the backend attaches a mask, follows local viewport/scroll offsets and retains mounted content. Interaction and busy state are restored on completion, deactivation or disposal. Focus is recovered only if the original target survives and the user has not moved elsewhere. Pointer masking alone is insufficient: keyboard interaction is blocked too. The implementation retains pre-existing inert attributes and supports overlapping loading owners. See [UiLoadingSurface](../types/UiLoadingSurface.md) for owner obligations.
+The owner establishes allocated size and clipping; the backend attaches a mask, follows local viewport/scroll offsets and retains mounted content. Interaction and busy state are restored on completion, deactivation or disposal. Focus is recovered only if the original target survives and the user has not moved elsewhere. Pointer masking alone is insufficient: keyboard interaction is blocked too. The implementation retains pre-existing inert attributes and supports overlapping loading owners. See [`UiLoadingSurface`](../types/UiLoadingSurface.md) for owner obligations.
 
 Verify mask boundaries, pointer/keyboard blocking, scroll and resize, preserved drafts, failure release, dynamic targets, overlapping regions, localization, focus and cleanup. DOM tests do not establish clipping or native hit testing.
 

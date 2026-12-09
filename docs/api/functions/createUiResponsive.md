@@ -1,6 +1,57 @@
 # createUiResponsive
 
-Creates a Vue application plugin supplying an application-owned responsive context without rendering a wrapper or requiring a UI wrapper. Without an explicit profile, the permitted tokens are `desktop` and `mobile`.
+Installs an application-owned responsive context through a Vue plugin.
+
+## API
+
+### Import
+
+```ts
+import { createUiResponsive } from '@uninterface/uninterface/responsive'
+```
+
+<a name="signatures"></a>
+
+### Declaration
+
+```ts
+import type {
+  UiResponsiveContext,
+  UiResponsiveProfile,
+} from '@uninterface/uninterface/responsive'
+import type { MaybeRefOrGetter, Plugin } from 'vue'
+
+export declare function createUiResponsive(
+  context: MaybeRefOrGetter<UiResponsiveContext>,
+): Plugin
+export declare function createUiResponsive<Token extends string>(
+  context: MaybeRefOrGetter<NoInfer<Token>>,
+  profile: UiResponsiveProfile<Token>,
+): Plugin
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `Token` | String union determined by the supplied profile. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `context` | `MaybeRefOrGetter<`[`UiResponsiveContext`](../types/UiResponsiveContext.md)`>`<br>`MaybeRefOrGetter<NoInfer<Token>>` | Current token as a literal, ref or getter. Its value must belong to the accepted vocabulary. |
+| `profile` | [`UiResponsiveProfile`](../types/UiResponsiveProfile.md)`<Token>` | Required when using a custom vocabulary. The one-argument overload uses the default desktop and mobile vocabulary. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| `Plugin` | A Vue application plugin that provides the responsive context to descendant consumers. |
+
+## Usage
+
+In an existing Vue entry, import the application root as `App` before installing the plugin.
 
 ```ts
 import { createApp, ref } from 'vue'
@@ -9,19 +60,6 @@ import { createUiResponsive } from '@uninterface/uninterface/responsive'
 const context = ref<'desktop' | 'mobile'>('desktop')
 createApp(App).use(createUiResponsive(context)).mount('#app')
 // Update context from the application's shared environment detector.
-```
-
-## Signatures
-
-```ts
-function createUiResponsive(
-  context: MaybeRefOrGetter<UiResponsiveContext>,
-): Plugin
-
-function createUiResponsive<Token extends string>(
-  context: MaybeRefOrGetter<NoInfer<Token>>,
-  profile: UiResponsiveProfile<Token>,
-): Plugin
 ```
 
 The first form validates against the default pair. The second validates against an explicitly declared [profile](defineUiResponsiveProfile.md). The profile determines the inferred token union; the source cannot enlarge it. Both accept a literal, ref, or reactive getter. A fixed string supplies a fixed context. When reading a property from a reactive object, pass a getter rather than its current string value.
@@ -45,5 +83,3 @@ Backends receive only resolved component properties; they do not consume respons
 Without this plugin, core uses a shared browser viewport detector (mobile up to 760px), subscribed while at least one responsive consumer is mounted. Before mount and without matchMedia the default is desktop. Server/hydration behavior is not acceptance-tested; supply consistent initial application context where server rendering is required.
 
 Acceptance covers immediate and reactive custom-token delivery, invalid initial/later values, app-local sources, default detector bypass, and typed/profile-checked consumption. See [responsive layouts](../../guides/responsive-layouts.md).
-
-Import `createUiResponsive` from `@uninterface/uninterface/responsive`. Ordinary business consumers import useUiResponsive from `@uninterface/uninterface`.

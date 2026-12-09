@@ -31,7 +31,7 @@ InvoiceSummary, DeliveryDetails and InvoiceActions are application components. T
 
 ## Ownership and obligations
 
-Business authors decide which content belongs together and any meaningful hierarchy. The five levels are -2/-1 above ordinary, zero ordinary, and 1/2 subordinate. Zero is the default. The default profile presents -2 as -1; other default levels remain differentiated. A custom profile can distinguish all five. No nesting calculation occurs automatically. The [hierarchy strategy](../strategies/uiHierarchyLevel.md) applies a level to participating logical descendants with existing scope/barrier rules; an explicit card level affects only that card and overrides its regional preference.
+Business authors decide which content belongs together and any meaningful hierarchy. The five levels are -2/-1 above ordinary, zero ordinary, and 1/2 subordinate. Zero is the default. The default profile presents -2 as -1; other default levels remain differentiated. A custom profile can distinguish all five. No nesting calculation occurs automatically. The [hierarchy strategy](../api/strategies/uiHierarchyLevel.md) applies a level to participating logical descendants with existing scope/barrier rules; an explicit card level affects only that card and overrides its regional preference.
 
 The card's backend owns its boundary, surface and interior insets. Existing layouts own allocation and separation of peers. Keep concrete CSS, colors, shadows and padding out of the business composition. Do not add UiContent merely to make a card's body usable; an explicit nested UiContent deliberately adds further insets.
 
@@ -92,7 +92,7 @@ The application owns a named presentation map; it need not change with the backe
 
 Use title/description slots for standard introductory structure. A heading in the title slot receives backend typography while retaining its author-selected semantic rank. Use header for a completely authored introduction; a nonempty header replaces title/description and retains its content's typography. No header is required to preserve a card boundary.
 
-See [uiCardPresentation](../strategies/uiCardPresentation.md) for defaults, all treatment values and whole-profile agreement. Conflicting maps restore the default map; they do not merge or use the nearest declaration. To replace an enclosing profile, block that family/query and install the replacement. The presentation strategy does not change the independently selected hierarchy level. Named maps can intentionally reuse treatments; their author must assess whether the resulting hierarchy remains clear.
+See [uiCardPresentation](../api/strategies/uiCardPresentation.md) for defaults, all treatment values and whole-profile agreement. Conflicting maps restore the default map; they do not merge or use the nearest declaration. To replace an enclosing profile, block that family/query and install the replacement. The presentation strategy does not change the independently selected hierarchy level. Named maps can intentionally reuse treatments; their author must assess whether the resulting hierarchy remains clear.
 
 ## Coordinate boundary patterns
 

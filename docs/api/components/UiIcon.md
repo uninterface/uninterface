@@ -1,18 +1,24 @@
 # UiIcon
 
-Import from `@uninterface/uninterface`. Requires application icon/localization setup and backend capability `icon.catalogue.v1`.
+ Requires application icon/localization setup and backend capability `icon.catalogue.v1`.
 
 ## API
+
+### Import
+
+```ts
+import { UiIcon } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `name` | `UiIconName` | Required | Required semantic catalogue key. Unknown names throw. |
-| `tone` | `UiThemeColor` | Omitted | Optional shared theme role. Unsupported roles/explicit multicolor variants throw. |
+| `name` | [`UiIconName`](../types/UiIconName.md) | Required | Required semantic catalogue key. Unknown names throw. |
+| `tone` | [`UiThemeColor`](../types/UiThemeColor.md) | Omitted | Optional shared theme role. Unsupported roles/explicit multicolor variants throw. |
 | `size` | `string` | Omitted | Side length of the square icon box. Accepts positive decimal values with a lowercase `px`, `em` or `rem` unit, such as `1.5rem`. Omission uses `1em` by default. A themed icon slot can supply its own default size. |
 | `ariaLabel` | `string` | Omitted | Localized accessible name for meaningful standalone artwork. Omit for decoration. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

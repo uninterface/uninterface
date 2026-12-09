@@ -4,13 +4,19 @@ Composes one field-owned value into a coherent input surface containing ordinary
 
 ## API
 
+### Import
+
+```ts
+import { UiInputFrame } from '@uninterface/uninterface'
+```
+
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `disabled` | boolean | `false` | Tightens field availability for admitted editors and actions |
 | `readonly` | boolean | `false` | Blocks editing and actions unless an action explicitly permits readonly activation |
-| `zOrder` | UiZOrder | Omitted | Outward stacking identity; see [stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity; see [stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -38,7 +44,7 @@ Composes one field-owned value into a coherent input surface containing ordinary
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../../strategies/uiControlSize.md) | `input-frame` | The backend resolves supported sizes and supplies its default when no eligible request applies. |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `input-frame` | The backend resolves supported sizes and supplies its default when no eligible request applies. |
 | [Field label and feedback strategies](UiField.md#strategies) | Owning `field` | Associated labels and feedback follow the owning field. |
 
 ### Template refs
@@ -61,9 +67,22 @@ Composes one field-owned value into a coherent input surface containing ordinary
 
 ## Usage
 
-Import from `@uninterface/uninterface`, inside UiField and an application initialized with createUiApplication. Requires backend `input.frame.v1`, `input.frame.cooperation.v1` and `control.focus.v1`. Use an ordinary UiField for a single string editor and `group` for several named projections. See the [usage and extension guide](../../guides/input-frames.md).
+Use in UiField and an application initialized with createUiApplication. Requires backend `input.frame.v1`, `input.frame.cooperation.v1` and `control.focus.v1`. Use an ordinary UiField for a single string editor and `group` for several named projections. See the [usage and extension guide](../../guides/input-frames.md).
 
 The [content slots](#slots) can interleave [supported children](#supported-composition). The frame obtains its value owner through UiField.
+
+This excerpt shows leading and trailing content around a single editor. It assumes `amount` is
+a string field control and the components
+
+```vue
+<UiField :field="amount" label="Amount in US dollars">
+  <UiInputFrame>
+    <template #leading><span aria-hidden="true">$</span></template>
+    <UiTextInput inputmode="decimal" />
+    <template #trailing><span aria-hidden="true">USD</span></template>
+  </UiInputFrame>
+</UiField>
+```
 
 ## Participant discovery
 

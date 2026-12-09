@@ -1,19 +1,45 @@
 # uiCheckablePresentation
 
-## Purpose
-
 Arrange checkbox, switch and radio/checkbox-group fields relative to the form's label and control areas. This is presentation policy; it does not select values, alter validation or change control ownership. Ordinary text fields, dropdowns and segmented selectors are outside its scope.
 
-## API and values
+<a name="purpose"></a>
 
-Import from `@uninterface/uninterface`.
+<a name="api-and-values"></a>
+
+<a name="usage-and-ownership"></a>
+
+## API
+
+### Import
 
 ```ts
-uiCheckablePresentation(
-  value: 'adapt' | 'flushed' | 'control-aligned' | 'separated',
-  options?: { scope?: UiStrategyScope },
-): UiStrategyDeclaration
+import { uiCheckablePresentation } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+import type { UiStrategyFactory } from '@uninterface/uninterface'
+
+export declare const uiCheckablePresentation: UiStrategyFactory<
+  'flushed' | 'control-aligned' | 'separated' | 'adapt'
+>
+```
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `value` | `'adapt' \| 'flushed' \| 'control-aligned' \| 'separated'` | Required. The [arrangement](#accepted-values) to request for checkable fields and groups. |
+| `options` | `{ scope?:` [`UiStrategyScope`](../types/UiStrategyScope.md) `}` | Optional. Use `options.scope` to set [target, depth and boundary limits](../types/UiStrategyScope.md). Omit it to apply the regular logical scope. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) | An immutable declaration to pass to [UiStrategy.use](../components/UiStrategy.md#props). |
+
+### Accepted values
 
 | Value | Meaning |
 |---|---|
@@ -22,19 +48,29 @@ uiCheckablePresentation(
 | `control-aligned` | Control and adjacent standalone label align with the control/value area. Descriptions and below-control feedback start at the control/value area, aligned with the check control rather than its adjacent label. Group titles occupy the label area and options occupy the value area. |
 | `separated` | Standalone field label or group title occupies the label area; the control/options occupy the value area. Individual option labels remain beside their controls. |
 
+### Scope and resolution
+
 Checkable standalone labels, group titles and option labels stay visible even under `uiFieldLabels('hidden')`. In separated presentation, `beside-near` aligns label text toward the control area and `beside-far` away from it. Unspecified alignment uses the backend's ordinary alignment. Label/control areas may stack on narrow screens. Long option labels wrap beside their controls.
 
-## Default and agreement
+#### Default and agreement
 
 Omission and unanswered/conflicting contributions use `adapt`; no application declaration is required. Adapt depends on effective ordinary label placement. Agree on original label requests, resolve defaults/general values and unsupported placement to a concrete supported treatment, then select control-aligned for effective beside placement or flushed otherwise. This ordering applies to every backend; unsupported beside resolving to integrated labels selects flushed, while unsupported floating resolving to beside selects control-aligned. Adapt then resolves to flushed/control-aligned before rendering. Beside alignment is also resolved to near/far, using one backend-wide policy. Responsive stacking fulfills the selected mode without changing control state.
 
-Common contributions use unanimity: equal values agree and different ones decline. There is no local-wins or declaration-order rule. Scope applies at participating `field` nodes, with normal depth/stopAt limits. Block the factory to stop that family, or [uiCheckablePresentationQuery](../api/constants/uiCheckablePresentationQuery.md) to stop all incoming contributions to the concern.
+Common contributions use unanimity: equal values agree and different ones decline. There is no local-wins or declaration-order rule. Scope applies at participating `field` nodes, with normal depth/stopAt limits. Block the factory to stop that family, or [uiCheckablePresentationQuery](../constants/uiCheckablePresentationQuery.md) to stop all incoming contributions to the concern.
 
 Explicit arrangements require backend support. Unsupported control-aligned or
 separated requests fall back through adapt, then to the supported flushed
 baseline, before rendering. Original requests still govern agreement. A backend with no separate label/value areas can fulfill flushed without manufacturing columns. Unsupported optional requests do not throw. Consult the selected backend’s strategy reference for its supported arrangements.
 
-## Usage and ownership
+## Usage
+
+Separate the checkable field labels from their controls when the backend supports that arrangement. Pass `checkableLabels` to `UiStrategy.use` around that region.
+
+```ts
+import { uiCheckablePresentation } from '@uninterface/uninterface'
+
+const checkableLabels = uiCheckablePresentation('separated')
+```
 
 ```vue
 <UiStrategy :use="[
@@ -60,7 +96,7 @@ implementation gaps belong in each backend's documentation.
 | `separated` | Field label in the label area; check in the value area. | Title in the label area; options in the value area. | Use the value area. Individual option descriptions retain their relationship to their own option labels. |
 
 1. **Resolve policy at the field.** Consume the registered checkable category
-   and strategy policy through the [backend field contract](../api/backend/controls.md#uifieldviewbinding).
+   and strategy policy through the [backend field contract](../backend/controls.md#uifieldviewbinding).
    Do not infer it from opaque business-component internals, label text or
    incidental native markup. Dropdowns and segmented selectors are ordinary
    editors for this concern, even if native internals use radio semantics.
@@ -98,7 +134,9 @@ implementation gaps belong in each backend's documentation.
    consumers must not supply corrective CSS. Core retains value/validation/reset
    authority. No particular DOM tree, breakpoint or pixel measure is prescribed.
 
-## Verification
+<a name="verification"></a>
+
+## Observable verification
 
 Verify adapt against effective ordinary placement, including unsupported requests
 and reactive native defaults. Unsupported beside falling back to integrated/above
@@ -106,7 +144,7 @@ must select flushed; unsupported floating falling back to beside must select
 control-aligned. Compare fallback geometry with its matching native presentation.
 Explicit checkable modes apply only where the backend supports their arrangement. Verify unsupported arrangements resolve through adapt to a supported mode without changing editor identity.
 
-Compare every mode beside ordinary fields at narrow/wide widths and in both directions. Cover standalone checkbox/switch, radio and checkbox groups, long labels, omitted/hidden/beside label requests and near/far alignment. Check visible labels/titles, control identity, keyboard/pointer/touch activation, accessible names and unique help/error associations. Record DOM wiring, real-browser geometry and human visual acceptance separately. See [the design principles](../guides/design-principles.md#checkable-control-labels).
+Compare every mode beside ordinary fields at narrow/wide widths and in both directions. Cover standalone checkbox/switch, radio and checkbox groups, long labels, omitted/hidden/beside label requests and near/far alignment. Check visible labels/titles, control identity, keyboard/pointer/touch activation, accessible names and unique help/error associations. Record DOM wiring, real-browser geometry and human visual acceptance separately. See [the design principles](../../guides/design-principles.md#checkable-control-labels).
 
 Verify the matrix's actual text/control/description edges, not only classes or
 strategy answer values. Exercise restoration and transitions between modes,
@@ -114,5 +152,5 @@ help replacement/coexistence, displayed/suppressed errors and required markers.
 Compare all participating field kinds together for backend-global near/far
 consistency, and compare general beside with the matching explicit alignment
 while holding other settings fixed. A passing checkable-only matrix does not
-establish consistency with ordinary fields. The [backend compliance checklist](../agents/backend-compliance.md#checkable-presentation-review)
+establish consistency with ordinary fields. The [backend compliance checklist](../../agents/backend-compliance.md#checkable-presentation-review)
 provides the corresponding review steps.

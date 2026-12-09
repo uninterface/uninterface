@@ -1,8 +1,14 @@
 # UiContent
 
-Hosts ordinary application content with backend-owned insets. It can grow with content or consume a bounded height and scroll while preserving clearance inside its scrolling boundary. Import from `@uninterface/uninterface`.
+Hosts ordinary application content with backend-owned insets. It can grow with content or consume a bounded height and scroll while preserving clearance inside its scrolling boundary.
 
 ## API
+
+### Import
+
+```ts
+import { UiContent } from '@uninterface/uninterface'
+```
 
 ### Props
 
@@ -12,7 +18,7 @@ Hosts ordinary application content with backend-owned insets. It can grow with c
 | `height` | `'content' \| 'full'` | `'content'` | `content`: grow with content; `full`: consume a definite parent's allocation including insets |
 | `scroll` | `'vertical' \| 'horizontal' \| 'none' \| 'both'` | `'none'` | `none`: document flow; other values establish a named, keyboard-focusable scroll region |
 | `ariaLabel` | `string` | Required when scrolling | Nonempty accessible name when scrolling. No visible label is added. |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -50,7 +56,7 @@ The parent must supply a definite height for this example. See [scrolling conten
 
 ## API and business responsibility
 
-Props are [UiContentProps](../types/UiContentProps.md):
+Props are [`UiContentProps`](../types/UiContentProps.md):
 
 Vertical/both scrolling requires height full. Unsupported values, missing scroll names and vertical requests without full height throw. CSS bounds are the embedding host's responsibility; automatic detection of missing external bounds is not provided. Width fills the available allocation. Requested overflow scrolls automatically; overflow on the other axis remains reachable as a fallback.
 
@@ -83,7 +89,7 @@ UiContent never forwards an enclosing application's unadjusted numeric height of
 
 ## Backend responsibility
 
-Core statically imports `@uninterface/backend/UiContent.vue`, validates reactive props and requires `content.inset.v2` for the complete inset set. Full height or scrolling additionally requires `content.scroll.v1`. The backend receives [UiContentViewProps](../backend/layout.md#uicontentviewprops), preserves opaque content and root attributes, and owns sizing, inset placement, native styling and visible focus. It works without a provider ancestor and creates no control state.
+Core statically imports `@uninterface/backend/UiContent.vue`, validates reactive props and requires `content.inset.v2` for the complete inset set. Full height or scrolling additionally requires `content.scroll.v1`. The backend receives [`UiContentViewProps`](../backend/layout.md#uicontentviewprops), preserves opaque content and root attributes, and owns sizing, inset placement, native styling and visible focus. It works without a provider ancestor and creates no control state.
 
 An existing application requirement for `content.inset.v1` is satisfied when
 the backend explicitly declares it. The current component still requires

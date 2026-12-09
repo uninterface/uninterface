@@ -1,14 +1,33 @@
 # UiTextSource
 
-Import from `@uninterface/uninterface`.
+Supplies plain text directly or through a synchronous getter.
 
-## Meaning and API
+<a name="meaning-and-api"></a>
+
+## API
+
+### Import
+
+```ts
+import type { UiTextSource } from '@uninterface/uninterface'
+```
+
+### Declaration
 
 ```ts
 export type UiTextSource = string | (() => string)
 ```
 
+### Semantics
+
 Supplies plain text directly or synchronously on demand for supported reusable definition properties. For example, `{ key: 'save', label: () => t('save') }` keeps entry identity separate from its translated label. See the [text-source guide](../../guides/text-sources.md) for the complete supported-property table, examples and distinction from component props and validation messages.
+
+### Variants
+
+| Variant | Meaning |
+| --- | --- |
+| String | Supply text directly. |
+| Getter | Read current text synchronously, for example from a localized resource. |
 
 ## Ownership and implementation
 

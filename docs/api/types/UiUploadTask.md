@@ -1,17 +1,46 @@
 # UiUploadTask
 
-File acquisition and upload: `UiUploadTask` is exported from `@uninterface/uninterface`.
+File acquisition and upload: `UiUploadTask`
 
 ## API
 
+### Import
+
 ```ts
-export interface UiUploadTask<H,M=unknown> {
- readonly state:Readonly<UiUploadTaskState<H,M>>
- readonly result:Promise<UiFileDescriptor<H,M>>
- cancel():void
- retry():UiUploadTask<H,M>
+import type { UiUploadTask } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiFileDescriptor,
+  UiUploadTaskState,
+} from '@uninterface/uninterface'
+
+export interface UiUploadTask<H, M = unknown> {
+  readonly state: Readonly<UiUploadTaskState<H, M>>
+  readonly result: Promise<UiFileDescriptor<H, M>>
+  cancel(): void
+  retry(): UiUploadTask<H, M>
 }
 ```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `H` | Retained file handle returned by upload. |
+| `M` | Application metadata attached to the uploaded file. Defaults to `unknown`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `state` | `Readonly<`[`UiUploadTaskState`](UiUploadTaskState.md)`<H, M>>` | Read-only. Current attempt state. |
+| `result` | `Promise<`[`UiFileDescriptor`](UiFileDescriptor.md)`<H, M>>` | Read-only. Resolves with the successful retained descriptor or rejects with the attempt failure. |
+| `cancel` | `() => void` | Cancel this upload attempt. |
+| `retry` | `() =>` [`UiUploadTask`](UiUploadTask.md)`<H, M>` | Start a fresh attempt and return the new task. |
 
 ## Ownership and implementation
 

@@ -1,6 +1,46 @@
 # UiModalSession
 
-Invocation-specific handle supplied to run hooks and UiModal slots. Import the generic type from `@uninterface/uninterface`.
+Invocation-specific handle supplied to run hooks and UiModal slots.
+
+## API
+
+### Import
+
+```ts
+import type { UiModalSession } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiModalCancelReason } from '@uninterface/uninterface'
+
+export type UiModalSession<T> = {
+  readonly id: number
+  readonly signal: AbortSignal
+  complete(value: T): Promise<boolean>
+  cancel(reason?: UiModalCancelReason): Promise<boolean>
+  fail(error: unknown): boolean
+}
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Value carried by a successfully completed run. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `number` | Read-only. Stable identity of this particular run. |
+| `signal` | `AbortSignal` | Read-only. Aborted when this run begins terminal cleanup. Business work must cooperate. |
+| `complete` | `(value: T) => Promise<boolean>` | Request successful completion with the supplied value. |
+| `cancel` | `(reason?:` [`UiModalCancelReason`](UiModalCancelReason.md)`) => Promise<boolean>` | Request cancellation through the close policy. |
+| `fail` | `(error: unknown) => boolean` | Finish with the supplied failure. |
+
+## Usage
 
 - `id: number`: monotonic identity within its control; not a global identifier.
 - `signal: AbortSignal`: aborted when terminal cleanup begins.

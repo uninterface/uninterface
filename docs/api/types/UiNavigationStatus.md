@@ -1,13 +1,38 @@
 # UiNavigationStatus
 
-Exported from `@uninterface/uninterface`. idle means no confirmed key; loading means metadata resolution is pending; ready means a path or custom breadcrumb trail resolved; missing means no path was found; error means loading or validation failed. Current key remains observable in every state.
+Describes whether metadata for the confirmed location is available.
 
 ## API
 
+### Import
+
 ```ts
-export type UiNavigationStatus = 'idle' | 'loading' | 'ready' | 'missing' | 'error'
+import type { UiNavigationStatus } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+export type UiNavigationStatus =
+  | 'idle'
+  | 'loading'
+  | 'ready'
+  | 'missing'
+  | 'error'
+```
+
+### Values
+
+The current key remains observable in every state.
+
+| Value | Meaning |
+| --- | --- |
+| `'idle'` | There is no confirmed key. |
+| `'loading'` | Navigation metadata is being resolved. |
+| `'ready'` | A path or custom breadcrumb trail has resolved. |
+| `'missing'` | No path to the confirmed location was found. |
+| `'error'` | Loading or validation failed. |
 
 ## Ownership and verification
 
-See the [navigation menu guide](../../guides/navigation-menus.md) for ownership, examples and acceptance checks. Verify shared current state, refused requests, lazy resolution and disposal independently of view mounting. Backends own native presentation and keyboard/focus behavior.
+Verify that metadata status changes preserve the confirmed location key. See [navigation ownership and acceptance](../../guides/navigation-menus.md).

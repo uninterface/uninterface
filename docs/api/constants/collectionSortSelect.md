@@ -1,6 +1,27 @@
 # collectionSortSelect
 
-Import from `@uninterface/uninterface`. A stable UiCollectionPanelAdaptation<UiCollectionSortPanelContext>, named `sort-select`, for single-sort bindings. It is a backend-independent view object, not a standard UiXxxx component.
+A stable UiCollectionPanelAdaptation<UiCollectionSortPanelContext>, named `sort-select`, for single-sort bindings. It is a backend-independent view object, not a standard UiXxxx component.
+
+## API
+
+### Import
+
+```ts
+import { collectionSortSelect } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiCollectionPanelAdaptation,
+  UiCollectionSortPanelContext,
+} from '@uninterface/uninterface'
+
+export declare const collectionSortSelect: UiCollectionPanelAdaptation<UiCollectionSortPanelContext>
+```
+
+### Identity
 
 Renders a native-backed field selector containing “No sort” and each source-authorized field. Selecting a field applies one rule immediately; the first choice starts ascending, and replacing a field retains the current direction. Selecting No sort requests an empty sort array, restoring source-default ordering. The localized “Sort by” text, selector, direction and removal actions share one horizontal editor row. The selector receives the remaining row width; the label and action buttons retain their content widths. UiField retains the accessible name through a hidden-label strategy; the view supplies the visible inline text, including on backends with floating-label defaults. An adjacent direction icon button appears only when a rule exists and reverses ascending/descending. Accessible labels retain the field/direction meaning. A danger-colored trash action appears with an active rule, clears sorting directly and returns focus to the selector. No sort remains an explicit selector choice and the empty-state display. There are no Add, movement or Apply controls.
 

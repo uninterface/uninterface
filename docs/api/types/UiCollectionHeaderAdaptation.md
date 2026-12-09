@@ -1,15 +1,35 @@
 # UiCollectionHeaderAdaptation
 
-Import type from `@uninterface/uninterface`. An open presentation implementation:
+An open presentation implementation: `view` is a Vue render function: it returns the actual composition and owns its presentation interactions. It can use Uninterface components, application components and appropriate native content. There is no layout-description interpreter, group schema or fixed disclosure count. `name` is diagnostic; object identity determines strategy agreement. Export a stable object, without registration.
+
+## API
+
+### Import
 
 ```ts
-interface UiCollectionHeaderAdaptation {
+import type { UiCollectionHeaderAdaptation } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiCollectionHeaderViewContext } from '@uninterface/uninterface'
+import type { VNodeChild } from 'vue'
+
+export interface UiCollectionHeaderAdaptation {
   readonly name: string
   readonly view: (context: UiCollectionHeaderViewContext) => VNodeChild
 }
 ```
 
-`view` is a Vue render function: it returns the actual composition and owns its presentation interactions. It can use Uninterface components, application components and appropriate native content. There is no layout-description interpreter, group schema or fixed disclosure count. `name` is diagnostic; object identity determines strategy agreement. Export a stable object, without registration.
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | `string` | Read-only. Readable diagnostic name. The selected object supplies identity. |
+| `view` | `(context:` [`UiCollectionHeaderViewContext`](UiCollectionHeaderViewContext.md)`) => VNodeChild` | Read-only. Render the custom presentation with the supplied context. |
+
+## Usage
 
 ```ts
 import { h } from 'vue'
@@ -41,4 +61,4 @@ Render each supplied slot at most once and keep it reachable (possibly through d
 
 See the [complete customization recipes](../../guides/collection-customization.md) for a working component and conditional integration.
 
-See [UiCollectionHeaderViewContext](UiCollectionHeaderViewContext.md) and [uiCollectionHeaderPresentation](../../strategies/uiCollectionHeaderPresentation.md). Verify custom component mounting, interaction and cleanup, reactive rendering, retained business drafts and identity-based agreement. Browser checks establish actual layout and focus behavior.
+See [`UiCollectionHeaderViewContext`](UiCollectionHeaderViewContext.md) and [uiCollectionHeaderPresentation](../strategies/uiCollectionHeaderPresentation.md). Verify custom component mounting, interaction and cleanup, reactive rendering, retained business drafts and identity-based agreement. Browser checks establish actual layout and focus behavior.

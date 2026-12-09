@@ -1,18 +1,24 @@
 # UiFilePreview
 
-Descriptor-based file preview. Import from `@uninterface/uninterface` in an application initialized by createUiApplication.
+Descriptor-based file preview. Use in an application initialized by createUiApplication.
 
 ## API
+
+### Import
+
+```ts
+import { UiFilePreview } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `file` | `UiFileDescriptor<unknown, unknown>` | Required | Descriptor of the retained file to display. |
+| `file` | [`UiFileDescriptor`](../types/UiFileDescriptor.md)`<unknown, unknown>` | Required | Descriptor of the retained file to display. |
 | `alt` | `string` | File name | Accessible image alternative. |
 | `presentation` | `'tile' \| 'row'` | `'tile'` | Chooses tile or row geometry. |
 | `thumbnail` | `boolean` | `false` | Uses a thumbnail tile for image files. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

@@ -1,17 +1,23 @@
 # UiSuggestions
 
-Search candidate surface. Import from `@uninterface/uninterface` in an application initialized by createUiApplication.
+Search candidate surface. Use in an application initialized by createUiApplication.
 
 ## API
+
+### Import
+
+```ts
+import { UiSuggestions } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
-| `binding` | `UiSearchBinding<T>` | Required | Search binding and candidate acceptance authority. |
+| `binding` | [`UiSearchBinding`](../types/UiSearchBinding.md)`<T>` | Required | Search binding and candidate acceptance authority. |
 | `engagement` | `((value: boolean) => void)` | Omitted | Optional callback reporting popup engagement to the host. |
 | `disabled` | `boolean` | `false` | Disables suggestion interaction. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
@@ -25,7 +31,7 @@ Search candidate surface. Import from `@uninterface/uninterface` in an applicati
 | Event | Arguments | When it fires |
 | --- | --- | --- |
 | `accept` | `(item: T)` | Reports an enabled, current candidate after the binding verifies eligibility. The host owner applies the item. |
-| `load-error` | `(error: Error, context: UiSearchLoadErrorContext)` | Reports each current failed search or refresh on the attached search binding. [UiSearchLoadErrorContext](../types/UiSearchLoadErrorContext.md) contains the requested query. [Search recovery](../../guides/search.md#failures-and-retry) |
+| `load-error` | `(error: Error, context:` [`UiSearchLoadErrorContext`](../types/UiSearchLoadErrorContext.md)`)` | Reports each current failed search or refresh on the attached search binding. [`UiSearchLoadErrorContext`](../types/UiSearchLoadErrorContext.md) contains the requested query. [Search recovery](../../guides/search.md#failures-and-retry) |
 
 ### Native listeners
 
@@ -65,4 +71,4 @@ The empty message describes a query that returned no matches. If text completion
 
 `zOrder?: UiZOrder` requests outward stacking. See [dynamic stacking](../../guides/dynamic-z-order.md) for identity, scope, lifetime, backend rendering obligations and overlap checks.
 
-The outward declaration concerns the host/trigger composition. Its owned popup is separately registered in the owning Surface’s Floating layer; moving the host does not change that automatic attachment.
+The suggestion host and its popup have separate stacking registrations. The popup attaches automatically to its owning Surface’s Floating layer.

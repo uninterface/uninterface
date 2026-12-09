@@ -1,30 +1,36 @@
 # UiPopover
 
-Hosts an anchored, arbitrary-content interaction. Import from `@uninterface/uninterface`; requires `popover.v1`. See [drawers and popovers](../../guides/drawers-and-popovers.md).
+Hosts an anchored interaction with arbitrary content. The backend must support `popover.v1`. See [drawers and popovers](../../guides/drawers-and-popovers.md).
 
 ## API
+
+### Import
+
+```ts
+import { UiPopover } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `zOrder` | `UiZOrder` | Omitted | Ordinary host stacking plus an owned popup, or a new surface for a modal run. [Stacking](../../guides/dynamic-z-order.md) |
-| `control` | `UiOverlayControl<T>` | Required | Owner of the popover run and result. |
+| `control` | [`UiOverlayControl`](../types/UiOverlayControl.md)`<T>` | Required | Owner of the popover run and result. |
 | `title` | `string` | Omitted | Visible title and accessible name. Supply a nonempty aria-label when omitted. |
-| `closeOn` | `readonly UiOverlayCloseTrigger[]` | `['escape', 'outside', 'trigger']` | Enabled dismissal routes. An explicit array replaces the defaults. |
+| `closeOn` | `readonly` [`UiOverlayCloseTrigger`](../types/UiOverlayCloseTrigger.md)`[]` | `['escape', 'outside', 'trigger']` | Enabled dismissal routes. An explicit array replaces the defaults. |
 | `modal` | `boolean` | `false` | Blocks outside interaction when true. Fixed for the mount. |
-| `placement` | `UiPopoverPlacement` | `'bottom'` | Preferred side of the anchor. Start and end follow writing direction. |
-| `align` | `UiPopoverAlign` | `'start'` | Requested alignment along the anchor. |
+| `placement` | [`UiPopoverPlacement`](../types/UiPopoverPlacement.md) | `'bottom'` | Preferred side of the anchor. Start and end follow writing direction. |
+| `align` | [`UiPopoverAlign`](../types/UiPopoverAlign.md) | `'start'` | Requested alignment along the anchor. |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Ordinary host stacking plus an owned popup, or a new surface for a modal run. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
 | `host` | `{ buttonTrigger: Record<string, any>; anchor: Record<string, any>; }` | Required trigger and anchor attachment. Forward buttonTrigger to one real button. The trigger anchors the popup unless a separate anchor is supplied. |
-| `default` | `{ session: UiOverlaySession<T>; }` | Main popover body for the active session. |
-| `header-extra` | `{ session: UiOverlaySession<T>; }` | Content beside the heading for the active session. |
-| `actions` | `{ session: UiOverlaySession<T>; }` | Footer actions in the shared action layout. Use actions or footer. |
-| `footer` | `{ session: UiOverlaySession<T>; }` | Custom footer composition. Use footer or actions. |
+| `default` | `{ session:` [`UiOverlaySession`](../types/UiOverlaySession.md)`<T>; }` | Main popover body for the active session. |
+| `header-extra` | `{ session:` [`UiOverlaySession`](../types/UiOverlaySession.md)`<T>; }` | Content beside the heading for the active session. |
+| `actions` | `{ session:` [`UiOverlaySession`](../types/UiOverlaySession.md)`<T>; }` | Footer actions in the shared action layout. Use actions or footer. |
+| `footer` | `{ session:` [`UiOverlaySession`](../types/UiOverlaySession.md)`<T>; }` | Custom footer composition. Use footer or actions. |
 
 ### Events
 

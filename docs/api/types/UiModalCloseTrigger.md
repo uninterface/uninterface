@@ -1,10 +1,30 @@
 # UiModalCloseTrigger
 
-Built-in user dismissal routes accepted by [UiModal](../components/UiModal.md). Import the type from `@uninterface/uninterface`.
+Built-in user dismissal routes accepted by [UiModal](../components/UiModal.md).
+
+## API
+
+### Import
 
 ```ts
-type UiModalCloseTrigger = 'close-button' | 'escape' | 'backdrop'
+import type { UiModalCloseTrigger } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+export type UiModalCloseTrigger = 'close-button' | 'escape' | 'backdrop'
+```
+
+### Values
+
+| Value | Meaning |
+| --- | --- |
+| `'close-button'` | An activation of the close affordance. |
+| `'escape'` | Escape key dismissal. |
+| `'backdrop'` | Pointer gesture on the modal backdrop. |
+
+## Usage
 
 `close-button` displays the backend-native close affordance; `escape` permits Escape dismissal; `backdrop` permits a pointer gesture beginning and ending on the surrounding mask. The modal defaults to the first two. An explicit `closeOn` array replaces that set, including an empty array; order and duplicate entries have no effect.
 

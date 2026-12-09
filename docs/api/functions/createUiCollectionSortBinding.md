@@ -1,15 +1,56 @@
 # createUiCollectionSortBinding
 
-Import from `@uninterface/uninterface`.
+Projects a list's sorting capability and applied query into a sort-panel binding.
+
+## API
+
+### Import
 
 ```ts
-createUiCollectionSortBinding<T, F, S extends string>(
+import { createUiCollectionSortBinding } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiCollectionSortBinding,
+  UiListBinding,
+  UiTextSource,
+} from '@uninterface/uninterface'
+
+export declare function createUiCollectionSortBinding<T, F, S extends string>(
   list: UiListBinding<T, F, S>,
   labels: Readonly<Record<S, UiTextSource>>,
 ): UiCollectionSortBinding
 ```
 
-Projects a list's declared sorting capability and applied query into a reusable panel binding. Provide a nonempty label for every allowed source key; functions can read reactive localization. Labels are resolved on presentation reads. This helper creates no session, watcher, data request or second query state, and needs no disposal. The list owner retains lifetime and source errors.
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Business item type in the list. |
+| `F` | Filter data shape of the list. |
+| `S` | String vocabulary of the list's sort keys. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `list` | [`UiListBinding`](../types/UiListBinding.md)`<T, F, S>` | List binding whose query and declared sorting capabilities the result projects. |
+| `labels` | `Readonly<Record<S,` [`UiTextSource`](../types/UiTextSource.md)`>>` | Nonempty text source for each sort key. A getter can read reactive translations. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiCollectionSortBinding`](../types/UiCollectionSortBinding.md) | A reactive sort-panel binding that borrows the list's lifetime and query state. |
+
+## Usage
+
+Labels are resolved on presentation reads. The list owner retains lifetime and source errors. The binding needs no disposal and issues no data request of its own.
+
+In this excerpt, `control` owns the list and `t` supplies localized labels.
 
 ```ts
 const sorting = createUiCollectionSortBinding(control.bindings.list, {

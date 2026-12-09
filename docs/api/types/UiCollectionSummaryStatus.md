@@ -1,7 +1,34 @@
 # UiCollectionSummaryStatus
 
-Import from `@uninterface/uninterface`.
+This describes summary-input freshness, not validation success. A supplied source owns it. Otherwise accepted retained loading/errors/staleness yield stale; an initial request yields loading; no result yields unavailable; a successful idle result yields ready.
 
-`'ready' | 'loading' | 'stale' | 'unavailable'`. This describes summary-input freshness, not validation success. A supplied source owns it. Otherwise accepted retained loading/errors/staleness yield stale; an initial request yields loading; no result yields unavailable; a successful idle result yields ready.
+## API
 
-Used by UiCollectionView and UiTable summary configuration, and UiCollectionField/UiTableColumn summary slots. See [collection summaries](../../guides/collection-summaries.md) for owner obligations, typed examples, presentation and observable verification. Verify scope/freshness, reactive updates, fresh lazy iteration and no presentation-triggered reads.
+### Import
+
+```ts
+import type { UiCollectionSummaryStatus } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+export type UiCollectionSummaryStatus =
+  | 'ready'
+  | 'loading'
+  | 'stale'
+  | 'unavailable'
+```
+
+### Values
+
+| Value | Meaning |
+| --- | --- |
+| `'ready'` | The summary is available. |
+| `'loading'` | The summary is waiting for data. |
+| `'stale'` | A retained summary needs reconciliation. |
+| `'unavailable'` | The source has no summary for this scope. |
+
+## Usage
+
+Check the reported status reflects accepted source data and pending or failed reads. See [collection summaries](../../guides/collection-summaries.md).

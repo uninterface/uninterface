@@ -1,12 +1,93 @@
 # UiAtomicSnapshot
 
-The state owner returned by [createUiAtomicSnapshot](../functions/createUiAtomicSnapshot.md). Import the type from `@uninterface/uninterface/state`.
+The state owner returned by [createUiAtomicSnapshot](../functions/createUiAtomicSnapshot.md).
 
-| Method | Contract |
+## API
+
+### Import
+
+```ts
+import type { UiAtomicSnapshot } from '@uninterface/uninterface/state'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiRequestOutcome,
+  UiRequestState,
+} from '@uninterface/uninterface/state'
+
+type RequestInput<F> = Extract<
+  F,
+  {
+    status: 'loading'
+    input: unknown
+  }
+>['input']
+
+type RequestResult<F> = Extract<
+  F,
+  {
+    status: 'ready'
+    result: unknown
+  }
+>['result']
+
+type RequestField<S> = {
+  [K in Extract<keyof S, string>]-?: S[K] extends UiRequestState<
+    RequestInput<S[K]>,
+    RequestResult<S[K]>
+  >
+    ? UiRequestState<RequestInput<S[K]>, RequestResult<S[K]>> extends S[K]
+      ? K
+      : never
+    : never
+}[Extract<keyof S, string>]
+
+type SingleField<K, All = K> = K extends All
+  ? [All] extends [K]
+    ? K
+    : never
+  : never
+
+export interface UiAtomicSnapshot<S extends object> {
+  read(): Readonly<S>
+  commit(
+    update: (current: Readonly<S>) => Readonly<S> | undefined,
+    afterCommit?: (previous: Readonly<S>, committed: Readonly<S>) => void,
+  ): boolean
+  latestRequest<K extends RequestField<S> & keyof S>(
+    field: K & SingleField<K>,
+    provider: (
+      input: RequestInput<S[NoInfer<K>]>,
+      context: {
+        readonly signal: AbortSignal
+      },
+    ) =>
+      | RequestResult<S[NoInfer<K>]>
+      | PromiseLike<RequestResult<S[NoInfer<K>]>>,
+  ): (
+    input: RequestInput<S[K]>,
+  ) => Promise<UiRequestOutcome<RequestResult<S[K]>>>
+}
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
 | --- | --- |
-| `read(): Readonly<S>` | Tracks one Vue source and returns the same frozen record until the next publication. |
-| `commit(update, afterCommit?): boolean` | Calls the synchronous updater with the current record. Return a replacement to publish, or return the same record or `undefined` to skip publication. |
-| `latestRequest(field, provider)` | Binds a provider to a required top-level string field typed as a full [UiRequestState](UiRequestState.md). Returns a runner that accepts that field's input and resolves with its [UiRequestOutcome](UiRequestOutcome.md). The provider receives `(input, { signal })` and returns a result or a promise-like result. |
+| `S` | Source sort-key vocabulary. Constrained to `object`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `read` | `() => Readonly<S>` | Tracks one Vue source and returns the same frozen record until the next publication. |
+| `commit` | `(update: (current: Readonly<S>) => Readonly<S> \| undefined, afterCommit?: (previous: Readonly<S>, committed: Readonly<S>) => void) => boolean` | Calls the synchronous updater with the current record. Return a replacement to publish, or return the same record or `undefined` to skip publication. |
+| `latestRequest` | `<K extends RequestField<S> & keyof S>(field: K & SingleField<K>, provider: (input: RequestInput<S[NoInfer<K>]>, context: { readonly signal: AbortSignal; }) => RequestResult<S[NoInfer<K>]> \| PromiseLike<RequestResult<S[NoInfer<K>]>>) => (input: RequestInput<S[K]>) => Promise<`[`UiRequestOutcome`](UiRequestOutcome.md)`<RequestResult<S[K]>>>` | Binds a provider to a required top-level string field typed as a full [`UiRequestState`](UiRequestState.md). Returns a runner that accepts that field's input and resolves with its [`UiRequestOutcome`](UiRequestOutcome.md). The provider receives `(input, { signal })` and returns a result or a promise-like result. |
+
+## Usage
 
 Bind each runner to one concrete field key. Narrow a variable whose type is a union of keys before binding so TypeScript can check the provider and runner against that field's input and result types.
 

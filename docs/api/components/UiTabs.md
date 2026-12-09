@@ -1,17 +1,23 @@
 # UiTabs
 
-Presents an in-page tab bar. Content is declared separately with [UiTabPanel](UiTabPanel.md), and selection is coordinated through a [UiTabsBinding](../types/UiTabsBinding.md). Import from `@uninterface/uninterface`.
+Presents an in-page tab bar. Content is declared separately with [UiTabPanel](UiTabPanel.md), and selection is coordinated through a [`UiTabsBinding`](../types/UiTabsBinding.md).
 
 ## API
+
+### Import
+
+```ts
+import { UiTabs } from '@uninterface/uninterface'
+```
 
 ### Props
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `binding` | `UiTabsBinding` | Required | Required, stable selection owner and association identity |
+| `binding` | [`UiTabsBinding`](../types/UiTabsBinding.md) | Required | Required, stable selection owner and association identity |
 | `ariaLabel` | `string` | Required | Required nonempty accessible name for the tablist |
 | `orientation` | `'vertical' \| 'horizontal'` | `'horizontal'` | `horizontal` (default) or `vertical`; controls tab-bar arrangement and arrow keys |
-| `zOrder` | `UiZOrder` | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
+| `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
 ### Slots
 

@@ -1,15 +1,41 @@
 # UiI18nDefinition
 
-Import this type from `@uninterface/uninterface/i18n`. Returned by [defineUiI18n](../functions/defineUiI18n.md), it describes a namespace vocabulary shared by component hooks and standalone business utilities.
+Returned by [defineUiI18n](../functions/defineUiI18n.md), it describes a namespace vocabulary shared by component hooks and standalone business utilities.
 
 ## API
 
+### Import
+
 ```ts
-interface UiI18nDefinition<Key extends string = string> {
+import type { UiI18nDefinition } from '@uninterface/uninterface/i18n'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiI18nTranslator,
+  UiMessageDescriptor,
+} from '@uninterface/uninterface/i18n'
+
+export interface UiI18nDefinition<Key extends string = string> {
   useI18n(): UiI18nTranslator<Key>
   msg(key: Key, params?: UiMessageDescriptor['params']): UiMessageDescriptor
 }
 ```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `Key` | Message keys belonging to the namespace. Constrained to `string`. Defaults to `string`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `useI18n` | `() =>` [`UiI18nTranslator`](UiI18nTranslator.md)`<Key>` | Resolve the translator for a Vue consumer of the defined namespace. |
+| `msg` | `(key: Key, params?:` [`UiMessageDescriptor`](UiMessageDescriptor.md)`["params"]) =>` [`UiMessageDescriptor`](UiMessageDescriptor.md) | Create a typed message descriptor for the defined namespace. |
 
 Both members are safe to destructure or alias. `useI18n` runs in the application's Vue injection context and returns `i18n`, `t`, `lt` and `msg`. `msg` works without a Vue context or registered resources and returns an unresolved descriptor. All operations retain the declared key restriction and existing string/number parameter dictionary; parameters are not inferred per key.
 

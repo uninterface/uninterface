@@ -1,13 +1,79 @@
 # useUiResponsiveNavigationSwitch
 
 Coordinate navigation that switches between an inline menu and a drawer.
-Import from `@uninterface/uninterface` and call during Vue setup. The application
+Call during Vue setup. The application
 maps its responsive contexts to the requested navigation mode.
+
+## API
+
+### Import
+
+```ts
+import { useUiResponsiveNavigationSwitch } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiNavigationDrawerControl } from '@uninterface/uninterface'
+import type { Ref, ShallowRef } from 'vue'
+
+type NavigationSwitchMode = 'inline' | 'drawer'
+
+interface NavigationSwitchOptions {
+  mode: () => NavigationSwitchMode
+  drawer: () => UiNavigationDrawerControl | undefined
+  focusFallback: () => void
+}
+
+export declare function useUiResponsiveNavigationSwitch(
+  options: NavigationSwitchOptions,
+): {
+  mode: Readonly<Ref<NavigationSwitchMode, NavigationSwitchMode>>
+  inlineMenu: ShallowRef<
+    {
+      ownsTarget(target: Node | null): boolean
+    } | null,
+    {
+      ownsTarget(target: Node | null): boolean
+    } | null
+  >
+  drawerTrigger: ShallowRef<
+    {
+      focus(): Promise<boolean | null>
+    } | null,
+    {
+      focus(): Promise<boolean | null>
+    } | null
+  >
+  drawerTriggerBindings: {
+    'data-ui-navigation-switch-trigger': string
+  }
+}
+```
+
+### Behavior
+
+`Ref` and `ShallowRef` are Vue types. The signature expands the internal options type.
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `options` | `NavigationSwitchOptions` | Getters for requested mode and the drawer control, plus a focus fallback for the outgoing view. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| Navigation switch binding shown above | The committed mode, refs for the inline menu and drawer trigger, and bindings for the trigger target. |
+
+## Usage
 
 | Option | Meaning |
 | --- | --- |
 | `mode: () => 'inline' \| 'drawer'` | Requested navigation mode. The getter can read `useUiResponsive().context` or an application-owned responsive source. |
-| `drawer: () => UiNavigationDrawerControl \| undefined` | The control attached to the drawer. Return `undefined` on pages with no navigation. |
+| `drawer: () =>` [`UiNavigationDrawerControl`](../types/UiNavigationDrawerControl.md) `\| undefined` | The control attached to the drawer. Return `undefined` on pages with no navigation. |
 | `focusFallback: () => void` | Synchronously focus a surviving target, such as a brand link, when leaving drawer mode. The caller supplies its accessible name and focusability. |
 
 Render the conditional views from the returned read-only `mode` ref. It holds
@@ -78,6 +144,8 @@ A newer request cancels the pending switch and focus handoff. A drawer close
 already dispatched may still finish. Vue scope disposal cancels pending view
 updates. The caller retains ownership of the drawer and navigation controls,
 including disposal and route destination focus through `afterNavigate`.
+
+## Observable verification
 
 Verify both mode transitions with focus in the menu, drawer and page, including
 an open inline submenu, a reversal during drawer exit, and retained editor

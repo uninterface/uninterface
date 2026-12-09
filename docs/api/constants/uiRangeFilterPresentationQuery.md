@@ -1,5 +1,31 @@
 # uiRangeFilterPresentationQuery
 
-Import from `@uninterface/uninterface`. Typed contextual query for [uiRangeFilterPresentation](../../strategies/uiRangeFilterPresentation.md), consumed at collection-filter. Answer type is UiFilterSelection<UiRangeFilterEditorBinding<any>>; context is the corresponding UiFilterViewContext.
+Typed contextual query for [uiRangeFilterPresentation](../strategies/uiRangeFilterPresentation.md), consumed at collection-filter. Answer type is UiFilterSelection<UiRangeFilterEditorBinding<any>>; context is the corresponding UiFilterViewContext.
 
-Custom strategy families may answer it; query blocking stops all incoming contributions to this concern. Selectors agree on selected adaptation identity, not function/name identity. No answer/conflict restores that pattern's default. The pattern discriminant prevents applying a different pattern's renderer; subtype-specific value semantics remain the custom view author's obligation. Verify scoped and blocked answers, equivalent selections, incompatible selectors and reactive context without query writes. See [filter adaptations](../../guides/filter-adaptations.md).
+## API
+
+### Import
+
+```ts
+import { uiRangeFilterPresentationQuery } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiFilterSelection,
+  UiFilterViewContext,
+  UiRangeFilterEditorBinding,
+  UiStrategyQuery,
+} from '@uninterface/uninterface'
+
+export declare const uiRangeFilterPresentationQuery: UiStrategyQuery<
+  UiFilterSelection<UiRangeFilterEditorBinding<any>>,
+  UiFilterViewContext<UiRangeFilterEditorBinding<any>>
+>
+```
+
+### Identity
+
+This query agrees on selected range adaptation identity. See [selection and agreement](../../guides/filter-adaptations.md#select-by-context-or-explicit-strategy) for selectors, blocking, conflicts and default restoration.

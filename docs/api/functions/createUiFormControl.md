@@ -1,45 +1,102 @@
 # createUiFormControl
 
-Creates a UI editing session over named fields. The business chooses the field set, cross-field rules, persistence, lifetime, and whether success establishes a new editing baseline.
+Creates an editing session over named fields. The business owns the fields, cross-field rules,
+persistence and session lifetime.
 
-A reusable business component can create this control internally and accept typed initial data and a save operation from its consumer. Business ownership does not require creation in the application's root component. Use an external business owner when a session must outlive its views; see the [business component guide](../../guides/business-components.md).
+## API
+
+### Import
+
+```ts
+import { createUiFormControl } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiFieldControl,
+  UiFormControl,
+  UiValidationRule,
+} from '@uninterface/uninterface'
+
+type Fields<T> = {
+  [K in keyof T]: UiFieldControl<T[K], any>
+}
+
+export declare function createUiFormControl<T extends Record<string, any>>(
+  fields: Fields<T>,
+  options?: {
+    rules?: UiValidationRule<T>[]
+    acceptOnSave?: boolean
+  },
+): UiFormControl<T>
+```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Object type of the submitted model. The field map preserves its keys and value types. |
+
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `fields` | `{ [K in keyof T]:` [`UiFieldControl`](../types/UiFieldControl.md)`<T[K], any> }` | Named field controls. Supply the complete set at creation. Each field may have a different draft type. |
+| `options` | `{ rules?:` [`UiValidationRule`](../types/UiValidationRule.md)`<T>[]; acceptOnSave?: boolean; }` | Whole-form rules and successful-save baseline policy. Rules run after field validation passes and default to none. `acceptOnSave` defaults to `false`. |
+
+### Returns
+
+| Return value | Meaning |
+| --- | --- |
+| [`UiFormControl`](../types/UiFormControl.md)`<T>` | A form control with the inferred model, its field map, typed submission and stable action bindings. |
+
+See [`UiFormControl`](../types/UiFormControl.md) for validation, submission, reset and its [action bindings](../types/UiFormControl.md#observations).
+
+## Usage
+
+This TypeScript example saves to memory and disposes the session when the task ends. A Vue
+component can supply a real save callback and tie cleanup to its owning scope.
 
 ```ts
 import { createUiFieldControl, createUiFormControl } from '@uninterface/uninterface'
-const form = createUiFormControl({ name: createUiFieldControl('Ada'), enabled: createUiFieldControl(true) }, {
-  acceptOnSave: true,
-})
+
+const form = createUiFormControl({ name: createUiFieldControl('Ada') }, { acceptOnSave: true })
+const savedNames: string[] = []
 try {
-  const saved = await form.submit(value => repository.save(value))
-  // Use the application's saved result as appropriate.
-} catch (error) {
-  // Feedback has been updated; handle application-specific recovery here.
+  await form.submit(async ({ name }) => {
+    savedNames.push(name)
+  })
+} finally {
+  form.dispose()
 }
-// Call when the business-owned editing session ends:
-form.dispose()
 ```
 
-```ts
-createUiFormControl<T extends Record<string, any>>(
-  fields: { [K in keyof T]: UiFieldControl<T[K], any> },
-  options?: { rules?: UiValidationRule<T>[]; acceptOnSave?: boolean },
-)
-```
+After a successful submission, `savedNames` contains `'Ada'`.
 
-`fields` contains controls created by `createUiFieldControl` and is the stable named collection used by this session; dynamic addition/removal is not implemented. Fields may have different draft representations. `rules` defaults to `[]` and checks the full parsed model only after field validation succeeds. `acceptOnSave` defaults to `false`; explicitly choose `true` to adopt the submitted snapshot after success. A per-submission `accept(result, submitted)` mapper explicitly adopts a complete canonical model instead; see [canonical acceptance](../types/UiFormControl.md#accepting-a-canonical-save-result). The inferred return preserves field keys; [UiFormControl](../types/UiFormControl.md) documents every member.
+## Ownership and implementation
 
-The returned `control.bindings.submitButton` and `control.bindings.resetButton` are stable, read-only [UiButtonBinding](../types/UiButtonBinding.md) projections for use inside a matching `UiForm`. They derive their properties from this control without another lifecycle owner; submit shows pending activity, reset only becomes unavailable. Disposing the control leaves both unavailable.
+Each supplied field can participate in one undisposed form at a time. Construction rejects
+duplicate identities, including reactive proxies of the same field control,
+and fields already claimed by another form. It checks all candidates before
+installing claims and releases any effects or claims acquired if construction
+fails.
 
-The returned `control.fields` exposes the supplied collection of existing field controls. For example, if `amount` is passed as `{ amount }`, then `control.fields.amount === amount`. The form coordinates those controls; it does not create replacement controls or discover fields by inspecting the rendered component tree. A field control also supports independent use without form participation.
+Core coordinates validation, submission and field participation. The application
+supplies the save callback. Multiple views may borrow the same session, including
+a rendered [UiForm](../components/UiForm.md) for native actions and invalid-input
+focus. Use separate field controls for independent edits of the same business
+record.
 
-Each field can participate in at most one undisposed form. Duplicate field identities (including reactive proxies of the same control) and participation in another form throw at construction. All candidates are checked before any claims are installed; a failed construction releases any effects and claims it created. Multiple views may borrow the same coordinated session. Separate controls may edit the same business record under application policy.
+The actual business owner calls `dispose()` when the session ends. See
+[reliable owner cleanup](../../guides/business-components.md#reliable-owner-cleanup)
+for choosing the boundary and [form disposal](../types/UiFormControl.md#form-lifetime-and-disposal)
+for its effects on fields, pending work and locks.
 
-Creation starts revision watchers in an internal detached Vue effect scope. Stopping the calling scope or unmounting a borrowing view does not stop coordination. Business code must explicitly dispose the session when finished; register cleanup with the actual owner, using the [cleanup patterns](../../guides/business-components.md#reliable-owner-cleanup). Disposal stops internal effects and releases participation and submission locks immediately. Fields remain independently usable and can join another form after disposal returns. Repeated disposal and old async completions cannot invalidate a replacement session. No operation cancels an already dispatched business save.
+## Observable verification
 
-Whole-form validation calls each field’s explicit validation, applying parse-and-format even if no input blur occurred. It evaluates form rules against the resulting business values. Submission uses those values without adopting a baseline unless `acceptOnSave` is enabled or a per-submission `accept` mapper is supplied, and saving succeeds. Parse failures retain their raw drafts; normalized drafts remain normalized after a failed save, with reset still targeting the existing baseline.
-
-For normal saving, call `submit(save)` or use `UiForm` with a submit button; validation is included. Await `validate(): Promise<boolean>` separately when a business transition needs a check without persistence. See [programmatic validation](../types/UiFormControl.md#using-validate-without-submitting) for a step-transition example, field participation, feedback and normalization effects, focus responsibility, and errors.
-
-Core owns validation and submission state; the backend neither supplies a competing form manager nor owns persistence. The application callback receives a copied accepted model and may resolve with a result or reject on failure. `submit<R>(onSubmit: (value: T) => Promise<R>, options?: { accept?: (result: R, submitted: T) => T }): Promise<R>` returns its exact result and rejects on failure. Programmatic callers must await or handle rejection. UiForm handles rejection at its native-event boundary. Returned results do not automatically replace the model or establish a server-returned baseline. Use [UiFormSubmissionError](../classes/UiFormSubmissionError.md) to report public messages and named field issues; translate the application's API response at that boundary. No backend configuration or rendered form is needed to operate the control.
-
-Acceptance: complete models validate before saving; pending requests dispatch once; failures retain drafts/baselines; reset restores the explicit baseline; success adoption is opt-in; disposal rejects new operations and prevents late baseline adoption. See [UiFormControl](../types/UiFormControl.md) for exact limits.
+Try to construct a form with a duplicate field or a field claimed by another
+form. Verify that construction fails and the other unclaimed fields can still
+join a new form. See the [returned control](../types/UiFormControl.md#submission-and-lifetime)
+for validation, submission and cleanup.

@@ -1,10 +1,21 @@
 # UiIndicatorBinding
 
 A read-only reactive projection from a controller to [UiIndicator](../components/UiIndicator.md).
-Import this interface from `@uninterface/uninterface`.
+
+## API
+
+### Import
 
 ```ts
-interface UiIndicatorBinding {
+import type { UiIndicatorBinding } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiThemeColor } from '@uninterface/uninterface'
+
+export interface UiIndicatorBinding {
   readonly target: 'indicator'
   readonly visible: boolean
   readonly count?: number
@@ -12,6 +23,18 @@ interface UiIndicatorBinding {
   readonly color?: UiThemeColor
 }
 ```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `target` | `'indicator'` | Read-only. Identifies the indicator presentation contract. |
+| `visible` | `boolean` | Read-only. Whether the marker is shown. |
+| `count` | `number` | Optional. Read-only. Current count, when the indicator displays one. |
+| `label` | `string` | Optional. Read-only. Resolved accessible explanation of the indicator. |
+| `color` | [`UiThemeColor`](UiThemeColor.md) | Optional. Read-only. Semantic color role for the marker. |
+
+## Usage
 
 Project values through reactive getters or an equivalent reactive object.
 Supply an omitted count for a dot, zero to hide, or a positive safe integer

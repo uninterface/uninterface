@@ -1,6 +1,27 @@
 # collectionSortPanel
 
-Import from `@uninterface/uninterface`. Built-in UiCollectionPanelAdaptation<UiCollectionSortPanelContext> with diagnostic name `sort-panel`.
+Built-in UiCollectionPanelAdaptation<UiCollectionSortPanelContext> with diagnostic name `sort-panel`.
+
+## API
+
+### Import
+
+```ts
+import { collectionSortPanel } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type {
+  UiCollectionPanelAdaptation,
+  UiCollectionSortPanelContext,
+} from '@uninterface/uninterface'
+
+export declare const collectionSortPanel: UiCollectionPanelAdaptation<UiCollectionSortPanelContext>
+```
+
+### Identity
 
 For multiple-mode bindings, renders unnumbered rows with a fixed business field label, an ascending/descending icon button, and direct Move earlier, Move later and Remove buttons. The direction icon represents the current state; activation reverses it. Accessible names/native hints include the field and current direction or action. Physical row order expresses priority. Add sort offers unused allowed fields; replacing a listed field means removing it and adding the desired field.
 

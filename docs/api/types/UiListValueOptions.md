@@ -1,15 +1,45 @@
 # UiListValueOptions
 
-Options for [createUiListValueControl](../functions/createUiListValueControl.md), imported from `@uninterface/uninterface`.
+Options for [createUiListValueControl](../functions/createUiListValueControl.md)
+
+## API
+
+### Import
 
 ```ts
-interface UiListValueOptions<T, E extends UiListValueEditor<T>> {
+import type { UiListValueOptions } from '@uninterface/uninterface'
+```
+
+### Declaration
+
+```ts
+import type { UiListKey, UiListValueEditor } from '@uninterface/uninterface'
+
+export interface UiListValueOptions<T, E extends UiListValueEditor<T>> {
   initialValue: readonly T[]
   itemKey(item: T): UiListKey
   createEditor(item: T): E
   projection?: 'change' | 'validate'
 }
 ```
+
+### Type parameters
+
+| Type parameter | Meaning |
+| --- | --- |
+| `T` | Business record represented by the collection. |
+| `E` | Editor or editor binding used by the composition. Constrained to [`UiListValueEditor`](UiListValueEditor.md)`<T>`. |
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `initialValue` | `readonly T[]` | Initial complete collection used for the accepted baseline. |
+| `itemKey` | `(item: T) =>` [`UiListKey`](UiListKey.md) | Extract stable, unique identity for each item. |
+| `createEditor` | `(item: T) => E` | Return a fresh, exclusively owned record editor. Do not persist here. |
+| `projection` | `'change' \| 'validate'` | Optional. Refresh typed rows on edits (default), or after explicit child validation. |
+
+## Usage
 
 Initial values are copied. Keys must be unique nonempty strings or finite numbers; string and number identities remain distinct. Key extraction and synchronous editor construction must not mutate existing session state. Each editor has exclusive record-field ownership and a nonthrowing disposer. Construction may reject malformed business input; preparation cleans up already-created candidates without publishing partial membership.
 

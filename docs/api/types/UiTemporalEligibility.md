@@ -1,19 +1,44 @@
 # UiTemporalEligibility
 
-Dates, times and intervals: `UiTemporalEligibility` is exported from `@uninterface/uninterface`.
+Dates, times and intervals: `UiTemporalEligibility`
 
 ## API
 
+### Import
+
 ```ts
-export type UiTemporalEligibility=((value:string)=>boolean)|{values:Readonly<Record<string,boolean>>;otherwise:boolean}
+import type { UiTemporalEligibility } from '@uninterface/uninterface'
 ```
+
+### Declaration
+
+```ts
+export type UiTemporalEligibility =
+  | ((value: string) => boolean)
+  | {
+      values: Readonly<Record<string, boolean>>
+      otherwise: boolean
+    }
+```
+
+### Fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `values` | `Readonly<Record<string, boolean>>` | Explicit eligibility by canonical string. Available on the lookup-object variant. |
+| `otherwise` | `boolean` | Required fallback for values missing from the lookup object. |
+
+### Variants
+
+| Variant | Meaning |
+| --- | --- |
+| Predicate | Return a synchronous eligibility decision for the value. |
+| Lookup | Use the supplied `values` map and its `otherwise` fallback. |
 
 ## Ownership and implementation
 
-Temporal value, range and session rules are defined in the [temporal guide](../../guides/temporal-inputs.md); this type does not create a control or own its lifetime.
-
-See the [dates, times and intervals guide](../../guides/temporal-inputs.md) for usage and supported examples. Backends consume resolved view bindings rather than importing a particular business controller.
+Use the same rule for field validation and picker candidates. See the [eligibility contract](../../contracts/date-time.md#allowed-and-disallowed-values) for canonical input domains and combination rules.
 
 ## Observable verification
 
-Verify impossible dates and DST gaps fail, reset restores the baseline, extended-hour time ranges retain their end, and invalid text stays editable.
+Check explicit allow and deny decisions, the lookup fallback and rejection of nonsynchronous results.

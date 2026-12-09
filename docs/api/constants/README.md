@@ -1,6 +1,6 @@
 # Constants and metadata
 
-Each reference specifies its entry point. Query identities connect typed concerns to the [common strategy catalog](../../strategies/README.md); adaptation objects supply reusable collection presentations.
+Each reference specifies its entry point. Query identities connect typed concerns to the [common strategy catalog](../strategies/README.md); adaptation objects supply reusable collection presentations.
 
 
 ## Application setup and backend metadata
