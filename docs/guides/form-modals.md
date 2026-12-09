@@ -76,6 +76,25 @@ Define the outcomes before wiring the buttons:
 
 UiModal does not infer completion from a form's save. The editor composition observes successful acceptance and calls the current modal session's `complete(value)` exactly once. An emitted `saved` event must carry accepted values after that acceptance, rather than the raw input or an optimistic copy. Decide which owner publishes the result to the collection so the same save is not applied twice. A failed save is a recoverable editor outcome; it should not automatically terminate the modal with `session.fail()`.
 
+```mermaid
+stateDiagram-v2
+  accTitle: Form modal editing and closing
+  accDescr: Invalid submissions and failed saves return to editing. Successful acceptance completes the session. A dirty draft needs discard confirmation before dismissal.
+  state "Confirm discard" as ConfirmDiscard
+  [*] --> Editing: Open editor
+  Editing --> Submitting: Save
+  note right of Submitting
+    Deny dismissal while submission is pending
+  end note
+  Submitting --> Editing: Invalid input or failed save
+  Submitting --> Closing: Accept values and call session.complete
+  Editing --> Closing: Close requested with a clean draft
+  Editing --> ConfirmDiscard: Close requested with a dirty draft
+  ConfirmDiscard --> Editing: Keep editing
+  ConfirmDiscard --> Closing: Discard
+  Closing --> [*]: Finish the modal run
+```
+
 Apply closing policy in `beforeClose`, so Cancel, Escape, the close button and any enabled backdrop route follow the same rules. A typical policy is:
 
 ```ts

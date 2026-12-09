@@ -1,6 +1,6 @@
 # Menus and asynchronous choices
 
-Use [UiEntry](../api/types/UiEntry.md) definitions to describe available things, then choose the host matching their meaning: UiSelect for a field value, UiMenu for actions/selectable settings, or UiNavMenu for navigation. All share [createUiEntryControl](../api/functions/createUiEntryControl.md).
+Use [`UiEntry`](../api/types/UiEntry.md) definitions to describe available things, then choose the host matching their meaning: UiSelect for a field value, UiMenu for actions/selectable settings, or UiNavMenu for navigation. All share [createUiEntryControl](../api/functions/createUiEntryControl.md).
 
 Define stable keys and text labels. Use groups for labelled peers, submenus for separately opened collections, and separators for boundaries. Keep item content non-interactive; richer local rendering retains a text fallback. Sources can return arrays immediately or load asynchronously. Do not expose backend loading plumbing to consumers of a business component.
 
@@ -52,7 +52,7 @@ The collapsed select displays the chosen label or a hidden placeholder. Unloaded
 
 Use a controllable source in your test. Select a candidate, start another request, clear the source and then complete the old request. Verify that the old results are discarded and that both clearing and a later failed load preserve the selected value.
 
-For dynamic text in reusable definitions, use [UiTextSource and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.
+For dynamic text in reusable definitions, use [`UiTextSource` and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.
 
 ## React to a user selection
 

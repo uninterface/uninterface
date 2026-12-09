@@ -47,7 +47,8 @@ See [`UiListOptions`](../types/UiListOptions.md) for the required options and th
 ## Usage
 
 This setup excerpt creates a list over one in-memory record, loads it on mount and disposes it
-with the owner.
+with the owner. See the [record browser](../../examples/README.md#browse-records-as-a-table-or-cards)
+for the table and card views.
 
 ```ts
 import { onMounted, onScopeDispose } from 'vue'

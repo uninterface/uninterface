@@ -78,6 +78,8 @@ Start with [getting started](../getting-started.md) for setup. The [API referenc
 
 ### Collections
 
+- [Collection editor coordination](collection-editors.md): local projection, action bindings and view-local recovery for editable child collections.
+- [Collection summaries](collection-summaries.md): lazy record access, business-provided data and table/card presentation.
 - [Collections: ownership and presentation](collections.md)
 - [List sessions and sources](lists.md)
 - [Editable child collections](editable-collections.md)
@@ -97,6 +99,7 @@ Start with [getting started](../getting-started.md) for setup. The [API referenc
 
 ### Layout, panels and overlays
 
+- [Composed drawer navigation](drawer-navigation.md): coordinate a hamburger trigger, modal drawer and vertical menu through a reusable control.
 - [Document pages and bounded workspaces](application-layouts.md)
 - [Responsive layouts and reactive bindings](responsive-layouts.md)
 - [Scrolling content, alignment and visible focus](scrolling-content.md)
@@ -115,6 +118,7 @@ Start with [getting started](../getting-started.md) for setup. The [API referenc
 
 ### Presentation and feedback
 
+- [Operation progress](progress.md): standalone known/unknown bars, producer ownership and upload composition.
 - [Control presentation principles](design-principles.md)
 - [Native HTML content baseline](native-html.md)
 - [Apply presentation strategies](strategies.md)
@@ -137,13 +141,4 @@ Start with [getting started](../getting-started.md) for setup. The [API referenc
 - [Runtime information and API boundaries](runtime-information.md)
 - [Test business workflows](testing.md)
 
-
 [Documentation index](../README.md) · [Development procedures](../agents/README.md)
-
-- [Collection summaries](collection-summaries.md): lazy record access, business-provided data and table/card presentation.
-
-- [Composed drawer navigation](drawer-navigation.md): coordinate a hamburger trigger, modal drawer and vertical menu through a reusable control.
-
-- [Operation progress](progress.md): standalone known/unknown bars, producer ownership and upload composition.
-
-- [Collection editor coordination](collection-editors.md): local projection, action bindings and view-local recovery for editable child collections.

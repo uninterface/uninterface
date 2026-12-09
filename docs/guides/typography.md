@@ -16,7 +16,9 @@ Supply the preview text and let the browser fit it to the allotted width.
 | **Uninterface default · Network** | `@uninterface/fonts/font.css` |
 | **Uninterface default · Bundled** | `@uninterface/fonts/font-bundled.css` |
 
-1. Follow the backend setup guide to resolve core and the selected backend. Make the optional `@uninterface/fonts` package available to the application for either Uninterface-default choice.
+1. Follow the backend setup guide to install Core and the selected adapter.
+   For either shared Uninterface font entry, run `npm install @uninterface/fonts`
+   from the application directory.
 2. Import **one font entry first**, then always import the same backend stylesheet:
 
    ```ts
@@ -82,11 +84,16 @@ Latin normal/italic faces and Chinese upright faces cover weights 100–900. The
 
 The shared Uninterface set uses Noto Sans Variable, with Latin, Latin extensions, Greek, Cyrillic, Vietnamese and Devanagari subsets, plus SC/TC. The initial language acceptance target is English, Simplified Chinese and Traditional Chinese. Included subsets do not establish complete shaping/layout acceptance. Japanese/Korean regional selection and Arabic/Hebrew/Thai families are not yet supplied; unsupported scripts use platform fallback. This choice does not introduce a font-role strategy or serif set, and preserves code/monospace semantics.
 
-Bundled backend sets emit approximately 8.9–9.4 MB of font assets; the shared set emits approximately 9.7 MB, mostly Chinese subsets. These are deployment sizes, not first-page transfer sizes. Network entries emit no font binaries. Fontsource packages remain installed dependencies of their owning backend/font package regardless of delivery; the shared font package is optional for applications choosing backend fonts. Cache deployed assets and retain licenses.
+Bundled delivery emits the selected font assets into the application build. Browsers request the subsets needed by the page. Network entries emit no font binaries. Fontsource packages remain installed dependencies of their owning backend/font package regardless of delivery; the shared font package is optional for applications choosing backend fonts. Cache deployed assets and retain licenses.
 
 ## Verification and responsibility
 
-Checks cover all four choices with font-first JavaScript imports and CSS imports: Network builds keep remote imports before style rules without emitting fonts; Bundled builds contain only the selected set's resolved WOFF2 assets, weights and italic faces. Backend styles alone emit no fonts or CDN requests. Browser acceptance additionally checks actual face loading, language boundaries, ordinary text/controls, popups, overrides, system-only operation and failed-network fallback. Hosted tests may intercept requests with exact pinned package bytes; these do not establish live CDN availability or visual acceptance.
+In network builds, check that remote imports stay before style rules and no
+font binaries are emitted. In bundled builds, check that emitted WOFF2 assets
+match the selected families, weights and styles. With the backend stylesheet
+alone, confirm the absence of font assets and CDN requests from these styles.
+In a browser, check the loaded faces, language boundaries, ordinary content,
+controls, popups, overrides, and fallback if font requests fail.
 
 Font providers own family selection, delivery declarations and licenses. Backends map selection into native tokens and preserve component weight semantics. Applications choose a font entry, declare languages, configure CSP/caching, deploy local assets and test real content in their supported browsers. Computed weight alone does not establish that a font loaded; font loading alone does not establish accessibility conformance.
 

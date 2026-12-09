@@ -326,4 +326,4 @@ Verify that locale aliases and script-safe fallback choose compatible resources;
 
 Inspect icon overrides, optional tones, square occupancy and directional mirroring in a browser. Change languages with a field error and a selected async candidate already visible. Verify that both labels update without clearing the draft or reloading candidates. Visual quality, full RTL behavior and assistive-technology support require separate acceptance evidence.
 
-For dynamic text in reusable definitions, use [UiTextSource and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.
+For dynamic text in reusable definitions, use [`UiTextSource` and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.

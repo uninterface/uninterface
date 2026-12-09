@@ -6,7 +6,7 @@ Search, choice and ordered range are built-in filters. Each includes a typed con
 |---|---|---|---|
 | Search | createUiSearchFilterControl | Search input with integrated actions | string |
 | Choice | createUiChoiceFilterControl | Short eligible option list in column/badge popups; picker elsewhere | string key or readonly string-key array |
-| Range | createUiRangeFilterControl | One compact frame for both bounds | UiFilterRange<T>: optional minimum/maximum |
+| Range | createUiRangeFilterControl | One compact frame for both bounds | [`UiFilterRange`](../api/types/UiFilterRange.md)`<T>`: optional minimum/maximum |
 
 All factories return `{ binding, dispose }`. Bindings extend UiCollectionFilterBinding with pattern and a typed editor binding. All target collection-filter, so existing column/header hosts work. Editors, entry sources and validation resources are created once per control and disposed by its owner. UiCollectionFilter borrows that session; render one active view per binding.
 

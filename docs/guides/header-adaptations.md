@@ -44,7 +44,7 @@ Long-row supplies filter-row/inline context to ordinary filters and search along
 
 The built-ins use stable keyed parent paths for retained controls and shared query-surface/focus coordination. Different custom component trees may remount editors under ordinary Vue rules; persistent drafts belong to their filter controls. Native field registration measures editor bands for long-row without a second enclosing form or fixed label height. The narrow implementation owns separate Filter/Sort toggles, mutually exclusive expansion state and a conditional panel; the backend header is a neutral host.
 
-See the [header guide](collection-header.md) for the PatternFly/Carbon/native documentation supporting the grouping principles, the [UiCollectionHeader API](../api/components/UiCollectionHeader.md) for slots, and [UiCollectionHeaderAdaptation](../api/types/UiCollectionHeaderAdaptation.md) for the open view contract. These sources inform a library-owned composition, not a claim that every toolkit defines this five-slot header.
+See the [header guide](collection-header.md) for the PatternFly/Carbon/native documentation supporting the grouping principles, the [UiCollectionHeader API](../api/components/UiCollectionHeader.md) for slots, and [`UiCollectionHeaderAdaptation`](../api/types/UiCollectionHeaderAdaptation.md) for the open view contract. These sources inform a library-owned composition, not a claim that every toolkit defines this five-slot header.
 
 ## Acceptance
 

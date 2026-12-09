@@ -66,7 +66,7 @@ Bindings, native submit/reset routes, callbacks, loading restrictions and keyboa
 
 ## Design references
 
-[Carbon button usage](https://carbondesignsystem.com/components/button/usage/) distinguishes destructive meaning from emphasis (danger has multiple styles), and pairs principal actions with lower-emphasis alternatives. [Bootstrap button documentation](https://getbootstrap.com/docs/5.3/components/buttons/) demonstrates semantic colors independently of outlined treatments. These are design references, not assertions about the installed Bootstrap adapter's version or native classes.
+Carbon gives destructive actions multiple emphasis levels and pairs principal actions with lower-emphasis alternatives. Bootstrap demonstrates semantic colors and outline treatments. These references inform the shared action guidance. Use the installed adapter’s documentation for its native mappings. [Carbon danger buttons](https://www.carbondesignsystem.com/building-blocks/core/components/button/guidelines#danger-button) · [Carbon button emphasis](https://www.carbondesignsystem.com/building-blocks/core/components/button/guidelines#emphasis) · [Bootstrap button variants](https://getbootstrap.com/docs/5.3/components/buttons/#variants)
 
 The specific Yes=success / No=danger convention, lone-action primary/filled rule and primary/neutral pairing are Uninterface authoring choices, not a universal framework standard.
 

@@ -88,11 +88,9 @@ Selecting from a list is a related interaction with its own business meaning. Ca
 
 Search can supply filter state, including asynchronous remote matching. Autocomplete additionally needs an input/query interaction and a commitment rule for choosing a candidate. Typed query text, a highlighted candidate, and a committed value must not be conflated. Whether free text is acceptable is a business rule, not an implication of autocomplete.
 
-A chosen item may no longer appear in the current filtered page. Its absence alone is not proof that the choice is invalid or should be removed. List row selection follows [UiListControl](../api/types/UiListControl.md): stable keys can remain selected outside the accepted window, while new selection requires an eligible accepted item. Field choice retention, codecs and unavailable-value labels follow [choice groups](../guides/choice-groups.md) and [multiple selection](../guides/multiple-selection.md). Binding row selection to a separate business value remains application policy. Not every list is selectable.
+A chosen item may no longer appear in the current filtered page. Its absence alone is not proof that the choice is invalid or should be removed. List row selection follows [`UiListControl`](../api/types/UiListControl.md): stable keys can remain selected outside the accepted window, while new selection requires an eligible accepted item. Field choice retention, codecs and unavailable-value labels follow [choice groups](../guides/choice-groups.md) and [multiple selection](../guides/multiple-selection.md). Binding row selection to a separate business value remains application policy. Not every list is selectable.
 
 ## Implementation obligations
-
-Under this proposal, implementations and actuators must:
 
 - Keep list control usable independently of any table, card, or dropdown implementation.
 - Expose coherent loading, query, pagination, and update outcomes without requiring vendor component access.
@@ -108,7 +106,7 @@ Under this proposal, implementations and actuators must:
 
 **Invoice lines:** an invoice form binds a local list of lines. Users add, change, or remove lines without API calls. The list-value control coordinates child editors while a separate list control owns the view query; the form owns the enclosing editing session and the application supplies line and invoice validation rules. The complete draft remains available even when presentation filters hide some lines.
 
-**Customer choice:** a form field binds a selected customer reference. Remote search provides candidate customers. List control manages candidate loading and filtering and owns the optional selection state; the field binding determines how a choice becomes the selected customer value. Searching again changes candidates without silently replacing the field's selected value.
+**Customer choice.** Use an [entry collection](entries.md) for candidates and a field binding for the selected customer reference. Remote search can supply candidates without replacing the field’s current value. See the [search guide](../guides/search.md) for the combobox binding.
 
 ## Acceptance scenarios
 
@@ -127,11 +125,11 @@ Under this proposal, implementations and actuators must:
 
 ## Current limits and unspecified behavior
 
-The [list control API](../api/types/UiListControl.md) implements stable identity, explicit source loading, immutable query snapshots, retained accepted results, selection, numbered/cursor navigation, accumulation and confirmed changes. Dedicated views, column typing/registration and automatic scroll intent are implemented. Browser/AT acceptance, native SSR closure and specialized strategy presentation remain outstanding. The parent-value editing/conflict bridge is implemented. This model assumes no particular table library, API protocol or global state store.
+The [list control](../api/types/UiListControl.md) is independent of the table library, API protocol and application store. See [list view obligations](list-api.md) for behavior each adapter must preserve. Check the selected backend’s collections guide for native table SSR and hydration limits. Browser and assistive-technology conformance depend on the exercised backend and composition.
 
 ## Implemented entry subset
 
-The [entry collection standard](entries.md) implements sources, loading/refreshing, request revisions and optional selected-key scopes for menus and selection candidates. It is a focused subset; general list editing, pagination and table presentation remain outside that implementation. UiSelect keeps its field as value owner while the entry control supplies candidates.
+[Entry collections](entries.md) provide candidates for pickers and menus, with their own request lifecycle and optional selected-key scopes. Use [managed list controls](list-api.md) for record editing, pagination and table presentation. With `UiSelect`, the field owns the chosen value and the entry control supplies candidates.
 
 ## Source sorting capability
 

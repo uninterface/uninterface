@@ -1,6 +1,6 @@
 # List presentation and editable-collection contracts
 
-[List contract](list.md) · [API proposal](list-api.md)
+[List contract](list.md) · [List API](list-api.md)
 
 The source/control and column-binding APIs are implemented. UiList, UiTable, UiTableColumn and UiPaginator are implemented across supporting backends. The editable-collection bridge coordinates parent values. Native table SSR/hydration, browser interaction and assistive-technology support depend on the selected backend’s documented envelope.
 
@@ -12,7 +12,7 @@ The private declaration host is noninteractive, hidden and excluded from accessi
 
 Async setup/Suspense columns are unsupported in this initial contract: a declaration arriving after the SSR surface has rendered is a hard error. Preload column code/data before rendering, or deliberately add a synchronous declaration after hydration. Awaiting server data in a page does not permit half-rendered table headers. Teleporting declarations out of the host is unsupported. Arbitrary business cell content remains opaque and may use normal Vue composition.
 
-Direct declarations use a Vue `@vue-generic` annotation to state the item/filter/sort types for their slots. A parent table's binding does not automatically infer its independent child declarations. Bound declarations infer types from [UiTableColumnBinding](../api/types/UiTableColumnBinding.md). Neither route requires consumer `any` casts, a data accessor or a separate table controller. [UiListSlotProps](../api/types/UiListSlotProps.md) is the shared `{ item, context }` payload; no second `value` is provided.
+Direct declarations use a Vue `@vue-generic` annotation to state the item/filter/sort types for their slots. A parent table's binding does not automatically infer its independent child declarations. Bound declarations infer types from [`UiTableColumnBinding`](../api/types/UiTableColumnBinding.md). Neither route requires consumer `any` casts, a data accessor or a separate table controller. [`UiListSlotProps`](../api/types/UiListSlotProps.md) is the shared `{ item, context }` payload; no second `value` is provided.
 
 Column keys must be unique and stable. Use keyed remount for an identity change. Reactive labels/query associations are allowed; query associations are independent of cell content. Binding and local definition props are mutually exclusive. A column bound to another collection is rejected. A missing nonempty label and missing label slot is rejected; the business must keep a rich label slot meaningfully named and noninteractive.
 
@@ -26,13 +26,13 @@ Some native integrations can recreate editors during column reorder. Consult bac
 
 ## Header sorting and filtering
 
-Sortable source keys and single-level versus multi-level support are independent declarations owned by the business integration and bounded by actual source capabilities. See [sorting capabilities](../guides/collection-sorting.md) for the agreed requirements, execution ownership and implementation gaps. The sorting interactions below describe the currently implemented multi-level behavior; they do not establish that every remote source supports it. Explicit single-level configuration/enforcement remains pending.
+The business integration declares the source's supported sort keys and its `single` or `multiple` mode. The list control enforces that declaration for the initial query, programmatic changes and header requests. See [sorting capabilities](../guides/collection-sorting.md) for validation, execution ownership and supported combinations.
 
 Prefer the toolkit's native sortable-header interaction when it can preserve shared query ownership and ordered multi-sort semantics. Sorting must not turn the column label into an ordinary action button visually: retain the surrounding header's font, weight and size across sortable, unsortable and sorted states. Native sort indicators and focus/hover treatments may distinguish interaction/state. Where native header behavior is unavailable, use a keyboard-accessible control with header typography and no ordinary button chrome. Use common semantic sorting artwork for composed indicators; native integrated carets/icons remain toolkit-owned. No business-side CSS is required.
 
-A sortable header cycles absent → ascending → descending → absent. A newly added clause goes at the end of the ordered sort query. Cycling an existing clause changes/removes it in place and preserves other clauses. One activation is one atomic source request using `binding.setQuery`; filter/sort transitions restart pagination. No shift-key or silent replace-all policy is required.
+A sortable header cycles absent → ascending → descending → absent. In `single` mode, activating a different sortable column replaces the previous clause. In `multiple` mode, a new clause goes at the end and cycling an existing clause preserves the order of the others. A changed query makes one atomic source request and restarts pagination.
 
-Native directional carets may request ascending/descending/removal directly rather than cycling. That intent changes only its clause, retains its precedence, and causes no new read when the accepted direction is unchanged. Native single-column state must not silently discard other shared clauses.
+Native directional carets may request a direction or removal directly. The same mode rules apply. In `multiple` mode the changed clause retains its precedence, and an unchanged request makes no read.
 
 The table's primary sorted header carries native `aria-sort`; secondary sorted headers expose localized direction and precedence in their sort action's accessible description. Headers without a sort association have no implied action. Nested filter input and column-resize events cannot activate header sorting. Backend sort echoes must not generate another request.
 
@@ -40,7 +40,7 @@ The table's primary sorted header carries native `aria-sort`; secondary sorted h
 
 Business supplies `filterActive`; core never infers active state from arbitrary values. Opening/closing the popup never applies criteria. `close()` lets an editor dismiss after its chosen commit, while Escape/outside/trigger dismissal preserves the query. Cross-column and special filters belong in a separate business section. Non-table views also place sorting there. `UiListControl.hasColumnSort` / `hasColumnFilter` react to mounted, active table declarations and backend support; they describe presentation availability, not active query state. See [column filtering](../guides/column-filtering.md).
 
-Acceptance: external/header updates stay synchronized, secondary clauses survive cycling, one action issues one request, fields remain keyboard-accessible and arbitrary cell content never supplies an implicit accessor/filter function.
+Verify that external and header updates stay synchronized, a different column replaces the previous clause in `single` mode, and other clauses survive cycling in `multiple` mode. Check that each changed action issues one request and the header controls remain keyboard-accessible. Cell content stays independent of query processing.
 
 ## List/table allocation and continuation
 
@@ -58,7 +58,7 @@ UiCollectionView accepts optional `presentationOptions: UiCollectionPresentation
 
 Lengths are positive finite rem/em/px. Core rejects invalid keys/lengths and reversed same-unit ranges; backends resolve mixed units/defaults and reject a resolved maximum below minimum. Minimum is preferred: narrow allocations permit one shrinking column. Maximum includes the card frame. Bounded columns are counted from available width/minimum/gap independently of item count; equal widths stop at maximum subject to the single-column exception below, partial rows retain columns, ordinary gaps remain intact and surplus stays at logical end. Minimum-only collapses empty columns and distributes remaining width among occupied columns. Table and full-width cards ignore the dimensions.
 
-Backends own markup, defaults, gaps and measurement targets; all five initially provide 20rem/25rem defaults. Optional shared allocation mechanics handle container changes, rem/em resolution, activation and cleanup without remounting item content or reading the source. Server rendering preserves content with a bounded CSS fallback; measured client packing can change initial column count. See the [business guide](../guides/collection-views.md#card-grid-width-preferences), [type reference](../api/types/UiCollectionPresentationOptions.md) and [backend obligations](../api/backend/collections.md#card-grid-width-allocation-mechanics).
+Backends own markup, omitted width defaults, gaps and measurement targets. Optional shared allocation mechanics handle container changes, rem/em resolution, activation and cleanup without remounting item content or reading the source. Server rendering preserves content with a bounded CSS fallback. Measured client packing can change the initial column count. See the [business guide](../guides/collection-views.md#card-grid-width-preferences), [type reference](../api/types/UiCollectionPresentationOptions.md) and [backend obligations](../api/backend/collections.md#card-grid-width-allocation-mechanics).
 
 Acceptance: sparse/full/partial counts, bounds and min-only reset, narrow overflow, logical alignment, container/font changes, keyed draft/focus retention and observation cleanup. Browser automation is separate from human visual and assistive-technology acceptance.
 

@@ -56,13 +56,16 @@ Add Uninterface to an existing Vue project by resolving `@uninterface/uninterfac
 
 Start with [project setup](docs/getting-started.md) for shared requirements and a first component. Each backend's own documentation supplies its setup instructions and compatibility information.
 
+Then [edit a record](docs/examples/README.md#edit-a-record) with validation and save retry, or
+[browse records as a table or cards](docs/examples/README.md#browse-records-as-a-table-or-cards).
+
 Continue in the [documentation](docs/README.md) for usage principles, API references, contracts, and backend architecture.
 
 Use the [application development procedure](docs/agents/application-development.md) to apply the contracts, or the [backend compliance checklist](docs/agents/backend-compliance.md) to implement a presentation backend.
 
 - [Collection summaries](docs/guides/collection-summaries.md): lazy record access, business-provided data and table/card presentation.
 
-- [Collection views](docs/guides/collection-views.md#infinite-continuation-content): per-view infinite loading/completion messages and content slots.
+- [Infinite continuation content](docs/guides/collection-views.md#infinite-continuation-content): per-view infinite loading/completion messages and content slots.
 
 - [Composed drawer navigation](docs/guides/drawer-navigation.md): coordinate a hamburger trigger, modal drawer and vertical menu through a reusable control.
 

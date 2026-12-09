@@ -61,4 +61,4 @@ A content minimum constrains boundary dragging just like a length minimum. A con
 
 The invoice action columns use content preferred/minimum widths. Its line table has five columns, including a read-only computed line amount. Horizontal scrolling is explicitly enabled for that line table on mobile only, by user choice; desktop remains no-scroll. The footer combines the accepted line count and Add line, anchored horizontally while the data scrolls. The invoice modal prefers 52rem on desktop and available width on mobile.
 
-For dynamic text in reusable definitions, use [UiTextSource and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.
+For dynamic text in reusable definitions, use [`UiTextSource` and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.

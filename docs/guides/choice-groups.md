@@ -78,6 +78,8 @@ Configure `inputEquals` for unordered membership. It changes only dirty comparis
 
 ## Availability and retained selections
 
+Supply flat item entries with key, label, optional description and disabled state. Groups reject structural groups, separators and submenus; rich entry content falls back to text, and navigation metadata does not activate links. Selection scopes on the source must not compete with the field.
+
 | Condition | Behavior |
 | --- | --- |
 | Disabled unselected item | Visible and unavailable for selection |

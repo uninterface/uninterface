@@ -81,3 +81,4 @@ Business code owns initial values, codec, rules, and lifetime. Uninterface owns 
 
 Verify that editing leaves the original untouched, parse errors preserve raw input and reading keeps
 existing feedback. Check that reset restores the baseline and the control ignores disabled edits.
+See the [record editor example](../../examples/README.md#edit-a-record).

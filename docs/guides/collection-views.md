@@ -2,6 +2,9 @@
 
 Use UiCollectionView when the same business records can be presented as a table, full-width cards or a responsive card grid. Declare fields and actions once, keeping business logic independent of concrete markup. UiList and UiTable remain lower-level primitives for bespoke compositions.
 
+Start with the [runnable record browser](../examples/README.md#browse-records-as-a-table-or-cards)
+to see one source and one session used for both presentations.
+
 ## Recommended business pattern
 
 Prefer UiCollectionView for a conventional record browser whose fields and actions have the same business meaning in a table and in cards. Package repeated domain definitions as an application component such as OrderCollection; let its owner manage the query, selection, operations and editor lifetime. Its consumer supplies typed business data/operations or an existing typed list binding, not separate table and card schemas or backend classes.
@@ -23,7 +26,23 @@ A field’s filter slot opens from its table-header icon; the business supplies 
 
 ## Ownership and authoring
 
-The business owner supplies one typed list binding and explicitly loads/disposes its control. Search, filters, paginator controls, optional statistics and editor sessions remain business compositions. A collection view borrows that state and does not fetch on mounting or on presentation changes. Declare reusable field/action compositions with Vue components, not a required object schema.
+The business component supplies a list source and owns the list control. It explicitly loads and disposes the control. `UiCollectionView` borrows the control's typed list binding. Switching between table and cards preserves the session and selection without another read.
+
+```mermaid
+flowchart LR
+  accTitle: Collection ownership and presentation
+  accDescr: The business component owns the list control and supplies its source. The view borrows the control binding and presents the same records as a table or cards.
+  Owner[Business component] -->|Creates, refreshes and disposes| Control[UiListControl]
+  Owner -->|Supplies| Source[List source]
+  Control -->|Requests records| Source
+  Control -->|Exposes| Binding[UiListBinding]
+  View[UiCollectionView] -->|Borrows| Binding
+  View -->|Presents the same records| Display[Table or cards]
+```
+
+Compose fields and actions with reusable Vue components. Search, filters, paginator controls,
+optional statistics and editor sessions remain business compositions. Mounting a borrowing view
+leaves source reads to the owner.
 
 ```vue
 <UiCollectionView
@@ -77,7 +96,13 @@ UiPaginator supplies navigation. Add UiPaginatorSizeSelect and UiPaginatorJumper
 
 Express table width intent through field preferred/minimum widths, spring behavior, resizing and alignment. Keep at least one spring field for remaining width; let the generated actions column account for its buttons. Use explicit left/center/right alignment where the values benefit from it. Prefer a readable card presentation on narrow screens when columns cannot reasonably fit, or explicitly allow horizontal scrolling when the task needs a table. The vertical scrolling decision is independent: content height yields to its parent, while `height="full"` needs a bounded allocation and scrolls internally with supported sticky headers.
 
-Binding initial/replacement reads already mask the data view, retain accepted rows and block their interaction. An external `loading` condition can add to that state; do not duplicate the mask with business CSS. Append shows a continuation indicator while existing rows remain usable. Failed main reads hide previous rows and counts while the owner retains the accepted snapshot. See [loading](loading.md) for ownership and verification.
+Initial and replacement reads mask the visible data viewport and block pointer and keyboard
+interaction with its rows. An external `loading` prop can add to the mask. Its owner clears it
+when its own work completes, fails or is cancelled. Continuing an infinite read keeps accepted
+rows usable and shows feedback in the continuation area. Successful empty results use
+[UiEmpty](../api/components/UiEmpty.md) by default. Failed main reads hide previous rows and counts
+while the owner retains the accepted snapshot. See [read recovery](lists.md#read-failures-and-recovery)
+for causes and retry, and [loading surfaces](loading.md) for mask ownership.
 
 ## Infinite loading in tables and cards
 
@@ -181,7 +206,7 @@ Use [UiCollectionHeader](../api/components/UiCollectionHeader.md) for optional s
 
 ## Card-grid width preferences
 
-Ordinary `presentation="cards-grid"` needs no sizing configuration: the backend supplies a preferred minimum and a finite maximum. This keeps a lone card from becoming excessively wide. The parent supplies available width; collection presentation owns columns and gaps; each UiCard owns its frame/insets. The list control continues to own records, selection and operations, not layout sizes. See [UiCollectionPresentationOptions](../api/types/UiCollectionPresentationOptions.md).
+Ordinary `presentation="cards-grid"` needs no sizing configuration: the backend supplies a preferred minimum and a finite maximum. This keeps a lone card from becoming excessively wide. The parent supplies available width; collection presentation owns columns and gaps; each UiCard owns its frame/insets. The list control continues to own records, selection and operations, not layout sizes. See [`UiCollectionPresentationOptions`](../api/types/UiCollectionPresentationOptions.md).
 
 ```vue
 <!-- Bounded defaults, including for a single item. -->
@@ -242,7 +267,7 @@ The flag alone retains default width bounds; it can also accompany explicit boun
 
 ## Infinite continuation content
 
-`UiCollectionView`, `UiTable` and `UiList` accept the same optional `#infinity-loading` and `#infinity-complete` content slots. They receive `{ message, loadedCount }` ([UiCollectionInfinitySlotProps](../api/types/UiCollectionInfinitySlotProps.md)). `message` is the resolved plain-text wording. `loadedCount` counts accepted records currently accumulated by the binding, including records outside the visible viewport; it is not an overall source total. Reading it does not iterate a lazy source or request more data.
+`UiCollectionView`, `UiTable` and `UiList` accept the same optional `#infinity-loading` and `#infinity-complete` content slots. They receive `{ message, loadedCount }` ([`UiCollectionInfinitySlotProps`](../api/types/UiCollectionInfinitySlotProps.md)). `message` is the resolved plain-text wording. `loadedCount` counts accepted records currently accumulated by the binding, including records outside the visible viewport; it is not an overall source total. Reading it does not iterate a lazy source or request more data.
 
 ```vue
 <UiCollectionView
@@ -280,7 +305,7 @@ Supply inline/phrasing content such as text, emphasis or icons. The slots replac
 
 Optional `messages: UiCollectionMessages` accepts `listAppending` and `listComplete` string overrides. Omitted keys use application localization. Bind translated strings reactively; changing locale does not translate literal overrides. These values supply default visible wording, slot `message`, and accessible announcement text. They belong to one view; sharing a binding does not share the overrides. The currently elected visible host supplies the single announcement for that binding/application. Only active table or card coordination participates when a collection changes presentation.
 
-Use these overrides when changing the meaning of feedback. Uninterface does not extract speech from arbitrary slot VNodes: slots enrich visible content, while the resolved plain-text message remains the accessible announcement. Custom slot content should not add a second live region. Initial/refresh/error messages retain application localization; the loading indicator and native integration remain backend-owned. See [UiCollectionMessages](../api/types/UiCollectionMessages.md) and [localization](localization-and-icons.md).
+Use these overrides when changing the meaning of feedback. Uninterface does not extract speech from arbitrary slot VNodes: slots enrich visible content, while the resolved plain-text message remains the accessible announcement. Custom slot content should not add a second live region. Initial/refresh/error messages retain application localization; the loading indicator and native integration remain backend-owned. See [`UiCollectionMessages`](../api/types/UiCollectionMessages.md) and [localization](localization-and-icons.md).
 
 For failed continuation use `#infinity-error="{ error, retry, canRetry }"`.
 The default is the localized “More items could not be loaded.” Use the

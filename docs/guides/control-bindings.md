@@ -32,7 +32,7 @@ HTML defines both submit and reset button types; see the [HTML button specificat
 
 The reset type expresses a standard form interaction; it does not give the backend ownership of editing state. Ordinary control actions use `type: 'button'` with an `activate` callback. Choose the route from the required interaction semantics rather than assuming every control operation needs its own button type.
 
-`UiButton` understands [UiButtonBinding](../api/types/UiButtonBinding.md), not forms. A custom control can provide the same interface using reactive getters and an ordinary-action callback. Its owner remains responsible for asynchronous state, duplicate-request policy, errors, and disposal. Passing a promise-returning callback does not automatically create a loading state.
+`UiButton` understands [`UiButtonBinding`](../api/types/UiButtonBinding.md), not forms. A custom control can provide the same interface using reactive getters and an ordinary-action callback. Its owner remains responsible for asynchronous state, duplicate-request policy, errors, and disposal. Passing a promise-returning callback does not automatically create a loading state.
 
 Use direct loading to observe an operation when a binding is unnecessary:
 

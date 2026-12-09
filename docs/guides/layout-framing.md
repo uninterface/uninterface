@@ -112,7 +112,7 @@ Keep a snapped region mounted and swap only the presentation that needs
 to change. The shared resizing helper keeps focus on the separator during
 keyboard and pointer operation. Test the point sizes, adjacent boundary
 limits, focus and input state at more than one host width. See
-[UiRegionResizeBoundary](../api/types/UiRegionResizeBoundary.md#named-snap-points).
+[`UiRegionResizeBoundary`](../api/types/UiRegionResizeBoundary.md#named-snap-points).
 
 ## Vertical resizing and content height
 
@@ -229,4 +229,4 @@ When enclosing an already-inset region composition in UiCard, use its [layout bo
 
 For a supporting allocation whose whole purpose is navigation, UiRegionLayout also accepts navigation-region="start" or "end". It requests separator framing by default and coordinates the boundary with UiNavMenu/UiNavbar, avoiding duplicate edges. The layout retains ownership under explicit framing, including `separators: 'none'`; a child must not restore a local edge when the layout hides it. UiNavbar also derives orientation from this designation: side regions stack navbar content vertically, while top/bottom regions retain horizontal wrapping, independent of framing and available width. See [navigation boundaries](navigation-menus.md#navigation-boundaries-and-top-bars).
 
-For dynamic text in reusable definitions, use [UiTextSource and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.
+For dynamic text in reusable definitions, use [`UiTextSource` and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.

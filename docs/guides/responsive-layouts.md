@@ -115,7 +115,7 @@ Declare `responsive.profile.v1` alongside `responsive.context.v1` when relying o
 
 ## Encapsulate a reusable layout control
 
-A named business control can encapsulate coordinated rules. This application-defined factory exposes a target-named binding consisting of ordinary [UiLayoutProps](../api/types/UiLayoutProps.md):
+A named business control can encapsulate coordinated rules. This application-defined factory exposes a target-named binding consisting of ordinary [`UiLayoutProps`](../api/types/UiLayoutProps.md):
 
 ```ts
 import { computed, type Ref } from 'vue'

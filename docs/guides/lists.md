@@ -39,7 +39,7 @@ The endpoint in this example returns all matches. Applications must validate ext
 
 A source returning a result directly settles in the same turn; it does not leave a loading frame between local projection updates. A promised source retains pending/loading behavior until it settles. This distinction keeps synchronous editable projections from interrupting native focus or invoking blur formatting. Both forms retain the same result validation, failure and supersession rules.
 
-`refresh()` resolves to whether its result was accepted. Source exceptions become `state.error`; they do not replace retained results with an empty list. Superseded or disposed requests resolve `false` even if the source ignores cancellation. Unsupported owner operations and invalid query/configuration arguments reject or throw. See [UiListControl](../api/types/UiListControl.md).
+`refresh()` resolves to whether its result was accepted. Source exceptions become `state.error`; they do not replace retained results with an empty list. Superseded or disposed requests resolve `false` even if the source ignores cancellation. Unsupported owner operations and invalid query/configuration arguments reject or throw. See [`UiListControl`](../api/types/UiListControl.md).
 
 Accepted membership arrays and query snapshots are immutable. Business item objects retain their identity and are not deep-cloned or frozen. Do not change their keys or mutate them through a view. Supply canonical replacements through `applyConfirmed`, or update the model and refresh deliberately.
 
@@ -69,7 +69,7 @@ UiPaginator uses native toolkit pagination for known page bounds with supported 
 
 Numbered pagination requires a page size and explicit `canJump`. The source returns a known matching `total`, or an explicit `hasNext` when the total is unknown. Full pages alone do not establish another page. Optional `pageSizes` belong to the session, so multiple borrowers cannot introduce conflicting size choices.
 
-Cursor pagination returns opaque `next` and optional `previous` continuations. `next: null` declares the end; omitted `previous` means no previous route. `previous: null` explicitly routes to the initial null cursor. A known total does not confer random access. No cursor history is synthesized. See [UiListPaginationOptions](../api/types/UiListPaginationOptions.md) and [UiPaginatorBinding](../api/types/UiPaginatorBinding.md).
+Cursor pagination returns opaque `next` and optional `previous` continuations. `next: null` declares the end; omitted `previous` means no previous route. `previous: null` explicitly routes to the initial null cursor. A known total does not confer random access. No cursor history is synthesized. See [`UiListPaginationOptions`](../api/types/UiListPaginationOptions.md) and [`UiPaginatorBinding`](../api/types/UiPaginatorBinding.md).
 
 `state.query` describes the requested position. `state.result.query` and `pagination.accepted` describe the retained records. On failure they remain different until retry, restart or another successful destination. Label retained records using accepted metadata. A successful zero-result numbered source has page count zero; a presentation must avoid “page 1 of 0.”
 
@@ -100,7 +100,7 @@ orders.applyConfirmed({
 })
 ```
 
-Use that assertion only when the business integration knows membership and order remain correct. Known insertion requires an index; exclusion is explicit. A membership change to a result with a known total requires an authoritative new total. Page overflow is rejected; use unknown reconciliation and refresh when a complete replacement window is needed. [UiListChange](../api/types/UiListChange.md) defines these cases.
+Use that assertion only when the business integration knows membership and order remain correct. Known insertion requires an index; exclusion is explicit. A membership change to a result with a known total requires an authoritative new total. Page overflow is rejected; use unknown reconciliation and refresh when a complete replacement window is needed. [`UiListChange`](../api/types/UiListChange.md) defines these cases.
 
 With `reconciliation: 'unknown'`, an existing canonical record can replace its old value, but a new record is not inserted at a guessed position. Confirmed removal hides the known key. The result becomes stale, totals/offset knowledge is cleared, and the owner decides when to refresh. Neither route silently refetches. Confirmed updates invalidate older reads even when those reads ignore cancellation.
 
@@ -212,6 +212,18 @@ Automatic continuation stops until recovery. Call `retry()` to repeat the
 failed query and cursor. A new read clears the current failure. A
 successful read that has zero records uses `no-data` unless the source
 supplies `emptyCause: 'no-match'` based on the actual search or filter.
+
+```mermaid
+flowchart TD
+  accTitle: List read failure and retry
+  accDescr: Initial and replacement failures hide rows and counts. Append failures keep accepted rows and scroll position. An explicit retry repeats the failed request.
+  Failed["Read fails"] --> Kind{"What kind of read failed?"}
+  Kind -->|Initial or replacement| Empty["Show #empty with cause error and hide rows and counts"]
+  Kind -->|Append| Keep["Keep rows and scroll position and pause automatic continuation"]
+  Keep --> Feedback["Show continuation feedback or #infinity-error"]
+  Empty --> Retry["On retry, repeat the failed query and its cursor if present"]
+  Feedback --> Retry
+```
 
 Use the owner's `onLoadError` or a view's `@load-error` to handle a failure
 per attempt. Both receive the Error and `{ placement, query }` with the frozen

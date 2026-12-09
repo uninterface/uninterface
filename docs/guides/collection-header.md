@@ -34,12 +34,12 @@ Defaults use the configured responsive environment, not measured container width
 
 ## Design evidence and limits
 
-- [PatternFly toolbar guidance](https://www.patternfly.org/components/toolbar/design-guidelines/) establishes filter/action grouping and responsive filter disclosure beyond tables.
-- [Carbon data table usage](https://carbondesignsystem.com/components/data-table/usage/) groups search/filter/global commands and associates selection commands with selection context. Uninterface does not import Carbon's batch-mode replacement rules.
-- [Nuxt UI table](https://ui.nuxt.com/docs/components/table) and [Vuetify table search example](https://github.com/vuetifyjs/vuetify/blob/master/packages/docs/src/examples/v-data-table/prop-search.vue) demonstrate search above data.
-- [Element Plus table](https://element-plus.org/en-US/component/table.html) supplies column sort/filter mechanisms, supporting omission of redundant external controls.
-- [Bootstrap button toolbar](https://getbootstrap.com/docs/6.0/components/button-group/) supplies grouping primitives, not a complete collection-header specification.
-- [Airtable sorting](https://support.airtable.com/docs/sorting-records-in-airtable-views) and [Notion sorting](https://www.notion.com/help/views-filters-and-sorts) support ordered field/direction rules with add/remove/reordering. The reusable sort-list panel follows that general model.
+- PatternFly shows filter and action groups, including disclosure when toolbar space is limited. [Toolbar toggle groups](https://www.patternfly.org/components/toolbar/design-guidelines/#toolbar-toggle-groups)
+- Carbon groups search, filters and table commands in the toolbar and gives selected rows their own batch-action context. [Carbon table toolbar](https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines#table-toolbar)
+- Nuxt UI and Vuetify demonstrate search above the table. [Nuxt UI global filtering](https://ui.nuxt.com/docs/components/table#with-global-filter) · [Vuetify table search example](https://github.com/vuetifyjs/vuetify/blob/master/packages/docs/src/examples/v-data-table/prop-search.vue)
+- Element Plus supplies column sorting and filtering within the table header. [Element Plus sorting](https://element-plus.org/en-US/component/table.html#sorting) · [Element Plus filtering](https://element-plus.org/en-US/component/table.html#filter)
+- Bootstrap shows how to group toolbar buttons. [Bootstrap button toolbar](https://getbootstrap.com/docs/6.0/components/button-group/#button-toolbar)
+- Airtable and Notion support ordered sort rules with a field and direction per rule. The reusable sort-list panel follows that model. [Airtable sorting](https://support.airtable.com/articles/8716174546-sorting-records-in-airtable-views) · [Notion sorting](https://www.notion.com/help/views-filters-and-sorts#sorts)
 
 These sources inform Uninterface's composition; they do not prescribe its slot names, one-panel policy, direct movement buttons or exact backend appearance. Badge lists are explicit optional adaptations, not inferred from query objects. Action overflow, automatic overflow menus and automatic statistics remain separate work.
 

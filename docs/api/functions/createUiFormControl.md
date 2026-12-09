@@ -73,7 +73,9 @@ try {
 }
 ```
 
-After a successful submission, `savedNames` contains `'Ada'`.
+After a successful submission, `savedNames` contains `'Ada'`. See the
+[record editor example](../../examples/README.md#edit-a-record) for validation, retry and reset
+in Vue.
 
 ## Ownership and implementation
 

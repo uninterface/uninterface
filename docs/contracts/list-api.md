@@ -17,8 +17,8 @@ Two cases illustrate the ownership boundaries: asynchronous orders with canonica
 | Surface | Availability and responsibility |
 |---|---|
 | `createUiListControl`, control/source/query/result types | Implemented; see the [control API](../api/types/UiListControl.md) |
-| `UiListBinding<T, F, S>` | Implemented producer contract; intended to drive both list and table |
-| `UiPaginatorBinding` | Implemented optional navigation facet of that same session |
+| [`UiListBinding`](../api/types/UiListBinding.md)`<T, F, S>` | Implemented producer contract; intended to drive both list and table |
+| [`UiPaginatorBinding`](../api/types/UiPaginatorBinding.md) | Implemented optional navigation facet of that same session |
 | `UiList` | Implemented keyed vertical/grid presentation with business item slots |
 | `UiTable` / `UiTableColumn` | Implemented row presentation and declarative column meaning |
 | `UiPaginator` | Implemented navigation-only borrowing view |
@@ -31,7 +31,7 @@ Selection and pagination remain optional. A direct `items`/`itemKey` view conven
 
 The implemented source is an ordinary `(query, { signal }) => result` function, synchronous or asynchronous. Results explicitly declare completeness and optional numbered/cursor metadata. Queries are immutable snapshots; accepted items retain business object identity. Read status and mutation status are separate. Initial load and owner disposal are explicit.
 
-See [UiListOptions](../api/types/UiListOptions.md), [UiListResult](../api/types/UiListResult.md) and [UiListChange](../api/types/UiListChange.md) for exact requirements. Local processing happens once in the source helper; accepted source windows are never processed again by a view. Local reactive invalidation is explicit owner refresh, not an automatic watcher. The parent draft is a separate owner; see [editable collections](../guides/editable-collections.md).
+See [`UiListOptions`](../api/types/UiListOptions.md), [`UiListResult`](../api/types/UiListResult.md) and [`UiListChange`](../api/types/UiListChange.md) for exact requirements. Local processing happens once in the source helper; accepted source windows are never processed again by a view. Local reactive invalidation is explicit owner refresh, not an automatic watcher. The parent draft is a separate owner; see [editable collections](../guides/editable-collections.md).
 
 ## Async records: control and table
 
@@ -66,7 +66,7 @@ Registration/normalization must preserve declaration order through conditional c
 
 ### Confirmed saves
 
-Canonical save reconciliation is implemented independently of views. The integration explicitly asserts known membership/placement/total effects, or marks them unknown. Known same-key updates need no refetch; unknown new records are not blindly appended. Earlier reads cannot erase a confirmed update. See [UiListChange](../api/types/UiListChange.md); optimistic rollback and eventual-consistency version policies remain separate.
+Canonical save reconciliation is implemented independently of views. The integration explicitly asserts known membership/placement/total effects, or marks them unknown. Known same-key updates need no refetch; unknown new records are not blindly appended. Earlier reads cannot erase a confirmed update. See [`UiListChange`](../api/types/UiListChange.md); optimistic rollback and eventual-consistency version policies remain separate.
 
 ## The same records as a list
 
@@ -98,7 +98,7 @@ Numbered and cursor source modes are implemented; see [pagination options](../ap
 
 ### Facet and binding
 
-The producer facet is [UiPaginatorBinding](../api/types/UiPaginatorBinding.md). The navigation view implements localized first/previous/pages/next/last controls. Size selection and jumping have separate components. Native numbered widgets are appropriate only when their required counts and random access actually exist; otherwise backends must supply compatible native previous/next controls.
+The producer facet is [`UiPaginatorBinding`](../api/types/UiPaginatorBinding.md). The navigation view implements localized first/previous/pages/next/last controls. Size selection and jumping have separate components. Native numbered widgets are appropriate only when their required counts and random access actually exist; otherwise backends must supply compatible native previous/next controls.
 
 ### Query transitions and failure
 

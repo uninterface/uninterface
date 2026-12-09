@@ -47,4 +47,4 @@ Observable checks: current-page semantics, modifier/new-tab navigation, guarded 
 
 See [Navigation menus and shared location](navigation-menus.md) for menu presentations, shared breadcrumbs, lazy paths and the optional Vue Router driver.
 
-For dynamic text in reusable definitions, use [UiTextSource and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.
+For dynamic text in reusable definitions, use [`UiTextSource` and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.

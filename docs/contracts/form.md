@@ -1,6 +1,6 @@
 # Form contract
 
-Field/form controls, data-type codecs, asynchronous validation, submission and reset are implemented. The final section describes proposed extensions separately; those proposals are not current APIs.
+Field and form controls, codecs, asynchronous validation, submission and reset are implemented. [Proposed extensions](#proposed-extensions--not-implemented) describe possible additions.
 
 ## Input-styled field editors
 
@@ -86,9 +86,11 @@ The business callback receives required validated values and resolves with `R` o
 
 The field definition establishes what belongs together. Presentation decides how the label, control, requirement marker, help and feedback appear. Ordinary business use should not require per-field spacing or toolkit-specific validation wiring.
 
-Backends supply documented defaults today. Error feedback may replace help or coexist with it; accessible descriptions must match what is displayed. Required-marker appearance is separate from required semantics and validation. A visible marker alone cannot convey requiredness accessibly. A placeholder never replaces a label, and status must remain understandable without color alone.
+Backends supply defaults described in their guides. Error feedback may replace help or coexist with it; accessible descriptions must match what is displayed. Required-marker appearance is separate from required semantics and validation. A visible marker alone cannot convey requiredness accessibly. A placeholder never replaces a label, and status must remain understandable without color alone.
 
 UiForm renders only its default content and owns no form-wide result presentation. Business compositions explicitly observe the control and choose inline notices, transient delivery or hosting-view messages, including whole-form issues. They own wording, announcements, dismissal and focus after removal. See [UiForm](../api/components/UiForm.md#application-owned-results) for the supported composition and obligations. Field validation and invalid-field focus remain built in; without an invalid field, focus falls back to the named form. Invalid checkable groups recover to the first enabled checkbox or selected enabled/first enabled radio, without changing selection. A named group/status container is used only when no option is usable; temporary fallback focusability is removed on blur. Options retain their feedback associations and native focus indicators; fallback containers use backend-consistent focus-visible presentation. See the [choice group focus rules](../guides/choice-groups.md#interaction-and-presentation).
+
+Choice group behavior and ownership are defined in the [choice groups guide](../guides/choice-groups.md). Each group edits one field, uses codecs for business translation, retains unavailable selections, and leaves repair/eligibility rules with its business owner.
 
 ## Custom compositions
 
@@ -96,7 +98,9 @@ The [shared input frame direction](frame.md#shared-input-frame-direction) docume
 
 A custom editor may contribute checks through `addCheck()` and unfinished-draft tracking through `trackDraft()`. After changing internal input, it calls `notifyDraftChanged()` synchronously to invalidate old field/form validation and clear obsolete field feedback without changing the main input or baseline. Optional origin/parts metadata is descriptive: every notification invalidates the whole field snapshot. Core exposes a copied, immutable latest notification with its revision through `state.lastDraftChange`; later revisions without notification detail clear it. Notification does not start validation or cancel transport, and it remains effective while locked because it reports a change already made. It must account for all current input before submission, respect availability, respond to the business reset signal and provide a meaningful focus target. It must not count internal parts as duplicate owners of the same business value.
 
-These hooks do not supply a general draft-preparation protocol or a built-in tags editor. A composition must define whether unfinished input becomes part of its value or blocks validation. A separate successful parse must not silently discard that input. The [UiFieldControl reference](../api/types/UiFieldControl.md) describes the supported hooks and notification semantics; the [validation guide](../guides/validation.md#internal-draft-notification) illustrates composition-owned attachment, changes, reset and cleanup.
+These hooks do not supply a general draft-preparation protocol or a built-in tags editor. A composition must define whether unfinished input becomes part of its value or blocks validation. A separate successful parse must not silently discard that input. The [`UiFieldControl` reference](../api/types/UiFieldControl.md) describes the supported hooks and notification semantics; the [validation guide](../guides/validation.md#internal-draft-notification) illustrates composition-owned attachment, changes, reset and cleanup.
+
+Use the [editable-collection bridge](../guides/editable-collections.md) when a local child list belongs to one parent form value. Child drafts participate in parent validation and reset. Presentation filters leave hidden values in the draft.
 
 ## Observable acceptance
 
@@ -122,14 +126,12 @@ Field presentation strategies are implemented for labels, required annotations, 
 
 The following directions do not add props or operations to the current form API:
 
-- **Conditional and repeated participation.** A future inactive-field state could exclude a field while retaining its draft for reactivation. Read-only/disabled interaction would remain distinct from inclusion. Repeated fields would need stable identity and correction targets; no nested HTML forms are implied. Detailed paths and collection APIs are unspecified.
+- **Dynamic form participation.** An inactive-field state could exclude a field while retaining its draft for reactivation. Changing the form’s field inventory dynamically and addressing repeated fields by nested paths would need stable identities and correction targets.
 - **Dependency scheduling and richer issues.** Declared rule dependencies, debouncing, cancellation and warning severity need further contracts. Current form revision invalidation is not a dependency scheduler. Submission-error mapping uses the stable field collection and rejects obsolete completions; dynamic nested/repeated field paths are not implemented.
-- **Composite preparation and child lists.** A broader editor protocol could coordinate draft preparation, internal focus targets and local list editing. A text-like tags editor is an illustrative composition, not an available component. Filtering a child list must not remove hidden values from its parent draft. See [lists](list.md) and [plugins](plugin.md).
-- **Additional workflow policies.** Live editing during save, server-normalized return values, general model replacement and reusable notification-delivery services need their own contracts. Those policies must preserve snapshot consistency and explicit baseline ownership. Application-owned dismissal must not clear form outcome state.
+- **General composite preparation.** A shared protocol could coordinate draft preparation and internal focus across custom editors. A tags editor illustrates this composition. The application currently supplies its own editor and draft policy.
+- **Editing during save and model replacement.** Allowing live edits during save or adding a general model replacement operation would need explicit snapshot and baseline rules. Canonical server responses can already be adopted through the [submission accept mapper](#submission-reset-and-baselines). Use [feedback routing](../guides/feedback-routing.md) when the application needs reusable delivery.
 
 These extensions would need acceptance cases for inactive-field exclusion, dependency changes, repeated identities and strategy-independent field meaning before claiming support.
-
-Choice group behavior and ownership are defined in the [choice groups guide](../guides/choice-groups.md). Each group edits one field, uses codecs for business translation, retains unavailable selections, and leaves repair/eligibility rules with its business owner.
 
 ## Structured editing values
 

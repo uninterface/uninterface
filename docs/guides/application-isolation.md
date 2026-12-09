@@ -26,6 +26,21 @@ Passing `document` claims exclusive ownership of that document's `lang` and `dir
 
 Use `app.unmount()` for a mounted app. Use `app.ui.dispose()` for an abandoned, failed-to-initialize or server-rendered app. Await `app.ui.ready` before rendering/mounting; if readiness rejects, still dispose the app, normally in `finally`.
 
+```mermaid
+flowchart TD
+  accTitle: Application initialization and cleanup
+  accDescr: Synchronous setup failure rolls back services. After setup, rejected readiness, server rendering and abandonment use disposal. A mounted client app uses unmount.
+  Setup["Call createUiApplication"] -->|Throws| Rollback["Setup rolls back acquired services"]
+  Setup -->|Returns app| Ready["Await app.ui.ready"]
+  Ready -->|Rejects| Dispose["Call app.ui.dispose"]
+  Ready -->|Resolves| Use{"How will this app be used?"}
+  Use -->|Server render| SSR["Render on the server"]
+  Use -->|Abandon before mount| Dispose
+  SSR -->|On exit, including failure| Dispose
+  Use -->|Client mount or hydrate| Mounted["Mount the app"]
+  Mounted -->|When finished| Unmount["Call app.unmount"]
+```
+
 Disposal attempts every registered release even if a backend release throws. A single cleanup error is rethrown; multiple errors produce an `AggregateError`. Repeated disposal does not rerun releases. Synchronous setup failure rolls back acquired services. If rollback also fails, the aggregate's `cause` and first error retain the original setup failure. Backend factories must clean up resources they allocate but never return, including when their own `create` throws.
 
 Application disposal releases application services. Business sessions, application-plugin resources and pending persistence operations retain their own owners. Disposing a UI does not cancel or roll back an external save.

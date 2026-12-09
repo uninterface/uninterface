@@ -65,4 +65,4 @@ Catalogue assembly must avoid importing entire icon libraries. The current setup
 
 Each backend must render all required names, honor overrides, preserve square occupancy/proportions, support omitted and explicit tones, and correctly distinguish meaningful/decorative icons. App-specific replacements must not leak to another app. Unknown required names/tones must produce errors. Check native internal coverage separately and verify directional behavior rather than mirroring all SVGs.
 
-See [UiIcon](../api/components/UiIcon.md), [UiIconDefinition](../api/types/UiIconDefinition.md), [uiIconNames](../api/constants/uiIconNames.md), and [application localization and icons](../guides/localization-and-icons.md).
+See [UiIcon](../api/components/UiIcon.md), [`UiIconDefinition`](../api/types/UiIconDefinition.md), [uiIconNames](../api/constants/uiIconNames.md), and [application localization and icons](../guides/localization-and-icons.md).

@@ -26,4 +26,4 @@ Application setup owns responsive detection and supplies a source through `creat
 
 `@uninterface/uninterface/backend` serves backend authors and tooling that inspect arbitrary candidate descriptors. The selected `@uninterface/backend` package is an assembly detail: setup selects it and imports its stylesheet once; business components obtain runtime information from core.
 
-Verify that attribution reflects the selected backend, toolkit and adapter versions remain distinct, unsupported requirements throw, metadata resists mutation, and metadata-only consumers exclude backend views. Full fields and obligations are in [UiRuntime](../api/types/UiRuntime.md) and [getUiRuntime](../api/functions/getUiRuntime.md).
+Verify that attribution reflects the selected backend, toolkit and adapter versions remain distinct, unsupported requirements throw, metadata resists mutation, and metadata-only consumers exclude backend views. Full fields and obligations are in [`UiRuntime`](../api/types/UiRuntime.md) and [getUiRuntime](../api/functions/getUiRuntime.md).

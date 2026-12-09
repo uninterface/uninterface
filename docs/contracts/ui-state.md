@@ -47,11 +47,11 @@ Executing a validation rule does not make Uninterface the owner of that rule. Tr
 
 | Concern | Authority | Observable behavior |
 |---|---|---|
-| Field drafts and validation | [UiFieldControl](../api/types/UiFieldControl.md) | Raw draft, parsed/validated value, dirty baseline and current issue have distinct meanings. Editing invalidates previous validation. |
-| Form sessions | [UiFormControl](../api/types/UiFormControl.md) | A stable explicit field set coordinates validation, reset and submission; hidden fields remain participants. |
-| Collection sessions | [UiListControl](../api/types/UiListControl.md) | Requested and accepted queries remain distinct, stale reads cannot replace current data, and view mounting does not issue reads. |
-| Modal runs | [UiModalControl](../api/types/UiModalControl.md) | Awaitable outcomes, close guards and cleanup belong to the run; a close request is not an accepted closure. |
-| Panel expansion | [UiExpansionControl](../api/types/UiExpansionControl.md) | Shared expansion bindings coordinate views without owning their business data. |
+| Field drafts and validation | [`UiFieldControl`](../api/types/UiFieldControl.md) | Raw draft, parsed/validated value, dirty baseline and current issue have distinct meanings. Editing invalidates previous validation. |
+| Form sessions | [`UiFormControl`](../api/types/UiFormControl.md) | A stable explicit field set coordinates validation, reset and submission; hidden fields remain participants. |
+| Collection sessions | [`UiListControl`](../api/types/UiListControl.md) | Requested and accepted queries remain distinct, stale reads cannot replace current data, and view mounting does not issue reads. |
+| Modal runs | [`UiModalControl`](../api/types/UiModalControl.md) | Awaitable outcomes, close guards and cleanup belong to the run; a close request is not an accepted closure. |
+| Panel expansion | [`UiExpansionControl`](../api/types/UiExpansionControl.md) | Shared expansion bindings coordinate views without owning their business data. |
 
 Use a [business component](../guides/business-components.md) to encapsulate the complete editing workflow. An externally owned session is appropriate when its lifetime must outlive a borrowing view. [Editable collections](../guides/editable-collections.md) define participation of keyed child drafts in a parent value; this is explicit coordination, not automatic sharing between arbitrary controls.
 

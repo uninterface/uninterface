@@ -30,7 +30,7 @@ An initially empty, content-height collection reserves backend-owned space for i
 
 ## Specialized visual components
 
-[UiLoadingRegion](../api/components/UiLoadingRegion.md) is a lower-level composition primitive. It does not discover the intended frame among descendants. The owner supplies [UiLoadingSurface](../api/types/UiLoadingSurface.md), with reactive DOM references for the overlay host, interaction target and busy-status target. References may be empty before mounting. Elements must share a document.
+[UiLoadingRegion](../api/components/UiLoadingRegion.md) is a lower-level composition primitive. It does not discover the intended frame among descendants. The owner supplies [`UiLoadingSurface`](../api/types/UiLoadingSurface.md), with reactive DOM references for the overlay host, interaction target and busy-status target. References may be empty before mounting. Elements must share a document.
 
 ```vue
 <script setup lang="ts">

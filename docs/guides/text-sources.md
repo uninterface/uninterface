@@ -62,8 +62,8 @@ const { i18n, t, lt, msg } = useEditorI18n()
 | Operation | Result | Resolution and use |
 |---|---|---|
 | `t(key, params?)` | `string` | Translates immediately using the hook's application; use in Vue bindings/computed values. A string captured once stays unchanged. |
-| `lt(key, params?)` | `UiTextSource` | Returns a function using the hook's application when read; use in supported reusable definitions. |
-| `msg(key, params?)` | `UiMessageDescriptor` | No translation or resource lookup; store in validation/codec/upload issues for the consuming application to resolve. Standalone access needs no Vue context. |
+| `lt(key, params?)` | [`UiTextSource`](../api/types/UiTextSource.md) | Returns a function using the hook's application when read; use in supported reusable definitions. |
+| `msg(key, params?)` | [`UiMessageDescriptor`](../api/types/UiMessageDescriptor.md) | No translation or resource lookup; store in validation/codec/upload issues for the consuming application to resolve. Standalone access needs no Vue context. |
 
 These are different receiving contracts: descriptors are not `UiTextSource`, and ordinary text props still accept strings. The name `msg` has descriptor-authoring precedent; it is not a universal standard, macro or extraction tool. `lt` is Uninterface's selected name for lazy text.
 
@@ -89,13 +89,13 @@ This separation prevents locale changes from becoming business operations. Do no
 
 | Definition | Text-source properties |
 |---|---|
-| [UiEntry](../api/types/UiEntry.md), including groups and submenus | `label`, optional `description`; item `shortcut` is a display hint only |
-| [UiNavigationLocation](../api/types/UiNavigationLocation.md) | `label` |
-| [UiNavigationCrumb](../api/types/UiNavigationCrumb.md) | `label` |
-| [UiRegionResizeBoundary](../api/types/UiRegionResizeBoundary.md) | `label`, the accessible name of the resize separator |
-| [UiTableColumnDefinition](../api/types/UiTableColumnDefinition.md) | optional `label` |
-| [UiFeedbackAction](../api/types/UiFeedbackAction.md) | `label` |
-| [UiFeedbackMessage](../api/types/UiFeedbackMessage.md) | optional `title`, `message`, and each item of `details: readonly UiTextSource[]` |
+| [`UiEntry`](../api/types/UiEntry.md), including groups and submenus | `label`, optional `description`; item `shortcut` is a display hint only |
+| [`UiNavigationLocation`](../api/types/UiNavigationLocation.md) | `label` |
+| [`UiNavigationCrumb`](../api/types/UiNavigationCrumb.md) | `label` |
+| [`UiRegionResizeBoundary`](../api/types/UiRegionResizeBoundary.md) | `label`, the accessible name of the resize separator |
+| [`UiTableColumnDefinition`](../api/types/UiTableColumnDefinition.md) | optional `label` |
+| [`UiFeedbackAction`](../api/types/UiFeedbackAction.md) | `label` |
+| [`UiFeedbackMessage`](../api/types/UiFeedbackMessage.md) | optional `title`, `message`, and each item of `details: readonly` [`UiTextSource`](../api/types/UiTextSource.md)`[]` |
 
 A static string remains valid everywhere in this table. Existing JavaScript property getters remain valid too; the function form is the recommended concise form for dynamic text in these definitions.
 
@@ -153,4 +153,4 @@ Do not resolve once during setup and cache that string if it must follow locale 
 - Translate an active notice: title, message, details and action labels update in the same delivery; action callbacks still work. Dismissed feedback stays dismissed.
 - Reject blank required labels and functions returning non-string values, including promises. Existing static strings and property getters remain usable.
 
-See [UiTextSource](../api/types/UiTextSource.md), [localization setup](localization-and-icons.md) and the [backend contract](../api/backend/README.md) for the related APIs and responsibilities.
+See [`UiTextSource`](../api/types/UiTextSource.md), [localization setup](localization-and-icons.md) and the [backend contract](../api/backend/README.md) for the related APIs and responsibilities.

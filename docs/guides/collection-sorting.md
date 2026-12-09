@@ -54,7 +54,7 @@ Capability enforcement must cover initial queries and programmatic query changes
 
 Acceptance for the capability implementation must demonstrate: unsortable columns have no sorting action; only declared keys reach the source; a single-level source never receives two user clauses; multi-level requests retain priority across edits; table and external controls agree; invalid initial/programmatic requests are reported; and remote results are never locally re-sorted. Check header keyboard interaction, visible direction/priority and native toolkit integration separately across backends.
 
-See [list sessions and sources](lists.md), [UiTableColumn](../api/components/UiTableColumn.md), [UiListOptions](../api/types/UiListOptions.md), and the [collection ownership map](collections.md).
+See [list sessions and sources](lists.md), [UiTableColumn](../api/components/UiTableColumn.md), [`UiListOptions`](../api/types/UiListOptions.md), and the [collection ownership map](collections.md).
 
 
 ## External sorting presentations

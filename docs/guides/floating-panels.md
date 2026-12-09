@@ -56,6 +56,22 @@ A direct icon UiButton in UiFloating receives a visible backend-themed surface a
 
 Ordinary clicks toggle the bound drawer. A composition can bind UiFloating hidden to the expansion state when its launcher should disappear while the drawer is open. Keep an accessible close action in the drawer; hiding retains the launcher so closing can restore focus and its remembered position. Dragging the launcher moves only its host and snaps to its configured logical edge on release. Alt+arrow along the edge and the context-menu/touch-hold range editor provide alternatives. A controlled v-model:position can remember placement elsewhere; it is optional. Supply localized titles and resize names in production. The standard optional zOrder declaration participates in core ordering; a launcher cannot outrank its owning Surface's modal descendants through fixed CSS ranks.
 
+## Adjust launcher clearance
+
+To change the launcher’s clearance from the viewport, apply an application
+class to UiFloating and set `--ui-floating-clearance` in your application
+stylesheet after the backend stylesheet. Use a unitless number of pixels.
+
+```css
+.application-options-launcher {
+  --ui-floating-clearance: 20;
+}
+```
+
+For example, use `<UiFloating class="application-options-launcher" edge="end" draggable>`
+as the opening tag in the composition above. The backend adds platform safe
+areas to this clearance. The value affects placement within the available viewport.
+
 ## Drawer boundary and depth
 
 The drawer/docking presentation owns the visible border and depth treatment that presents it as raised relative to the content it overlays or pushes. The theme/backend supplies the concrete line and depth artwork. A flat line establishes separation but does not by itself fulfill the normal depth treatment. Forced-colors presentation retains a visible boundary when shadows are suppressed. This relationship preserves existing popup/modal ordering and does not assign a fixed global z-index.

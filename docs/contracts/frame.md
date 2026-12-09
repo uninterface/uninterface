@@ -1,6 +1,11 @@
 # Frame contract
 
-Conceptual scope: The named frame kinds are illustrative examples, not an exhaustive list of supported frames. The supported set remains open. Detailed behavior below is proposed until settled; no implementation API is prescribed.
+Use [cards](../api/components/UiCard.md), [input frames](../api/components/UiInputFrame.md),
+[modals](../api/components/UiModal.md), [drawers](../api/components/UiDrawer.md),
+[popovers](../api/components/UiPopover.md) or [tooltips](../api/components/UiTooltip.md)
+according to their documented behavior. Use the component references for supported options,
+lifecycle and limitations. The [current limits](#current-limits-and-unspecified-behavior)
+describe which decisions remain specific to each component.
 
 ## Business concept
 
@@ -33,15 +38,18 @@ The author may express a relationship to another element or to a screen region. 
 
 The implementation resolves concrete position and size from that relationship and the available space. A declared placement policy must explain whether a preferred location may change when space is insufficient. Exact offsets, stacking values, and positioning technology belong to the implementation.
 
-An attached frame must maintain its relationship as the anchor or available area changes. If the anchor disappears, the contract needs a defined response, such as closing the frame or using a declared alternative. The allowed placement vocabulary and fallback policies remain open.
+An attached frame must maintain its relationship as the anchor or available
+area changes. The chosen component's contract defines the allowed placements,
+viewport fallback, and behavior when the anchor becomes unavailable.
 
 Visual attachment does not require the frame to be a logical child of its anchor. It establishes a positioning relationship; state ownership and interaction scope need their own rules. See the [logical node contract](logical-node.md).
 
 The outer allocation and the inner layout must agree. The frame obtains an area from its surroundings and offers usable space to its content after presentation details are accounted for. An inner layout that requires bounded height must receive it through this integration, without consumers calculating border or padding deductions.
 
-## Proposed interaction obligations
+<a id="proposed-interaction-obligations"></a>
+<a id="modal-frame"></a>
 
-### Modal frame
+## Modal interaction
 
 Opening a modal establishes a named dialog and moves focus meaningfully into it. The surrounding content is masked and unavailable for interaction while the modal is active. Keyboard focus stays within the active modal interaction, including any legitimately owned popups. Closing restores focus to the invoking control or another meaningful visible destination when that control is unavailable.
 
@@ -49,21 +57,21 @@ Owned popup infrastructure must not change the modal's position, dimensions or r
 
 The visual mask and the interaction block are both required. A backdrop alone does not fulfill modality. Changes of theme or desktop/mobile presentation must preserve these guarantees.
 
-Escape, a close control, and a backdrop click are possible sources of a close request. Which sources are enabled is part of the frame's documented policy. Backdrop clicking is not assumed to dismiss every modal.
+For `UiModal`, the default dismissal routes are Escape and the close button. Use
+[`closeOn`](../api/components/UiModal.md#usage) to configure
+the enabled routes, including optional backdrop dismissal.
 
 ### Close requests and state
 
-Modal lifecycle state is managed through the shared [UI state contract](ui-state.md). Business code supplies closure decisions and can observe or request meaningful lifecycle changes without manipulating backend component state. The frame implementation fulfills the resulting presentation and interaction obligations.
+Business code supplies `beforeClose` on the modal control. Enabled dismissal
+routes and explicit session completion or cancellation requests consult this
+policy. It can await a decision such as discard confirmation. While the decision
+is pending, the active modal keeps its content and modality. Returning `false`
+keeps the run open. Terminal failure and forced teardown settle the run through
+their own paths. See the [modal run contract](#modal-run-contract) and the
+[modal guide](../guides/modals.md).
 
-A request to close and a completed closure are separate concepts. A close request expresses intent; it does not imply that the business action succeeded or that unsaved content may be discarded.
-
-A proposed lifecycle is: receive a request with its source, apply the declared closure policy, then either keep the frame open or commit closure. If the policy requires a pending decision, the frame remains in a coherent state until that decision resolves. Async approval, rejection, and repeated-request semantics require a specific contract before implementation.
-
-Each frame contract must identify who owns its open state and who decides whether closure proceeds. Implementations must honor that decision and keep visibility, focus, and modal blocking consistent. The exact state/event API remains open; consumers must not need backend-specific dismissal listeners.
-
-### Tooltip and popup frames
-
-A proposed tooltip contract supplies supplementary descriptive content associated with its subject, available through keyboard focus as well as the applicable pointer interaction. It preserves focus on the subject and follows the accessibility behavior for tooltips. Content that requires interactive controls needs a suitable interactive popup contract.
+## Tooltip and popup frames
 
 `UiTooltip` provides a supplemental description surface. Verify physical placement and hover continuity in the selected backend. See the [guide](../guides/navigation-and-tooltips.md). It provides literal `text` or formatted noninteractive default-slot content (the slot takes precedence), and a `host` slot exposing a `trigger` binding applied to the actual subject. Authors choose the host and supply localized supplementary content; backends own positioning, rendering and native integration, preserving host activation and existing accessible descriptions without a mandatory layout wrapper.
 
@@ -79,9 +87,11 @@ A proposed tooltip contract supplies supplementary descriptive content associate
 
 Click activation toggles visibility and, when combined with hover/focus, keeps the tooltip visible after pointer departure. Another click, outside activation or Escape dismisses the click-opened tooltip. A fresh trigger interaction rearms after dismissal; a controlled owner commits or declines visibility requests. The tooltip preserves host focus and ordinary actions. Authors choosing hover-only or manual activation must provide keyboard access to the supplementary description; essential instructions must remain available independently.
 
-Acceptance must verify actual host identity, preserved handlers and description associations, keyboard/pointer/touch interaction, dismissal, controlled updates, formatted content lifetime, viewport/scroll positioning, modal hosting and cleanup across supporting backends. Toolkit source feasibility does not establish these results. Disabled hosts, default touch behavior and delay policy remain open details.
+Acceptance must verify actual host identity, preserved handlers and description associations, keyboard/pointer/touch interaction, dismissal, controlled updates, formatted content lifetime, viewport/scroll positioning, modal hosting and cleanup across supporting backends. Consult the selected backend's documentation for native placement and interaction limits.
 
-A popup must state its role, whether it blocks outside interaction, what opens it, and how it closes. Focus movement, keyboard behavior, and accessible relationships follow that role. Choosing a floating appearance alone does not settle those behaviors.
+Use a popup with an interaction contract, such as [`UiPopover`](../api/components/UiPopover.md),
+for content with its own controls. The component's role determines outside
+interaction, opening and closing, focus movement, and accessible relationships.
 
 Anchored frames follow the [native arrow presentation principle](../guides/design-principles.md#native-arrows-on-anchored-surfaces). Preserve the matching native popover/popup's arrow treatment, including native arrows within reusable compositions. The backend owns artwork, theme and resolved attachment; consumers do not repair missing arrows with CSS. A decorative pointer conveys attachment, not role, modality, dismissal or focus ownership. Arrowless native control families remain valid; the existence of an arrow-capable lower-level primitive alone does not change their presentation contract.
 
@@ -107,7 +117,7 @@ Error capture covers operations executed or awaited through the lifecycle and fa
 
 A form and a modal remain independent controls. Hosted content can participate through a close-policy contract: for example, a business composition can inspect a form's dirty state and await a confirmation before allowing closure. The modal itself does not inspect forms, detect dirty values, infer completion from submission, or assume that a pending operation prohibits closing. Those decisions belong to the participating business composition. The same contract supports content unrelated to forms.
 
-The initial recommended dismissal policy permits cancellation requests from Escape and an explicit close control, with backdrop dismissal opt-in. Enabled routes consult the same asynchronous policy. Denial leaves the session and its pending result intact. Independently owned child modals support confirmation interactions; focus and dismissal belong to the active top interaction, with restoration to the parent when the child closes.
+A denied [close request](#close-requests-and-state) leaves the session and its pending result intact. An independently owned child modal can host the confirmation. Focus and dismissal belong to the active top interaction, with focus returning to the parent when the child closes.
 
 An active child popup that handles Escape has first use of the key. A composite
 picker closes its choices and returns focus to its trigger while the enclosing
@@ -118,7 +128,7 @@ closure, its exit animation does not reserve a later press. A closing native
 modal retains modality through its exit. Holding Escape does not dismiss a
 second layer. Browser-managed native picker behavior follows the platform.
 
-Each run settles once after presentation cleanup and run teardown. Owner teardown must also settle an outstanding interaction. Pending decisions and completion callbacks belong to the run that created them and cannot settle a later run. Recommended concurrent-call handling returns an error outcome for the competing call without altering the original call.
+Each run settles once after presentation cleanup and run teardown. Owner teardown must also settle an outstanding interaction. Pending decisions and completion callbacks belong to the run that created them and cannot settle a later run. A competing call returns an error outcome and leaves the original run intact.
 
 Observable acceptance includes sequential reuse, denied concurrency, all three result outcomes, partial setup and teardown failures, stale callbacks, denied closure, nested confirmation, and non-form content. Long-content reachability, owned popups, focus restoration, background blocking and environment continuity remain required parts of modal acceptance.
 
@@ -157,7 +167,11 @@ Drawer/docking presentation owns its visible border and depth treatment relative
 
 Plugin-provided frames and content must participate in these same boundaries. Backend-specific capabilities or unsupported combinations must be documented rather than hidden behind an apparently equivalent frame name.
 
-## Proposed acceptance scenarios
+<a id="proposed-acceptance-scenarios"></a>
+
+## Observable checks
+
+Apply these checks to the chosen component and the selected backend.
 
 | Scenario | Expected observable result |
 |---|---|
@@ -172,9 +186,9 @@ Plugin-provided frames and content must participate in these same boundaries. Ba
 
 ## Current limits and unspecified behavior
 
-The general frame model has no implemented common API for placement/fallback, open-state bindings, closure policy, nested frames or theme hierarchy. UiTooltip implements the scoped description surface above. Title/description integration and responsive coordination with layout and focus are also unspecified for future frame kinds. Existing components retain their own documented contracts. UiModal implements the scoped run contract above; the broader examples do not add general placement or arbitrary bounded-frame APIs. The implemented card subset is documented below.
-
-These are explicit design questions. An application or development agent should be able to select a documented frame and rely on its guarantees, without reconstructing masking, positioning, or focus management from vendor APIs.
+Placement and fallback, visibility bindings, closure policy, nesting and
+hierarchy are specified by each component's public contract. Use those references
+for supported combinations of framing, bounded allocation and scrolling.
 
 ## Implemented card subset
 
@@ -182,7 +196,7 @@ These are explicit design questions. An application or development agent should 
 
 ## Implemented region framing
 
-Ordinary UiRegionLayout supports shared separators, multiple adjustable adjacent numeric-share boundaries, and relative sibling layers with raised presentation. These coordinate allocation and outward framing without requiring UiCard wrappers. See [layout framing](../guides/layout-framing.md) for exact APIs, state lifetime, capabilities and acceptance. Framing of other layout kinds, grouped-scroll integration, bounded UiCard bodies and actual content overlays remain open.
+Region separators and raised surfaces supply outward framing without an extra card. See [layout framing](../guides/layout-framing.md) for allocation, lifetime and support limits.
 
 ## Modal width standard
 
@@ -190,7 +204,7 @@ Ordinary UiRegionLayout supports shared separators, multiple adjustable adjacent
 
 ## Dynamic stacking integration
 
-The [dynamic z-order contract](dynamic-z-order.md) defines core-owned ordering across surfaces, layers, groups and local parts. Universal `zOrder`, layout `zParts` and adapter registration are implemented; real-browser acceptance remains separately reported. Ordering is distinct from inward layout, visual framing and presentation strategies. Ordering does not replace layout, framing or strategy ownership.
+Frame surfaces participate in Core-owned ordering through `zOrder`. See [the dynamic z-order contract](dynamic-z-order.md) for scope, lifetime and acceptance.
 
 
 ## Drawer and popover implementation

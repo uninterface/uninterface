@@ -22,7 +22,10 @@ application require bounded content scrolling in addition to the insets.
 
 ## Current declarations and matching
 
-Core and backend packages expose `capabilities.json`. Capability identifiers are exact strings with a version suffix, such as `actions.v1` or `theme.colors.v1`. The backend descriptor exposes its supported identifiers at runtime. See [UiBackendDescriptor](../api/types/UiBackendDescriptor.md) and the [backend assembly contract](../api/backend/README.md).
+Core and backend packages expose `capabilities.json`. Capability identifiers are exact strings with a version suffix, such as `actions.v1` or `theme.colors.v1`. The backend descriptor exposes its supported identifiers at runtime. See [`UiBackendDescriptor`](../api/types/UiBackendDescriptor.md) and the [backend assembly contract](../api/backend/README.md).
+
+The [Core capability index](../api/constants/uiCoreCapabilities.md#core-capability-identifiers)
+links each declared Core ID to its owning behavior or public API.
 
 `createUiApplication(root, { requires })` checks explicit requirements against the union of core and selected-backend capabilities before mounting. Components also check the capabilities needed by their supplied options. Business code can inspect active support through [getUiRuntime](../api/functions/getUiRuntime.md). Tooling checking an arbitrary candidate can use [assertUiCapabilities](../api/functions/assertUiCapabilities.md).
 
@@ -90,12 +93,7 @@ Every declared capability must document its business meaning, implementation obl
 
 Verify that supported requirements pass, absent identifiers fail, invalid theme declarations fail, and failures do not activate a weaker substitute. Browser and manual checks remain necessary for interaction, geometry and accessibility claims. See the [test-kit contract](test-kit.md).
 
-## Proposed extensions — not implemented
-
-A broader model may express dependencies among backends, components, strategies and plugins, including conditional support and combinations. It would need to identify the origin of each requirement, distinguish unresolved support from verified support and retain hard errors for known mismatches. General version negotiation, conditional matching and automatic requirement discovery have no public API yet.
-
-The [plugin contract](plugin.md) distinguishes backend-specific extensions from higher-level compositions. Their eventual declarations should express actual dependencies without requiring a backend list for an independent composition. Capability matching would establish support; it would not replace [strategy agreement](strategy.md) or choose a conflict-resolution policy.
-
+## Component and presentation declarations
 
 Text editor extensions declare `input.text.readonly.v1`, `input.text.password.v1` and `input.text.multiline.v1`. Their exact behavior and backend obligations are defined by [UiTextInput](../api/components/UiTextInput.md). These capabilities are independent of `input.text.v1` and `control.focus.v1`; declare each capability separately. `theme.color-mode.v1` covers the shared application ownership/inheritance contract, not merely a toolkit's ability to render a dark palette.
 
@@ -113,3 +111,9 @@ on overflow and preserves the full text in the DOM.
 ### Collection editor coordination
 
 collection.editor.v1 is the core local projection/action coordination contract in [collection editors](../guides/collection-editors.md). collection.editor-focus.v1 is the backend integration with the optional core recovery callback, registered field focus handles and creation-action fallback described in [backend collection views](../api/backend/collections.md#editable-collection-focus-coordination). These are separate from list.value.v1 (draft ownership) and control.focus.v1 (individual focus handles). A matching attached collection requires backend recovery support at runtime; generic collections without the attachment retain their existing behavior. Verify immediate insertion/removal, view-local focus, stale-target cancellation and native fallback, not merely the presence of focus methods.
+
+## Proposed extensions — not implemented
+
+A broader model may express dependencies among backends, components, strategies and plugins, including conditional support and combinations. It would need to identify the origin of each requirement, distinguish unresolved support from verified support and retain hard errors for known mismatches. General version negotiation, conditional matching and automatic requirement discovery have no public API yet.
+
+The [plugin contract](plugin.md) distinguishes backend-specific extensions from higher-level compositions. Their eventual declarations should express actual dependencies without requiring a backend list for an independent composition. Capability matching would establish support; it would not replace [strategy agreement](strategy.md) or choose a conflict-resolution policy.

@@ -40,6 +40,10 @@ A range is `{ start, end }`. Null endpoints are unbounded only when allowOpenSta
 
 Local datetime values carry no zone suffix. UTC values end in Z; editing them requires an explicit timeZone, either IANA or a fixed offset. DST gaps fail. Overlaps reject by default, with explicit earlier/later choices. `defaultTime` can supply a time for a date-only datetime entry. No implicit system-timezone conversion is used for instant codecs.
 
+<a id="timezone-conversion-limit"></a>
+
+**Named-zone conversion limit.** Calendar dates accept years 0001–9999. Datetime conversion and projection with IANA zones can fail when the conversion encounters a year before 1000. For dates that early, keep the value as a local datetime or use UTC or an explicit fixed offset when it expresses the intended time.
+
 createUiDateCodec/createUiTimeCodec validate canonical strings and optional ranges. createUiDateTimeCodec additionally supports output date, unixSeconds and unixMilliseconds. Pass the codec to the owning control when business values differ from editing strings. For example:
 
 ```ts

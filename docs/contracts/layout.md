@@ -12,7 +12,7 @@ Use the component references for supported syntax, combinations and defaults.
 | Equal-width columns with automatic source-order rows | [UiGridLayout](../api/components/UiGridLayout.md) |
 | Responsive context separate from layout props | [Responsive layouts](../guides/responsive-layouts.md) |
 
-Ordinary UiRegionLayout supports user-adjustable adjacent numeric-share splits; all drawer modes support constrained resizing. The broader design below also discusses generalized grid placement/spanning and compact visibility, which are not available options. Implemented drawer expansion follows its own component contract. [Spacing and rendering ownership](#spacing-and-rendering-ownership) applies to the implemented layouts.
+Ordinary UiRegionLayout supports user-adjustable adjacent numeric-share splits. All drawer modes support constrained resizing. See [spacing and rendering ownership](#spacing-and-rendering-ownership) for shared rules and [current limits](#current-limits-and-unspecified-behavior) for the boundaries of the public API.
 
 ## Content height in bounded layouts
 
@@ -22,7 +22,7 @@ Implemented vertical UiLayout content allocations retain their intrinsic height,
 
 Layout expresses how containers receive space, divide that space among their contents, and change their participation as conditions change. A business author describes spatial relationships and behavior: beside, below, aligned, filling an area, scrolling, or expanding when opened.
 
-The contract covers:
+The layout model describes:
 
 - Horizontal and vertical arrangements.
 - Occupying available width or height and dividing space by proportions or a defined allocation policy.
@@ -124,31 +124,26 @@ Each named layout must document its purpose, slot meanings and optionality, allo
 
 Implementations must preserve those guarantees while realizing the underlying capabilities. Project-specific compositions and plugin-provided compositions use the same rules. Their documentation must allow a human or development agent to select and populate the layout without inspecting its implementation.
 
-## Proposed allocation semantics
+## Extent and division
 
 ### Arrangement and extent are separate
 
-Horizontal or vertical describes the direction in which children are arranged. It does not automatically mean full width, full height, equal shares, wrapping, or scrolling. Width and height occupancy must be independently expressible.
+Horizontal or vertical describes the direction of arrangement. Extent, division,
+wrapping, and scrolling follow their own options. The component reference
+defines the available combinations.
 
-“Full” means the usable area assigned by the parent, not necessarily the screen. Filling height requires an established available height; an implementation must not interpret an unconstrained parent as an instruction to fill the viewport. If that allocation cannot be resolved, the contract needs an explicit fallback or a reported configuration problem.
-
-A useful candidate alongside filling available space is content-based sizing: use the space needed by the contents within the applicable constraints. The exact sizing vocabulary and defaults remain open.
+`full` targets the usable area assigned by the parent. Filling height requires
+an established available height. See [content height in bounded layouts](#content-height-in-bounded-layouts)
+for intrinsic sizing and the component references for the behavior of each extent option.
 
 ### Division by ratio
 
-For a horizontal split of `1:2`, the first participating region receives one share of distributable width and the second receives two. For a vertical split, the ratio applies to height. Theme-owned spacing and any resizing affordance are accounted for before distributing that space, so authors do not calculate them.
-
-The implemented vertical resize integration measures sole direct UiContent roots and combines their natural-content or minimum-scroll-viewport heights with pair percentage constraints. When these minima cannot fit the host, the arrangement scrolls without replacing its content. This is a bounded integration, not a general minimum-size protocol for opaque children; horizontal allocation is unchanged. See [vertical resizing and content height](../guides/layout-framing.md#vertical-resizing-and-content-height).
-
-Ratios describe allocations, not guarantees that all content fits. Long content is handled by the declared overflow policy. A ratio applies while the allocation is feasible; constraints or an active user adjustment may require a different effective split under an explicitly defined policy.
-
-Proposed input rules: each participating share must be positive and finite, and the shares must identify the relevant children unambiguously. Zero-sized or hidden states should be expressed through visibility rather than an ambiguous zero share. Ratios, constraints, and participation changes need one documented resolution rule; their exact precedence is still open.
-
-### Division by algorithm
-
-An allocation policy must have a documented meaning that can be understood without knowing CSS. Candidate examples include equal shares, content-based allocation, and giving one region its required space while another receives the remainder.
-
-An algorithm contract must define its inputs, guarantees, response to insufficient space, and interaction with visibility and user adjustment. “Automatic” is not sufficient unless its observable behavior is specified. These examples are candidates, not an adopted set of algorithms or a requirement to accept arbitrary author code.
+For a horizontal `1:2` split, the first participating region receives one share
+of distributable width and the second receives two. For a vertical split, the
+ratio applies to height. Theme-owned spacing and any resizing affordance are
+accounted for before distributing that space. Ratios govern allocation. Long
+content follows the declared overflow policy. See [named allocation](../api/components/UiRegionLayout.md#named-allocation)
+for positive finite shares, content sizing, and omitted regions.
 
 ### Spare space in a flow
 
@@ -165,13 +160,21 @@ The author specifies whether the end user may adjust a split. The implementation
 
 Ordinary UiRegionLayout accepts named `resizeBoundaries` for adjacent numeric-share allocations on a full arrangement axis. Each boundary has an accessible label and percentage limits; core coordinates constraints across multiple boundaries. The mounted layout retains effective user shares through ordinary rerenders, label and framing changes. Changes to direction, extent, participating regions, declared division or resize limits reset them; remount also starts from the authored values. See [layout framing](../guides/layout-framing.md#resize-a-split) for exact rules. Durable persistence and application-specific cross-layout retention are not supplied. Other layouts do not acquire resize support through this contract.
 
+#### Vertical resizing and content height
+
+During vertical resizing, a sole direct `UiContent` root contributes its
+measured natural height or its minimum scrolling viewport height. Core
+combines that minimum with the declared pair-percentage constraints. When
+the minima cannot fit, the whole arrangement scrolls and its children retain
+usable allocations. This integration is specific to vertical `UiRegionLayout`
+with these direct content roots. See [vertical resize minimums](../api/components/UiRegionLayout.md#vertical-resize-minimums)
+and the [resizing example](../guides/layout-framing.md#vertical-resizing-and-content-height).
+
 ## Grids
 
-The initial [UiGridLayout](../api/components/UiGridLayout.md) supports an explicit reactive column count, equal-width columns, source-order automatic row placement and backend-owned peer spacing. It preserves keyed children across column changes, retains column widths on incomplete rows, and adds no breakpoint detection. Core implements the shared geometry; backend `./layout` supplies spacing. Unequal tracks, spans and explicit placement remain proposals below.
+The [UiGridLayout](../api/components/UiGridLayout.md) supports an explicit reactive column count, equal-width columns, source-order automatic row placement and backend-owned peer spacing. It preserves keyed children across column changes and retains column widths on incomplete rows. Supply the column count for each responsive context. Core implements the shared geometry; backend `./layout` supplies spacing.
 
 A grid establishes shared rows and columns so that contents align in two dimensions. Independent rows of horizontally arranged children do not guarantee the same alignment.
-
-The author should be able to express the required row/column structure and how regions occupy it, with division rules applying on each axis. Explicit placement, spanning, and automatic placement are options to settle before a grid API is specified. Any automatic placement policy must preserve a documented reading order.
 
 The implementation owns track calculations and spacing. It must preserve declared alignment and meaningful reading/focus order; it must not silently rearrange business content to make it fit. Desktop and mobile can use different grid structures, or one can use a linear arrangement.
 
@@ -181,7 +184,7 @@ The business definition may specify different layouts for named contexts without
 
 A template expression, computed binding, or reusable business control translates context into ordinary layout props. UiLayout validates and fulfills those props without knowing the detector or producer. Related decisions such as direction, division, and extent should change together. See [responsive layouts](../guides/responsive-layouts.md) for direct usage and target-named `bindings.layout` compositions.
 
-Changing props preserves keyed content and business-owned editing state; focus remains meaningful. Control lifetime is a business decision, independent of responsive classification. Policies governing user-adjusted splits or visibility must separately document retention behavior when those capabilities are implemented.
+Changing props preserves keyed content and business-owned editing state; focus remains meaningful. Control lifetime is a business decision, independent of responsive classification. When the arrangement changes, use the rules in [Adjustable splits](#adjustable-splits) to determine when user-adjusted shares reset.
 
 The initial component applies defaults to omitted props and validates its current configuration. All capabilities needed by possible policies must be declared by the consumer/composition; arbitrary inactive code branches cannot be inspected by the component. Multiple layout context dimensions and layout-specific strategy queries remain open. General attachment, scope and query agreement follow the [strategy contract](strategy.md); they do not infer layout policy from Vue prop order.
 
@@ -191,29 +194,26 @@ Horizontal and vertical scrolling are separate capabilities. Requesting vertical
 
 An internal scroll region requires a bounded allocation along the scrolling axis. “Scroll vertically” cannot create a meaningful limit when height is otherwise unlimited. The parent allocation and the scroll policy must therefore agree.
 
-Proposed rule: disabling scrolling on an axis does not authorize silent clipping of essential content. The layout must use a documented alternative, such as growth, permitted reflow, or scrolling by an ancestor, or report that the constraints cannot be satisfied. The default overflow policy is still open.
+Choose an allocation that keeps essential content reachable, such as content
+height, permitted wrapping, or scrolling in an ancestor. The chosen layout's
+reference defines its overflow options and defaults.
 
 Nested scroll regions must remain operable by keyboard and pointer/touch input. Focused controls and relevant validation feedback must be reachable. Defining a scroll region does not require virtualization or a custom scrollbar.
 
-## Visibility, compact states, and drawers
+<a id="visibility-compact-states-and-drawers"></a>
 
-Visibility governs both what can be perceived and how a region participates in layout. A condition must refer to supplied state or an established rule; the layout does not invent the business condition.
+## Drawer visibility and allocation
 
-Proposed distinctions:
+The drawer's declared mode controls its space relationship. An expanded docked
+drawer reserves space through `UiDrawerLayout`. Modal and panel drawers overlay
+the viewport. Layout defines the allocation, while the [frame](frame.md) supplies
+outward placement and the selected mode's interaction. See [drawer and popover implementation](#drawer-and-popover-implementation)
+for the available modes.
 
-| State | Presentation and interaction | Space allocation |
-|---|---|---|
-| Expanded | Full content is available | Uses its agreed expanded allocation |
-| Compact | A defined summary, handle, or reduced representation remains available | Uses its agreed compact allocation |
-| Hidden | Content is not presented or available for interaction | Space is released or reserved according to an explicit policy |
-
-Compacted and hidden are different states. A compact region requires a meaningful compact representation; shrinking full content until it is unreadable does not fulfill that role.
-
-A drawer illustrates the combination: closing it hides its full content or presents a compact representation; opening it makes the full content available within an agreed region. “Expanded” does not necessarily mean full screen.
-
-Opening also needs a space relationship: it might take a share from adjacent content or overlay an existing region. The name “drawer” alone does not settle this choice. Layout defines the allocation effect; an accompanying [frame](frame.md) supplies outward placement and overlay interaction where applicable. An overlay does not automatically imply a modal interaction; focus containment, dismissal, and restoration follow the selected frame's interaction contract.
-
-The implementation must keep hidden content out of keyboard interaction and the accessibility tree, and handle focus meaningfully when its current region closes. Layout visibility alone must not reset business values or imply authorization. Whether a hidden region remains mounted is a separate lifecycle choice.
+The implementation keeps hidden content out of keyboard interaction and the
+accessibility tree, and manages focus when the active region closes. The
+drawer contract defines mounted state and dismissal. Business values and
+authorization stay with their owners.
 
 ## Responsibility boundary
 
@@ -242,7 +242,11 @@ Implementations may use different technologies and presentation techniques. Requ
 
 These examples guide high-level use. Select a layout from the required relationship, supply the relevant decisions, and rely on its contract for geometry. Missing business decisions—such as whether opening a region may obscure another—must be clarified rather than converted into arbitrary CSS choices.
 
-## Proposed acceptance scenarios
+<a id="proposed-acceptance-scenarios"></a>
+
+## Observable checks
+
+Apply these checks to the supported component or composition and the selected backend.
 
 | Scenario | Required observable result |
 |---|---|
@@ -264,8 +268,6 @@ These examples guide high-level use. Select a layout from the required relations
 
 Current linear, flow, region and equal-column grid defaults are specified in their component references. Region resize limits and reset behavior follow the region API; drawer extent limits follow the drawer API. Additional allocation algorithms, generalized adjustment/persistence policies, and general grid placement/spanning are not implemented. Their defaults must not be inferred from the existing layouts.
 
-Visibility needs a default space-reservation policy, a way to define compact and expanded allocations, and coordination with interaction and lifecycle contracts. Responsive policies need multiple-dimension/local-scope contracts and rules for user-adjusted state. These remain explicit gaps in the draft rather than hidden implementation defaults.
-
 ## Spacing and rendering ownership
 
 Logical components describe responsibilities and need not correspond one-to-one to HTML elements or backend views. Core can translate cooperating logical components into resolved backend bindings; backends own the concrete markup while preserving attributes, accessibility relationships, child identity and control state. Business components and third-party content remain opaque.
@@ -286,7 +288,7 @@ their theme-owned distances.
 
 ## Implemented region framing
 
-Ordinary UiRegionLayout supports shared separators, multiple adjustable adjacent numeric-share boundaries, and relative sibling layers with raised presentation. These coordinate allocation and outward framing without requiring UiCard wrappers. See [layout framing](../guides/layout-framing.md) for exact APIs, state lifetime, capabilities and acceptance. Framing of other layout kinds, grouped-scroll integration, bounded UiCard bodies and actual content overlays remain open.
+UiRegionLayout coordinates separators, adjustable adjacent shares and raised sibling regions. See [layout framing](../guides/layout-framing.md) for allocation, lifetime and support limits.
 
 ## Scrolling content and clipping boundaries
 
@@ -294,7 +296,7 @@ Every clipping host must account for the normal presentation of its intended con
 
 ## Dynamic stacking integration
 
-The [dynamic z-order contract](dynamic-z-order.md) defines core-owned ordering across surfaces, layers, groups and local parts. Universal `zOrder`, layout `zParts` and adapter registration are implemented; real-browser acceptance remains separately reported. Ordering is distinct from inward layout, visual framing and presentation strategies. Ordering does not replace layout, framing or strategy ownership.
+Layout allocations participate in Core-owned ordering through `zParts`. See [the dynamic z-order contract](dynamic-z-order.md) for scope, lifetime and acceptance.
 
 ## Implemented optional density
 
@@ -303,7 +305,7 @@ UiLayout, UiFlowLayout and UiGridLayout accept scoped presentation intent throug
 
 ## Drawer and popover implementation
 
-UiDrawer implements modal run and persistent panel modes; UiPopover implements anchored run interactions with optional modality. See [the public guide](../guides/drawers-and-popovers.md) for exact ownership and limits. Modal/panel modes overlay the viewport; docked mode reserves space through UiDrawerLayout with the same retained expansion owner as panel. UiFloating supplies an independently repositionable launcher, and all drawer modes support shared constrained resizing. See [floating panels](../guides/floating-panels.md). Compact rails remain draft. Anchored popovers follow a registered subject with viewport fallback; they do not adopt tooltip/menu semantics. Async run lifecycle is shared with UiModal and can be encapsulated as a business method. Browser geometry and assistive-technology acceptance remain distinct from DOM-only verification.
+UiDrawer implements modal run and persistent panel modes; UiPopover implements anchored run interactions with optional modality. See [the public guide](../guides/drawers-and-popovers.md) for exact ownership and limits. Modal/panel modes overlay the viewport; docked mode reserves space through UiDrawerLayout with the same retained expansion owner as panel. UiFloating supplies an independently repositionable launcher, and all drawer modes support shared constrained resizing. See [floating panels](../guides/floating-panels.md). Anchored popovers follow a registered subject with viewport fallback; they do not adopt tooltip/menu semantics. Async run lifecycle is shared with UiModal and can be encapsulated as a business method. Browser geometry and assistive-technology acceptance remain distinct from DOM-only verification.
 
 Drawer/docking presentation owns its border and depth relative to the content it overlays or pushes. UiDrawerLayout and enclosing layouts must permit that paint to remain visible while preserving allocation, scrolling and motion containment; the layout does not supply a second drawer border. This agreed division of responsibility differs from UiRegionLayout's ownership of ordinary shared region separators. The supporting backends provide this treatment by default; see the [drawer boundary guide](../guides/floating-panels.md#drawer-boundary-and-depth).
 
@@ -317,3 +319,13 @@ Depth (equal level or one neighbour raised) and emphasis are independent. Start�
 ## First-baseline peer alignment
 
 Horizontal UiLayout and UiFlowLayout support explicit `align="baseline"`, as part of `layout.align.v2`. This aligns first text baselines within each row, including wrapped rows; it does not equalize control heights. Backends propagate editable/caption references through their own control, field, form and allocation wrappers. Under this capability, direct UiIcon children center vertically in horizontal baseline and center rows. Native baseline synthesis applies to other items without a text baseline. Above-labelled fields expose the label row; floating/hidden labels expose editable content. Layout does not inspect opaque business children or coordinate lower editor rows independently of labels. Vertical requests fail loudly; UiRegionLayout and UiGridLayout do not gain this option. Stretch is the default. See [field alignment](../guides/field-alignment.md#selectable-peer-baseline-alignment) for author obligations and observable checks.
+
+<a id="proposed-allocation-semantics"></a>
+<a id="division-by-algorithm"></a>
+
+## Proposed layout extensions
+
+Generalized allocation algorithms, unequal grid tracks with spans or explicit
+placement, compact rail allocations, and local or multidimensional responsive
+detection are design topics. Each would need its own rules for available space,
+participation, reading order, and retention through changes.

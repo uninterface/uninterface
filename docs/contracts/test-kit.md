@@ -42,13 +42,15 @@ Control and simulated-DOM checks establish state and wiring behavior. Browser ch
 
 Backend implementations must permit repeatable scenarios and resource cleanup without changing business-owned control lifetime. The same business scenarios should run against each candidate without duplicated rule tests. Runner configuration, test commands and report storage belong to the environment supplying the scenarios; they are not installed by core.
 
-## Proposed coverage — not implemented by this contract
+<a id="proposed-coverage--not-implemented-by-this-contract"></a>
 
-| Scenario | Required behavior if supported |
+## Workflow coverage examples
+
+| Scenario | Required behavior |
 |---|---|
-| Form inside a modal | Field feedback remains associated; focus, background interaction and closing follow the modal contract |
-| Desktop table changes to mobile cards | The shared list control retains filters and selection |
-| Local child-list editing | Edits affect the parent draft without requiring an API; filtering does not remove hidden values |
-| Composed rich input | Draft, value, availability, validation, reset and focus obey the field contract |
+| [Form inside a modal](../guides/form-modals.md) | Field feedback remains associated; focus, background interaction and closing follow the modal contract |
+| [Table/card switching](../guides/collection-presentation.md) | The shared list control retains filters and selection |
+| [Local child-list editing](../guides/editable-collections.md) | Edits affect the parent draft without requiring an API; filtering does not remove hidden values |
+| [Composed input frame](../api/components/UiInputFrame.md) | Draft, value, availability, validation, reset and focus obey the field contract |
 
-These are coverage directions, not claims that modal, list or rich-input APIs exist. Additional harness interaction models, general capability-driven selection, standardized reporting and release gates remain unspecified. Any extensions must retain the shared-rule and real-interaction boundaries above.
+Use these examples to design conformance cases. Each result applies to the backends, versions and operations exercised. Runner reports and release gates belong to the project running the scenarios.

@@ -5,9 +5,10 @@ Uninterface provides a UI language and usage principles for conventional busines
 ## Build an application
 
 1. [Getting started](getting-started.md): include core and one backend in a Vue application.
-2. [Usage guides](guides/README.md): compose business components and manage their controls and lifetime.
-3. [API reference](api/README.md): look up individual components, functions, types and constants.
-4. [Testing workflows](guides/testing.md): exercise business behavior independently of backend markup.
+2. [Edit a record](examples/README.md#edit-a-record) or [browse records as a table or cards](examples/README.md#browse-records-as-a-table-or-cards) with a complete example.
+3. [Usage guides](guides/README.md) explain business composition, controls and lifetime.
+4. [API reference](api/README.md) documents the components, functions, types and constants.
+5. [Testing workflows](guides/testing.md) shows how to verify business behavior.
 
 The API reference defines usable exports and local limitations. Conceptual contracts identify any unsupported extensions explicitly.
 

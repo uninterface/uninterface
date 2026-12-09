@@ -20,19 +20,15 @@ For example, an author can describe a “Billing details” group containing a s
 
 Relationships between nodes are defined by the concepts involved. There is no universal meaning of “belongs to” that determines every responsibility.
 
-Child composition commonly establishes a relationship: fields can participate in a form through being its children. Some concepts add a more specific role: content in `ModalBodyLayout` is a child assigned to its main, header, or footer slot, whose contract determines how that content is arranged.
-
-Field meaning is independent of form participation: a field represents an editable business value and may also be used on its own. The current form API establishes participation through the explicit field-control collection passed to [createUiFormControl](../api/functions/createUiFormControl.md). Child-based association above describes a possible relationship mechanism, not automatic registration implemented by `UiField` or `UiForm` today.
-
-Other relationships do not require child composition. A tooltip or popup can be visually anchored to another node without being its child. This visual attachment identifies its positioning reference; it does not by itself establish state ownership, form participation, or lifecycle behavior.
-
-| Example | Meaning of the relationship |
+| Implemented example | Meaning of the relationship |
 |---|---|
-| Fields within a form | Child composition can establish form participation |
-| Content in `ModalBodyLayout`'s main slot | Child composition plus a named slot role with layout guarantees |
-| Tooltip or popup anchored to a control | Visual attachment, without a requirement to be the control's child |
+| Field in a form | The named field-control collection passed to [`createUiFormControl`](../api/functions/createUiFormControl.md) establishes participation. Render the field with the corresponding control. Nesting `UiField` inside `UiForm` leaves that collection as supplied. |
+| Content in a modal's footer slot | [`UiModal`](../api/components/UiModal.md#footer-authoring) allocates the footer region. The author owns the arrangement inside the custom footer. |
+| Tooltip or popover anchored to a control | The anchor provides the positioning reference. The [frame contract](frame.md) and component references define state ownership and interaction. |
 
-Each concept's contract must describe its relationships and their effects. The examples do not impose one parent rule or one relationship vocabulary across every component. Rules for indirect descendants, intervening groups, and explicit associations remain to be defined by the relevant contracts.
+A field can represent an editable business value on its own. Concept-specific
+contracts define which relationships affect participation, presentation, and
+lifetime.
 
 ## Implementation responsibilities
 
@@ -48,9 +44,12 @@ The [UI state contract](ui-state.md) assigns state maintenance to controls. A li
 
 These behaviors are defined through the control/view boundary, rather than a universal logical-node identity rule. Node identification may still be needed for implementation or item matching; it must not decide business synchronization policy.
 
-## Decisions still open
+<a id="decisions-still-open"></a>
 
-This definition does not yet establish:
+## Proposed relationship extensions
+
+Broader relationship rules, including automatic form registration through
+child composition or intervening groups, are design topics.
 
 - Identification mechanisms needed by particular concepts, such as matching reordered list items.
 - Detailed rules for each concept's composition, associations, and state ownership.

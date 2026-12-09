@@ -31,7 +31,7 @@ The [control presentation principles](../guides/design-principles.md) establish 
 | [Lists](list.md), [control/view APIs](list-api.md), [view/value contracts](list-view-decisions.md) | List controls, sources, views, pagination/continuation and parent-value editing integration |
 | [Entries](entries.md) | Shared collections, source lifecycle, menus and selection |
 | [Search and suggestions](search.md) | Search controller, input bindings and custom-editor suggestion surface |
-| [Date/time input family](date-time.md) | String values/codecs, view projection, timezone, eligibility and half-open range direction |
+| [Date/time input family](date-time.md) | String values/codecs, view projection, timezone, eligibility and date/time range boundaries |
 
 ## Shared guarantees and extension
 
@@ -40,7 +40,7 @@ The [control presentation principles](../guides/design-principles.md) establish 
 | [Accessibility](accessibility.md) | Responsibilities and verification |
 | [Internationalization](i18n.md) | Language, formatting context, and semantic stability |
 | [Capabilities](capability.md) | Explicit support, requirement matching, and failure behavior |
-| [Plugins](plugin.md) | Backend extensions and higher-level compositions |
+| [Plugins](plugin.md) | Proposed plugin forms and supported custom-control integration |
 | [Test kit](test-kit.md) | Shared scenarios and acceptance against documented rules |
 
 For implementation details, use the [backend authoring reference](../api/backend/README.md). For application composition, use the [usage guides](../guides/README.md).

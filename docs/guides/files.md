@@ -166,8 +166,14 @@ Verify retained and service transitions, cancellation/retry, delivery failure, o
 
 [UiFileInput](../api/components/UiFileInput.md) reports `file-rejected(issue)`
 with its display string for the current acquisition in standalone and field
-mode. The existing file remains selected. [UiUploadRegion](../api/components/UiUploadRegion.md) reports
-`file-rejected(issue)` with a [UiUploadIssue](../api/types/UiUploadIssue.md)
+mode. The existing file remains selected. A new acquisition, clearing the input,
+an external draft change, field replacement, disabling the input, making it
+readonly, deactivation or unmount supersedes pending acquisition. If an observer
+clears the input or starts another acquisition before the event is delivered,
+the superseded rejection event is suppressed.
+
+[UiUploadRegion](../api/components/UiUploadRegion.md) reports
+`file-rejected(issue)` with a [`UiUploadIssue`](../api/types/UiUploadIssue.md)
 for an active chooser or drop that the binding rejects. For a binding operation
 called by the application, use its [outcome](../api/types/UiUploadOutcome.md).
 Transfer or delivery failures stay on the workflow's state and recovery paths.

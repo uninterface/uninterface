@@ -6,7 +6,12 @@ Use `@uninterface/uninterface` for business-facing components and controls, toge
 
 Use Node.js 24 or 26 and a Vue 3 project compatible with the current `^3.5.18` peer dependency. Use a bundler that processes Vue single-file components, such as Vite with `@vitejs/plugin-vue`. TypeScript projects should use Vue-aware type checking, such as `vue-tsc`.
 
-These instructions assume an existing Vue application. See the [API reference](api/README.md) for supported exports and limitations.
+These instructions assume an existing Vue application. For a published npm installation, read
+the Markdown shipped with your installed Core at
+`node_modules/@uninterface/uninterface/docs/README.md`. Check the installed versions with
+`npm ls @uninterface/uninterface @uninterface/backend`. Use the backend setup guide for its
+installed version. If you are working from source, use the
+[API reference for this checkout](api/README.md).
 
 ## Package format
 
@@ -14,21 +19,44 @@ Core's compiled package provides ESM and TypeScript declarations. To use a local
 
 ## Resolve core and select a backend
 
+Browse the [public Uninterface backend repositories](https://github.com/orgs/uninterface/repositories?q=backend-).
+From the backend's README, follow **Application setup** for installation, compatible versions,
+build plugins and stylesheet imports. Open its **Capability manifest** and check the IDs your
+application needs against `provides`. If the backend is already installed, read the manifest at
+`node_modules/@uninterface/backend/capabilities.json` and use the setup guide for the installed version.
+
 Make `@uninterface/uninterface` available to the application and resolve the chosen backend under `@uninterface/backend`. The alias must resolve to the same package for the bundler and TypeScript, including imports from core. Core resolves the descriptor and statically imported component views through that alias. Keep one runtime copy of Vue and core.
 
 In a Vite app that consumes Core or its selected backend as Vue/TypeScript source, follow the selected backend's dependency optimizer configuration. Excluding Core and the backend alias from prebundling keeps setup and views on the same modules during development, so they share Vue injection keys.
 
-Choose a backend whose declared capabilities satisfy your application. Follow that package's installation guide for compatible versions, dependencies, build plugins, stylesheet effects and limitations. Core defines the integration protocol without maintaining toolkit-specific setup branches.
+## Configure Vite
+
+The selected backend's setup guide lists any required build hooks and
+dependency-resolution settings. Start with the Vue plugin in `vite.config.ts`
+and apply that guide's additions.
+
+```ts
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+
+export default defineConfig({
+  plugins: [vue()],
+})
+```
+
+For TypeScript, use `"moduleResolution": "Bundler"` and run `vue-tsc` to
+check the application's Vue components and imports.
 
 ## Initialize the application
 
-Follow the selected backend's guide for required build plugins and stylesheet effects. Its `integration` module supplies native Vue setup, locale resources and icon defaults automatically:
+Use this application entry after applying the selected backend's setup.
+Check its guide for stylesheet side effects and any additional imports.
+`createUiApplication` loads the backend's integration descriptor through the alias.
 
 ```ts
+// src/main.ts
 import { createUiApplication } from '@uninterface/uninterface/setup'
-import '@uninterface/backend/font.css'
 import '@uninterface/backend/style.css'
-import '@uninterface/uninterface/style.css'
 import App from './App.vue'
 
 const app = createUiApplication(App, {
@@ -40,9 +68,16 @@ await app.ui.ready
 app.mount('#app')
 ```
 
-The returned object is a Vue app: install routing and other application plugins with `app.use(...)` before mounting. Omit `document` for an embedded application. Use `ssr: true` with a stable `idPrefix` for each SSR root, identical during hydration. Create a fresh app per request, await readiness and dispose it in `finally`; see [application isolation and supported SSR scope](guides/application-isolation.md). Keep Vue and core deduplicated when using local packages. The backend's build plugin remains build-time configuration; no business component imports it.
+Mount into your Vue application's existing `#app` element. Add routing and
+other application plugins with `app.use(...)` before mounting; Core installs
+the selected backend integration. Omit `document` for an embedded app.
+For SSR, use a fresh app per request, pass `ssr: true` and use the same
+stable `idPrefix` when hydrating. Await readiness and dispose the server
+app in `finally`. [Application isolation and SSR](guides/application-isolation.md)
 
-Choose one font entry first: **Backend default · Network** (`@uninterface/backend/font.css`, recommended), **Backend default · Bundled** (`@uninterface/backend/font-bundled.css`), **Uninterface default · Network** (`@uninterface/fonts/font.css`), or **Uninterface default · Bundled** (`@uninterface/fonts/font-bundled.css`). Then always import `@uninterface/backend/style.css`. The Uninterface choices require the optional `@uninterface/fonts` package. Omit the font import to use system fonts without downloads. See [typography and font delivery](guides/typography.md) for exact steps, CSP and deployment requirements.
+The entry above uses system fonts. For a supplied font set, import one
+supported font entry before the backend stylesheet. The backend's typography
+guide identifies its recommended entries and family. [Typography and font delivery](guides/typography.md)
 
 ## Optional document margin policy
 
@@ -66,7 +101,7 @@ See the [class reference](api/styling-classes/uninterface-body-margin0.md) for i
 
 ## Use semantic components
 
-A small `App.vue` can combine ordinary content with an Uninterface action:
+Use this `App.vue` to check a basic interaction after configuring any compatible backend.
 
 ```vue
 <script setup lang="ts">
@@ -93,7 +128,7 @@ const reviewed = ref(false)
 </template>
 ```
 
-This example keeps its state in memory. The application decides what reviewing means and how to persist it. The button provides action semantics; the backend provides its appearance and interaction treatment. The heading and explanatory content remain ordinary HTML.
+Run your Vue app and activate **Mark reviewed**. The button becomes disabled and **Request reviewed.** appears as a status message. The example keeps its state in memory. The application decides what reviewing means and how to persist it. The button provides action semantics, and the backend supplies its appearance and interaction treatment. The heading and explanatory content remain ordinary HTML.
 
 [UiApp](api/components/UiApp.md) supplies the application surface through the selected backend and inherits the document typography established by backend assembly. It follows ordinary document flow; the application supplies its content and internal layouts. Individual Uninterface components can also be used without UiApp.
 
@@ -103,11 +138,19 @@ Initialize the application with `createUiApplication` from `@uninterface/uninter
 
 For an actual editor, encapsulate field definitions, codecs, validation, and control lifetime inside a business component. Its consumer should normally provide typed data and a save operation. Follow [business component composition](guides/business-components.md), then use [control bindings](guides/control-bindings.md) for submit/reset activity and availability.
 
+Try the [record editor](examples/README.md#edit-a-record) for validation, retry and reset, or
+the [record browser](examples/README.md#browse-records-as-a-table-or-cards) for one list session
+shared by table and card presentations.
+
 ## Inspect the selected assembly
 
 Use `getUiRuntime` from `@uninterface/uninterface` for the backend name, description, adapter version, toolkit dependency versions, theme vocabulary and capability checks. Business components do not need to import the backend package. See [runtime information](guides/runtime-information.md).
 
 Optional detector setup uses `@uninterface/uninterface/responsive`; theme authoring uses `@uninterface/uninterface/theme`. Vite applications can load SVG files into icon catalogues with `createUiIconLoader` from `@uninterface/uninterface/vite`; see [SVG setup](guides/localization-and-icons.md#svg-files). Ordinary components, controls and common types remain in core. The [API entry-point table](api/README.md#entry-points-by-responsibility) maps each audience to its imports.
+
+If setup reports a missing capability, use the ID in the error to check the selected backend's
+capability manifest and compatible Core version. If module resolution fails, verify that
+`@uninterface/backend` resolves to the intended package and follow that backend's Vite setup.
 
 ## Continue
 

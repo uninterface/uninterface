@@ -67,6 +67,9 @@ import { UiCollectionView } from '@uninterface/uninterface'
 
 ## Usage
 
+Start with the [runnable record browser](../../examples/README.md#browse-records-as-a-table-or-cards)
+to see one list session and one set of fields shared by the table and card presentations.
+
 Card grids adapt to the offered container width, including parent resizing without a viewport change. Omission or an empty `presentationOptions` uses bounded backend defaults. An explicit minimum without a maximum allows unrestricted growth. Use `useUiResponsive` in business composition to switch presentation by viewport.
 
 `height`, `scroll`, `infinite` and `showSummary` follow [UiList](UiList.md). Full height requires a bounded parent, enables vertical scrolling and pins table headers. Horizontal overflow remains explicit. `infinite?: boolean` defaults to false and requires an accumulation binding with full height. It enables automatic continuation for tables and both card presentations; it does not change the source pagination kind. Continuation is triggered by scrolling, including keyboard scrolling of the named viewport; no Load more button is shown. Explicit Retry and terminal feedback remain available. Numbered-page controls belong outside this mode. See the [infinite collection example](../../guides/collection-views.md#infinite-loading-in-tables-and-cards). Table and card accessible names target the semantic table/list; scroll naming targets the actual viewport.

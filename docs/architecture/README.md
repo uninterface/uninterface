@@ -49,3 +49,5 @@ The source separates control behavior, presentation contracts, and Vue compositi
 Import consumer APIs from `@uninterface/uninterface`, responsive setup from `@uninterface/uninterface/responsive`, theme authoring from `@uninterface/uninterface/theme`, and backend authoring contracts from `@uninterface/uninterface/backend`. Internal source paths are implementation details. Control factories include `createUiFieldControl`, `createUiFormControl`, and `createUiEntryControl`; their returned controls are distinct from the `UiField` and `UiForm` Vue components.
 
 Use `@uninterface/uninterface/setup` for application creation, `/i18n` for resource authoring and `/icons` for catalogue configuration. The [API entry-point table](../api/README.md#entry-points-by-responsibility) lists the complete public import boundaries.
+
+See [writing Uninterface documentation](documentation.md) for contribution conventions for public guides, contracts, examples and API references.

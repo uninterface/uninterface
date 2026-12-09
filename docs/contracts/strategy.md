@@ -47,6 +47,22 @@ A declaration contains typed query answers and immutable scope data. A backend a
 
 The common queries use **unanimity among supported contributions**: equal values agree; differing values return no agreement. A backend then retains its ordinary presentation. This is the agreement of these queries, not a universal resolver rule. A custom query must explicitly supply its agreement and can combine contributions in another documented way. Strategies participate in that agreement by contributing typed answers under the query's contract. Per-strategy negotiation callbacks and asynchronous agreement are outside the current implementation.
 
+```mermaid
+flowchart TD
+  accTitle: Strategy query from logical scope to rendering
+  accDescr: Core applies scope, barriers and query support before agreement. A backend resolves an agreed request or its ordinary presentation before rendering.
+  Query["Backend queries a logical node"] --> Scope["Apply logical scope and incoming barriers"]
+  Scope --> Support["Keep answers accepted by query support"]
+  Support --> Answers{"Any answers?"}
+  Answers -->|Yes| Agree["Apply the query's agreement to the remaining requests"]
+  Answers -->|No| Default["Resolve the backend's ordinary presentation"]
+  Agree --> Result{"Agreement returned a value?"}
+  Result -->|Yes| Resolve["Resolve the agreed request with defaults and supported fallback"]
+  Result -->|No| Default
+  Resolve --> Render["Render the resolved presentation"]
+  Default --> Render
+```
+
 Reactive replacement of use/block and their scopes updates decisions without remounting content. Repeated occurrences contribute separately; there is no deduplication or hidden instance priority. Query results expose `answered` with a value, or `unanswered` with `no-answer`/`no-agreement`, plus contributor names. Inspection does not establish backend conformance.
 
 ## Optional preferences, defaults and failures
@@ -164,7 +180,7 @@ cannot hide a backend-wide inconsistency.
 
 ## Dynamic stacking integration
 
-The [dynamic z-order contract](dynamic-z-order.md) defines core-owned ordering across surfaces, layers, groups and local parts. Universal `zOrder`, layout `zParts` and adapter registration are implemented; real-browser acceptance remains separately reported. Ordering is distinct from inward layout, visual framing and presentation strategies. Ordering does not replace layout, framing or strategy ownership.
+Presentation agreement is independent of Core-owned stacking. See [the dynamic z-order contract](dynamic-z-order.md) for scope, lifetime and acceptance.
 
 ### Layout density support
 

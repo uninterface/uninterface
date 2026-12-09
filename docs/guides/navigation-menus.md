@@ -111,4 +111,4 @@ Verify three-level navigation, icons at every depth, ignored checks/shortcuts, s
 
 Focused controller tests exercise real Vue Router guards/history and asynchronous races. Shared DOM checks exercise all four presentations across adapters. Browser geometry, transitions, mobile/RTL placement, focus handling and assistive-technology behavior require browser acceptance in addition to DOM checks; do not infer them from class assertions. Backend-specific implementation details and verification limits belong in each backend's navigation guide.
 
-For dynamic text in reusable definitions, use [UiTextSource and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.
+For dynamic text in reusable definitions, use [`UiTextSource` and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.

@@ -131,7 +131,7 @@ All logical parts contribute to the same field snapshot: `parts` never narrows i
 
 Observe `field.state.lastDraftChange` for optional origin, logical parts and the core-generated revision. Metadata is copied and immutable, and omission means unknown. Revision and detail are published together, but normal Vue watchers may batch successive changes. This supports current-state reactions and diagnostics, not guaranteed delivery of every event. Other revision changes clear the detail; validation without a draft change retains it.
 
-Verify that changing unfinished input invalidates previous success immediately, clears stale feedback, updates dirty state without changing the main input/baseline, and prevents older asynchronous checks or saves from publishing. Verify reset and owner cleanup, and that explicit validation includes the registered check. See [UiFieldControl](../api/types/UiFieldControl.md#internal-draft-changes) for the complete contract and [UiFieldDraftChange](../api/types/UiFieldDraftChange.md) for metadata.
+Verify that changing unfinished input invalidates previous success immediately, clears stale feedback, updates dirty state without changing the main input/baseline, and prevents older asynchronous checks or saves from publishing. Verify reset and owner cleanup, and that explicit validation includes the registered check. See [`UiFieldControl`](../api/types/UiFieldControl.md#internal-draft-changes) for the complete contract and [`UiFieldDraftChange`](../api/types/UiFieldDraftChange.md) for metadata.
 
 ## Submission owns one pass
 
@@ -141,9 +141,39 @@ Clicking Save directly from an edited field still submits for validation when le
 
 Submission locks editing and reset before validation, awaits its checks, and passes the validated snapshot to save without reparsing or rerunning rules. Submit-button loading covers validation and persistence. Duplicate submits are blocked through both stages. Direct `form.validate()` calls during submission await that submission's pass.
 
+```mermaid
+sequenceDiagram
+  accTitle: Form submission from Save to outcome
+  accDescr: The form control locks editing, validates once and calls save only for valid input. It publishes failures or applies the configured acceptance policy on success, then releases the submission locks.
+  actor User
+  participant Form as UiForm
+  participant Control as Form control
+  participant Save as Business save
+  User->>Form: Click the bound Save button
+  Form->>Control: Submit
+  Control->>Control: Lock editing and reset
+  Control->>Control: Run one validation pass
+  alt Invalid input
+    Control->>Control: Publish validation issues
+  else Valid input
+    Control->>Save: Save the validated snapshot
+    alt Save rejects
+      Save-->>Control: Report the failure
+      Control->>Control: Record the error and apply any recognized field issues
+    else Save resolves
+      Save-->>Control: Return the result
+      opt Acceptance configured
+        Control->>Control: Apply the acceptance policy
+      end
+    end
+  end
+  Control->>Control: Release submission locks
+  Control-->>Form: Resolve or reject the submission
+```
+
 Disposing the form invalidates pending checks and prevents a save that has not yet started. It does not undo a dispatched operation. Reset outside submission invalidates pending checks and restores baselines. Business code owns lifetime and must not bypass submission locks by directly resetting or accepting individual fields.
 
-See [UiFieldControl](../api/types/UiFieldControl.md), [UiFormControl](../api/types/UiFormControl.md), [UiCodec](../api/types/UiCodec.md), and [UiValidationRule](../api/types/UiValidationRule.md) for complete interfaces.
+See [`UiFieldControl`](../api/types/UiFieldControl.md), [`UiFormControl`](../api/types/UiFormControl.md), [`UiCodec`](../api/types/UiCodec.md), and [`UiValidationRule`](../api/types/UiValidationRule.md) for complete interfaces.
 
 ## Validation state and failure presentation
 

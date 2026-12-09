@@ -42,7 +42,7 @@ A bound notice infers visibility from the binding. With no delivery it renders n
 
 ## Content, translations and actions
 
-`send` accepts [UiFeedbackMessage](../api/types/UiFeedbackMessage.md) or a pure getter returning one. Use per-property `UiTextSource` functions for translated text, or a whole-message getter when other reactive content or structure changes, so updates do not create another occurrence or revive dismissed feedback:
+`send` accepts [`UiFeedbackMessage`](../api/types/UiFeedbackMessage.md) or a pure getter returning one. Use per-property `UiTextSource` functions for translated text, or a whole-message getter when other reactive content or structure changes, so updates do not create another occurrence or revive dismissed feedback:
 
 ```ts
 const item = feedback.send(() => ({
@@ -75,7 +75,7 @@ const unsubscribe = form.onReset(feedback.reset)
 onScopeDispose(unsubscribe)
 ```
 
-The form's native Reset button still uses `form.bindings.resetButton`. Its existing reset event path resets the form and then notifies subscribers. Pending or failed resets do not notify. A custom business reset action can call `feedback.reset()` directly. There is no watched reset-signal option or second button-click path. See [UiFormControl](../api/types/UiFormControl.md) for subscription cleanup and listener exceptions.
+The form's native Reset button still uses `form.bindings.resetButton`. Its existing reset event path resets the form and then notifies subscribers. Pending or failed resets do not notify. A custom business reset action can call `feedback.reset()` directly. There is no watched reset-signal option or second button-click path. See [`UiFormControl`](../api/types/UiFormControl.md) for subscription cleanup and listener exceptions.
 
 `route.dispose()` clears only its own current delivery and rejects future sends. `target.dispose()` clears every delivery and rejects sends from every connected route. Both are idempotent. Reset after disposal and operations on inactive item handles are harmless. A route cannot determine whether a later asynchronous `send` belongs to an obsolete operation: producers must retain their generation/session/cancellation guards.
 
