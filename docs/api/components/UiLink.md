@@ -82,6 +82,11 @@ time. An absent or empty target inherits the document's first `<base>` target
 when present. An explicit `_self` takes precedence over the document's target.
 
 The `disabled` prop and binding supply availability and `aria-disabled`.
+Destination links honor an authored `tabindex` while enabled and disabled.
+This lets callers keep an unavailable destination in the keyboard sequence for
+inspection. Without an authored value, an enabled destination follows native
+anchor tab order and a disabled destination uses `-1`. Application-only action
+links use `0` while enabled and `-1` while disabled.
 Disabled clicks also skip click handlers authored on the link. On enabled
 links, regular and one-time capture handlers run before the binding request.
 Use `preventDefault()` to cancel activation. Vue's `.stop` alone stops

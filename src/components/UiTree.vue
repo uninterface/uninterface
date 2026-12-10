@@ -99,10 +99,14 @@
       props.disabled || props.control.disposed || fieldBinding.value?.disabled,
     ),
   )
+  // Field validation publishes state even when it keeps the same draft.
+  const selectionInput = computed(() =>
+    field ? field.value.field.state.input : model.value,
+  )
   const selection = computed<readonly string[]>(() => {
     if (field && model.value !== undefined)
       throw new Error('UiTree selection belongs to its UiField.')
-    const input: unknown = field ? field.value.field.state.input : model.value
+    const input: unknown = selectionInput.value
     if (mode.value === 'single') {
       if (input == null) return []
       if (typeof input === 'string') return [input]

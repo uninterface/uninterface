@@ -37,17 +37,17 @@ export function createUiChoiceFilterEditor(
       'Choice-filter values must match the declared selection mode.',
     )
   const choices = createUiEntryControl(options.options)
-  const field = createUiFieldControl(
-    context.initialValue,
-    undefined,
-    [],
-    options.selection === 'multiple'
+  const field = createUiFieldControl(context.initialValue, undefined, [], {
+    // Validate explicitly so a draft feedback pass cannot delay the choice
+    // validation past the live filter's validation of the same edit.
+    revalidateOn: 'validate',
+    ...(options.selection === 'multiple'
       ? {
           inputEquals: (a: string[], b: string[]) =>
             a.length === b.length && a.every((key) => b.includes(key)),
         }
-      : {},
-  )
+      : {}),
+  })
   const editor = createUiFilterFieldEditor(
     context,
     field,

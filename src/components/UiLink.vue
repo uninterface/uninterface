@@ -89,6 +89,17 @@
   const buttonRole = computed(() =>
     Boolean(props.binding && props.binding.href === undefined),
   )
+  function tabIndex() {
+    if (buttonRole.value) return disabled.value ? -1 : 0
+    const authored = Object.entries(attrs).find(
+      ([name, value]) =>
+        uiTargetAttributeName(name) === 'tabindex' && value != null,
+    )?.[1]
+    return (
+      (authored as number | string | undefined) ??
+      (disabled.value ? -1 : undefined)
+    )
+  }
   const activeHref = computed(() =>
     disabled.value || buttonRole.value ? undefined : destination.value,
   )
@@ -138,15 +149,7 @@
     v-link-target
     v-bind="viewProps()"
     :role="role"
-    :tabindex="
-      disabled
-        ? -1
-        : buttonRole
-          ? 0
-          : ((attrs.tabindex ?? attrs['^tabindex'] ?? attrs['.tabindex']) as
-              | number
-              | undefined)
-    "
+    :tabindex="tabIndex()"
     @keydown="
       (event: KeyboardEvent) => {
         if (

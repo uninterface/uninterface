@@ -44,6 +44,8 @@ export function createUiChoiceFilterControl<
           undefined,
           [...(definition.rules ?? [])],
           {
+            // Choice changes and the filter commit already validate explicitly.
+            revalidateOn: 'validate',
             inputEquals: (a, b) =>
               Array.isArray(a) && Array.isArray(b)
                 ? a.length === b.length && a.every((key) => b.includes(key))
