@@ -113,6 +113,37 @@ Bind this to the same UiLayout. TypeScript checks that the table handles every d
 
 Declare `responsive.profile.v1` alongside `responsive.context.v1` when relying on custom profiles. Backends need no token declarations or changes: they fulfill the resulting layout requirements, which must still be declared and supported.
 
+## Allocate changing panels
+
+Use a positional array for a fixed split. To enlarge a document while keeping its allocation through reordering, bind the parent and name each direct participant. The document ID identifies the allocation. The editor ID independently identifies the Vue instance.
+
+```vue
+<script setup lang="ts">
+import { onUnmounted } from 'vue'
+import { createUiDivisionControl, UiButton, UiLayout } from '@uninterface/uninterface'
+
+defineProps<{ documents: { id: string, editorId: string, title: string }[] }>()
+const panes = createUiDivisionControl()
+onUnmounted(() => panes.dispose())
+</script>
+
+<template>
+  <UiLayout direction="horizontal" :division="panes.bindings.division">
+    <section v-for="doc in documents" :key="doc.editorId" v-bind="panes.bindings.item(doc.id, 1)">
+      <UiButton @click="panes.set(doc.id, 2)">Enlarge {{ doc.title }}</UiButton>
+      <UiButton @click="panes.reset(doc.id)">Restore</UiButton>
+      <textarea :aria-label="doc.title" />
+    </section>
+  </UiLayout>
+</template>
+```
+
+With two documents, enlarging one gives it twice the other's share. Removing a document releases space immediately. Its override survives until reset or disposal. Reset a key before assigning it to an unrelated document. `resetAll()` clears all overrides.
+
+For a bounded vertical results view with optional header or footer, leave those children unbound. Set `:height="bounded ? 'full' : 'content'"` on the delegated layout and `v-bind="panes.bindings.item('results', bounded ? 1 : 'content')"` on the direct results child. If a strategy component surrounds the results, put the binding on that component. Supply a definite parent height while bounded. Reset numeric overrides when leaving the bound, since they take precedence over updated fallbacks.
+
+Declare `layout.division.v1` for ordinary shares. Include `layout.division.v2` if a policy, fallback or command can request `preferred`. An older backend declaring only v1 can receive ordinary resolved shares. Core rejects preferred sizing there.
+
 ## Encapsulate a reusable layout control
 
 A named business control can encapsulate coordinated rules. This application-defined factory exposes a target-named binding consisting of ordinary [`UiLayoutProps`](../api/types/UiLayoutProps.md):

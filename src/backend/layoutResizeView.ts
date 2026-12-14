@@ -1,4 +1,11 @@
-import { onBeforeUnmount, onDeactivated, useId, watch, shallowRef } from 'vue'
+import {
+  onUpdated,
+  onBeforeUnmount,
+  onDeactivated,
+  useId,
+  watch,
+  shallowRef,
+} from 'vue'
 import { observeVerticalResize } from './verticalResizeView'
 import {
   observeLayoutSnap,
@@ -12,6 +19,44 @@ export function useUiLayoutResizeView(getBinding: () => UiLayoutViewBinding) {
   const id = useId()
   const itemId = (key: string) => `${id}-allocation-${encodeURIComponent(key)}`
   const resizeRoot = shallowRef<HTMLElement>()
+  // DOM insertion removes an existing node from its parent during adoption.
+  // https://dom.spec.whatwg.org/#concept-node-insert
+  // https://dom.spec.whatwg.org/#concept-node-adopt
+  // When Vue reorders with insertBefore, Chromium can blur a nested editor.
+  // Recover focus only if it fell back to the body. Blur handlers may have
+  // already run by the time Vue finishes the update.
+  let moved: HTMLElement | undefined
+  watch(
+    () => getBinding().items,
+    (next, prior) => {
+      const root = resizeRoot.value
+      const active = root?.ownerDocument.activeElement
+      if (!root || !active || active === root || !root.contains(active)) return
+      if (next.every((key, index) => prior[index] === key)) return
+      const positions = new Map(prior.map((key, index) => [key, index]))
+      let last = -1
+      for (const key of next) {
+        const index = positions.get(key)
+        if (index === undefined) continue
+        if (index < last) {
+          if (active instanceof root.ownerDocument.defaultView!.HTMLElement)
+            moved = active
+          break
+        }
+        last = index
+      }
+    },
+  )
+  onUpdated(() => {
+    const target = moved
+    moved = undefined
+    if (
+      target?.isConnected &&
+      resizeRoot.value?.contains(target) &&
+      target.ownerDocument.activeElement === target.ownerDocument.body
+    )
+      target.focus()
+  })
   observeVerticalResize(resizeRoot, getBinding, itemId)
   observeLayoutSnap(resizeRoot, getBinding, itemId)
   const boundaryAfter = (key: string) =>

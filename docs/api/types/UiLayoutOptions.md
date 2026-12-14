@@ -1,6 +1,6 @@
 # UiLayoutOptions
 
-Interface  for reusable layout policies. All members are optional: Used for UiLayout props and computed/control-produced bindings. Business code expresses arrangement/allocation rather than margins, pixels, or classes. The [UiLayout reference](../components/UiLayout.md) defines defaults, valid combinations, bounds, and acceptance rules. Core validates the current supplied options; omitted values receive component defaults. A division array must match the current participating child count. Coordinate dependent changes in one computed binding; see [responsive layouts](../../guides/responsive-layouts.md).
+Reusable layout policies for UiLayout props and computed or control-produced bindings. All members are optional. Business code expresses arrangement/allocation rather than margins, pixels, or classes. The [UiLayout reference](../components/UiLayout.md) defines defaults, valid combinations, bounds, and acceptance rules. Core validates the current supplied options; omitted values receive component defaults. A division array must match the current participating child count. Coordinate dependent changes in one computed binding; see [responsive layouts](../../guides/responsive-layouts.md).
 
 ## API
 
@@ -13,10 +13,12 @@ import type { UiLayoutOptions } from '@uninterface/uninterface'
 ### Declaration
 
 ```ts
+import type { UiLayoutDivision } from '@uninterface/uninterface'
+
 export interface UiLayoutOptions {
   direction?: 'horizontal' | 'vertical'
   align?: 'start' | 'center' | 'end' | 'stretch' | 'baseline'
-  division?: 'content' | 'equal' | readonly (number | 'content')[]
+  division?: UiLayoutDivision
   width?: 'content' | 'full'
   height?: 'content' | 'full'
   wrap?: boolean
@@ -30,7 +32,7 @@ export interface UiLayoutOptions {
 | --- | --- | --- |
 | `direction` | `'horizontal' \| 'vertical'` | Optional. Main axis used to arrange content. |
 | `align` | `'start' \| 'center' \| 'end' \| 'stretch' \| 'baseline'` | Optional. Alignment of content on the cross axis. |
-| `division` | `'content' \| 'equal' \| readonly (number \| 'content')[]` | Optional. Allocate the main axis between child regions. |
+| `division` | [`UiLayoutDivision`](UiLayoutDivision.md) | Optional. Allocate the main axis between child regions. |
 | `width` | `'content' \| 'full'` | Optional. Inline-size behavior of the layout. |
 | `height` | `'content' \| 'full'` | Optional. Choose content height or fill the available block size. |
 | `wrap` | `boolean` | Optional. Allow content to wrap where the layout supports wrapping. |

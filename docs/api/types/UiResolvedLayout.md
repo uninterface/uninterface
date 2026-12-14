@@ -1,6 +1,6 @@
 # UiResolvedLayout
 
-Interface  It has the same members/value types as [`UiLayoutOptions`](UiLayoutOptions.md), with every member required after defaults have been applied to the current props. It is the geometry-policy portion of the backend's [`UiLayoutViewBinding`](../backend/layout.md#uilayoutviewbinding).
+Core applies defaults to [`UiLayoutOptions`](UiLayoutOptions.md) and resolves delegated division to `content` or a positional array. Every member is required. It is the geometry-policy portion of the backend's [`UiLayoutViewBinding`](../backend/layout.md#uilayoutviewbinding).
 
 ## API
 
@@ -13,10 +13,12 @@ import type { UiResolvedLayout } from '@uninterface/uninterface'
 ### Declaration
 
 ```ts
+import type { UiLayoutDivision, UiDivisionBinding } from '@uninterface/uninterface'
+
 export interface UiResolvedLayout {
   direction: 'horizontal' | 'vertical'
   align: 'start' | 'center' | 'end' | 'stretch' | 'baseline'
-  division: 'content' | 'equal' | readonly (number | 'content')[]
+  division: Exclude<UiLayoutDivision, UiDivisionBinding>
   width: 'content' | 'full'
   height: 'content' | 'full'
   wrap: boolean
@@ -30,7 +32,7 @@ export interface UiResolvedLayout {
 | --- | --- | --- |
 | `direction` | `'horizontal' \| 'vertical'` | Main axis used to arrange content. |
 | `align` | `'start' \| 'center' \| 'end' \| 'stretch' \| 'baseline'` | Alignment of content on the cross axis. |
-| `division` | `'content' \| 'equal' \| readonly (number \| 'content')[]` | Allocate the main axis between child regions. |
+| `division` | [`UiLayoutDivision`](UiLayoutDivision.md) excluding [`UiDivisionBinding`](UiDivisionBinding.md) | Allocate the main axis between child regions. |
 | `width` | `'content' \| 'full'` | Inline-size behavior of the layout. |
 | `height` | `'content' \| 'full'` | Choose content height or fill the available block size. |
 | `wrap` | `boolean` | Allow content to wrap where the layout supports wrapping. |

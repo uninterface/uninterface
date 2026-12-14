@@ -9,6 +9,7 @@ import { uiLayoutPresentation } from '@uninterface/backend/layout'
 import { uiLayoutDensityQuery } from '../strategy/common'
 import { assertUiCapabilities } from '../backend/capabilities'
 import { availableHeightKey } from './hosting'
+import { assertNoDivisionItem, resolveDivision } from './division'
 import { flowSpacer } from './flow'
 import { layoutChildren, resolveLayout, type UiLayoutOptions } from './linear'
 import { hasRegionContent } from './regions'
@@ -30,7 +31,9 @@ export function createLinearLayout(
       ...zLayoutProps,
       direction: String as PropType<UiLayoutOptions['direction']>,
       align: String as PropType<UiLayoutOptions['align']>,
-      division: [String, Array] as PropType<UiLayoutOptions['division']>,
+      division: [String, Array, Object] as PropType<
+        UiLayoutOptions['division']
+      >,
       width: String as PropType<UiLayoutOptions['width']>,
       height: String as PropType<UiLayoutOptions['height']>,
       wrap: { type: Boolean, default: undefined },
@@ -91,6 +94,7 @@ export function createLinearLayout(
         let boundary = false
         for (const child of declared) {
           if (isSeparator(child)) {
+            if ('node' in child) assertNoDivisionItem(child.node, 'separator')
             boundary = true
           } else {
             const key = spacerKeys.has(child.key) ? undefined : child.key
@@ -100,9 +104,15 @@ export function createLinearLayout(
             boundary = false
           }
         }
+        const allocation = resolveDivision(props.division, children)
         const resolved = resolveLayout(
-          { ...props, 'aria-label': props.ariaLabel },
+          {
+            ...props,
+            division: allocation.division,
+            'aria-label': props.ariaLabel,
+          },
           children.length,
+          allocation.keys,
         )
         const centeredItems =
           resolved.direction === 'horizontal' &&
@@ -120,7 +130,13 @@ export function createLinearLayout(
         if (startEnd) requirements.add('layout.start-end.v1')
         if (hasSeparators) requirements.add('layout.separator.v1')
         if (spacers.length) requirements.add('layout.flow-spacer.v1')
-        if (resolved.division !== 'content')
+        if (
+          resolved.division === 'preferred' ||
+          (Array.isArray(resolved.division) &&
+            resolved.division.includes('preferred'))
+        )
+          requirements.add('layout.division.v2')
+        else if (resolved.division !== 'content')
           requirements.add('layout.division.v1')
         if (resolved.wrap) requirements.add('layout.wrap.v1')
         if (props.align !== undefined) requirements.add('layout.align.v2')

@@ -84,6 +84,8 @@ Control factories and composables from core, plus focused setup, localization, r
 
 ## Layout and responsive context
 
+- [createUiDivisionControl](createUiDivisionControl.md) — Override keyed UiLayout allocations
+
 - [createUiResponsive](createUiResponsive.md) — `@uninterface/uninterface/responsive` — Supply an application-owned responsive source
 - [defineUiResponsiveProfile](defineUiResponsiveProfile.md) — `@uninterface/uninterface/responsive` — Declare a finite responsive token vocabulary
 - [useUiResponsive](useUiResponsive.md) — Read the current responsive context

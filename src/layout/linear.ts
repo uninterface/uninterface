@@ -1,3 +1,8 @@
+import {
+  checkAllocation,
+  type UiLayoutDivision,
+  type UiDivisionBinding,
+} from './division'
 import { participatesInLayout } from '../components/internal/participation'
 import type { UiZLayoutProps } from '../stacking/authoring'
 import { Comment, Fragment, Text, type VNode } from 'vue'
@@ -5,7 +10,7 @@ import { Comment, Fragment, Text, type VNode } from 'vue'
 export interface UiLayoutOptions {
   direction?: 'horizontal' | 'vertical'
   align?: 'start' | 'center' | 'end' | 'stretch' | 'baseline'
-  division?: 'content' | 'equal' | readonly (number | 'content')[]
+  division?: UiLayoutDivision
   width?: 'content' | 'full'
   height?: 'content' | 'full'
   wrap?: boolean
@@ -18,7 +23,7 @@ export interface UiLayoutProps extends UiLayoutOptions, UiZLayoutProps {
 export interface UiResolvedLayout {
   direction: 'horizontal' | 'vertical'
   align: 'start' | 'center' | 'end' | 'stretch' | 'baseline'
-  division: 'content' | 'equal' | readonly (number | 'content')[]
+  division: Exclude<UiLayoutDivision, UiDivisionBinding>
   width: 'content' | 'full'
   height: 'content' | 'full'
   wrap: boolean
@@ -41,6 +46,7 @@ function fail(message: string): never {
 export function resolveLayout(
   props: UiLayoutProps,
   count: number,
+  itemKeys?: ReadonlyMap<number, string>,
 ): UiResolvedLayout {
   const result = { ...defaults }
   for (const key of keys) {
@@ -63,31 +69,38 @@ export function resolveLayout(
   if (Array.isArray(division)) {
     if (division.length !== count)
       fail('division must have one entry per participating child.')
-    if (
-      division.some(
-        (value) =>
-          value !== 'content' &&
-          (typeof value !== 'number' || !Number.isFinite(value) || value <= 0),
-      )
-    ) {
-      fail('division entries must be positive finite shares or "content".')
-    }
-  } else if (division !== 'content' && division !== 'equal')
+    for (const [index, value] of division.entries())
+      checkAllocation(value, itemKeys?.get(index) ?? String(index))
+  } else if (
+    division !== 'content' &&
+    division !== 'preferred' &&
+    division !== 'equal'
+  )
     fail('unsupported division.')
-  const shares =
-    division === 'equal' ||
-    (Array.isArray(division) && division.some((v) => typeof v === 'number'))
+  function rule(message: string, index: number) {
+    const key = itemKeys?.get(index)
+    fail(key ? 'item "' + key + '": ' + message : message)
+  }
+  const share = Array.isArray(division)
+    ? division.findIndex((v) => typeof v === 'number')
+    : -1
   if (
-    shares &&
+    (division === 'equal' || share >= 0) &&
     result[result.direction === 'horizontal' ? 'width' : 'height'] !== 'full'
   ) {
-    fail('proportional division requires full extent on the arrangement axis.')
+    rule(
+      'proportional division requires full extent on the arrangement axis.',
+      share,
+    )
   }
   if (
     result.wrap &&
     (result.direction !== 'horizontal' || division !== 'content')
   ) {
-    fail('wrapping requires horizontal content division.')
+    rule(
+      'wrapping requires horizontal content division.',
+      Array.isArray(division) ? division.findIndex((v) => v !== 'content') : -1,
+    )
   }
   if (result.scroll !== 'none' && !props['aria-label']?.trim())
     fail('a scroll region requires a meaningful aria-label.')

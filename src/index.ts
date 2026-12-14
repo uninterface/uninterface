@@ -129,6 +129,14 @@ export type {
   UiResponsiveContext,
   UiResponsiveProfile,
 } from './environment/context'
+export { createUiDivisionControl } from './layout/division'
+export type {
+  UiDivisionControl,
+  UiDivisionBinding,
+  UiDivisionItemBinding,
+  UiDivisionValue,
+  UiLayoutDivision,
+} from './layout/division'
 export type {
   UiLayoutOptions,
   UiLayoutProps,

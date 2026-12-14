@@ -16,7 +16,7 @@ import { UiLayout } from '@uninterface/uninterface'
 | --- | --- | --- | --- |
 | `direction` | `'vertical' \| 'horizontal'` | `vertical` | `vertical`; source-order flow along that axis |
 | `align` | `'center' \| 'start' \| 'end' \| 'stretch' \| 'baseline'` | `stretch` | `stretch`; align child allocations across the arrangement direction |
-| `division` | `'content' \| 'equal' \| readonly (number \| 'content')[]` | `content` | `content`; size each child by its content on the arrangement axis. `equal` divides available space equally; an array assigns one entry per participating child |
+| `division` | [`UiLayoutDivision`](../types/UiLayoutDivision.md) | `content` | Size all children by content, preferred size or equal shares, supply a positional array or delegate to a division control. |
 | `width` | `'content' \| 'full'` | `full` | `full`; fill the parent's offered width, or size by content within that offer |
 | `height` | `'content' \| 'full'` | `content` | `content`; grow with content, or fill a definite parent height |
 | `wrap` | `boolean` | `false` | `false`; when true, horizontal content-sized items continue on the next row |
@@ -55,6 +55,7 @@ None.
 | --- | --- |
 | `layout.linear.v1` | Horizontal/vertical source-order arrangement and content/full extent |
 | `layout.division.v1` | Equal, proportional, and content-plus-remainder allocation |
+| `layout.division.v2` | Full division vocabulary including `preferred`, required when any resolved allocation uses it |
 | `layout.reactive.v1` | Reactive prop updates with retained keyed content, editing state, and meaningful focus |
 | `layout.align.v2` | Explicit cross-axis alignment, including first text baselines and direct-icon centering in horizontal center and baseline rows |
 | `layout.wrap.v1` | Horizontal content flow across rows |
@@ -120,11 +121,24 @@ Fragments and `v-for` are transparent. Comments, empty text, and `v-if` false br
 
 UiLayout supplies theme-owned separation between peer items without an outer content inset. Use scrolling UiLayout when content should align with neighboring surfaces without another inset. Backends contain supported focus treatments within this unpadded boundary. Choose [UiContent scrolling](UiContent.md) when an additional content inset is actually intended. UiFlowLayout retains that peer spacing. Use UiRegionLayout for adjoining region allocations: it shares the allocation machinery but requests no region separation. These rules are local to each arrangement; nesting one layout in another does not override the inner layout's spacing.
 
+Keep `content` for adaptive sizing. Text can wrap inside a horizontal item even when the peers stay on one row. A horizontal scroll region preserves enough space for independent intrinsic action targets. Use `division="preferred"` to reserve each child's preferred intrinsic width, or mix `'preferred'` into an array. A child's own width limits still apply. Provide a named horizontal scroll region or a suitable scrolling ancestor when the row may overflow.
+
+```vue
+<UiLayout direction="horizontal" division="preferred" scroll="horizontal" aria-label="Statements">
+  <UiButton>Current statement</UiButton>
+  <UiButton>Previous statement</UiButton>
+</UiLayout>
+```
+
 A `[2, 1]` horizontal division gives the first child twice the second child's width after backend spacing is deducted. Each number is positive and finite. The array must have exactly one entry per participating child; update it with dynamic child sets. `equal` adapts to the current count, including zero.
 
 Mixed division, for example `['content', 1, 'content']`, keeps the first and last children content-sized and gives the middle child the remainder. This is useful inside a bounded host for header/content/footer compositions; it does not define a frame or modal itself. Numeric shares require `width="full"` horizontally or `height="full"` vertically. Content allocation can exceed available space; ancestors or explicitly requested scrolling keep it reachable. In a vertical layout, content-sized rows retain their intrinsic height even inside a bounded scrollport; they must not shrink below their content merely to fit the host. This applies both to `division="content"` and individual `content` entries in mixed division. Numeric rows retain their explicit allocation rules. No implicit clipping or minimum child size is introduced. A component with an intrinsic minimum size can overflow its assigned track.
 
-Wrapping is supported only with `direction="horizontal"` and `division="content"`. It preserves DOM, reading, and keyboard order. There is no CSS-only reordering prop. Author the intended order through slots/child arrays; updating props changes geometry without replacing the child tree.
+Vertically, `preferred` has the same intrinsic height rule as `content`. Either can consume all available space, leaving zero for numeric tracks. Equal division also requires full extent on the arrangement axis.
+
+For changing child sets, pass [`division.bindings.division`](../types/UiDivisionBinding.md) to the parent and spread [`division.bindings.item(key, fallback)`](../types/UiDivisionItemBinding.md) on each addressable direct child. Overrides take precedence over current local fallbacks. Unbound children receive `content`. Separators take no share. The [keyed panel example](../../guides/responsive-layouts.md#allocate-changing-panels) covers identity, lifetime and reset.
+
+Wrapping requires `direction="horizontal"` and `division="content"` or delegation resolving entirely to `content`. Positional arrays cannot wrap. It preserves DOM, reading, and keyboard order. There is no CSS-only reordering prop. Author the intended order through slots/child arrays; updating props changes geometry without replacing the child tree.
 
 ## Cross-axis alignment
 
@@ -197,7 +211,7 @@ A composed bounded body can use:
 </UiLayout>
 ```
 
-This three-child example assumes header and footer are present. If a business composition makes them optional, it must produce the corresponding division entries, or choose a composition contract that performs that mapping.
+This three-child example assumes header and footer are present. If a business composition makes them optional, update the array or bind only the results child through a [division control](../functions/createUiDivisionControl.md).
 
 ## Implementation and capability obligations
 

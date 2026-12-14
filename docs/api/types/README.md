@@ -206,6 +206,11 @@ Type-only exports from core and its focused entry points. Each reference specifi
 - [`UiContentProps`](UiContentProps.md) — Ordinary content hosting, bounded scrolling and accessible naming
 - [`UiFlowLayoutProps`](UiFlowLayoutProps.md) — Content-sized flow, wrapping and alignment
 - [`UiGridLayoutProps`](UiGridLayoutProps.md) — Equal-width shared columns and scrolling
+- [`UiDivisionBinding`](UiDivisionBinding.md)
+- [`UiDivisionControl`](UiDivisionControl.md)
+- [`UiDivisionItemBinding`](UiDivisionItemBinding.md)
+- [`UiDivisionValue`](UiDivisionValue.md)
+- [`UiLayoutDivision`](UiLayoutDivision.md)
 - [`UiLayoutDensity`](UiLayoutDensity.md)
 - [`UiLayoutFraming`](UiLayoutFraming.md)
 - [`UiLayoutOptions`](UiLayoutOptions.md) — Linear arrangement options

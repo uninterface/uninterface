@@ -136,6 +136,12 @@ defines the available combinations.
 an established available height. See [content height in bounded layouts](#content-height-in-bounded-layouts)
 for intrinsic sizing and the component references for the behavior of each extent option.
 
+### Adaptive, preferred and delegated division
+
+[UiLayout](../api/components/UiLayout.md#space-division-and-ordering) defaults to adaptive content. In a horizontal scroll region, neighboring actions must remain independently reachable and activate the intended recipient, including at narrow widths. Ordinary text can wrap within an item. Preferred allocation reserves intrinsic preferred width subject to the child's constraints. Both modes preserve vertical intrinsic height. Authors arrange reachable overflow when content exhausts the available space.
+
+A [division control](../api/types/UiDivisionControl.md) addresses direct participants independently of their Vue keys. The owner controls overrides and disposal. Core resolves each participating child's override, current fallback or default content allocation before validating host extent and wrapping. Views receive the resolved policy and retain keyed identity, draft state and focus across allocation changes and reordering.
+
 ### Division by ratio
 
 For a horizontal `1:2` split, the first participating region receives one share
