@@ -50,7 +50,8 @@ export function tabIdentity(binding: UiTabsBinding, key: string) {
     Array.from(text, (character) =>
       character.codePointAt(0)!.toString(16),
     ).join('-')
-  const id = `ui-tabs-${encode(binding.id)}-${encode(key)}`
+  // A double hyphen cannot occur inside either encoded part.
+  const id = `ui-tabs-${encode(binding.id)}--${encode(key)}`
   return { tabId: `${id}-tab`, panelId: `${id}-panel` }
 }
 export function declareTabs(

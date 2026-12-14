@@ -34,4 +34,6 @@ export interface UiTabsBinding {
 
 ## Usage
 
+Core derives tab and panel IDs from both the binding ID and the tab key. Keys need only be unique within their bar. Treat generated DOM IDs as opaque and use the rendered `aria-controls` and `aria-labelledby` references to find the associated elements.
+
 See [createUiTabsControl](../functions/createUiTabsControl.md) and the [panels guide](../../guides/panels.md).
