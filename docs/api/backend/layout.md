@@ -25,7 +25,9 @@ Vertical content-sized tracks must retain intrinsic content height under a bound
 
 Core resolves item bindings before rendering. Only the resolved `preferred` policy or an array containing `preferred` requires `layout.division.v2`. Keep declaring `layout.division.v1` for the earlier vocabulary. Authors need no backend capability for the control itself.
 
-The optional `layoutGridTracks(binding: UiLayoutViewBinding): string[]` helper returns one CSS Grid track per allocation. Supply the current binding including any resize measurements. The view inserts handles, separators and gaps. The helper scales fractional weights together when necessary so numeric tracks consume the remainder. The shared `useUiLayoutResizeView` helper also recovers focus when a keyed move leaves focus on the document body and the original element survives in the layout.
+The optional `layoutGridTracks(binding: UiLayoutViewBinding): string[]` helper returns one CSS Grid track per allocation. Supply the current binding including any resize measurements. The view inserts handles, separators and gaps. The helper normalizes flexible numeric tracks together before emitting `fr` units. Intrinsic tracks and allocations fixed by `resizeSizes` stay outside that calculation.
+
+For custom track calculations, import [normalizeUiLayoutWeights](../functions/normalizeUiLayoutWeights.md) from `@uninterface/uninterface/backend`. Pass only the weights that share the remaining space. This keeps the largest factor between 1 and 4096 without imposing a minimum on every track. Preserve the original declaration for resize identity. The shared `useUiLayoutResizeView` helper also recovers focus when a keyed move leaves focus on the document body and the original element survives in the layout.
 
 Extends `UiResolvedLayout` with optional `density: UiLayoutDensity` (agreed -1/0/1 intent), `spacing: 'peers' | 'none'`, `'aria-label'?: string` and `items: readonly string[]`. Core selects `peers` for public UiLayout, UiFlowLayout and UiStartEndLayout and `none` for ordinary UiRegionLayout allocations. `peers` requests theme-owned separation between items; `none` requires adjoining allocations with no layout-added gap, outer margin or inset. This choice is local to this arrangement, never inherited by nested layouts. Each item string is a stable key and normally names a slot containing one participating child. Render the slots in supplied order, preserving their keyed allocation roots across option changes. The backend owns each wrapper, geometry, gap, and scroll behavior; do not inspect or recreate child component state. UiLayout requires one backend `UiLayout.vue` module with a required `binding: UiLayoutViewBinding` prop, dynamically named child slots, no emitted events, and no exposed handle. Fallthrough attributes belong to its root.
 
@@ -175,6 +177,12 @@ Declare `layout.framing.v1` for framing and `layout.resize.v1` for regular resiz
 For multiple resize boundaries, core supplies current effective min/max values after intersecting the pair constraints. Render and update every enabled handle; do not interpret the array as a single selection. Each callback rechecks current shares and all constraints before applying the request. Neighbouring effective limits can change during a drag and must not cancel it; resizeIdentity still cancels on a changed authoring policy.
 
 Supplied views report effective minimum, maximum and current percentages with the same two-decimal precision, keeping the announced current value within its announced interval. Core calculations retain full precision.
+
+If both ends of a [very small pair](../components/UiRegionLayout.md#extreme-weight-differences)
+round to the same position, Core uses the effective regular limit for each
+endpoint at that position. A snap before the pair extends the reported
+minimum to 0%, and a snap after it extends the maximum to 100%. Use the
+supplied percentages for ARIA even when the pair has no visible width.
 
 
 ## Layout density mappings

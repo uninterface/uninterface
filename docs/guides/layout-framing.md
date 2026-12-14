@@ -58,6 +58,10 @@ Drag with pointer/touch, or focus the separator and use the direction's arrow ke
 
 Each handle preserves the combined allocation of its adjacent pair and leaves all other shares unchanged. Core intersects the selected boundary's limits with every other enabled boundary's limits. The resulting effective limits drive clamping, Home/End and ARIA; they update as the neighbouring split changes. For example, if main must be at least 50% of main/end, resizing start/main cannot shrink main below end's current size. An effective interval can narrow to a single value; essential content must still be reachable through the declared scrolling policy.
 
+Give each adjustable pane enough space to use its contents. Avoid
+[extreme weight differences](../api/components/UiRegionLayout.md#extreme-weight-differences)
+that can leave a pair with no visible space or distort its resize percentage.
+
 Remove a boundary declaration to disable that handle. Removing a region removes its associated handles without redirecting them to different pairs. Start/end cannot be resized directly while main remains between them.
 
 Core owns the mounted layout's adjusted split. Ordinary rerenders, localized labels and framing changes preserve it. Changes to direction, extent, participating regions, declared division or resize limits reset it to the declaration. Remounting resets it too. The split is local to the mounted layout. The composition owns whether a region participates.

@@ -25,3 +25,5 @@ export type UiDivisionValue = 'content' | 'preferred' | number
 | `number` | Positive finite weight sharing remaining space on a full axis. A lone weight takes the entire remainder. |
 
 Use these in a [positional array](UiLayoutDivision.md) or with a [division control](UiDivisionControl.md).
+For a separate calculation using the same proportions, see
+[normalizeUiLayoutWeights](../functions/normalizeUiLayoutWeights.md).

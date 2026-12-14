@@ -24,6 +24,7 @@
   } from '../navigation/boundary'
   import View from '@uninterface/backend/UiLayout.vue'
   import { resolveLayout } from '../layout/linear'
+  import { normalizeDivisionWeights } from '../layout/weights'
   import { fitVerticalResize } from '../layout/vertical-resize'
   import {
     resolveRegionFraming,
@@ -227,7 +228,13 @@
           )
         }
         const names = regions.map(({ name }) => name)
-        const initialDivision = resolveRegions(props, names)
+        const declaredDivision = resolveRegions(props, names)
+        // Bound working shares before boundary percentages, measured sizes
+        // and snap calculations multiply or add them. Preserve the original
+        // declaration below so even equivalent new ratios reset adjustments.
+        const initialDivision = props.resizeBoundaries?.length
+          ? normalizeDivisionWeights(declaredDivision)
+          : declaredDivision
         resolveResizeBoundaries(props, names, initialDivision)
         const snapDeclarations = resolveRegionSnapDeclarations(props)
         // The declaration, not an incidental rerender or translated label, resets adjustment.
@@ -236,7 +243,7 @@
           props.direction,
           props.width,
           props.height,
-          initialDivision,
+          declaredDivision,
           props.resizeBoundaries?.map(({ between, min, max, snap }) => [
             between,
             min,
@@ -461,6 +468,10 @@
               }
               activeSnap.value = undefined
               const currentSizing = fitted()
+              // At the fitted minima no movement is possible. Persisting
+              // temporary shares here would keep the unmeasured pane at
+              // zero height even after the host grows.
+              if (currentSizing?.expansionOverflow) return
               const shares = currentSizing?.shares ?? currentShares()
               adjusted.value = {
                 signature,
@@ -497,11 +508,19 @@
             const actual = position(division, boundary.value)
             const actualStart = position(division, 0)
             const actualExtent = position(division, 100) - actualStart
-            const percent = (px: number) =>
-              Math.min(
+            const percent = (px: number, limit: number) => {
+              // Both ends of a tiny pair can round to the same position.
+              // Preserve the logical limit there and clamp any outside snap.
+              if (actualExtent === 0) {
+                if (px < actualStart) return 0
+                if (px > actualStart) return 100
+                return limit
+              }
+              return Math.min(
                 100,
                 Math.max(0, (100 * (px - actualStart)) / actualExtent),
               )
+            }
             const active =
               pinned?.boundary === boundary.key ? pinned : undefined
             const resizingBesideSnap = Boolean(pinned && !active)
@@ -515,11 +534,17 @@
               ...boundary,
               min: Math.min(
                 boundary.value,
-                percent(Math.min(min, points[0]?.position ?? min)),
+                percent(
+                  Math.min(min, points[0]?.position ?? min),
+                  resizeLimits.min,
+                ),
               ),
               max: Math.max(
                 boundary.value,
-                percent(Math.max(max, points.at(-1)?.position ?? max)),
+                percent(
+                  Math.max(max, points.at(-1)?.position ?? max),
+                  resizeLimits.max,
+                ),
               ),
               resize,
               snap: {

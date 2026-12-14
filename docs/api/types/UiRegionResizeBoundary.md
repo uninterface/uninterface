@@ -85,6 +85,10 @@ for authoring and interaction.
 
 ## Usage
 
+The layout checks limits against normalized shares. See
+[extreme weight differences](../components/UiRegionLayout.md#extreme-weight-differences)
+for how rounding can affect validation and adjustment.
+
 Names identify two adjacent allocations in start/main/end order. Label must be meaningful and is the interactive separator's accessible name. Min/max limit the first region's percentage of the pair's combined allocation: defaults 10/90, with `0 < min < max < 100`. Both participating members require numeric division shares; initial values outside the limits throw. The arrangement must fill its axis and use stretch alignment. Missing members release the handle. Both adjacent boundaries can be enabled independently or together. Persistent and external split state are outside this API.
 
 Core owns adjustment and clamping. Backends own operable pointer/touch/keyboard handles and ARIA. Direction, extent, division, participation and limits changes reset adjustment; label/presentation changes preserve it. See [layout framing](../../guides/layout-framing.md) for complete ownership, examples and browser acceptance checks.

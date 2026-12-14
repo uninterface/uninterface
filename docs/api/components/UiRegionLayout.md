@@ -111,11 +111,45 @@ Unspecified supporting shares are content-sized. An unspecified main share is 1 
 
 Explicit numeric allocations require full extent on the arrangement axis while participating. Positive shares do not guarantee that intrinsic child content fits. Ordinary allocation follows UiLayout’s overflow rules without implicit clipping or a universal minimum usable size. Vertical resizing adds the direct-UiContent minimum integration described below. If supporting content exhausts the available area, it can overflow to an ancestor; a bounded composition should choose a reachable scrolling policy. Ordinary arrangements do not invent a minimum main size or silently shrink content. Grouped scrolling has its explicit reachability rule described below.
 
+### Extreme weight differences
+
+Choose weights that give each adjustable region usable space. A positive
+weight can receive zero visible pixels. When weights differ by hundreds of
+orders of magnitude, [normalization](../functions/normalizeUiLayoutWeights.md)
+can also round distinct small weights to the same number. The layout uses
+these working weights for resize limits and adjustments by design.
+
+For example, with `{ start: 2e-20, main: 1e-20, end: Number.MAX_VALUE }`
+in a horizontal layout with a start–main handle, end takes effectively
+all the available width.
+Start and main both round to the smallest positive JavaScript number.
+Their handle evaluates the split as 50% instead of 66.67%, so a 60–70%
+limit rejects it. An adjustment can also round a share to zero and fail
+validation. To hide a supporting region, omit its slot or conditionally
+remove its content. This also removes the associated handle.
+
+In a horizontal layout with snap points, both ends of an extremely small
+pair can round to the same position. The separator still reports numeric
+limits. Arrow keys may have no visible effect, and Home or End may fail
+to leave a snap point. Enter can still show and restore a pane when its
+configured toggle point fits.
+
 ## Vertical resize minimums
 
 For vertical resizable arrangements, a sole direct UiContent root contributes its natural content height, or (for full-height scrolling content) its insets/borders plus one line of viewport height. Backends measure; core intersects these minima with pair constraints for pointer, keyboard and ARIA limits. Initial/content/container changes may redistribute all numeric allocations to fit. If they cannot fit, the arrangement becomes a named, keyboard-focusable scrollport rather than covering content. Its name uses `aria-label`, falling back to the joined boundary labels. Content stays mounted.
 
 Horizontal sizing, opaque component internals, multiple content roots and full-height non-scrolling content are not covered by this minimum integration. See [the supported composition, ownership and acceptance checks](../../guides/layout-framing.md#vertical-resizing-and-content-height). This qualifies the ordinary no-automatic-minimum rule; it is not a general content measurement contract.
+
+If a region without a measured minimum receives zero pixels because its
+share is extremely small, vertical fitting keeps its weight positive.
+The other regions remain adjustable within their limits. No extra pixel
+is reserved for the zero-height region.
+
+When the measured minimums use all available height, the layout normally
+expands proportionally to make room for an unmeasured region. If extreme
+weights cause that calculation to overflow, the layout keeps the measured
+minimums and gives the unmeasured region zero height. Its content stays
+mounted and can regain space when the container grows.
 
 ## Spacing ownership
 

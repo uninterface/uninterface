@@ -1,4 +1,5 @@
 import type { UiLayoutViewBinding } from './index'
+import { normalizeDivisionWeights } from '../layout/weights'
 
 /** One grid track per allocation. Views insert their own separators and handles. */
 export function layoutGridTracks(binding: UiLayoutViewBinding): string[] {
@@ -13,21 +14,19 @@ export function layoutGridTracks(binding: UiLayoutViewBinding): string[] {
       : scroll === 'horizontal' || scroll === 'both'
         ? 'minmax(min-content, auto)'
         : 'auto'
-  // CSS Grid reserves unused space when flexible factors sum to less than
-  // one. Scale small weights together so even a lone fraction fills the rest.
-  // https://www.w3.org/TR/css-grid-2/#fr-unit
-  let largest = 0
-  if (typeof division !== 'string') {
-    for (const value of division)
-      if (typeof value === 'number') largest = Math.max(largest, value)
-  }
-  const scale = largest > 0 && largest < 1 ? largest : 1
+  const tracks =
+    typeof division === 'string'
+      ? division
+      : normalizeDivisionWeights(
+          division,
+          (index) => resizeSizes?.[items[index]] !== undefined,
+        )
   return items.map((key, index) => {
     const size = resizeSizes?.[key]
     if (size !== undefined) return `${size}px`
-    const value = typeof division === 'string' ? division : division[index]!
+    const value = typeof tracks === 'string' ? tracks : tracks[index]!
     if (value === 'content') return content
     if (value === 'preferred') return 'max-content'
-    return `minmax(0, ${value === 'equal' ? 1 : value / scale}fr)`
+    return `minmax(0, ${value === 'equal' ? 1 : value}fr)`
   })
 }

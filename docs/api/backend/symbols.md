@@ -103,6 +103,7 @@ This index links to the authoritative contracts. For assembly and shared respons
 | flowSpacerLayoutStyle, flowSpacerItemStyle, useUiFlowSpacerWrap | [Contract](layout.md#uilayoutviewbinding) |
 | UiLayoutSeparators | [Contract](layout.md#uilayoutseparators) |
 | layoutGridTracks | [Contract](layout.md#uilayoutviewbinding) |
+| normalizeUiLayoutWeights | [Function](../functions/normalizeUiLayoutWeights.md) |
 | startEndLayoutItemStyle | [Contract](layout.md#uilayoutviewbinding) |
 | UiInputFrameViewProps | [Contract](input-frames.md#uiinputframeviewprops) |
 | UiKeyValueItemViewProps | [Contract](feedback.md#uikeyvalueitemviewprops) |

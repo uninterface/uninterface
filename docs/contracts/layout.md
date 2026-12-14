@@ -151,6 +151,18 @@ accounted for before distributing that space. Ratios govern allocation. Long
 content follows the declared overflow policy. See [named allocation](../api/components/UiRegionLayout.md#named-allocation)
 for positive finite shares, content sizing, and omitted regions.
 
+Scaling all flexible weights by the same factor preserves their proportions
+within numeric and rendering precision. Fixed pixel allocations and intrinsic
+tracks consume space before that split. Implementations may use
+[normalizeUiLayoutWeights](../api/functions/normalizeUiLayoutWeights.md)
+to keep intermediate calculations in range. The normalized maximum is an
+implementation choice. It places no upper limit on positive finite input weights.
+
+Positive weights have no guaranteed minimum in pixels. At extreme differences
+in magnitude, the layout can lose the relative proportions of very small
+shares. [Region resize limits and adjustments](../api/components/UiRegionLayout.md#extreme-weight-differences)
+use the proportions that remain after normalization.
+
 ### Spare space in a flow
 
 [UiSpacer](../api/components/UiSpacer.md) is a passive direct UiFlowLayout child.

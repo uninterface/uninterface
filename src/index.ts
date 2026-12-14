@@ -130,6 +130,7 @@ export type {
   UiResponsiveProfile,
 } from './environment/context'
 export { createUiDivisionControl } from './layout/division'
+export { normalizeUiLayoutWeights } from './layout/weights'
 export type {
   UiDivisionControl,
   UiDivisionBinding,

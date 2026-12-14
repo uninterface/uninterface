@@ -360,6 +360,7 @@ export {
   useUiFlowSpacerWrap,
 } from './layoutFlowSpacer'
 export { layoutGridTracks } from './layoutGridTracks'
+export { normalizeUiLayoutWeights } from '../layout/weights'
 export { startEndLayoutItemStyle } from './layoutStartEnd'
 export { UiLayoutSeparators } from './layoutSeparators'
 

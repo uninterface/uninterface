@@ -57,22 +57,38 @@ export function fitVerticalResize(
       pending = pending.filter((i) => !clamped.includes(i))
     }
   }
-  // A disconnected opaque numeric region has no measured floor. It still
-  // cannot collapse to zero when measured neighbours exhaust the host.
-  if (sizes.some((size, i) => numeric[i] > 0 && size <= 0)) {
+  let expansionOverflow = false
+  // Expand for an unmeasured region only when the minima exhaust the host.
+  // With space left, a tiny share can underflow to zero pixels. Expanding
+  // then would undo the fitted split and introduce unnecessary scrolling.
+  if (
+    needed >= available &&
+    sizes.some((size, i) => numeric[i] > 0 && size <= 0)
+  ) {
     const expanded = Math.max(
       extent,
       ...minimum.map((value, i) =>
         numeric[i] ? (value * total) / numeric[i] : 0,
       ),
     )
-    sizes = numeric.map((share) => (share * expanded) / total)
+    // Keep the fitted minima if expansion or conversion back to shares
+    // would overflow. The unmeasured region can regain space on resize.
+    const candidate = numeric.map((share) => (share * expanded) / total)
+    expansionOverflow =
+      candidate.some((size) => !Number.isFinite(size * total)) ||
+      !Number.isFinite(candidate.reduce((sum, size) => sum + size, 0))
+    if (!expansionOverflow) sizes = candidate
   }
   const allocated = sizes.reduce((sum, value) => sum + value, 0)
   return {
-    shares: shares.map((share, i) =>
-      typeof share === 'number' ? (sizes[i] * total) / allocated : share,
-    ),
+    expansionOverflow,
+    // As in normalizeUiLayoutWeights, keep logical weights positive without
+    // imposing a pixel minimum on the rendered track.
+    shares: shares.map((share, i) => {
+      if (typeof share !== 'number') return share
+      const weight = (sizes[i] * total) / allocated
+      return weight === 0 ? Number.MIN_VALUE : weight
+    }),
     minimumShares: minimum.map((value) => (value * total) / allocated),
     sizes: Object.fromEntries(
       names
