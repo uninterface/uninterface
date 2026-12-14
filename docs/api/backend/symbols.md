@@ -66,7 +66,12 @@ This index links to the authoritative contracts. For assembly and shared respons
 | UiIndicatorViewProps | [Contract](feedback.md#uiindicatorviewprops) |
 | UiProgressBarViewProps | [Contract](feedback.md#uiprogressbarviewprops) |
 | UiBreadcrumbsViewProps | [Contract](navigation.md#uibreadcrumbsviewprops) |
+| UiButtonGroupViewProps | [Contract](controls.md#uibuttongroupviewprops) |
+| UiButtonGroupHost | [Contract](controls.md#uibuttongroupviewprops) |
+| UiButtonHost | [Contract](controls.md#uibuttongroupviewprops) |
 | UiButtonViewProps | [Contract](controls.md#uibuttonviewprops) |
+| UiToggleButtonViewProps | [Contract](controls.md#uitogglebuttonviewprops) |
+| useUiToggleButtonPresentation | [Contract](controls.md#uitogglebuttonviewprops) |
 | UiCardViewProps | [Contract](feedback.md#uicardviewprops) |
 | UiCheckboxViewProps | [Contract](controls.md#uicheckboxviewprops) |
 | UiChoiceGroupOption | [Contract](controls.md#uichoicegroupoption) |

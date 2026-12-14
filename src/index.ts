@@ -53,6 +53,8 @@ export { default as UiCheckbox } from './components/UiCheckbox.vue'
 export const UiSelect = UiSelectComponent as SelectWithInstance<
   typeof UiSelectComponent
 >
+export { default as UiButtonGroup } from './components/UiButtonGroup.vue'
+export { default as UiToggleButton } from './components/UiToggleButton.vue'
 export { default as UiButton } from './components/UiButton.vue'
 export { default as UiLayout } from './components/UiLayout.vue'
 export { default as UiRegionLayout } from './components/UiRegionLayout.vue'
@@ -135,6 +137,7 @@ export type {
 export type { UiThemeColor } from './presentation/theme'
 export type { UiBadgeVariant } from './presentation/badge'
 export type { UiButtonVariant } from './presentation/button'
+export type { UiToggleButtonBinding } from './bindings/toggleButton'
 export type { UiButtonBinding } from './bindings/button'
 export type { UiIndicatorBinding } from './bindings/indicator'
 

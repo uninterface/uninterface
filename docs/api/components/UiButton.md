@@ -2,6 +2,10 @@
 
 An action the person can invoke. Business code supplies what it means, whether it is available, and what happens when invoked. The backend supplies its element structure, visual emphasis, focus treatment, and pointer/keyboard interaction.
 
+Use [UiToggleButton](UiToggleButton.md) for a persistent on/off mode.
+
+Use [UiButtonGroup](UiButtonGroup.md) to join related buttons while keeping their actions and models independent.
+
 ## API
 
 ### Import
@@ -126,7 +130,7 @@ Verify every supported theme color with all six treatments, independent omitted 
 
 Use browser and manual checks for computed appearance, keyboard operation, visible focus, announcements and color contrast. Simulated DOM results alone do not establish those properties.
 
-Inside UiInputFrame, inherited disabled state also prevents activation. Readonly does not automatically disable informational actions; compositions must disable and guard value-changing actions using the frame slot state.
+In a read-only `UiInputFrame`, verify that Copy is blocked by default and works with `allowWhenReadonly`. Reset must remain blocked even with that opt-in. Disable the frame and verify that all actions are blocked, including Copy. See the [read-only action rules](#usage).
 
 ## Stacking
 

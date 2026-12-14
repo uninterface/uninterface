@@ -71,7 +71,9 @@ application requests the inline wrapper mode.
 
 ### Control focus
 
-`control.focus.v1` declares the asynchronous focus handle for UiButton, UiTextInput, UiCheckbox, UiSwitch, UiSelect, UiMultiSelect, UiRadioGroup, UiCheckboxGroup, UiSegmentedSelect and UiInputFrame. UiNumberInput uses the same guarantee through its frame and editor in both layouts. The [common focus API](../guides/controls.md#focus) defines the results, and the [backend reference](../api/backend/controls.md#uifocushandle) defines view obligations. The focus handles on temporal inputs, file inputs and upload regions belong to their respective component contracts. Disabled handling remains part of each control's base interaction contract.
+`button.group.v1` provides [UiButtonGroup](../api/components/UiButtonGroup.md) with horizontal and vertical presentation, accessible group naming and independent mixed actions and toggles. Require each child's capabilities separately, including `button.toggle.v1` for [UiToggleButton](../api/components/UiToggleButton.md).
+
+`control.focus.v1` declares the asynchronous focus handle for UiButton, UiToggleButton, UiTextInput, UiCheckbox, UiSwitch, UiSelect, UiMultiSelect, UiRadioGroup, UiCheckboxGroup, UiSegmentedSelect and UiInputFrame. UiNumberInput uses the same guarantee through its frame and editor in both layouts. The [common focus API](../guides/controls.md#focus) defines the results, and the [backend reference](../api/backend/controls.md#uifocushandle) defines view obligations. The focus handles on temporal inputs, file inputs and upload regions belong to their respective component contracts. Disabled handling remains part of each control's base interaction contract.
 
 ### Optional strategy preferences
 

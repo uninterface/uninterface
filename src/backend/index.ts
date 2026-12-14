@@ -51,6 +51,10 @@ export interface UiBackendDescriptor {
   capabilities: readonly string[]
   themeColors?: Readonly<Record<string, UiThemeColorDefinition>>
 }
+export { UiButtonHost, UiButtonGroupHost } from './buttonHost'
+export interface UiButtonGroupViewProps {
+  orientation: 'horizontal' | 'vertical'
+}
 export interface UiButtonViewProps {
   frame?: UiControlFrameBinding
   form?: string
@@ -61,6 +65,16 @@ export interface UiButtonViewProps {
   disabled?: boolean
   loading: boolean
   loadingLabel: string
+}
+export interface UiToggleButtonViewProps {
+  frame?: UiControlFrameBinding
+  color?: UiThemeColor
+  iconOnly: boolean
+  loading: boolean
+  loadingLabel: string
+  disabled: boolean
+  pressed: boolean
+  readonly: boolean
 }
 export interface UiFieldViewBinding {
   /** Field contains a standalone checkable or an option group. */
@@ -292,7 +306,10 @@ export interface UiLayoutPresentation {
 }
 
 export { focusUiTarget } from './focus'
-export { useUiButtonPresentation } from './buttonPresentation'
+export {
+  useUiButtonPresentation,
+  useUiToggleButtonPresentation,
+} from './buttonPresentation'
 
 export { useUiStrategy, useUiStrategyNode } from '../strategy/context'
 export {

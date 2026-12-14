@@ -66,9 +66,12 @@ Import UiSpacer from `@uninterface/uninterface`. The grouped UiField and project
 ```vue
 <UiButton @click="clear">Clear</UiButton>
 <UiButton allow-when-readonly @click="copy">Copy</UiButton>
+<UiToggleButton v-model="preview" allow-when-readonly>Preview</UiToggleButton>
 ```
 
-Inside a readonly frame, Clear is blocked by default; Copy explicitly opts into activation. Disabled/loading still blocks both. Authors are responsible for selecting appropriate callbacks; the opt-in does not unlock value editing. Reset actions remain blocked under readonly. Bound submit/reset buttons preserve their native form event routes. Form ownership and session lifetime are unchanged.
+In a read-only frame, Clear is blocked by default. Copy and Preview opt into activation with `allow-when-readonly`. Here `preview` is a boolean ref that controls how the draft is displayed without changing its value. The opt-in leaves the toggle's own `readonly` restriction in effect. Disabling the frame blocks all three actions. Each action also remains blocked while disabled or loading.
+
+Choose callbacks that preserve the read-only value. Reset actions remain blocked under readonly. Bound submit/reset buttons preserve their native form event routes. Form ownership and session lifetime are unchanged.
 
 Internal focus movement does not finish a compound edit. Leaving the whole interaction requests validation. Suggestion acceptance changes the draft without requesting whole-field validation inside a frame; the owner's checked-field revalidation still applies. Standalone text editors retain their ordinary blur and suggestion-validation behavior. Owned popups report engagement and release it on close/deactivation/disposal. Focus prefers the currently attributed invalid editor, then an available editor. Empty-surface clicks cannot steal action activation.
 
@@ -76,7 +79,7 @@ Use `disabled` to remove the whole frame from interaction: its wrapper cannot re
 
 ## Supported children and boundaries
 
-UiTextInput (single-line), UiButton, UiIcon, UiSpacer and UiPopover declare participation internally. Unknown components are rejected even if they contain one of these components. UiLayout and UiStrategy are not automatic forwarders: place them around the frame, or implement a declared composition which forwards only its designated children. A custom component must declare and implement the contract below. This avoids accidental whole-field writes and styling changes through unrelated Vue wrappers.
+UiTextInput (single-line), UiButton, [UiToggleButton](../api/components/UiToggleButton.md), UiIcon, UiSpacer and UiPopover declare participation internally. Unknown components are rejected even if they contain one of these components. UiLayout and UiStrategy are not automatic forwarders: place them around the frame, or implement a declared composition which forwards only its designated children. A custom component must declare and implement the contract below. This avoids accidental whole-field writes and styling changes through unrelated Vue wrappers.
 
 Text/comments and Vue fragments are structural content. Compiler-hoisted static native markup is checked against the same passive-content rules. Passive native wrappers are span, div, p, strong, em, b, i, small, s, u, sub, sup, abbr, bdi, bdo, code, kbd, samp, time, br and wbr. They are traversed without granting a value binding. Focusable/editable wrappers and native event handlers require a cooperating component. Native controls and direct nested frames are not supported children. Direct async wrappers and Vue Teleport/Transition/Suspense/KeepAlive are not automatically transparent; encapsulate their behavior in a declared participant. HTML/third-party content remains available elsewhere in applications.
 

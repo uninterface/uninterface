@@ -4,6 +4,20 @@
 
 Editor and action bindings, form association, focus handles, search and segmented selection.
 
+## UiButtonGroupViewProps
+
+`orientation: 'horizontal' | 'vertical'` specifies the joining axis. Forward the supplied `aria-label` and native attributes to the group. Provide an accessible group with distinct, independently focusable buttons, including mixed actions and toggles. Preserve child state, activation, source order, form associations and focus during orientation changes. Keep all content reachable in narrow allocations and RTL. Declare `button.group.v1`.
+
+The optional backend helpers `UiButtonGroupHost` and `UiButtonHost` work together. Use the former around the native group to render the named group root and host polite activity announcements. Use the latter around each native button with `status` (localized loading text or an empty string) and `statusClass` (the adapter's visually hidden status classes). Standalone hosts render a span with the supplied attributes and a separate status. Inside a group, native buttons remain direct siblings for toolkit edge selectors. Each mounted button keeps its own live region outside the native row.
+
+## UiToggleButtonViewProps
+
+`pressed: boolean` supplies the accepted value. `readonly: boolean` requests a display-only indicator. `iconOnly: boolean` hides the label visually when artwork is supplied. `color?: UiThemeColor` requests pressed emphasis. `frame?: UiControlFrameBinding`, `disabled: boolean`, `loading: boolean` and `loadingLabel: string` carry the resolved surface, availability and localized activity. Declare `button.toggle.v1` for the complete behavior.
+
+Use a controlled native toggle where available. Follow the [toggle button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/) with a stable name, explicit true or false `aria-pressed`, keyboard operation and a visible pressed state. Send `request(next: boolean)` through one route per activation. Leave publication to the owner. Keep a button type that cannot submit forms and avoid creating a field or joining a selection group. Preserve focus and identity across value changes. Read-only indicators expose `aria-disabled`, skip Tab navigation and suppress interaction while retaining their state colors.
+
+Call `useUiToggleButtonPresentation(props: UiToggleButtonViewProps)` from `@uninterface/uninterface/backend` in setup. During render, bind `targetAttrs()` to the button for native attributes, the icon hint, availability, busy state and read-only restrictions. The backend supplies pressed semantics and feedback using the toolkit's own toggle facilities. Apply `width()` like [button width](#button-width-strategy) and use the button control-size strategy. Toggles do not query action variants.
+
 ## UiButtonViewProps
 
 `type: 'button' | 'submit' | 'reset'`, `form?: string`, `color?: UiThemeColor`, `variant?: UiButtonVariant`, `disabled?: boolean`, `loading: boolean`, `loadingLabel: string`. The two type aliases are documented under [`UiThemeColor`](../types/UiThemeColor.md) and [`UiButtonVariant`](../types/UiButtonVariant.md). Core normalizes the default type to `button` and preserves omitted presentation options. Resolve color and variant independently; every declared color must work with all six UiButtonVariant values. The core recommends filled, while omitted props/strategies use a core composition default when supplied, otherwise the backend default. The backend documents its default color and translates treatments to its toolkit privately. See [UiButton](../components/UiButton.md) for role meanings and versioned capability obligations. Forward click/keyboard/accessible-name attributes to the actionable element. No view-specific event is defined; expose `UiFocusHandle`. Loading must display perceivable activity, expose accessible state/status using the supplied localized loadingLabel, preserve the action name and useful focus, and honor reduced motion. Indicator structure, spacing and animation are backend-owned; the shared contract does not require reserved space or constant button dimensions. Loading prevents activation: effective disabled is `disabled || loading`. Core includes loading when resolving disabled and guards live activation; backends must render the effective disabled state and suppress pointer/keyboard activation accordingly. Loading still supplies the activity indication, while disabled alone does not. The backend receives these resolved props, never the public control binding or its owner. A polite live status outside the busy element is one way to expose activity without changing the action name. Declare `button.loading.v1` for this contract.
@@ -256,7 +270,7 @@ Horizontal segments default to a single locally scrollable strip, vertical segme
 
 ## Button width strategy
 
-useUiButtonPresentation additionally returns width(): 'content' | 'full' | undefined. It resolves uiButtonWidthQuery at the existing button node and excludes icon-only and parent-input-frame actions. Apply full width to both the containment host and actual control; content width fits content. Undefined preserves native defaults. Use compatible native block facilities or fill the existing containment host. Declare strategy.button-width.v1; do not make an ancestor layout selector stretch unrelated descendants.
+useUiButtonPresentation additionally returns width(): 'content' | 'full' | undefined. It resolves uiButtonWidthQuery at the existing button node and excludes grouped, icon-only and parent-input-frame actions. Apply full width to both the containment host and actual control; content width fits content. Undefined preserves native defaults. Use compatible native block facilities or fill the existing containment host. Declare strategy.button-width.v1; do not make an ancestor layout selector stretch unrelated descendants.
 
 
 ## Neutral button treatment

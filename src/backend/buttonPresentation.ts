@@ -1,3 +1,4 @@
+import { inButtonGroup } from './buttonHost'
 import type { UiCollectionActionVariant } from '../collection/action-variant'
 import type { UiButtonVariant } from '../presentation/button'
 import { Comment, computed, inject, useAttrs, useSlots, isVNode } from 'vue'
@@ -8,7 +9,7 @@ import {
   uiButtonWidthQuery,
   uiCollectionActionVariantQuery,
 } from '../strategy/common'
-import type { UiButtonViewProps } from './index'
+import type { UiButtonViewProps, UiToggleButtonViewProps } from './index'
 
 /** Shared button intent; backend views own native markup, layout and treatment. */
 export function useUiButtonPresentation(
@@ -18,7 +19,6 @@ export function useUiButtonPresentation(
   },
 ) {
   const slots = useSlots()
-  const attrs = useAttrs()
   const defaultVariant = inject(buttonDefaultVariantKey, undefined)
   const preference = useUiStrategy(uiButtonVariantQuery, [
     'filled',
@@ -33,7 +33,6 @@ export function useUiButtonPresentation(
     'soft',
     'text',
   ])
-  const widthPreference = useUiStrategy(uiButtonWidthQuery, ['content', 'full'])
   const requested = computed(
     () =>
       props.variant ??
@@ -78,6 +77,45 @@ export function useUiButtonPresentation(
     requested.value === 'icon' && !slots.icon ? 'text' : requested.value
   const iconOnly = () =>
     props.collectionAction?.iconOnly ?? variant() === 'icon'
+  return { variant, iconOnly, ...useButtonContent(props, iconOnly) }
+}
+
+/** Toggles share content sizing and hints, without querying action treatments. */
+export function useUiToggleButtonPresentation(props: UiToggleButtonViewProps) {
+  const attrs = useAttrs()
+  const { width, hint } = useButtonContent(props, () => props.iconOnly)
+  // HTML buttons have no native readonly state.
+  // https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element
+  //
+  // The WAI-ARIA APG button pattern uses aria-pressed for toggle state.
+  // https://www.w3.org/WAI/ARIA/apg/patterns/button/
+  //
+  // Uninterface treats read-only toggles as display-only indicators.
+  // Preserve their pressed state, expose aria-disabled and skip them in
+  // sequential keyboard navigation.
+  function targetAttrs() {
+    return {
+      ...attrs,
+      title: hint(),
+      disabled: props.disabled,
+      'aria-busy': props.loading || undefined,
+      'data-ui-button-variant': props.iconOnly ? 'icon' : undefined,
+      ...(props.readonly
+        ? { 'aria-disabled': true, 'data-ui-readonly': true, tabindex: -1 }
+        : {}),
+    }
+  }
+  return { width, targetAttrs }
+}
+
+function useButtonContent(
+  props: UiButtonViewProps | UiToggleButtonViewProps,
+  iconOnly: () => boolean,
+) {
+  const slots = useSlots()
+  const attrs = useAttrs()
+  const grouped = inButtonGroup()
+  const widthPreference = useUiStrategy(uiButtonWidthQuery, ['content', 'full'])
   const hint = () =>
     (typeof attrs.title === 'string' ? attrs.title : undefined) ??
     (iconOnly()
@@ -87,12 +125,12 @@ export function useUiButtonPresentation(
           : undefined)
       : undefined)
   const width = () =>
-    iconOnly() || props.frame?.owner === 'parent'
+    grouped || iconOnly() || props.frame?.owner === 'parent'
       ? undefined
       : widthPreference.value.status === 'answered'
         ? widthPreference.value.value
         : undefined
-  return { variant, iconOnly, hint, width }
+  return { hint, width }
 }
 
 function text(nodes: readonly unknown[]): string {

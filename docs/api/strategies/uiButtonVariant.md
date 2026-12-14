@@ -77,7 +77,7 @@ Agreement compares requested values before any backend translation. Conflicting 
 
 ## Implementation responsibility
 
-Only button nodes consume this query. Standard per-declaration targets, depth and stop boundaries apply. Block uiButtonVariant to stop that family, or [uiButtonVariantQuery](../constants/uiButtonVariantQuery.md) to stop all incoming answers to the concern, including custom families. See the [strategy guide](../../guides/strategies.md).
+Action buttons consume this query. [UiToggleButton](../components/UiToggleButton.md) retains the backend’s own resting and pressed treatments. Standard per-declaration targets, depth and stop boundaries apply. Block uiButtonVariant to stop that family, or [uiButtonVariantQuery](../constants/uiButtonVariantQuery.md) to stop all incoming answers to the concern, including custom families. See the [strategy guide](../../guides/strategies.md).
 
 Backends query uiButtonVariantQuery and combine the agreed answer with the explicit binding variant. The shared backend helper useUiButtonPresentation implements this policy without prescribing DOM. Backends own native treatments, icon placement and geometry, hidden-label markup and activity presentation. Declare `strategy.button-variant.v1` for integration and `button.variant.v1` for all six treatments. Invalid common values throw.
 

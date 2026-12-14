@@ -59,6 +59,7 @@ import { UiInputFrame } from '@uninterface/uninterface'
 | --- | --- |
 | Single-line UiTextInput | Implicit whole-string draft, or explicit `projection`; inherits restrictions, naming, feedback and shared surface |
 | UiButton | Keeps native action/form semantics and visible action focus; blocked under frame readonly unless `allowWhenReadonly`; reset remains blocked |
+| [`UiToggleButton`](UiToggleButton.md) | Participates as an action that toggles an independent boolean mode. A read-only frame blocks activation unless `allowWhenReadonly` is set. A disabled frame always blocks activation, as do the toggle's own `readonly`, `disabled` and `loading` states. |
 | [UiSpacer](UiSpacer.md) | Invisible content participant; receives spare inline space after capped editors grow; no value or tab stop |
 | UiIcon | Passive square artwork, preserving its existing optional accessible name |
 | Text and passive native wrappers | No value binding or extra focus stop; supported wrappers are listed in the guide |

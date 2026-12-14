@@ -19,6 +19,7 @@ Type-only exports from core and its focused entry points. Each reference specifi
 - [`UiRequestOutcome`](UiRequestOutcome.md)
 
 - [`UiButtonBinding`](UiButtonBinding.md) — Producer-independent button role, activity, availability and invocation
+- [`UiToggleButtonBinding`](UiToggleButtonBinding.md) — Boolean mode, availability and change requests
 - [`UiBadgeVariant`](UiBadgeVariant.md) — Surface treatments for passive labels
 - [`UiIndicatorBinding`](UiIndicatorBinding.md) — Reactive projection of marker state and meaning
 - [`UiCheckboxGroupValue`](UiCheckboxGroupValue.md)

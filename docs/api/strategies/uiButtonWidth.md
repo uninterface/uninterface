@@ -43,7 +43,7 @@ export declare const uiButtonWidth: UiStrategyFactory<'content' | 'full'>
 Omission or conflicting answers retains the backend default. Equal values agree. Scope and
 family or query barriers follow the ordinary strategy rules.
 
-Layout owns the offered space; this strategy determines whether the button fills it. A full-width button cannot exceed a narrow parent allocation. Height, appearance, loading, disabling and action semantics remain unchanged. Icon-only buttons and actions participating in a parent's UiInputFrame do not consume width requests: their own square/shared-surface geometry takes precedence. An icon request without artwork falls back to a text button and can consume the width request.
+Layout owns the offered space; this strategy determines whether the button fills it. A full-width button cannot exceed a narrow parent allocation. Height, appearance, loading, disabling and action semantics remain unchanged. Icon-only buttons, members of [UiButtonGroup](../components/UiButtonGroup.md) and actions in a parent UiInputFrame keep their own geometry and ignore individual width requests. An icon request without artwork falls back to a text button and can consume the width request.
 
 ## Usage
 
@@ -63,7 +63,7 @@ For a settings panel, scope the strategy to the action area and choose full widt
 
 ## Implementation responsibility
 
-Supporting backends integrate this query via useUiButtonPresentation and declare strategy.button-width.v1. Stretch the actual control as well as its containment wrapper. Use compatible native width facilities or adapt the existing containment host. Keep focus, native sizing and accessible helpers intact. Use [uiButtonWidthQuery](../constants/uiButtonWidthQuery.md) to answer/block the concern from custom strategies.
+Supporting backends integrate this query via `useUiButtonPresentation` or `useUiToggleButtonPresentation` and declare strategy.button-width.v1. Stretch the actual control as well as its containment wrapper. Use compatible native width facilities or adapt the existing containment host. Keep focus, native sizing and accessible helpers intact. Use [uiButtonWidthQuery](../constants/uiButtonWidthQuery.md) to answer/block the concern from custom strategies.
 
 ## Observable verification
 

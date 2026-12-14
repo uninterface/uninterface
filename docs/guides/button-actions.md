@@ -2,6 +2,10 @@
 
 The UiButton API implements these authoring choices; there is no automatic action-role classifier.
 
+For a persistent mode such as Bold, use [UiToggleButton](../api/components/UiToggleButton.md). Keep its label stable while the pressed state changes. Use `icon-only` with the icon slot to hide its label visually, or `readonly` for a status that only the owner can change. Toggle treatments are backend-owned and independent of action variants.
+
+For a single visual unit such as Bold, Italic and Clear formatting, place the buttons directly in a [UiButtonGroup](../api/components/UiButtonGroup.md) with a localized `aria-label`. The group joins the controls and supplies an accessible name without a visible caption. Keep separate form actions in a wrapping [UiLayout](../api/components/UiLayout.md) when they should remain individually spaced.
+
 ## Meaning first, emphasis second
 
 Choose semantic color from what the action does, then a variant from its role in the local task. Themes own exact colors; backends own markup, interaction-state treatment and geometry. Color and variant never change callbacks, confirmation policy, form bindings or permissions.

@@ -10,6 +10,8 @@ Import these components from `@uninterface/uninterface`. Each reference covers b
 ## Fields, forms and actions
 
 - [UiButton](UiButton.md)
+- [UiButtonGroup](UiButtonGroup.md) — joined independent actions and toggles.
+- [UiToggleButton](UiToggleButton.md)
 - [UiCheckboxGroup](UiCheckboxGroup.md)
 - [UiCheckbox](UiCheckbox.md)
 - [UiField](UiField.md)
