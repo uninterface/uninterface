@@ -78,4 +78,4 @@ Use [UiLayout](UiLayout.md) for separate actions that can wrap independently. Us
 
 Require `button.group.v1` alongside the capabilities used by the children. Core rejects a missing or whitespace-only name and unsupported orientations. The backend presents a named group with joined edges, independent visible focus and reachable children in either direction.
 
-Verify that the accessible name follows locale changes without adding visible text. Toggle two modes, clear them with a regular action and change orientation while focused. Check that pending work on one button leaves its neighbors available. See [button actions](../../guides/button-actions.md).
+Verify that the accessible name follows locale changes without adding visible text. Toggle two modes, clear them with a regular action and change orientation while focused. Check that pending work on one button leaves its neighbors available. In both mixed and all-icon groups, loading an icon-only member must preserve its dimensions and those of its neighbors. See [button actions](../../guides/button-actions.md).

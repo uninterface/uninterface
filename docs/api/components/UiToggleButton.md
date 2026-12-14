@@ -92,6 +92,8 @@ The backend chooses a pair of resting and pressed treatments. Supplying `variant
 
 For asynchronous changes use `:model-value`, `@update:model-value` and `:loading` or supply a binding. Publish the accepted value on success. Keep the previous value on failure and present feedback. The owner manages pending work, stale results and retries.
 
+While an icon-only toggle loads, a centered activity indicator replaces the artwork. The toggle keeps its dimensions, accessible name and accepted pressed state. You do not need to set an icon size to keep the button stable.
+
 ## Implementation obligations
 
 Core supplies independent boolean state and a single request route. The [backend view](../backend/controls.md#uitogglebuttonviewprops) exposes a button with `aria-pressed`, a persistent visual cue and native keyboard behavior. It never submits or resets a form. Read-only indicators expose their name, pressed state and unavailability while remaining legible.

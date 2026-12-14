@@ -71,7 +71,9 @@ import { UiButton } from '@uninterface/uninterface'
 
  Place in an application initialized with `createUiApplication`.
 
-Use [UiIcon's size prop](UiIcon.md) when an action needs a specific square icon box. The backend accommodates that box while applying its own padding and control size. A surrounding allocation must provide enough room for the icon and button. If the allocation is too small, the button can overflow and a clipping ancestor can hide it. The [width strategy](../strategies/uiButtonWidth.md) applies to eligible text-labelled buttons. Icon-only buttons reserve space for an explicit icon size when a loading indicator takes its place.
+Use [UiIcon's size prop](UiIcon.md) when an action needs a specific square icon box. The backend accommodates that box while applying its own padding and control size. A surrounding allocation must provide enough room for the icon and button. If the allocation is too small, the button can overflow and a clipping ancestor can hide it. The [width strategy](../strategies/uiButtonWidth.md) applies to eligible text-labelled buttons.
+
+While an icon-only action loads, a centered activity indicator replaces the artwork without changing the button's width, height or accessible name. This works with default and explicit icon sizes. A content-sized button with a visible label may widen to show activity.
 
 ```vue
 <UiButton variant="soft">
@@ -118,7 +120,7 @@ Core preserves omitted presentation props. An explicit variant takes precedence 
 
 Core selects the backend view and supplies the default action type. The backend must expose button semantics, prevent activation while loading or disabled, support native-equivalent Enter/Space activation, preserve a visible keyboard focus indicator, and place forwarded attributes/listeners on the actual action target even when it uses wrappers or a third-party component. A submit action must participate in [UiForm](UiForm.md)'s submission route. Backends must not invent a persistence or validation operation.
 
-A backend can combine a decorative loading indicator with an adjacent visually hidden live status using localized `UiMessages.loading` text. Activity announcements should remain available while the action exposes busy state, and the action name stays unchanged. Indicator appearance, animation, reduced-motion treatment and resulting button dimensions are backend-owned. Do not infer geometry or screen-reader conformance from DOM tests alone.
+A backend can combine a decorative loading indicator with an adjacent visually hidden live status using localized `UiMessages.loading` text. Activity announcements should remain available while the action exposes busy state, and the action name stays unchanged. The backend chooses the indicator, sizes it to fit the button and honors reduced motion. Do not infer geometry or screen-reader conformance from DOM tests alone.
 
 Backends report native reset through `UiForm` so core restores the accepted editing baseline rather than allowing an independent native reset. An ordinary button must never accidentally submit its containing form. Business callbacks still own authorization and operation semantics; visual availability is not authorization.
 
