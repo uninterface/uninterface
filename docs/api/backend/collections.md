@@ -54,7 +54,7 @@ Navigation only: `label`, `pending`, localized `firstLabel/previousLabel/nextLab
 `label`, numeric requested `value`, localized `options: readonly { value: number; label: string }[]`, `disabled`, `pending` and `select(number): Promise<boolean>`. Render a standalone native selector named by label, retaining numeric option values. Native selection emits route to select once. Core guards unsupported choices, pending activity and model echoes. No lifecycle requests or session disposal.
 
 For composite pickers, expose the numeric size as a string in
-`data-uninterface-key` on the rendered option or its label node. Native
+`data-ui-option-key` on the rendered option or its label node. Native
 `<select>` options expose the size through their value. This lets tests
 choose a page size independently of the localized label.
 

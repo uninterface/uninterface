@@ -22,7 +22,6 @@ export const collectionFilterPanel: UiCollectionPanelAdaptation<UiCollectionFilt
           key: 'filters',
           name: 'filters',
           stacked: true,
-          'data-ui-collection-filter-panel': '',
         },
         { default: () => context.render(presentation) },
       ),

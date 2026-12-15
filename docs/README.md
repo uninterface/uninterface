@@ -16,6 +16,7 @@ The API reference defines usable exports and local limitations. Conceptual contr
 
 | Task | Read |
 |---|---|
+| Upgrade custom selectors and forwarded bindings | [Data attributes in Core 0.3](api/backend/README.md#data-attributes-in-core-03) |
 | Align control presentation expectations and backend implementation | [Control presentation principles](guides/design-principles.md) |
 | Choose native content elements or Uninterface components | [Native HTML content baseline](guides/native-html.md) |
 | Isolate applications and server requests | [Application identity, cleanup and SSR](guides/application-isolation.md) |

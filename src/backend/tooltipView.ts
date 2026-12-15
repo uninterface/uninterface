@@ -87,12 +87,9 @@ export function useUiTooltipView(props: UiTooltipViewProps) {
   function locate() {
     if (!active.value || typeof document === 'undefined') return
     const matches = [
-      ...document.querySelectorAll<HTMLElement>(
-        '[data-uninterface-tooltip-host]',
-      ),
+      ...document.querySelectorAll<HTMLElement>('[data-ui-tooltip-host]'),
     ].filter(
-      (element) =>
-        element.getAttribute('data-uninterface-tooltip-host') === props.id,
+      (element) => element.getAttribute('data-ui-tooltip-host') === props.id,
     )
     if (matches.length > 1)
       throw new Error('UiTooltip requires exactly one forwarded host target.')
@@ -103,7 +100,7 @@ export function useUiTooltipView(props: UiTooltipViewProps) {
     describe()
   }
   const trigger = {
-    'data-uninterface-tooltip-host': props.id,
+    'data-ui-tooltip-host': props.id,
     onPointerenter() {
       if (includes('hover')) {
         fresh()
@@ -171,7 +168,7 @@ export function useUiTooltipView(props: UiTooltipViewProps) {
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ['data-uninterface-tooltip-host', 'aria-describedby'],
+      attributeFilter: ['data-ui-tooltip-host', 'aria-describedby'],
     })
     document.addEventListener('keydown', key, true)
     document.addEventListener('pointerdown', outside, true)

@@ -60,6 +60,11 @@ When providing `icon.size.v1`, accommodate the explicit square in the icon slot 
 
 ## UiSelectViewProps
 
+For [testing and backend integration](README.md#data-attributes-in-core-03),
+expose `data-ui-source-state` on the source announcement. Composite options
+carry `data-ui-option-key` on the option or its label. Native options use
+their values. Mark synthetic native status options with `data-ui-select-status`.
+
 `binding: UiControlViewBinding`, `value: string`, `options: readonly UiSelectOption[]`. Present the selected label, report `update(string)` for selection and `blur()` on focus exit. Do not infer a new value when options change; reconciliation policy belongs to the business/control contract. Also accepts `status` with collection `state: 'idle' | 'loading' | 'refreshing' | 'ready' | 'error'`, `pending: boolean` and localized `message: string`. Core also supplies `available: boolean`, true only for ready collections with candidate items. When false, preserve the selected/placeholder display and present the source state as nonselectable content inside the opened picker. For loading, prefer the toolkit's native presentation and localized wording; `status.message` is a fallback for manual implementations, not a required override of native text or indicators. Keep busy state and accessible announcements meaningful, using the toolkit locale for its native loading wording. Native selects use disabled status options; composite pickers may use native loading/empty/status areas. Status must not become selected or replace the collapsed label. A native status option must not share a field/candidate value. Hidden options supply display-only labels, not selectable choices. A native implementation may use hidden option elements; a composite picker omits those records from its candidate surface while using their supplied label for the collapsed value. Do not present cached alternatives as choices. Only `binding.disabled` disables the select itself; source state must leave it openable. Reject interactions with hidden/disabled/status options without changing the current value. Emit `requestLoad()` for pointer activation and keyboard selection intent, without suppressing the picker’s normal opening behavior. Core decides whether the source needs loading. Mere focus is not a loading request.
 
 Availability must not be inferred from translated text. Keep source failure distinct from field invalidity. Source recovery controls belong to the business composition; the select view renders no recovery button or retry event. Maintain a visually hidden polite status region outside the busy select for announcements and associate it as an additional description when it has content. Forward ordinary control attributes to the actual native select or composite picker interaction target. Native and composite popup updates, keyboard interaction and retained selected-label display require real-browser acceptance; DOM tests alone cannot establish picker rendering.
@@ -121,6 +126,10 @@ Optional `useUiFormFocus(root: () => HTMLElement | undefined): () => void` suppl
 
 
 ## UiChoiceGroupViewProps
+
+Put `data-ui-choice-group` on the group root for [invalid-field focus](#useuiformfocus).
+Expose the exact key on each choice with `data-ui-option-key` and mark the
+source announcement with `data-ui-source-state`.
 
 Shared by backend `./UiRadioGroup.vue`, `./UiCheckboxGroup.vue` and `./UiSegmentedSelect.vue`:
 

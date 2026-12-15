@@ -25,7 +25,7 @@ import { UiTooltip } from '@uninterface/uninterface'
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `host` | `{ trigger: { 'data-uninterface-tooltip-host': string; onPointerenter(): void; onPointerleave(): void; onFocusin(): void; onFocusout(): void; onClickCapture(): void; }; }` | Required trigger content. Forward the binding to exactly one actual target. |
+| `host` | `{ trigger: { 'data-ui-tooltip-host': string; onPointerenter(): void; onPointerleave(): void; onFocusin(): void; onFocusout(): void; onClickCapture(): void; }; }` | Required trigger content. Forward the binding to exactly one actual target. |
 | `default` | None | Formatted noninteractive message. Uses the text prop when omitted. |
 
 ### Events

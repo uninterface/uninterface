@@ -52,11 +52,9 @@ export function useUiSuggestionsView(props: UiSuggestionsViewProps) {
   function locate() {
     const matches = [
       ...document.querySelectorAll<HTMLInputElement>(
-        '[data-uninterface-suggestions-host]',
+        '[data-ui-suggestions-host]',
       ),
-    ].filter(
-      (el) => el.getAttribute('data-uninterface-suggestions-host') === props.id,
-    )
+    ].filter((el) => el.getAttribute('data-ui-suggestions-host') === props.id)
     if (matches.length > 1)
       throw new Error('UiSuggestions requires one editing target.')
     anchor.value = matches[0]
@@ -130,7 +128,7 @@ export function useUiSuggestionsView(props: UiSuggestionsViewProps) {
     }
   }
   const host = computed(() => ({
-    'data-uninterface-suggestions-host': props.id,
+    'data-ui-suggestions-host': props.id,
     role: 'combobox',
     'aria-autocomplete': 'list',
     'aria-expanded': visible.value,
@@ -169,7 +167,7 @@ export function useUiSuggestionsView(props: UiSuggestionsViewProps) {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-uninterface-suggestions-host'],
+      attributeFilter: ['data-ui-suggestions-host'],
     })
     document.addEventListener('pointerdown', outside)
     document.addEventListener('focusin', outside)

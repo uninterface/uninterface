@@ -61,9 +61,9 @@ export function useUiFormFocus(root: () => HTMLElement | undefined) {
         if (form.ownerDocument.activeElement === choice) return
       }
       // Source/status groups without usable choices remain named recovery targets.
-      const group = invalid.matches('[data-uninterface-choice-group]')
+      const group = invalid.matches('[data-ui-choice-group]')
         ? invalid
-        : invalid.querySelector<HTMLElement>('[data-uninterface-choice-group]')
+        : invalid.querySelector<HTMLElement>('[data-ui-choice-group]')
       if (group && usable(group) && fallback(group)) return
       invalid.focus()
       if (form.ownerDocument.activeElement === invalid) return

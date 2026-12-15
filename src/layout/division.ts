@@ -9,7 +9,7 @@ export type UiLayoutDivision =
   | UiDivisionBinding
 
 const target = Symbol('division')
-const marker = 'data-uninterface-internal-division'
+const marker = 'data-ui-internal-division'
 const declaration = Symbol('item')
 export interface UiDivisionBinding {
   readonly [target]: () => ReadonlyMap<string, UiDivisionValue>

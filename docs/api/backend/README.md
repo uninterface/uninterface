@@ -23,3 +23,35 @@ Start with [assembly and package protocol](assembly.md) and the [backend complia
 | Dynamic stacking integration | [Actual root/popup registration and core-owned ordering.](stacking.md) |
 
 Use the [binding and helper index](symbols.md) to find a named interface, helper or implementation rule.
+
+## Data attributes in Core 0.3
+
+Upgrade Core, the backend and its styles together. Use the corresponding 0.3
+line of `@uninterface/testing` for tests. Older selectors can miss options,
+source feedback or focus targets when used with the new markup.
+
+Applications that forward complete bindings with `v-bind` can continue doing so.
+If you implement a backend, filter slot attributes or use custom selectors,
+update these names together with their readers.
+
+| Previous name | Current name | Where it applies |
+| --- | --- | --- |
+| `data-uninterface-key` | `data-ui-option-key` | Choice, composite picker and [page size](collections.md#uipaginatorsizeselectviewprops) options |
+| `data-uninterface-source-state` | `data-ui-source-state` | Source status announcements |
+| `data-uninterface-select-status` | `data-ui-select-status` | Synthetic native status options |
+| `data-uninterface-choice-group` | `data-ui-choice-group` | [Choice group](controls.md#uichoicegroupviewprops) focus and testing |
+| `data-uninterface-tooltip-host` | `data-ui-tooltip-host` | [Tooltip trigger](../components/UiTooltip.md#slots) |
+| `data-uninterface-suggestions-host` | `data-ui-suggestions-host` | Suggestions editor host |
+| `data-uninterface-segmented-select` | `data-ui-segmented-select` | Segmented selection styling |
+| `data-uninterface-breadcrumbs` | `data-ui-breadcrumbs` | Nuxt UI breadcrumb styling |
+
+The private `data-ui-internal-*` namespace carries binding metadata such as
+[division items](../types/UiDivisionItemBinding.md). Keep these bindings opaque.
+Only the owning component consumes its specific property before rendering.
+Forward unrelated application attributes, including other `data-ui-*` names.
+
+The former `data-uninterface-retained`, `data-ui-indicator`,
+`data-ui-collection-filter-editor`, `data-ui-collection-filter-panel`,
+`data-ui-sort-movement` and `data-ui-sort-field` markers have been removed.
+For application tests, locate the visible label or named control, or add
+an application-owned test ID. A shared prefix alone does not guarantee a stable selector.

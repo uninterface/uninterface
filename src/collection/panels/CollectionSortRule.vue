@@ -75,7 +75,6 @@
     <Layout
       v-if="multiple"
       part="movement"
-      data-ui-sort-movement
     >
       <UiButton
         ref="earlierButton"
@@ -109,7 +108,7 @@
             readonly
             data-ui-sort-criterion
           >
-            <UiTextInput data-ui-sort-field />
+            <UiTextInput />
             <template #trailing>
               <UiButton
                 ref="directionButton"
