@@ -14,13 +14,14 @@ import { createUiUploadController } from '@uninterface/uninterface'
 
 ```ts
 import type {
+  UiLifetimeParticipation,
   UiUploadController,
   UiUploadTransport,
 } from '@uninterface/uninterface'
 
 export declare function createUiUploadController<H, M = unknown>(options: {
   transport: UiUploadTransport<H, M>
-}): UiUploadController<H, M>
+} & UiLifetimeParticipation<UiUploadController<NoInfer<H>, NoInfer<M>>>): UiUploadController<H, M>
 ```
 
 ### Type parameters
@@ -34,13 +35,17 @@ export declare function createUiUploadController<H, M = unknown>(options: {
 
 | Parameter | Type | Meaning |
 | --- | --- | --- |
-| `options` | `{ transport:` [`UiUploadTransport`](../types/UiUploadTransport.md)`<H, M>; }` | Application-provided transport that uploads a local descriptor and returns a business descriptor. |
+| `options` | `{ transport:` [`UiUploadTransport`](../types/UiUploadTransport.md)`<H, M>; } &` [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiUploadController`](../types/UiUploadController.md)`<NoInfer<H>, NoInfer<M>>>` | Application-provided transport that uploads a local descriptor and returns a business descriptor. |
 
 ### Returns
 
 | Return value | Meaning |
 | --- | --- |
 | [`UiUploadController`](../types/UiUploadController.md)`<H, M>` | An upload controller that creates and tracks tasks. Its owner disposes it at the end of the business session. |
+
+Pass a [lifetime binding](../types/UiLifetimeBinding.md) to dispose the control
+when its activity ends. Optional custom `lifetimePolicy` handlers require a
+binding. Inactivity alone preserves the session. [Lifetime contract](../../contracts/lifetime.md#participating-controls)
 
 ## Usage
 

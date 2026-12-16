@@ -13,9 +13,11 @@ import { createUiPopoverControl } from '@uninterface/uninterface'
 ### Declaration
 
 ```ts
-import type { UiOverlayControl } from '@uninterface/uninterface'
+import type { UiLifetimeParticipation, UiOverlayControl } from '@uninterface/uninterface'
 
-export declare function createUiPopoverControl<T = void>(): UiOverlayControl<T>
+export declare function createUiPopoverControl<T = void>(
+  options?: UiLifetimeParticipation<UiOverlayControl<T>>,
+): UiOverlayControl<T>
 ```
 
 ### Type parameters
@@ -24,6 +26,12 @@ export declare function createUiPopoverControl<T = void>(): UiOverlayControl<T>
 | --- | --- |
 | `T` | Value delivered on successful completion. Defaults to `void`. |
 
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `options` | [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiOverlayControl`](../types/UiOverlayControl.md)`<T>>` | Optional lifetime and custom handlers for the reusable control. |
+
 ### Returns
 
 | Return value | Meaning |
@@ -31,6 +39,12 @@ export declare function createUiPopoverControl<T = void>(): UiOverlayControl<T>
 | [`UiOverlayControl`](../types/UiOverlayControl.md)`<T>` | An awaitable popover control. Its owner attaches a view, starts runs and disposes the control. |
 
 ## Usage
+
+Supply a [lifetime binding](../types/UiLifetimeBinding.md) to start disposal
+when the owner ends. Deactivation alone leaves the run unchanged. Removing
+the attached view can still interrupt it. The owner transitions synchronously.
+Await the run result or `control.dispose()` for asynchronous teardown.
+Activation can occur before the view mounts.
 
 Attach the popover view before starting a run. This excerpt assumes the business result type `Customer` and the run callbacks.
 

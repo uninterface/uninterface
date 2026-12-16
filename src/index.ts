@@ -69,6 +69,16 @@ export type {
 } from './layout/regions'
 
 export { createUiFieldControl } from './controls/field'
+export { createUiLifetimeControl } from './controls/lifetime'
+export type {
+  UiLifetimeBinding,
+  UiLifetimeControl,
+  UiLifetimeOptions,
+  UiLifetimeParticipant,
+  UiLifetimeActivation,
+  UiLifetimeDeactivation,
+} from './controls/lifetime'
+export type { UiLifetimeParticipation } from './controls/participation'
 export { createUiFormControl } from './controls/form'
 export { createUiListControl } from './controls/list'
 export { useUiListItemState } from './collection/listItemState'

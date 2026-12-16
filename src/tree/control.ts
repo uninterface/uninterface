@@ -1,3 +1,7 @@
+import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../controls/participation'
 import { shallowReactive, shallowReadonly } from 'vue'
 import { createUiAtomicSnapshot } from '../state/atomic-snapshot'
 import { requireUiText, type UiTextSource } from '../text/source'
@@ -62,7 +66,9 @@ interface TreeState<T> {
 
 export function createUiTreeControl<T>(
   source: UiTreeSource<T>,
+  options: UiLifetimeParticipation<UiTreeControl<NoInfer<T>>> = {},
 ): UiTreeControl<T> {
+  const participation = prepareLifetime<UiTreeControl<T>>(options)
   const errors = createLoadErrorListeners<UiBranchLoadErrorContext>()
   const handles = new WeakMap<object, UiTreeCollection<T>>()
   const retired = new WeakMap<object, UiTreeCollection<T>>()
@@ -202,7 +208,7 @@ export function createUiTreeControl<T>(
 
   function run(key: string | undefined, refresh: boolean): Promise<void> {
     const snapshot = state.read()
-    if (snapshot.disposed) return Promise.resolve()
+    if (snapshot.disposed || participation?.ending) return Promise.resolve()
     const branch = branchFor(snapshot, key)
     if (!refresh) {
       if (branch.request) return branch.request.promise
@@ -300,7 +306,7 @@ export function createUiTreeControl<T>(
     return promise
   }
 
-  return {
+  const control: UiTreeControl<T> = {
     get disposed() {
       return state.read().disposed
     },
@@ -311,6 +317,7 @@ export function createUiTreeControl<T>(
     refresh: (key) => run(key, true),
     onLoadError: errors.subscribe,
     dispose() {
+      if (participation?.beginDisposal() === false) return
       state.commit(
         (current) => {
           if (current.disposed) return
@@ -332,4 +339,6 @@ export function createUiTreeControl<T>(
       )
     },
   }
+  participation?.connect(control)
+  return control
 }

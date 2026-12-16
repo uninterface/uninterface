@@ -1,3 +1,7 @@
+import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../controls/participation'
 import { effectScope, shallowReactive, shallowReadonly, watch } from 'vue'
 import {
   createUiDrawerControl,
@@ -7,14 +11,15 @@ import {
 } from '../controls/overlay'
 import type { UiNavMenuBinding, UiNavigationResult } from './menu'
 
-export interface UiNavigationDrawerOptions {
-  /** Called after navigation has closed the drawer and released modality.
-   * Async consumers must respect signal before moving application focus. */
-  afterNavigate?(
-    key: string,
-    context: { signal: AbortSignal },
-  ): void | Promise<void>
-}
+export type UiNavigationDrawerOptions =
+  UiLifetimeParticipation<UiNavigationDrawerControl> & {
+    /** Called after navigation has closed the drawer and released modality.
+     * Async consumers must respect signal before moving application focus. */
+    afterNavigate?(
+      key: string,
+      context: { signal: AbortSignal },
+    ): void | Promise<void>
+  }
 
 export interface UiNavigationDrawerControl {
   /** Owned modal drawer. Attach to one UiDrawer; use open/close for invocation. */
@@ -31,6 +36,7 @@ export function createUiNavigationDrawerControl(
   navigation: UiNavMenuBinding,
   options: UiNavigationDrawerOptions = {},
 ): UiNavigationDrawerControl {
+  const participation = prepareLifetime<UiNavigationDrawerControl>(options)
   const drawer = createUiDrawerControl<string>()
   const scope = effectScope(true)
   const state = shallowReactive<{ pending: boolean; error: unknown }>({
@@ -206,7 +212,7 @@ export function createUiNavigationDrawerControl(
     )
   })
 
-  return {
+  const control: UiNavigationDrawerControl = {
     drawer,
     bindings: { navMenu: binding },
     state: shallowReadonly(state),
@@ -225,10 +231,22 @@ export function createUiNavigationDrawerControl(
     },
     close,
     async dispose() {
-      disposed = true
-      invalidate()
-      scope.stop()
-      await drawer.dispose()
+      // Let the synchronous owner pass start teardown before joining it.
+      if (participation?.awaitingDisposal) await Promise.resolve()
+      try {
+        if (!disposed) {
+          disposed = true
+          participation?.beginDisposal()
+          scope.stop()
+          invalidate()
+        }
+      } finally {
+        // Clearing pending state can throw through a synchronous observer.
+        // Always finish the owned run and release modality.
+        await drawer.dispose()
+      }
     },
   }
+  participation?.connect(control)
+  return control
 }

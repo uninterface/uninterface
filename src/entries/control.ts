@@ -1,3 +1,7 @@
+import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../controls/participation'
 import { requireUiText } from '../text/source'
 import { shallowReactive, shallowReadonly } from 'vue'
 import { createUiAtomicSnapshot } from '../state/atomic-snapshot'
@@ -57,8 +61,9 @@ export function createUiEntryControl<P = unknown>(
   source: UiEntrySource<P>,
   options: {
     selection?: readonly UiEntrySelection[]
-  } = {},
+  } & UiLifetimeParticipation<UiEntryControl<NoInfer<P>>> = {},
 ): UiEntryControl<P> {
+  const participation = prepareLifetime<UiEntryControl<P>>(options)
   const errors = createLoadErrorListeners<UiBranchLoadErrorContext>()
   const handles = new WeakMap<object, UiEntryCollection<P>>()
   const detached = new WeakMap<object, UiEntryCollection<P>>()
@@ -92,7 +97,8 @@ export function createUiEntryControl<P = unknown>(
   }
   function alive() {
     const current = state.read()
-    if (current.disposed) throw new Error('Entry control is disposed.')
+    if (current.disposed || participation?.ending)
+      throw new Error('Entry control is disposed.')
     return current
   }
   function makeBranch(source: UiEntrySource<P>): Branch<P> {
@@ -394,7 +400,7 @@ export function createUiEntryControl<P = unknown>(
   }
   for (const scope of scopes)
     setSelectedKeys(scope.key, scope.selectedKeys ?? [])
-  return {
+  const control: UiEntryControl<P> = {
     get disposed() {
       return state.read().disposed
     },
@@ -454,6 +460,7 @@ export function createUiEntryControl<P = unknown>(
       return true
     },
     dispose() {
+      if (participation?.beginDisposal() === false) return
       state.commit(
         (current) => {
           if (current.disposed) return
@@ -478,4 +485,6 @@ export function createUiEntryControl<P = unknown>(
       )
     },
   }
+  participation?.connect(control)
+  return control
 }

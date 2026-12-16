@@ -12,6 +12,7 @@ Control factories and composables from core, plus focused setup, localization, r
 
 ## Fields, forms and actions
 
+- [createUiLifetimeControl](createUiLifetimeControl.md) — Coordinate activity and cleanup across business controls
 - [createUiAtomicSnapshot](createUiAtomicSnapshot.md) — Publish related values in one custom workflow
 
 - [createUiFieldControl](createUiFieldControl.md) — Field editing, parsing and validation

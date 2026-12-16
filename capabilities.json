@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "name": "@uninterface/uninterface",
   "provides": [
+    "control.lifetime.v1",
     "form.draft.v1",
     "validation.field.async.v1",
     "validation.form.async.v1",

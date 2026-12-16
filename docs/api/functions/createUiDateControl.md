@@ -14,6 +14,7 @@ import { createUiDateControl } from '@uninterface/uninterface'
 
 ```ts
 import type {
+  UiLifetimeParticipation,
   UiCodec,
   UiTemporalControl,
   UiTemporalInputBinding,
@@ -27,7 +28,7 @@ export declare function createUiDateControl<T = UiTemporalValue>(
   options?: UiTemporalOptions & {
     codec?: UiCodec<T, UiTemporalValue>
     rules?: UiValidationRule<T>[]
-  },
+  } & UiLifetimeParticipation<UiTemporalControl<NoInfer<T>>>,
 ): UiTemporalControl<T> & {
   bindings: {
     dateInput: UiTemporalInputBinding<T>
@@ -46,13 +47,17 @@ export declare function createUiDateControl<T = UiTemporalValue>(
 | Parameter | Type | Meaning |
 | --- | --- | --- |
 | `initial` | `T` | Accepted starting value for the editor. |
-| `options` | [`UiTemporalOptions`](../types/UiTemporalOptions.md) `& { codec?:` [`UiCodec`](../types/UiCodec.md)`<T,` [`UiTemporalValue`](../types/UiTemporalValue.md)`>; rules?:` [`UiValidationRule`](../types/UiValidationRule.md)`<T>[]; }` | Date interpretation and field rules, with an optional custom codec. |
+| `options` | [`UiTemporalOptions`](../types/UiTemporalOptions.md) `& { codec?:` [`UiCodec`](../types/UiCodec.md)`<T,` [`UiTemporalValue`](../types/UiTemporalValue.md)`>; rules?:` [`UiValidationRule`](../types/UiValidationRule.md)`<T>[]; } &` [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiTemporalControl`](../types/UiTemporalControl.md)`<NoInfer<T>>>` | Date interpretation and field rules, with an optional custom codec. |
 
 ### Returns
 
 | Return value | Meaning |
 | --- | --- |
 | [`UiTemporalControl`](../types/UiTemporalControl.md)`<T>` with `bindings.dateInput` | A field-owning temporal control with `bindings.dateInput`. Dispose it with the editing session. |
+
+Pass a [lifetime binding](../types/UiLifetimeBinding.md) to dispose the control
+when its activity ends. Optional custom `lifetimePolicy` handlers require a
+binding. Inactivity alone preserves the session. [Lifetime contract](../../contracts/lifetime.md#participating-controls)
 
 ## Usage
 

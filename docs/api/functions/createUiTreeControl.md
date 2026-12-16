@@ -13,10 +13,11 @@ import { createUiTreeControl } from '@uninterface/uninterface'
 ### Declaration
 
 ```ts
-import type { UiTreeControl, UiTreeSource } from '@uninterface/uninterface'
+import type { UiLifetimeParticipation, UiTreeControl, UiTreeSource } from '@uninterface/uninterface'
 
 export declare function createUiTreeControl<T>(
   source: UiTreeSource<T>,
+  options?: UiLifetimeParticipation<UiTreeControl<NoInfer<T>>>,
 ): UiTreeControl<T>
 ```
 
@@ -31,6 +32,7 @@ export declare function createUiTreeControl<T>(
 | Parameter | Type | Meaning |
 | --- | --- | --- |
 | `source` | [`UiTreeSource`](../types/UiTreeSource.md)`<T>` | Root nodes or a provider for them. Child sources can be static or lazy. |
+| `options` | [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiTreeControl`](../types/UiTreeControl.md)`<NoInfer<T>>>` | Optional lifetime and custom handlers. |
 
 ### Returns
 
@@ -39,6 +41,11 @@ export declare function createUiTreeControl<T>(
 | [`UiTreeControl`](../types/UiTreeControl.md)`<T>` | An owned hierarchy control with branch lookup, loading and disposal. |
 
 ## Usage
+
+An optional [lifetime binding](../types/UiLifetimeBinding.md) coordinates
+disposal. Supply custom [lifetime policies](../types/UiLifetimeParticipation.md)
+only with a binding. Deactivation preserves the session by default. Disposing
+the control independently detaches it.
 
 In this excerpt, the application supplies `loadTeams` and forwards the abort signal to its source.
 

@@ -127,9 +127,14 @@ Submission awaits validation and saves that pass's copied value snapshot, withou
 
 ### Form lifetime and disposal
 
-Form effects belong to the control's detached scope, so the caller's scope ending does not implicitly dispose it. The actual business owner must register cleanup; see [reliable owner cleanup](../../guides/business-components.md#reliable-owner-cleanup). See the [factory's field participation rules](../functions/createUiFormControl.md#ownership-and-implementation) for construction checks and borrowing.
+Form effects belong to the control's detached scope, so the caller's scope ending does not implicitly dispose it. The business owner can register cleanup directly or through an [activity lifetime](../../contracts/lifetime.md). See [reliable owner cleanup](../../guides/business-components.md#reliable-owner-cleanup). See the [factory's field participation rules](../functions/createUiFormControl.md#ownership-and-implementation) for construction checks and borrowing.
 
 First disposal stops the internal effects and retires the form’s validation, including passes it started in built-in record and list children. Those passes cannot start a parser or publish late feedback after a handoff. Independently started field checks retain their own lifetime. Disposal also prevents subsequent save dispatch and baseline adoption. It immediately releases its submission locks and field participation. Supplied fields remain live and can be validated or attached to a new form after disposal returns. Old async cleanup cannot release a new form's lock or publish into its fields, and repeated disposal changes nothing. A disposed form must no longer be used. Disposal does not cancel an already dispatched business operation; its external effects are the application's responsibility. Do not change field baselines or the field set during pending work. Control input values must meet the copying constraints documented on [createUiFieldControl](../functions/createUiFieldControl.md).
+
+When a [lifetime owner](../../contracts/lifetime.md#transition-order) has already committed
+shutdown, a call to `form.dispose()` from a synchronous observer, abort
+listener or another participant leaves the form in the owner's scheduled
+cleanup order. Reuse the fields after `owner.dispose()` returns.
 
 Core owns these mechanics. Business code owns policy and lifetime. Backends observe bindings and report interactions; unmounting a form view cannot dispose or reset its control on its own.
 

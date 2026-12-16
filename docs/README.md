@@ -20,6 +20,7 @@ The API reference defines usable exports and local limitations. Conceptual contr
 | Align control presentation expectations and backend implementation | [Control presentation principles](guides/design-principles.md) |
 | Choose native content elements or Uninterface components | [Native HTML content baseline](guides/native-html.md) |
 | Isolate applications and server requests | [Application identity, cleanup and SSR](guides/application-isolation.md) |
+| Retain drafts across views | [Activity lifetimes](guides/lifetimes.md) and [lifetime API](api/functions/createUiLifetimeControl.md) |
 | Encapsulate a business editing workflow | [Business components](guides/business-components.md), [confirmed email example](guides/confirmed-email.md) |
 | Create or edit a record in a modal | [Form-integrated modals](guides/form-modals.md) |
 | Present records as a table or cards | [Collection views](guides/collection-views.md) |

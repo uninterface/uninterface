@@ -1,3 +1,7 @@
+import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../controls/participation'
 import { effectScope, toRaw, watch } from 'vue'
 import type { UiButtonBinding } from '../bindings/button'
 import {
@@ -43,21 +47,22 @@ export function createUiUploadRegionControl<H, M = unknown>(
   options: UiUploadRegionOptions & {
     uploadController: UiUploadController<H, M>
     destination: UiUploadDestination<H, M>
-  },
+  } & UiLifetimeParticipation<UiUploadRegionControl<NoInfer<H>, NoInfer<M>>>,
 ): UiUploadRegionControl<H, M>
 export function createUiUploadRegionControl(
   options: UiUploadRegionOptions & {
     uploadController?: never
     destination: UiUploadDestination<File>
     retry?: never
-  },
+  } & UiLifetimeParticipation<UiUploadRegionControl<File>>,
 ): UiUploadRegionControl<File>
 export function createUiUploadRegionControl<H, M = unknown>(
   options: UiUploadRegionOptions & {
     uploadController?: UiUploadController<H, M>
     destination: UiUploadDestination<H, M>
-  },
+  } & UiLifetimeParticipation<UiUploadRegionControl<NoInfer<H>, NoInfer<M>>>,
 ): UiUploadRegionControl<H, M> {
+  const participation = prepareLifetime<UiUploadRegionControl<H, M>>(options)
   const destination = options.destination
   if (
     !destination ||
@@ -121,6 +126,7 @@ export function createUiUploadRegionControl<H, M = unknown>(
   const busy = () => !!data().active
   const disabled = () =>
     data().phase === 'disposed' ||
+    participation?.ending ||
     !!options.disabled?.() ||
     !!field?.state.effectiveDisabled
   const editable = () => !disabled() && !options.readonly?.()
@@ -749,7 +755,7 @@ export function createUiUploadRegionControl<H, M = unknown>(
       return canRemove()
     },
   })
-  return Object.freeze({
+  const control: UiUploadRegionControl<H, M> = Object.freeze({
     state,
     bindings: Object.freeze({
       region,
@@ -766,8 +772,12 @@ export function createUiUploadRegionControl<H, M = unknown>(
     remove,
     releaseResult,
     dispose() {
+      if (
+        data().phase === 'disposed' ||
+        participation?.beginDisposal() === false
+      )
+        return
       const previous = data()
-      if (previous.phase === 'disposed') return
       retire(
         previous,
         'cancelled',
@@ -783,4 +793,6 @@ export function createUiUploadRegionControl<H, M = unknown>(
       )
     },
   })
+  participation?.connect(control)
+  return control
 }

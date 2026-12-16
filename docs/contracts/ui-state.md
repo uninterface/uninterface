@@ -28,7 +28,7 @@ The business decides how long a control and its maintained state live. Hiding, c
 
 For example, a business record editor can own one editing session per mounted component and dispose it on unmount, while its consumer supplies only typed data and persistence. This is an explicit business policy, not a backend lifecycle decision. A session that must survive view removal instead needs an owner whose scope outlives that view. The [business component guide](../guides/business-components.md) explains both patterns and their consumer contracts.
 
-For example, closing an order modal can retain its form control so reopening resumes the draft, or end that control so reopening starts a fresh editing session. Both are valid business policies. The implementation fulfills the selected policy and documents the effects of reset and disposal, including how pending work and resources are handled. UiModal provides an implemented run/session lifecycle described in the [modal guide](../guides/modals.md); broader lifecycle coordination beyond each documented control remains open.
+For example, closing an order modal can retain its form control so reopening resumes the draft, or end that control so reopening starts a fresh editing session. Both are valid business policies. The implementation fulfills the selected policy and documents the effects of reset and disposal, including how pending work and resources are handled. The [modal guide](../guides/modals.md) describes the lifecycle of one interaction. Use an [activity lifetime](lifetime.md) to coordinate multiple controls, business subscriptions and child activities. The application decides when the required data is ready.
 
 ## Responsibility boundary
 

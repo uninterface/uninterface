@@ -1,3 +1,7 @@
+import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../controls/participation'
 import type { UiMessageDescriptor } from '../i18n/types'
 import { shallowRef } from 'vue'
 import { createUiFieldControl, type UiFieldControl } from '../controls/field'
@@ -450,9 +454,11 @@ function createTemporal<T>(
   options: UiTemporalOptions & {
     codec?: UiCodec<T, UiTemporalValue>
     rules?: UiValidationRule<T>[]
-  },
+  } & UiLifetimeParticipation<UiTemporalControl<NoInfer<T>>>,
 ): UiTemporalControl<T> {
-  const definition = Object.freeze({ ...options })
+  const { lifetime, lifetimePolicy, ...definitionOptions } = options
+  const participation = prepareLifetime<UiTemporalControl<T>>(options)
+  const definition = Object.freeze(definitionOptions)
   const base: UiCodec<any, UiTemporalValue> = options.codec ?? {
     parse: (input: UiTemporalValue) => ({ ok: true, value: input }),
     format: (value: UiTemporalValue) => value,
@@ -509,7 +515,7 @@ function createTemporal<T>(
     },
     validate: field.validate,
   }
-  return {
+  const control: UiTemporalControl<T> = {
     field,
     bindings: {
       [kind === 'date'
@@ -519,16 +525,19 @@ function createTemporal<T>(
           : 'dateTimeInput']: binding,
     },
     dispose() {
+      if (disposed.value || participation?.beginDisposal() === false) return
       disposed.value = true
     },
   }
+  participation?.connect(control)
+  return control
 }
 export function createUiDateControl<T = UiTemporalValue>(
   initial: T,
   options: UiTemporalOptions & {
     codec?: UiCodec<T, UiTemporalValue>
     rules?: UiValidationRule<T>[]
-  } = {},
+  } & UiLifetimeParticipation<UiTemporalControl<NoInfer<T>>> = {},
 ): UiTemporalControl<T> & {
   bindings: { dateInput: UiTemporalInputBinding<T> }
 } {
@@ -539,7 +548,7 @@ export function createUiTimeControl<T = UiTemporalValue>(
   options: UiTemporalOptions & {
     codec?: UiCodec<T, UiTemporalValue>
     rules?: UiValidationRule<T>[]
-  } = {},
+  } & UiLifetimeParticipation<UiTemporalControl<NoInfer<T>>> = {},
 ): UiTemporalControl<T> & {
   bindings: { timeInput: UiTemporalInputBinding<T> }
 } {
@@ -550,7 +559,7 @@ export function createUiDateTimeControl<T = UiTemporalValue>(
   options: UiTemporalOptions & {
     codec?: UiCodec<T, UiTemporalValue>
     rules?: UiValidationRule<T>[]
-  } = {},
+  } & UiLifetimeParticipation<UiTemporalControl<NoInfer<T>>> = {},
 ): UiTemporalControl<T> & {
   bindings: { dateTimeInput: UiTemporalInputBinding<T> }
 } {

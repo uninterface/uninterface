@@ -1,3 +1,4 @@
+import { prepareLifetime, type UiLifetimeParticipation } from './participation'
 import { effectScope, watch } from 'vue'
 import {
   createUiFieldControl,
@@ -21,7 +22,9 @@ export interface UiRecordValueControl<T extends Record<string, any>> {
 export function createUiRecordValueControl<T extends Record<string, any>>(
   initialValue: T,
   fields: { [K in keyof T]: UiFieldControl<NoInfer<T[K]>, any> },
+  options: UiLifetimeParticipation<UiRecordValueControl<NoInfer<T>>> = {},
 ): UiRecordValueControl<T> {
+  const participation = prepareLifetime<UiRecordValueControl<T>>(options)
   const entries = Object.entries(fields) as [
     keyof T,
     UiFieldControl<any, any>,
@@ -119,18 +122,24 @@ export function createUiRecordValueControl<T extends Record<string, any>>(
     }
   })
   function dispose() {
-    if (disposed) return
+    if (disposed || participation?.beginDisposal() === false) return
     disposed = true
-    effects.stop()
-    validationStops.forEach((stop) => stop())
-    stopParser()
-    stopDirty()
-    fieldValidation(field).invalidate()
-    fieldValidation(field).lock()
-    for (const [, child] of entries) {
-      fieldValidation(child).invalidate()
-    }
-    releaseClaim()
+    // Locking and invalidation can notify synchronous observers. A failed
+    // observer must not leave any borrowed field attached to this record.
+    runEditingEffects([
+      () => effects.stop(),
+      ...validationStops,
+      stopParser,
+      stopDirty,
+      () => fieldValidation(field).invalidate(),
+      () => fieldValidation(field).lock(),
+      ...entries.map(
+        ([, child]) =>
+          () =>
+            fieldValidation(child).invalidate(),
+      ),
+      releaseClaim,
+    ])
   }
   try {
     field.accept(initialValue)
@@ -163,5 +172,11 @@ export function createUiRecordValueControl<T extends Record<string, any>>(
     dispose()
     throw error
   }
-  return Object.freeze({ field, fields: Object.freeze({ ...fields }), dispose })
+  const control: UiRecordValueControl<T> = Object.freeze({
+    field,
+    fields: Object.freeze({ ...fields }),
+    dispose,
+  })
+  participation?.connect(control)
+  return control
 }

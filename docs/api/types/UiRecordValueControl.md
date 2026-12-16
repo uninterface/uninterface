@@ -46,4 +46,10 @@ export interface UiRecordValueControl<T extends Record<string, any>> {
 
 The aggregate owns coordination; supplied scalar controls retain their raw drafts and rules. Do not also place those scalar fields in another form while this aggregate is active. Views borrow `fields`; mounting/hiding them does not initialize, accept or dispose anything. Keep one explicit business owner and dispose it once its session ends.
 
+If a synchronous observer throws while the record locks, disposal still releases
+all child fields for reuse. Vue may log the error or send it to the application's
+`app.config.errorHandler`. If the error escapes Vue, direct disposal propagates
+it to the caller after cleanup. During [lifetime disposal](../../contracts/lifetime.md#failures-and-control-policies),
+the owner reports errors that escape Vue in the `dispose` phase.
+
 Verify full-record validation/dirty state, staged acceptance/reset, lock propagation without overwriting disabled flags and safe child reuse after disposal. [Usage guide](../../guides/editable-collections.md).

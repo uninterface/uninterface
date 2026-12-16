@@ -1,3 +1,7 @@
+import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../controls/participation'
 import { shallowReactive, shallowReadonly } from 'vue'
 import {
   createUiAtomicSnapshot,
@@ -65,14 +69,18 @@ export interface UiUploadController<H, M = unknown> {
   upload(file: UiFileDescriptor<File>): UiUploadTask<H, M>
   dispose(): void
 }
-export function createUiUploadController<H, M = unknown>(options: {
-  transport: UiUploadTransport<H, M>
-}): UiUploadController<H, M> {
+export function createUiUploadController<H, M = unknown>(
+  options: {
+    transport: UiUploadTransport<H, M>
+  } & UiLifetimeParticipation<UiUploadController<NoInfer<H>, NoInfer<M>>>,
+): UiUploadController<H, M> {
+  const participation = prepareLifetime<UiUploadController<H, M>>(options)
   const tasks = shallowReactive(new Map<string, UiUploadTask<H, M>>())
   let disposed = false,
     next = 0
   function upload(file: UiFileDescriptor<File>): UiUploadTask<H, M> {
-    if (disposed) throw new Error('Upload controller is disposed.')
+    if (disposed || participation?.ending)
+      throw new Error('Upload controller is disposed.')
     if (!file.key || !file.value)
       throw new Error('Upload requires a local file descriptor.')
     const id = `upload-${++next}`
@@ -186,13 +194,15 @@ export function createUiUploadController<H, M = unknown>(options: {
     })
     return task
   }
-  return {
+  const control: UiUploadController<H, M> = {
     tasks: shallowReadonly(tasks),
     upload,
     dispose() {
-      if (disposed) return
+      if (disposed || participation?.beginDisposal() === false) return
       disposed = true
       for (const task of tasks.values()) task.cancel()
     },
   }
+  participation?.connect(control)
+  return control
 }

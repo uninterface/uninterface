@@ -1,3 +1,4 @@
+import { prepareLifetime, type UiLifetimeParticipation } from './participation'
 import { toRaw } from 'vue'
 import { createUiAtomicSnapshot } from '../state/atomic-snapshot'
 import { hasColumnPresentation } from '../table/presentation'
@@ -48,11 +49,15 @@ export type UiListChange<T> =
       readonly reconciliation: 'unknown' | { readonly total?: number }
     }
 
-export interface UiListOptions<
+export type UiListOptions<
   T,
   F = Record<string, unknown>,
   S extends string = string,
-> {
+> = UiLifetimeParticipation<
+  UiListControl<NoInfer<T>, NoInfer<F>, NoInfer<S>>,
+  'refresh' | 'refresh-first' | 'refresh-subsequent',
+  'cancel-reads'
+> & {
   readonly itemKey: (item: T) => UiListKey
   readonly source: (
     query: UiListQuery<F, S>,
@@ -192,6 +197,18 @@ export function createUiListControl<
   F = Record<string, unknown>,
   S extends string = string,
 >(options: UiListOptions<T, F, S>): UiListControl<T, F, S> {
+  const participation = prepareLifetime<
+    UiListControl<T, F, S>,
+    'refresh' | 'refresh-first' | 'refresh-subsequent',
+    'cancel-reads'
+  >(options, {
+    activate: {
+      refresh: () => refresh(),
+      'refresh-first': ({ first }) => first && refresh(),
+      'refresh-subsequent': ({ first }) => !first && refresh(),
+    },
+    deactivate: { 'cancel-reads': cancelReads },
+  })
   const sorting = snapshot(
     options.sorting ?? { mode: 'single', keys: [] },
   ) as UiListSorting<S>
@@ -262,8 +279,8 @@ export function createUiListControl<
         throw new Error(`Unsupported source sort key: ${sort.key}`)
     return snapshot(query)
   }
-  type Read = { abort: AbortController }
-  type FailedRead = { query: UiListQuery<F, S>; append: boolean }
+  type Read = { abort: AbortController; retryingAppend?: FailedRead }
+  type FailedRead = { query: UiListQuery<F, S>; append: boolean; error: Error }
   type Action = 'create' | 'update' | 'remove' | 'activate'
   type ItemAction =
     | { kind: Action; pending: true; error: null }
@@ -321,9 +338,11 @@ export function createUiListControl<
     current.commit((state) => ({ ...state, ...patch }))
   }
   function assertAlive() {
-    if (state.disposed) throw new Error('List control has been disposed.')
+    if (state.disposed || participation?.ending)
+      throw new Error('List control has been disposed.')
   }
-  const disabled = () => state.disposed || Boolean(options.disabled?.())
+  const disabled = () =>
+    state.disposed || participation?.ending || Boolean(options.disabled?.())
   const pending = () => state.activity !== 'idle'
   const empty: readonly T[] = Object.freeze([])
   const items = () => state.result?.items ?? empty
@@ -448,10 +467,11 @@ export function createUiListControl<
   async function read(
     query: UiListQuery<F, S>,
     append = false,
+    retryingAppend?: FailedRead,
   ): Promise<boolean> {
     assertAlive()
     if (disabled() || state.disposed) return false
-    const request: Read = { abort: new AbortController() }
+    const request: Read = { abort: new AbortController(), retryingAppend }
     let started: Promise<boolean> | undefined
     current.commit(
       (snapshot) => ({
@@ -555,7 +575,7 @@ export function createUiListControl<
           return {
             ...snapshot,
             request: undefined,
-            failed: { query, append },
+            failed: { query, append, error },
             activity: 'idle',
             error,
             failedRead: placement,
@@ -580,6 +600,32 @@ export function createUiListControl<
       }
     })
   }
+  function cancelReads() {
+    // Retire ownership before notifying abort listeners. A listener may start
+    // a newer read and a source may deliver the cancelled result anyway.
+    current.commit(
+      (snapshot) => {
+        if (!snapshot.request) return
+        // An interrupted retry leaves the original append unresolved. Keep
+        // automatic continuation paused without publishing a new load error.
+        const failed = snapshot.request.retryingAppend
+        return {
+          ...snapshot,
+          request: undefined,
+          activity: 'idle',
+          failed,
+          error: failed?.error ?? null,
+          failedRead: failed ? 'append' : undefined,
+          stale:
+            snapshot.stale ||
+            (snapshot.result !== undefined &&
+              snapshot.activity !== 'appending' &&
+              !sameSnapshot(snapshot.query, snapshot.result.query)),
+        }
+      },
+      (previous) => previous.request?.abort.abort(),
+    )
+  }
   async function refresh() {
     assertAlive()
     const query = accumulating
@@ -594,7 +640,7 @@ export function createUiListControl<
     assertAlive()
     const { failed } = current.read()
     if (!failed || pending() || disabled()) return false
-    return read(failed.query, failed.append)
+    return read(failed.query, failed.append, failed.append ? failed : undefined)
   }
   async function setQuery(
     patch: Partial<Pick<UiListQuery<F, S>, 'filters' | 'sort'>>,
@@ -1193,7 +1239,7 @@ export function createUiListControl<
       return list.canLoadMore ? next() : false
     },
   })
-  return Object.freeze({
+  const control: UiListControl<T, F, S> = Object.freeze({
     state,
     onLoadError: errors.subscribe,
     get hasColumnSort() {
@@ -1218,7 +1264,7 @@ export function createUiListControl<
     update: (key: UiListKey, item: T) => mutate('update', key, item),
     remove: (key: UiListKey) => mutate('remove', key),
     dispose() {
-      if (state.disposed) return
+      if (state.disposed || participation?.beginDisposal() === false) return
       current.commit(
         (snapshot) => ({
           ...snapshot,
@@ -1237,4 +1283,6 @@ export function createUiListControl<
       )
     },
   })
+  participation?.connect(control)
+  return control
 }

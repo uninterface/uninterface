@@ -1,4 +1,8 @@
 import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../controls/participation'
+import {
   createUiAtomicSnapshot,
   reportObserverError,
 } from '../state/atomic-snapshot'
@@ -54,17 +58,18 @@ export interface UiNavigationCrumb {
   label: UiTextSource
   destination?: string
 }
-export interface UiNavigationMenuOptions {
-  driver: UiNavigationDriver
-  resolvePath?(
-    key: string,
-    context: { signal: AbortSignal },
-  ): readonly string[] | undefined | Promise<readonly string[] | undefined>
-  resolveBreadcrumbs?(
-    key: string,
-    context: { signal: AbortSignal },
-  ): readonly UiNavigationCrumb[] | Promise<readonly UiNavigationCrumb[]>
-}
+export type UiNavigationMenuOptions =
+  UiLifetimeParticipation<UiNavigationMenuControl> & {
+    driver: UiNavigationDriver
+    resolvePath?(
+      key: string,
+      context: { signal: AbortSignal },
+    ): readonly string[] | undefined | Promise<readonly string[] | undefined>
+    resolveBreadcrumbs?(
+      key: string,
+      context: { signal: AbortSignal },
+    ): readonly UiNavigationCrumb[] | Promise<readonly UiNavigationCrumb[]>
+  }
 export interface UiNavMenuBinding {
   readonly control: UiEntryControl
   readonly currentKey: string | undefined
@@ -129,6 +134,7 @@ export function createMenuNavigationControl(
   control: UiEntryControl,
   options: UiNavigationMenuOptions,
 ): UiNavigationMenuControl {
+  const participation = prepareLifetime<UiNavigationMenuControl>(options)
   const scope = effectScope(true)
   const current = computed(() => toValue(options.driver.current))
   const errors = createLoadErrorListeners<UiBreadcrumbLoadErrorContext>()
@@ -170,6 +176,7 @@ export function createMenuNavigationControl(
   let resolvedHint: { key: string; route: readonly string[] } | undefined
   const cache = new Map<string, UiLinkBinding>()
   function href(key: string) {
+    if (disposed()) return undefined
     const item = control.find(key)
     return (
       options.driver.href?.(key) ??
@@ -240,13 +247,12 @@ export function createMenuNavigationControl(
           return href(key)
         },
         get current() {
-          return current.value === key
+          return !disposed() && current.value === key
         },
         get disabled() {
+          if (disposed()) return true
           const item = control.find(key)
-          return (
-            disposed() || Boolean(item && 'disabled' in item && item.disabled)
-          )
+          return Boolean(item && 'disabled' in item && item.disabled)
         },
         request(event) {
           void navigate(key, event)
@@ -535,7 +541,7 @@ export function createMenuNavigationControl(
     },
     retry,
   }
-  return {
+  const navigation: UiNavigationMenuControl = {
     onLoadError: errors.subscribe,
     bindings: {
       link,
@@ -544,7 +550,7 @@ export function createMenuNavigationControl(
         control,
         onLoadError: (handler) => control.onLoadError(handler),
         get currentKey() {
-          return current.value
+          return disposed() ? undefined : current.value
         },
         get currentPath() {
           return metadata().path
@@ -561,15 +567,17 @@ export function createMenuNavigationControl(
       },
     },
     dispose() {
+      if (participation?.beginDisposal() === false) return
       try {
-        const key = current.value
+        // The application's driver may already be unavailable. Retire both
+        // requests from our snapshot without consulting the location source.
         snapshot.commit(
           (value) =>
             value.disposed
               ? undefined
               : {
                   disposed: true,
-                  metadata: { ...empty(key), status: 'idle' },
+                  metadata: empty(undefined),
                 },
           (old) => {
             retire(old.metadata.attempt)
@@ -582,4 +590,6 @@ export function createMenuNavigationControl(
       }
     },
   }
+  participation?.connect(navigation)
+  return navigation
 }

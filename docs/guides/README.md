@@ -62,6 +62,7 @@ Start with [getting started](../getting-started.md) for setup. The [API referenc
 - [Publish related state in a custom workflow](atomic-state.md)
 - [Compose a confirmed email editor](confirmed-email.md)
 - [Form-integrated modals](form-modals.md)
+- [Retaining an editing session across views](lifetimes.md)
 - [Common control API](controls.md)
 - [Connect a control once](control-bindings.md)
 - [Asynchronous validation](validation.md)

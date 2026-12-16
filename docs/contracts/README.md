@@ -24,6 +24,7 @@ The [control presentation principles](../guides/design-principles.md) establish 
 | Contract | Concern |
 |---|---|
 | [UI state](ui-state.md) | Control-owned UI state and business-owned lifetime |
+| [Activity lifetime](lifetime.md) | Activation, cancellation, disposal, hierarchy and control policies |
 | [Forms](form.md) | Fields, codecs, validation, and form lifecycle |
 | [Common control API](../guides/controls.md) | Shared editor availability, ownership and focus guarantees |
 | [Control bindings](control-binding.md) | Connecting control roles and live state to components |

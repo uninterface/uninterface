@@ -13,9 +13,9 @@ import type { UiSearchOptions } from '@uninterface/uninterface'
 ### Declaration
 
 ```ts
-import type { UiSearchResult } from '@uninterface/uninterface'
+import type { UiSearchResult, UiSearchControl, UiLifetimeParticipation } from '@uninterface/uninterface'
 
-export interface UiSearchOptions<T> {
+export type UiSearchOptions<T> = UiLifetimeParticipation<UiSearchControl<NoInfer<T>>> & {
   key(item: T): string
   label(item: T): string
   disabled?(item: T): boolean
@@ -41,6 +41,8 @@ export interface UiSearchOptions<T> {
 | `matchRanges` | `(item: T) =>` [`UiSearchResult`](UiSearchResult.md)`<T>["matchRanges"]` | Optional match spans into the result label. |
 | `debounceMs` | `number` | Optional. Delay before scheduling provider work. |
 | `minLength` | `number` | Optional. Minimum query length for provider requests. |
+| `lifetime` | [`UiLifetimeBinding`](UiLifetimeBinding.md) | Read-only. Optional activity owner for automatic disposal. |
+| `lifetimePolicy` | [`UiLifetimeParticipation`](UiLifetimeParticipation.md) policy | Read-only. Optional custom callbacks. Requires a binding. |
 
 ## Ownership and implementation
 

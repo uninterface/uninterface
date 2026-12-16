@@ -95,4 +95,11 @@ Actions recheck current restrictions before mutation. Only one editing action ru
 
 Projection updates are synchronous local reads scheduled from the value's revision; locked parent operations defer them until restrictions clear. No application refresh watchers are needed. Projection changes never validate or rewrite raw drafts; Save must use the parent form's validated model. The summary supplies metadata/iteration, not business totals or currency formatting.
 
+If a synchronous observer throws when `state.disposed` changes, the editor still
+ends its list projection and releases pending focus work. The borrowed value
+remains usable. Vue may log the error or send it to the application's
+`app.config.errorHandler`. If the error escapes Vue, direct disposal propagates
+it to the caller after cleanup. During [lifetime disposal](../../contracts/lifetime.md#failures-and-control-policies),
+the owner reports errors that escape Vue in the `dispose` phase.
+
 Use [useUiCollectionEditor](../functions/useUiCollectionEditor.md) for view-local focus integration. The business owner creates/disposes the controller, parent form and value; borrowing views retain no ownership over these lifetimes. Verify action locks, canonical parent save/reset, raw-input/caret retention, stale-key safety and disposal during pending work. [Guide](../../guides/collection-editors.md).

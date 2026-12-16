@@ -1,3 +1,4 @@
+import { prepareLifetime, type UiLifetimeParticipation } from './participation'
 import { effectScope, shallowReactive, toRaw, watch } from 'vue'
 import type { UiButtonBinding } from '../bindings/button'
 import type {
@@ -9,6 +10,7 @@ import type {
 } from '../bindings/list'
 import type { UiCollectionSummarySource } from '../collection/summary'
 import { collectionEditorSessions } from '../collection/editor-protocol'
+import { runEditingEffects } from './editing-state'
 import { hasColumnPresentation } from '../table/presentation'
 import {
   createUiListControl,
@@ -17,12 +19,14 @@ import {
 } from './list'
 import type { UiListValueControl, UiListValueEditor } from './list-value'
 
-export interface UiCollectionEditorOptions<
+export type UiCollectionEditorOptions<
   T,
   E extends UiListValueEditor<T>,
   F = Record<string, unknown>,
   S extends string = string,
-> {
+> = UiLifetimeParticipation<
+  UiCollectionEditorControl<NoInfer<T>, NoInfer<E>, NoInfer<F>, NoInfer<S>>
+> & {
   value: UiListValueControl<T, E>
   createItem?: () => T | Promise<T>
   disabled?: () => boolean
@@ -87,6 +91,8 @@ export function createUiCollectionEditorControl<
 >(
   options: UiCollectionEditorOptions<T, E, F, S>,
 ): UiCollectionEditorControl<T, E, F, S> {
+  const participation =
+    prepareLifetime<UiCollectionEditorControl<T, E, F, S>>(options)
   const value = toRaw(options.value)
   const effects = effectScope(true)
   const operation = shallowReactive({
@@ -106,6 +112,7 @@ export function createUiCollectionEditorControl<
   const ended = () => operation.disposed || value.state.disposed
   const restricted = () =>
     ended() ||
+    participation?.ending ||
     value.field.state.effectiveDisabled ||
     Boolean(options.disabled?.())
   const disabled = () => restricted() || operation.pending
@@ -282,15 +289,23 @@ export function createUiCollectionEditorControl<
       },
     })
   function dispose() {
-    if (operation.disposed) return
-    operation.disposed = true
+    if (operation.disposed || participation?.beginDisposal() === false) return
     generation++
-    effects.stop()
-    list.dispose()
-    rows.clear()
-    activeOrigin?.cancel()
-    activeOrigin = undefined
-    session.origin = undefined
+    // Publishing disposal can throw after the terminal flag is set. Always
+    // finish releasing the projection and any outstanding view handoff.
+    runEditingEffects([
+      () => {
+        operation.disposed = true
+      },
+      () => effects.stop(),
+      () => list.dispose(),
+      () => rows.clear(),
+      () => activeOrigin?.cancel(),
+      () => {
+        activeOrigin = undefined
+        session.origin = undefined
+      },
+    ])
   }
   const control: UiCollectionEditorControl<T, E, F, S> = Object.freeze({
     value,
@@ -369,5 +384,6 @@ export function createUiCollectionEditorControl<
     dispose()
     throw error
   }
+  participation?.connect(control)
   return control
 }

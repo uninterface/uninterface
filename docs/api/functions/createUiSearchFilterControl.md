@@ -14,6 +14,7 @@ import { createUiSearchFilterControl } from '@uninterface/uninterface'
 
 ```ts
 import type {
+  UiLifetimeParticipation,
   UiCollectionFilterSource,
   UiSearchFilterControl,
   UiSearchFilterDefinition,
@@ -22,6 +23,7 @@ import type {
 export declare function createUiSearchFilterControl<F>(
   definition: UiSearchFilterDefinition<F>,
   source: UiCollectionFilterSource<F>,
+  options?: UiLifetimeParticipation<UiSearchFilterControl>,
 ): UiSearchFilterControl
 ```
 
@@ -37,12 +39,17 @@ export declare function createUiSearchFilterControl<F>(
 | --- | --- | --- |
 | `definition` | [`UiSearchFilterDefinition`](../types/UiSearchFilterDefinition.md)`<F>` | String criterion mapping, commit policy and optional text editor settings. |
 | `source` | [`UiCollectionFilterSource`](../types/UiCollectionFilterSource.md)`<F>` | Owner of the current filter data and its updates. |
+| `options` | [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiSearchFilterControl`](../types/UiSearchFilterControl.md)`>` | Optional lifetime and custom handlers. |
 
 ### Returns
 
 | Return value | Meaning |
 | --- | --- |
 | [`UiSearchFilterControl`](../types/UiSearchFilterControl.md) | A search filter session with a typed editor and binding. Dispose it with the business owner. |
+
+Pass a [lifetime binding](../types/UiLifetimeBinding.md) to dispose the control
+when its activity ends. Optional custom `lifetimePolicy` handlers require a
+binding. Inactivity alone preserves the session. [Lifetime contract](../../contracts/lifetime.md#participating-controls)
 
 The business definition retains the existing filter contract and omits createEditor. Criterion: `string`. Optional codec/rules, placeholder and searchLabel. Ordinary consumers pass the resulting binding; they do not reconstruct fields/projections or native input wiring. Create once per business lifetime and dispose with its owner, independently of where its view is mounted.
 

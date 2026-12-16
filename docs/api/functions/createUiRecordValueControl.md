@@ -14,6 +14,7 @@ import { createUiRecordValueControl } from '@uninterface/uninterface'
 
 ```ts
 import type {
+  UiLifetimeParticipation,
   UiFieldControl,
   UiRecordValueControl,
 } from '@uninterface/uninterface'
@@ -25,6 +26,7 @@ export declare function createUiRecordValueControl<
   fields: {
     [K in keyof T]: UiFieldControl<NoInfer<T[K]>, any>
   },
+  options?: UiLifetimeParticipation<UiRecordValueControl<NoInfer<T>>>,
 ): UiRecordValueControl<T>
 ```
 
@@ -40,12 +42,17 @@ export declare function createUiRecordValueControl<
 | --- | --- | --- |
 | `initialValue` | `T` | Accepted record used to establish the starting baseline. |
 | `fields` | `{ [K in keyof T]:` [`UiFieldControl`](../types/UiFieldControl.md)`<NoInfer<T[K]>, any>; }` | Named field controls for the record's properties. The initial record determines their value types. |
+| `options` | [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiRecordValueControl`](../types/UiRecordValueControl.md)`<NoInfer<T>>>` | Optional lifetime and custom handlers. |
 
 ### Returns
 
 | Return value | Meaning |
 | --- | --- |
 | [`UiRecordValueControl`](../types/UiRecordValueControl.md)`<T>` | A record value control that coordinates those fields as one parent field. |
+
+Pass a [lifetime binding](../types/UiLifetimeBinding.md) to dispose the control
+when its activity ends. Optional custom `lifetimePolicy` handlers require a
+binding. Inactivity alone preserves the session. [Lifetime contract](../../contracts/lifetime.md#participating-controls)
 
 ## Ownership and implementation
 

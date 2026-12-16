@@ -13,9 +13,11 @@ import { createUiModalControl } from '@uninterface/uninterface'
 ### Declaration
 
 ```ts
-import type { UiModalControl } from '@uninterface/uninterface'
+import type { UiLifetimeParticipation, UiModalControl } from '@uninterface/uninterface'
 
-export declare function createUiModalControl<T>(): UiModalControl<T>
+export declare function createUiModalControl<T>(
+  options?: UiLifetimeParticipation<UiModalControl<T>>,
+): UiModalControl<T>
 ```
 
 ### Type parameters
@@ -24,6 +26,12 @@ export declare function createUiModalControl<T>(): UiModalControl<T>
 | --- | --- |
 | `T` | Business value delivered on successful completion. Specify the value type when the modal returns a result. |
 
+### Parameters
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `options` | [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiModalControl`](../types/UiModalControl.md)`<T>>` | Optional lifetime and custom handlers for the reusable control. |
+
 ### Returns
 
 | Return value | Meaning |
@@ -31,6 +39,12 @@ export declare function createUiModalControl<T>(): UiModalControl<T>
 | [`UiModalControl`](../types/UiModalControl.md)`<T>` | A reusable modal control with per-run hooks and asynchronous disposal. |
 
 ## Usage
+
+Supply a [lifetime binding](../types/UiLifetimeBinding.md) to start disposal
+when the owner ends. Deactivation alone leaves the run unchanged. Removing
+the attached view can still interrupt it. The owner transitions synchronously.
+Await the run result or `control.dispose()` for asynchronous teardown.
+Activation can occur before the view mounts.
 
 Attach the modal view before starting a run. This excerpt assumes the business result type `Customer` and the run options.
 

@@ -14,6 +14,7 @@ import { createUiUploadRegionControl } from '@uninterface/uninterface'
 
 ```ts
 import type {
+  UiLifetimeParticipation,
   UiUploadController,
   UiUploadDestination,
   UiUploadRegionControl,
@@ -24,14 +25,14 @@ export declare function createUiUploadRegionControl<H, M = unknown>(
   options: UiUploadRegionOptions & {
     uploadController: UiUploadController<H, M>
     destination: UiUploadDestination<H, M>
-  },
+  } & UiLifetimeParticipation<UiUploadRegionControl<NoInfer<H>, NoInfer<M>>>,
 ): UiUploadRegionControl<H, M>
 export declare function createUiUploadRegionControl(
   options: UiUploadRegionOptions & {
     uploadController?: never
     destination: UiUploadDestination<File>
     retry?: never
-  },
+  } & UiLifetimeParticipation<UiUploadRegionControl<File>>,
 ): UiUploadRegionControl<File>
 ```
 
@@ -46,7 +47,7 @@ export declare function createUiUploadRegionControl(
 
 | Parameter | Type | Meaning |
 | --- | --- | --- |
-| `options` | [`UiUploadRegionOptions`](../types/UiUploadRegionOptions.md) `& { uploadController:` [`UiUploadController`](../types/UiUploadController.md)`<H, M>; destination:` [`UiUploadDestination`](../types/UiUploadDestination.md)`<H, M>; }`<br>[`UiUploadRegionOptions`](../types/UiUploadRegionOptions.md) `& { uploadController?: never; destination:` [`UiUploadDestination`](../types/UiUploadDestination.md)`<File>; retry?: never; }` | Destination, acquisition policy and optional transfer controller. A transfer destination must match the controller's descriptor type. Selection-only mode uses a File destination. |
+| `options` | [`UiUploadRegionOptions`](../types/UiUploadRegionOptions.md) `& { uploadController:` [`UiUploadController`](../types/UiUploadController.md)`<H, M>; destination:` [`UiUploadDestination`](../types/UiUploadDestination.md)`<H, M>; } &` [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiUploadRegionControl`](../types/UiUploadRegionControl.md)`<NoInfer<H>, NoInfer<M>>>`<br>[`UiUploadRegionOptions`](../types/UiUploadRegionOptions.md) `& { uploadController?: never; destination:` [`UiUploadDestination`](../types/UiUploadDestination.md)`<File>; retry?: never; } &` [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiUploadRegionControl`](../types/UiUploadRegionControl.md)`<File>>` | Destination, acquisition policy and optional transfer controller. A transfer destination must match the controller's descriptor type. Selection-only mode uses a File destination. |
 
 ### Returns
 
@@ -54,6 +55,10 @@ export declare function createUiUploadRegionControl(
 | --- | --- |
 | [`UiUploadRegionControl`](../types/UiUploadRegionControl.md)`<H, M>` | Acquisition and transfer workflow for the supplied business descriptor type. |
 | [`UiUploadRegionControl`](../types/UiUploadRegionControl.md)`<File>` | Acquisition-only workflow for local File descriptors. |
+
+Pass a [lifetime binding](../types/UiLifetimeBinding.md) to dispose the control
+when its activity ends. Optional custom `lifetimePolicy` handlers require a
+binding. Inactivity alone preserves the session. [Lifetime contract](../../contracts/lifetime.md#participating-controls)
 
 ## Configure the workflow
 

@@ -14,6 +14,7 @@ import { createUiRangeFilterControl } from '@uninterface/uninterface'
 
 ```ts
 import type {
+  UiLifetimeParticipation,
   UiCollectionFilterSource,
   UiRangeFilterControl,
   UiRangeFilterDefinition,
@@ -22,6 +23,7 @@ import type {
 export declare function createUiRangeFilterControl<F, T>(
   definition: UiRangeFilterDefinition<F, T>,
   source: UiCollectionFilterSource<F>,
+  options?: UiLifetimeParticipation<UiRangeFilterControl<NoInfer<T>>>,
 ): UiRangeFilterControl<T>
 ```
 
@@ -38,12 +40,17 @@ export declare function createUiRangeFilterControl<F, T>(
 | --- | --- | --- |
 | `definition` | [`UiRangeFilterDefinition`](../types/UiRangeFilterDefinition.md)`<F, T>` | Bound codec and comparison, criterion mapping, commit policy and optional editor settings. |
 | `source` | [`UiCollectionFilterSource`](../types/UiCollectionFilterSource.md)`<F>` | Owner of the current filter data and its updates. |
+| `options` | [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiRangeFilterControl`](../types/UiRangeFilterControl.md)`<NoInfer<T>>>` | Optional lifetime and custom handlers. |
 
 ### Returns
 
 | Return value | Meaning |
 | --- | --- |
 | [`UiRangeFilterControl`](../types/UiRangeFilterControl.md)`<T>` | A range filter session with a typed editor and binding. Dispose it with the business owner. |
+
+Pass a [lifetime binding](../types/UiLifetimeBinding.md) to dispose the control
+when its activity ends. Optional custom `lifetimePolicy` handlers require a
+binding. Inactivity alone preserves the session. [Lifetime contract](../../contracts/lifetime.md#participating-controls)
 
 The business definition retains the existing filter contract and omits createEditor. Criterion: `UiFilterRange<T>`. Required bound codec and finite comparator; optional invalidRange, whole-range rules, bound labels/placeholders, inputmode and action labels. Ordinary consumers pass the resulting binding; they do not reconstruct fields/projections or native input wiring. Create once per business lifetime and dispose with its owner, independently of where its view is mounted.
 

@@ -13,7 +13,9 @@ import type { UiTabsOptions } from '@uninterface/uninterface'
 ### Declaration
 
 ```ts
-export interface UiTabsOptions {
+import type { UiTabsControl, UiLifetimeParticipation } from '@uninterface/uninterface'
+
+export type UiTabsOptions = UiLifetimeParticipation<UiTabsControl> & {
   selectedKey: string
   id?: string
 }
@@ -25,6 +27,8 @@ export interface UiTabsOptions {
 | --- | --- | --- |
 | `selectedKey` | `string` | Initially selected tab key. |
 | `id` | `string` | Optional in setup; supply outside setup for SSR-stable identity. |
+| `lifetime` | [`UiLifetimeBinding`](UiLifetimeBinding.md) | Read-only. Optional activity owner for automatic disposal. |
+| `lifetimePolicy` | [`UiLifetimeParticipation`](UiLifetimeParticipation.md) policy | Read-only. Optional custom callbacks. Requires a binding. |
 
 ## Usage
 

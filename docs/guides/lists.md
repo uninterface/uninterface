@@ -6,7 +6,7 @@ The control, source helper, column bindings and UiList/UiTable/UiTableColumn/UiP
 
 ## Own one session
 
-Create the control inside the business composition that owns its lifetime. Initial loading is explicit; creating or borrowing a binding never invokes the source. Call `dispose()` when the owning session ends, independently of any borrowing view.
+Create the control inside the business composition that owns its lifetime. By default the owner loads explicitly and calls `dispose()` when the session ends. An [activity lifetime](lifetimes.md) can own disposal. An optional [activation policy](../api/types/UiListOptions.md#lifetime-policies) can start a read during construction. Borrowing a view binding never invokes the source.
 
 ```ts
 import { onMounted, onScopeDispose } from 'vue'
@@ -75,9 +75,16 @@ Cursor pagination returns opaque `next` and optional `previous` continuations. `
 
 ## Accumulate continuation results
 
-Set cursor `mode: 'accumulate'` to retain accepted chunks. The owner still performs the first `refresh()`. Subsequent `bindings.list.loadMore()` requests append through the controller; duplicate triggers while pending return `false`. Matching keys replace their values at their existing positions; new keys append in response order.
+Set cursor `mode: 'accumulate'` to retain accepted chunks. Use an explicit first `refresh()` or an activation policy. Subsequent `bindings.list.loadMore()` requests append through the controller; duplicate triggers while pending return `false`. Matching keys replace their values at their existing positions; new keys append in response order.
 
 Append failure preserves all records and the failed cursor. Automatic `loadMore()` stops; explicit `retry()` retries that cursor. Repeated continuations or nonterminal chunks with no new identities produce a retryable error instead of an automatic loop. An empty terminal chunk can complete a collection. Refresh, filter, sort and page-size changes restart accumulation; late old chunks cannot join the new results.
+
+If [`cancel-reads`](../api/types/UiListOptions.md#lifetime-policies) interrupts
+an append retry, the list restores the original error and retry action without
+another load error event. On return, call `retry()` to resume at the failed
+cursor with all accepted chunks intact. Leave activation refresh off to
+preserve that position. An ordinary interrupted append with no prior failure
+can resume through `loadMore()`.
 
 Completion of traversal is distinct from claiming a complete matching collection. A non-null initial cursor may start partway through a source. The result is marked complete at the terminal chunk only when its accumulated length equals a known total, or traversal began at the null initial cursor with an unknown total. There is no automatic item eviction or virtualization.
 

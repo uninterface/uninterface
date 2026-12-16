@@ -43,6 +43,7 @@ selected backend. Check behavior against the linked contracts and their acceptan
 | `entries.source.v1` | Entry controls coordinate static and asynchronous collections. [createUiEntryControl](../functions/createUiEntryControl.md) |
 | `expansion.control.v1` | A business-owned control coordinates keyed expansion for collapsibles and drawers. [createUiExpansionControl](../functions/createUiExpansionControl.md) |
 | `feedback.routing.v1` | Producers route and manage feedback through explicit targets. [Feedback routing](../../guides/feedback-routing.md) |
+| `control.lifetime.v1` | [Activity lifetimes](../../contracts/lifetime.md) coordinate hierarchy, cancellation and [participating controls](../../contracts/lifetime.md#participating-controls). |
 | `form.draft.v1` | Form and field controls coordinate drafts and accepted reset baselines. [Form contract](../../contracts/form.md) |
 | `form.focus-recovery.v1` | The form can call application-owned reveal and focus recovery for invalid input. [UiForm behavior](../components/UiForm.md#behavior-and-responsibilities) |
 | `form.save.async.v1` | The form validates and submits a snapshot through an asynchronous business operation. [Form submission](../types/UiFormControl.md#submission-and-lifetime) |

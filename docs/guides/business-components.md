@@ -109,6 +109,8 @@ Even then, a consumer should not need to reconstruct a component's private field
 
 If the parent only needs an observation such as unsaved changes, expose a narrow, documented event or slot when needed. Do not expose all field internals merely for one status indication.
 
+For sessions shared across views, an [activity lifetime](lifetimes.md) can coordinate several controls and close them together.
+
 ## Reliable owner cleanup
 
 Use Vue's existing cleanup hooks at the owner boundary. A component owning one session per mount can use `onUnmounted` as above. An owner composable called inside an active Vue scope can instead register `onScopeDispose` immediately after construction:

@@ -12,6 +12,16 @@ Type-only exports from core and its focused entry points. Each reference specifi
 - [`UiRuntime`](UiRuntime.md) — Read-only metadata and support information for the active assembly
 - [`UiTypographyProfile`](UiTypographyProfile.md) — Ordered text and monospace families by language
 
+## Activity lifetimes
+
+- [`UiLifetimeControl`](UiLifetimeControl.md) — Coordinates the confirmed activity of one business scope.
+- [`UiLifetimeOptions`](UiLifetimeOptions.md) — Configures a business activity when creating its owner.
+- [`UiLifetimeBinding`](UiLifetimeBinding.md) — Gives consumers reactive activity observations and a participation hook.
+- [`UiLifetimeParticipant`](UiLifetimeParticipant.md) — Groups the optional callbacks contributed by a business composition.
+- [`UiLifetimeActivation`](UiLifetimeActivation.md) — Describes the active period of one registration.
+- [`UiLifetimeDeactivation`](UiLifetimeDeactivation.md) — Distinguishes the four ways that a participant can leave its active period.
+- [`UiLifetimeParticipation`](UiLifetimeParticipation.md) — Adds optional lifetime ownership and typed lifecycle policies to a control factory.
+
 ## Fields, forms and actions
 
 - [`UiAtomicSnapshot`](UiAtomicSnapshot.md)

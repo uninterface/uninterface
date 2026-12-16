@@ -1,10 +1,11 @@
+import { prepareLifetime, type UiLifetimeParticipation } from './participation'
 import { shallowRef } from 'vue'
 import type { UiDrawerBinding } from '../bindings/drawer'
 import type { UiCollapsibleBinding } from '../bindings/collapsible'
 
 export type UiExpansionMode = 'single' | 'multiple'
 
-export interface UiExpansionOptions {
+export type UiExpansionOptions = UiLifetimeParticipation<UiExpansionControl> & {
   mode?: UiExpansionMode
   initialExpanded?: readonly string[]
 }
@@ -59,6 +60,7 @@ function snapshot(
 export function createUiExpansionControl(
   options: UiExpansionOptions = {},
 ): UiExpansionControl {
+  const participation = prepareLifetime<UiExpansionControl>(options)
   const current = shallowRef(
     snapshot(options.mode ?? 'single', options.initialExpanded ?? []),
   )
@@ -75,7 +77,8 @@ export function createUiExpansionControl(
     },
   })
   function assertActive() {
-    if (state.disposed) throw new Error('Expansion control has been disposed.')
+    if (state.disposed || participation?.ending)
+      throw new Error('Expansion control has been disposed.')
   }
   function commit(mode: UiExpansionMode, keys: readonly string[]) {
     assertActive()
@@ -157,7 +160,7 @@ export function createUiExpansionControl(
     }
     return binding
   }
-  return Object.freeze({
+  const control: UiExpansionControl = Object.freeze({
     state,
     bindings: Object.freeze({ collapsible, drawer }),
     expand,
@@ -167,8 +170,11 @@ export function createUiExpansionControl(
     setMode: (mode: UiExpansionMode, keys = state.expandedKeys) =>
       commit(mode, keys),
     dispose() {
+      if (participation?.beginDisposal() === false) return
       if (state.disposed) return
       current.value = snapshot(state.mode, [], true)
     },
   })
+  participation?.connect(control)
+  return control
 }

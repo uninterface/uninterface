@@ -1,7 +1,8 @@
+import { prepareLifetime, type UiLifetimeParticipation } from './participation'
 import { getCurrentInstance, shallowRef, useId } from 'vue'
 import type { UiTabsBinding, UiTabPanelBinding } from '../bindings/tabs'
 import { assertTabKey, tabAssociation } from '../tabs/association'
-export interface UiTabsOptions {
+export type UiTabsOptions = UiLifetimeParticipation<UiTabsControl> & {
   selectedKey: string
   /** Optional in setup; supply outside setup for SSR-stable identity. */
   id?: string
@@ -21,6 +22,7 @@ export interface UiTabsControl {
 }
 let sequence = 0
 export function createUiTabsControl(options: UiTabsOptions): UiTabsControl {
+  const participation = prepareLifetime<UiTabsControl>(options)
   assertTabKey(options.selectedKey)
   const id =
     options.id ??
@@ -39,7 +41,8 @@ export function createUiTabsControl(options: UiTabsOptions): UiTabsControl {
     },
   })
   function select(key: string) {
-    if (state.disposed) throw new Error('Tabs control has been disposed.')
+    if (state.disposed || participation?.ending)
+      throw new Error('Tabs control has been disposed.')
     assertTabKey(key)
     // Owners may prepare selection before mounting or before adding its declaration.
     if (key === state.selectedKey) return false
@@ -62,7 +65,7 @@ export function createUiTabsControl(options: UiTabsOptions): UiTabsControl {
     },
   })
   const panels = new Map<string, UiTabPanelBinding>()
-  return Object.freeze({
+  const control: UiTabsControl = Object.freeze({
     state,
     bindings: Object.freeze({
       tabs,
@@ -70,7 +73,8 @@ export function createUiTabsControl(options: UiTabsOptions): UiTabsControl {
         assertTabKey(key)
         let binding = panels.get(key)
         if (!binding) {
-          if (state.disposed) throw new Error('Tabs control has been disposed.')
+          if (state.disposed || participation?.ending)
+            throw new Error('Tabs control has been disposed.')
           binding = Object.freeze({
             target: 'tab-panel' as const,
             value: key,
@@ -83,7 +87,10 @@ export function createUiTabsControl(options: UiTabsOptions): UiTabsControl {
     }),
     select,
     dispose() {
+      if (participation?.beginDisposal() === false) return
       if (!state.disposed) current.value = { ...current.value, disposed: true }
     },
   })
+  participation?.connect(control)
+  return control
 }

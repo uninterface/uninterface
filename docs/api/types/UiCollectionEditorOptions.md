@@ -21,12 +21,14 @@ import type {
   UiListValueEditor,
 } from '@uninterface/uninterface'
 
-export interface UiCollectionEditorOptions<
+import type { UiLifetimeParticipation, UiCollectionEditorControl } from '@uninterface/uninterface'
+
+export type UiCollectionEditorOptions<
   T,
   E extends UiListValueEditor<T>,
   F = Record<string, unknown>,
   S extends string = string,
-> {
+> = UiLifetimeParticipation<UiCollectionEditorControl<NoInfer<T>, NoInfer<E>, NoInfer<F>, NoInfer<S>>> & {
   value: UiListValueControl<T, E>
   createItem?: () => T | Promise<T>
   disabled?: () => boolean
@@ -56,6 +58,8 @@ export interface UiCollectionEditorOptions<
 | `createItem` | `() => T \| Promise<T>` | Optional. Business factory for a fresh keyed draft; called only on accepted Add activation |
 | `disabled` | `() => boolean` | Optional. Additional business restriction; ending it never removes a value/form lock |
 | `presentation` | `Pick<`[`UiListOptions`](UiListOptions.md)`<T, F, S>, 'query' \| 'sorting' \| 'pagination'> & { project(items: readonly T[], query:` [`UiListQuery`](UiListQuery.md)`<F, S>):` [`UiListResult`](UiListResult.md)`<T>; }` | Optional. Local query configuration and synchronous `project(items, query):` [`UiListResult`](UiListResult.md)`<T>` |
+| `lifetime` | [`UiLifetimeBinding`](UiLifetimeBinding.md) | Read-only. Optional binding for automatic disposal. |
+| `lifetimePolicy` | [`UiLifetimeParticipation`](UiLifetimeParticipation.md) policy | Read-only. Optional custom callbacks. Requires a binding. |
 
 ## Usage
 

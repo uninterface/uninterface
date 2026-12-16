@@ -1,3 +1,4 @@
+import { prepareLifetime, type UiLifetimeParticipation } from '../participation'
 import {
   createUiAtomicSnapshot,
   reportObserverError,
@@ -71,10 +72,10 @@ export function attachRunPresentation(
   return attachment.attach(presentation)
 }
 
-export function createRunControl<T, R extends string = never>(): RunControl<
-  T,
-  R
-> {
+export function createRunControl<T, R extends string = never>(
+  options: UiLifetimeParticipation<RunControl<T, R>> = {},
+): RunControl<T, R> {
+  const participation = prepareLifetime<RunControl<T, R>>(options)
   let presentation: RunPresentation | undefined
   let disposed = false
   let sequence = 0
@@ -281,7 +282,13 @@ export function createRunControl<T, R extends string = never>(): RunControl<
       return result
     },
     async dispose() {
-      disposed = true
+      // Owner disposal starts synchronously. An early caller joins the same
+      // run after the owner has invoked its scheduled cleanup.
+      if (participation?.awaitingDisposal) await Promise.resolve()
+      if (!disposed) {
+        disposed = true
+        participation?.beginDisposal()
+      }
       const run = snapshot.read().run
       if (run) {
         void finish(run, { status: 'cancelled', reason: 'owner-disposed' })
@@ -309,5 +316,6 @@ export function createRunControl<T, R extends string = never>(): RunControl<
       }
     },
   })
+  participation?.connect(control)
   return control
 }

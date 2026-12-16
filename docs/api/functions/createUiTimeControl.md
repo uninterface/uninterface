@@ -14,6 +14,7 @@ import { createUiTimeControl } from '@uninterface/uninterface'
 
 ```ts
 import type {
+  UiLifetimeParticipation,
   UiCodec,
   UiTemporalControl,
   UiTemporalInputBinding,
@@ -27,7 +28,7 @@ export declare function createUiTimeControl<T = UiTemporalValue>(
   options?: UiTemporalOptions & {
     codec?: UiCodec<T, UiTemporalValue>
     rules?: UiValidationRule<T>[]
-  },
+  } & UiLifetimeParticipation<UiTemporalControl<NoInfer<T>>>,
 ): UiTemporalControl<T> & {
   bindings: {
     timeInput: UiTemporalInputBinding<T>
@@ -46,13 +47,17 @@ export declare function createUiTimeControl<T = UiTemporalValue>(
 | Parameter | Type | Meaning |
 | --- | --- | --- |
 | `initial` | `T` | Accepted starting value for the editor. |
-| `options` | [`UiTemporalOptions`](../types/UiTemporalOptions.md) `& { codec?:` [`UiCodec`](../types/UiCodec.md)`<T,` [`UiTemporalValue`](../types/UiTemporalValue.md)`>; rules?:` [`UiValidationRule`](../types/UiValidationRule.md)`<T>[]; }` | Time interpretation, with optional codec and field rules. |
+| `options` | [`UiTemporalOptions`](../types/UiTemporalOptions.md) `& { codec?:` [`UiCodec`](../types/UiCodec.md)`<T,` [`UiTemporalValue`](../types/UiTemporalValue.md)`>; rules?:` [`UiValidationRule`](../types/UiValidationRule.md)`<T>[]; } &` [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiTemporalControl`](../types/UiTemporalControl.md)`<NoInfer<T>>>` | Time interpretation, with optional codec and field rules. |
 
 ### Returns
 
 | Return value | Meaning |
 | --- | --- |
 | [`UiTemporalControl`](../types/UiTemporalControl.md)`<T>` with `bindings.timeInput` | A field-owning temporal control with `bindings.timeInput`. Dispose it with the editing session. |
+
+Pass a [lifetime binding](../types/UiLifetimeBinding.md) to dispose the control
+when its activity ends. Optional custom `lifetimePolicy` handlers require a
+binding. Inactivity alone preserves the session. [Lifetime contract](../../contracts/lifetime.md#participating-controls)
 
 ## Usage
 

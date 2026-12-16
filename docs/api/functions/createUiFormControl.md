@@ -17,6 +17,7 @@ import { createUiFormControl } from '@uninterface/uninterface'
 import type {
   UiFieldControl,
   UiFormControl,
+  UiLifetimeParticipation,
   UiValidationRule,
 } from '@uninterface/uninterface'
 
@@ -29,7 +30,7 @@ export declare function createUiFormControl<T extends Record<string, any>>(
   options?: {
     rules?: UiValidationRule<T>[]
     acceptOnSave?: boolean
-  },
+  } & UiLifetimeParticipation<UiFormControl<NoInfer<T>>>,
 ): UiFormControl<T>
 ```
 
@@ -44,7 +45,7 @@ export declare function createUiFormControl<T extends Record<string, any>>(
 | Parameter | Type | Meaning |
 | --- | --- | --- |
 | `fields` | `{ [K in keyof T]:` [`UiFieldControl`](../types/UiFieldControl.md)`<T[K], any> }` | Named field controls. Supply the complete set at creation. Each field may have a different draft type. |
-| `options` | `{ rules?:` [`UiValidationRule`](../types/UiValidationRule.md)`<T>[]; acceptOnSave?: boolean; }` | Whole-form rules and successful-save baseline policy. Rules run after field validation passes and default to none. `acceptOnSave` defaults to `false`. |
+| `options` | `{ rules?:` [`UiValidationRule`](../types/UiValidationRule.md)`<T>[]; acceptOnSave?: boolean; } &` [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiFormControl`](../types/UiFormControl.md)`<NoInfer<T>>>` | Whole-form rules and successful-save baseline policy. Rules run after field validation passes and default to none. `acceptOnSave` defaults to `false`. |
 
 ### Returns
 
@@ -55,6 +56,12 @@ export declare function createUiFormControl<T extends Record<string, any>>(
 See [`UiFormControl`](../types/UiFormControl.md) for validation, submission, reset and its [action bindings](../types/UiFormControl.md#observations).
 
 ## Usage
+
+Pass `{ lifetime: owner.bindings.lifetime }` to release the form automatically
+on owner disposal. An optional `lifetimePolicy` accepts custom activation,
+deactivation and disposal callbacks. Forms provide no preset actions. Switching
+away preserves the draft and pending operations. Explicit form disposal
+detaches the form. Supplied fields remain reusable. [Session example](../../guides/lifetimes.md)
 
 This TypeScript example saves to memory and disposes the session when the task ends. A Vue
 component can supply a real save callback and tie cleanup to its owning scope.
@@ -91,7 +98,7 @@ a rendered [UiForm](../components/UiForm.md) for native actions and invalid-inpu
 focus. Use separate field controls for independent edits of the same business
 record.
 
-The actual business owner calls `dispose()` when the session ends. See
+The business owner ends the session through the associated lifetime or calls `dispose()` directly. See
 [reliable owner cleanup](../../guides/business-components.md#reliable-owner-cleanup)
 for choosing the boundary and [form disposal](../types/UiFormControl.md#form-lifetime-and-disposal)
 for its effects on fields, pending work and locks.

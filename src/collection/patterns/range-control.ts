@@ -1,4 +1,8 @@
 import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../../controls/participation'
+import {
   createUiCollectionFilter,
   extendFilterControl,
   type UiCollectionFilterSource,
@@ -20,7 +24,9 @@ import type {
 export function createUiRangeFilterControl<F, T>(
   definition: UiRangeFilterDefinition<F, T>,
   source: UiCollectionFilterSource<F>,
+  options: UiLifetimeParticipation<UiRangeFilterControl<NoInfer<T>>> = {},
 ): UiRangeFilterControl<T> {
+  const participation = prepareLifetime<UiRangeFilterControl<T>>(options)
   let editor!: UiRangeFilterEditorBinding<T>
   const codec: UiCodec<UiFilterRange<T>, UiRangeFilterDraft> = {
     format: (value) => ({
@@ -116,5 +122,11 @@ export function createUiRangeFilterControl<F, T>(
     },
     source,
   )
-  return extendFilterControl(control, { pattern: 'range' as const, editor })
+  const filter = extendFilterControl(
+    control,
+    { pattern: 'range' as const, editor },
+    participation,
+  )
+  participation?.connect(filter)
+  return filter
 }

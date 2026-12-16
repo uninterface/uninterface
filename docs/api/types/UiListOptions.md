@@ -14,6 +14,8 @@ import type { UiListOptions } from '@uninterface/uninterface'
 
 ```ts
 import type {
+  UiLifetimeParticipation,
+  UiListControl,
   UiListChange,
   UiListKey,
   UiListPaginationOptions,
@@ -22,11 +24,15 @@ import type {
   UiListSorting,
 } from '@uninterface/uninterface'
 
-export interface UiListOptions<
+export type UiListOptions<
   T,
   F = Record<string, unknown>,
   S extends string = string,
-> {
+> = UiLifetimeParticipation<
+  UiListControl<NoInfer<T>, NoInfer<F>, NoInfer<S>>,
+  'refresh' | 'refresh-first' | 'refresh-subsequent',
+  'cancel-reads'
+> & {
   readonly itemKey: (item: T) => UiListKey
   readonly source: (
     query: UiListQuery<F, S>,
@@ -67,6 +73,8 @@ export interface UiListOptions<
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `lifetime` | [`UiLifetimeBinding`](UiLifetimeBinding.md) | Read-only. Optional ownership through a business activity. |
+| `lifetimePolicy` | [`UiLifetimeParticipation`](UiLifetimeParticipation.md) policy | Read-only. Optional activation, deactivation and extra disposal handlers. Requires a binding. |
 | `itemKey` | `(item: T) =>` [`UiListKey`](UiListKey.md) | Read-only. Extract stable, unique identity for each accepted record. |
 | `query` | `Pick<`[`UiListQuery`](UiListQuery.md)`<F, S>, 'filters' \| 'sort'>` | Read-only. Initial filters and sort intent. |
 | `source` | `(query:` [`UiListQuery`](UiListQuery.md)`<F, S>, context: { readonly signal: AbortSignal; }) =>` [`UiListResult`](UiListResult.md)`<T> \| Promise<`[`UiListResult`](UiListResult.md)`<T>>` | Read-only. Execute the query and return its processed result. Throw or reject on read failure. |
@@ -83,12 +91,44 @@ export interface UiListOptions<
 | `update` | `(key:` [`UiListKey`](UiListKey.md)`, item: T) =>` [`UiListChange`](UiListChange.md)`<T> \| Promise<`[`UiListChange`](UiListChange.md)`<T>>` | Optional. Read-only. Persist a keyed record update and return the confirmed change. |
 | `remove` | `(key:` [`UiListKey`](UiListKey.md)`) =>` [`UiListChange`](UiListChange.md)`<T> \| Promise<`[`UiListChange`](UiListChange.md)`<T>>` | Optional. Read-only. Persist a keyed removal and return the confirmed change. |
 
+## Lifetime policies
+
+With a binding, owner disposal ends the list. Early list disposal detaches
+it. An omitted policy preserves explicit loading and allows pending reads
+to complete in the background. A supplied policy requires a binding.
+
+| `lifetimePolicy.activate` | When Core invokes [refresh](UiListControl.md) |
+| --- | --- |
+| `'refresh'` | Every activation, superseding a pending read |
+| `'refresh-first'` | First activation, even if it occurs during construction. Failure still counts. |
+| `'refresh-subsequent'` | Every activation after the first |
+
+Refresh uses the requested query. Accumulation restarts at its initial cursor.
+Use a custom activation callback instead to decide when a refresh is needed.
+Read `control` from its argument during initialization.
+
+`lifetimePolicy.deactivate: 'cancel-reads'` cancels the current read, including
+filter, page and append requests. Late replies cannot publish. Cancellation
+leaves the list idle without publishing a failure. Any accepted result,
+selection and accumulated chunks remain. Before first success there is
+still no result. An interrupted replacement for a different query can mark
+the retained result stale. Refresh to reconcile it. Pending writes continue.
+
+Cancelling a retry of a failed append restores the original failure and
+cursor without another load error event. Use `retry()` to continue from
+that cursor. Automatic continuation stays paused. An activation refresh
+instead restarts accumulation at the initial cursor.
+
+Custom callbacks receive the [typed context](UiLifetimeParticipation.md).
+For example, `activate: ({ control }) => control.refresh()` starts a normal
+refresh. A returned promise does not delay the transition.
+
 ## Usage
 
 Configuration and operation functions are session definitions: do not replace them after construction. Restrictions may read reactive business state. Query changes use control methods. No operation is inferred from the existence of a source; a read-only source requires no fake save or delete operation.
 
 Abort is advisory. Sources that ignore it remain protected by request revisions. Business items keep their original references and must maintain stable identity. Query data is copied/frozen as described by [`UiListQuery`](UiListQuery.md).
 
-Verify no source invocation during construction, correct source-query typing, independent permission changes, and removal/activation using the same producer-independent button contract as other actions. See [usage](../../guides/lists.md).
+Verify no source invocation during construction by default, correct source-query typing, independent permission changes, and removal/activation using the same producer-independent button contract as other actions. See [usage](../../guides/lists.md).
 
 Source configuration controls column sort eligibility, mode and validation. See [sorting capabilities](../../guides/collection-sorting.md).

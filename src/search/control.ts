@@ -1,3 +1,7 @@
+import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../controls/participation'
 import { requireUiText } from '../text/source'
 import { computed } from 'vue'
 import { createUiAtomicSnapshot } from '../state/atomic-snapshot'
@@ -40,7 +44,9 @@ export interface UiTextSuggestionsBinding<T = unknown>
   extends UiSearchBinding<T> {
   text(item: T): string
 }
-export interface UiSearchOptions<T> {
+export type UiSearchOptions<T> = UiLifetimeParticipation<
+  UiSearchControl<NoInfer<T>>
+> & {
   key(item: T): string
   label(item: T): string
   disabled?(item: T): boolean
@@ -64,6 +70,7 @@ export function createUiSearchControl<T>(
   }) => readonly T[] | Promise<readonly T[]>,
   options: UiSearchOptions<T>,
 ): UiSearchControl<T> {
+  const participation = prepareLifetime<UiSearchControl<T>>(options)
   const delay = options.debounceMs ?? 150,
     minLength = options.minLength ?? 0
   if (
@@ -101,7 +108,7 @@ export function createUiSearchControl<T>(
   }
   function alive() {
     const current = state.read()
-    if (current.status === 'disposed')
+    if (current.status === 'disposed' || participation?.ending)
       throw new Error('Search control is disposed.')
     return current
   }
@@ -251,7 +258,7 @@ export function createUiSearchControl<T>(
       return state.read().descriptions.get(key)
     },
   }
-  return {
+  const control: UiSearchControl<T> = {
     onLoadError,
     get query() {
       return binding.query
@@ -310,6 +317,7 @@ export function createUiSearchControl<T>(
       change('', 'idle')
     },
     dispose() {
+      if (participation?.beginDisposal() === false) return
       state.commit(
         (current) =>
           current.status === 'disposed'
@@ -328,4 +336,6 @@ export function createUiSearchControl<T>(
       )
     },
   }
+  participation?.connect(control)
+  return control
 }

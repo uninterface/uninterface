@@ -37,6 +37,11 @@ export declare function createUiExpansionControl(
 
 ## Usage
 
+An optional [lifetime binding](../types/UiLifetimeBinding.md) coordinates
+disposal. Supply custom [lifetime policies](../types/UiLifetimeParticipation.md)
+only with a binding. Deactivation preserves the session by default. Disposing
+the control independently detaches it.
+
 Create the control in the owner’s setup, then bind its keys to sharing views.
 
 ```ts

@@ -15,6 +15,7 @@ import { createUiEntryControl } from '@uninterface/uninterface'
 ```ts
 import type {
   UiEntryControl,
+  UiLifetimeParticipation,
   UiEntrySelection,
   UiEntrySource,
 } from '@uninterface/uninterface'
@@ -23,7 +24,7 @@ export declare function createUiEntryControl<P = unknown>(
   source: UiEntrySource<P>,
   options?: {
     selection?: readonly UiEntrySelection[]
-  },
+  } & UiLifetimeParticipation<UiEntryControl<NoInfer<P>>>,
 ): UiEntryControl<P>
 ```
 
@@ -38,7 +39,7 @@ export declare function createUiEntryControl<P = unknown>(
 | Parameter | Type | Meaning |
 | --- | --- | --- |
 | `source` | [`UiEntrySource`](../types/UiEntrySource.md)`<P>` | Static entries or an asynchronous provider that receives the current query and abort signal. |
-| `options` | `{ selection?: readonly` [`UiEntrySelection`](../types/UiEntrySelection.md)`[]; }` | Optional selection scopes configured at creation. |
+| `options` | `{ selection?: readonly` [`UiEntrySelection`](../types/UiEntrySelection.md)`[] } &` [`UiLifetimeParticipation`](../types/UiLifetimeParticipation.md)`<`[`UiEntryControl`](../types/UiEntryControl.md)`<NoInfer<P>>>` | Optional selection scopes, lifetime and custom handlers. |
 
 ### Returns
 
@@ -47,6 +48,11 @@ export declare function createUiEntryControl<P = unknown>(
 | [`UiEntryControl`](../types/UiEntryControl.md)`<P>` | An entry collection and selection control. The business owner manages its lifetime. |
 
 ## Usage
+
+An optional [lifetime binding](../types/UiLifetimeBinding.md) coordinates
+disposal. Supply custom [lifetime policies](../types/UiLifetimeParticipation.md)
+only with a binding. Deactivation preserves the session by default. Disposing
+the control independently detaches it.
 
 This Vue setup excerpt assumes imports of `createUiEntryControl` and Vue’s `onUnmounted`, plus the application’s choices endpoint.
 

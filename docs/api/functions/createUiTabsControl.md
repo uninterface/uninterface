@@ -34,6 +34,11 @@ export declare function createUiTabsControl(
 
 ## Usage
 
+An optional [lifetime binding](../types/UiLifetimeBinding.md) coordinates
+disposal. Supply custom [lifetime policies](../types/UiLifetimeParticipation.md)
+only with a binding. Deactivation preserves the session by default. Disposing
+the control independently detaches it.
+
 In this setup excerpt, import `createUiTabsControl` and Vue’s `onScopeDispose`. Declare tabs for the selected keys in the view.
 
 ```ts

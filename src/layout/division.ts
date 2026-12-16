@@ -1,3 +1,7 @@
+import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../controls/participation'
 import { cloneVNode, shallowReactive, type VNode } from 'vue'
 
 export type UiDivisionValue = 'content' | 'preferred' | number
@@ -51,15 +55,19 @@ export function checkAllocation(value: UiDivisionValue, key: string) {
     )
 }
 
-export function createUiDivisionControl(): UiDivisionControl {
+export function createUiDivisionControl(
+  options: UiLifetimeParticipation<UiDivisionControl> = {},
+): UiDivisionControl {
+  const participation = prepareLifetime<UiDivisionControl>(options)
   const overrides = shallowReactive(new Map<string, UiDivisionValue>())
   let disposed = false
   function active() {
-    if (disposed) throw new Error('UiLayout: division control is disposed.')
+    if (disposed || participation?.ending)
+      throw new Error('UiLayout: division control is disposed.')
     return overrides
   }
   const division = Object.freeze({ [target]: active })
-  return {
+  const control: UiDivisionControl = {
     bindings: Object.freeze({
       division,
       item(key: string, fallback: UiDivisionValue = 'content') {
@@ -95,11 +103,14 @@ export function createUiDivisionControl(): UiDivisionControl {
       active().clear()
     },
     dispose() {
+      if (participation?.beginDisposal() === false) return
       if (disposed) return
       disposed = true
       overrides.clear()
     },
   }
+  participation?.connect(control)
+  return control
 }
 
 function hasDivisionItem(node: VNode) {

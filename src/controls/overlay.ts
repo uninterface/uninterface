@@ -1,3 +1,4 @@
+import type { UiLifetimeParticipation } from './participation'
 import { createRunControl } from './internal/run'
 import type {
   RunControl,
@@ -21,10 +22,14 @@ export type UiOverlayResult<T = void> = RunResult<T, ExtraReason>
 export type UiOverlayRunOptions<T = void> = RunOptions<T, ExtraReason>
 export type UiOverlayCloseRequest<T = void> = RunCloseRequest<T, ExtraReason>
 /** Own one reusable drawer interaction; panel expansion has its own owner. */
-export function createUiDrawerControl<T = void>(): UiOverlayControl<T> {
-  return createRunControl<T, ExtraReason>()
+export function createUiDrawerControl<T = void>(
+  options: UiLifetimeParticipation<UiOverlayControl<T>> = {},
+): UiOverlayControl<T> {
+  return createRunControl<T, ExtraReason>(options)
 }
 /** Own one reusable anchored interaction, independently of modality. */
-export function createUiPopoverControl<T = void>(): UiOverlayControl<T> {
-  return createRunControl<T, ExtraReason>()
+export function createUiPopoverControl<T = void>(
+  options: UiLifetimeParticipation<UiOverlayControl<T>> = {},
+): UiOverlayControl<T> {
+  return createRunControl<T, ExtraReason>(options)
 }

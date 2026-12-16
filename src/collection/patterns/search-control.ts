@@ -1,4 +1,8 @@
 import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../../controls/participation'
+import {
   createUiCollectionFilter,
   extendFilterControl,
   type UiCollectionFilterSource,
@@ -17,7 +21,9 @@ import type {
 export function createUiSearchFilterControl<F>(
   definition: UiSearchFilterDefinition<F>,
   source: UiCollectionFilterSource<F>,
+  options: UiLifetimeParticipation<UiSearchFilterControl> = {},
 ): UiSearchFilterControl {
+  const participation = prepareLifetime<UiSearchFilterControl>(options)
   let editor!: UiSearchFilterEditorBinding
   const control = createUiCollectionFilter(
     {
@@ -51,5 +57,11 @@ export function createUiSearchFilterControl<F>(
     },
     source,
   )
-  return extendFilterControl(control, { pattern: 'search' as const, editor })
+  const filter = extendFilterControl(
+    control,
+    { pattern: 'search' as const, editor },
+    participation,
+  )
+  participation?.connect(filter)
+  return filter
 }

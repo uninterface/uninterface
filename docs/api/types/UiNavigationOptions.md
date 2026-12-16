@@ -16,7 +16,9 @@ import type { UiNavigationOptions } from '@uninterface/uninterface'
 import type { UiNavigationLocation } from '@uninterface/uninterface'
 import type { MaybeRefOrGetter } from 'vue'
 
-export interface UiNavigationOptions {
+import type { UiLifetimeParticipation, UiNavigationControl } from '@uninterface/uninterface'
+
+export type UiNavigationOptions = UiLifetimeParticipation<UiNavigationControl> & {
   current: MaybeRefOrGetter<string | undefined>
   navigate?: (location: UiNavigationLocation, event: MouseEvent) => void
 }
@@ -28,6 +30,8 @@ export interface UiNavigationOptions {
 | --- | --- | --- |
 | `current` | `MaybeRefOrGetter<string \| undefined>` | Reactive confirmed destination key owned by the application. |
 | `navigate` | `(location:` [`UiNavigationLocation`](UiNavigationLocation.md)`, event: MouseEvent) => void` | Optional. Application handles confirmation and commits current separately. |
+| `lifetime` | [`UiLifetimeBinding`](UiLifetimeBinding.md) | Read-only. Optional binding for automatic disposal. |
+| `lifetimePolicy` | [`UiLifetimeParticipation`](UiLifetimeParticipation.md) policy | Read-only. Optional custom callbacks. Requires a binding. |
 
 ## Ownership and implementation
 

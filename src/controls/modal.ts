@@ -1,3 +1,4 @@
+import type { UiLifetimeParticipation } from './participation'
 import { createRunControl } from './internal/run'
 import type {
   RunControl,
@@ -15,6 +16,8 @@ export type UiModalCloseRequest<T> = RunCloseRequest<T>
 export type UiModalSession<T> = RunSession<T>
 export type UiModalRunOptions<T> = RunOptions<T>
 export type UiModalControl<T> = RunControl<T>
-export function createUiModalControl<T>(): UiModalControl<T> {
-  return createRunControl<T>()
+export function createUiModalControl<T>(
+  options: UiLifetimeParticipation<UiModalControl<T>> = {},
+): UiModalControl<T> {
+  return createRunControl<T>(options)
 }

@@ -15,7 +15,9 @@ import type { UiListValueOptions } from '@uninterface/uninterface'
 ```ts
 import type { UiListKey, UiListValueEditor } from '@uninterface/uninterface'
 
-export interface UiListValueOptions<T, E extends UiListValueEditor<T>> {
+import type { UiLifetimeParticipation, UiListValueControl } from '@uninterface/uninterface'
+
+export type UiListValueOptions<T, E extends UiListValueEditor<T>> = UiLifetimeParticipation<UiListValueControl<NoInfer<T>, NoInfer<E>>> & {
   initialValue: readonly T[]
   itemKey(item: T): UiListKey
   createEditor(item: T): E
@@ -38,6 +40,8 @@ export interface UiListValueOptions<T, E extends UiListValueEditor<T>> {
 | `itemKey` | `(item: T) =>` [`UiListKey`](UiListKey.md) | Extract stable, unique identity for each item. |
 | `createEditor` | `(item: T) => E` | Return a fresh, exclusively owned record editor. Do not persist here. |
 | `projection` | `'change' \| 'validate'` | Optional. Refresh typed rows on edits (default), or after explicit child validation. |
+| `lifetime` | [`UiLifetimeBinding`](UiLifetimeBinding.md) | Read-only. Optional binding for automatic disposal. |
+| `lifetimePolicy` | [`UiLifetimeParticipation`](UiLifetimeParticipation.md) policy | Read-only. Optional custom callbacks. Requires a binding. |
 
 ## Usage
 

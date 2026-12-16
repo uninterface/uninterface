@@ -1,3 +1,8 @@
+import { runEditingEffects } from '../controls/editing-state'
+import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../controls/participation'
 import { effectScope, shallowRef, watch, type Component } from 'vue'
 
 /** Usage is extensible without requiring editors to recognize every custom host. */
@@ -108,7 +113,9 @@ export function filterInternals(
 export function createUiCollectionFilter<F, V>(
   definition: UiCollectionFilterDefinition<F, V>,
   source: UiCollectionFilterSource<F>,
+  options: UiLifetimeParticipation<UiCollectionFilterControl> = {},
 ): UiCollectionFilterControl {
+  const participation = prepareLifetime<UiCollectionFilterControl>(options)
   if (!definition.key.trim()) throw new Error('A filter needs a nonempty key.')
   const policy = Object.freeze({ ...definition.editing })
   if (!['explicit', 'live'].includes(policy.commit))
@@ -327,22 +334,29 @@ export function createUiCollectionFilter<F, V>(
       }
     },
   })
-  return Object.freeze({
+  const control = Object.freeze({
     binding,
     dispose() {
-      if (disposed.value) return
-      disposed.value = true
-      invalidate()
-      scope.stop()
-      editor.dispose()
+      if (disposed.value || participation?.beginDisposal() === false) return
+      runEditingEffects([
+        () => {
+          disposed.value = true
+        },
+        invalidate,
+        () => scope.stop(),
+        () => editor.dispose(),
+      ])
     },
   })
+  participation?.connect(control)
+  return control
 }
 
 /** Private factory composition: enriched bindings borrow exactly the original session. */
 export function extendFilterControl<E extends object>(
   control: UiCollectionFilterControl,
   extension: E,
+  participation?: { readonly ending: boolean; beginDisposal(): boolean },
 ) {
   const binding = Object.freeze(
     Object.defineProperties(
@@ -354,5 +368,11 @@ export function extendFilterControl<E extends object>(
     ),
   ) as UiCollectionFilterBinding & E
   internals.set(binding, filterInternals(control.binding))
-  return Object.freeze({ binding, dispose: control.dispose })
+  return Object.freeze({
+    binding,
+    dispose() {
+      if (participation?.beginDisposal() === false) return
+      control.dispose()
+    },
+  })
 }

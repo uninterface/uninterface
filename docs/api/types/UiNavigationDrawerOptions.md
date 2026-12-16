@@ -13,7 +13,9 @@ import type { UiNavigationDrawerOptions } from '@uninterface/uninterface'
 ### Declaration
 
 ```ts
-export interface UiNavigationDrawerOptions {
+import type { UiLifetimeParticipation, UiNavigationDrawerControl } from '@uninterface/uninterface'
+
+export type UiNavigationDrawerOptions = UiLifetimeParticipation<UiNavigationDrawerControl> & {
   afterNavigate?(
     key: string,
     context: {
@@ -28,6 +30,8 @@ export interface UiNavigationDrawerOptions {
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `afterNavigate` | `(key: string, context: { signal: AbortSignal; }) => void \| Promise<void>` | Optional. Called after navigation has closed the drawer and released modality. Async consumers must respect signal before moving application focus. |
+| `lifetime` | [`UiLifetimeBinding`](UiLifetimeBinding.md) | Read-only. Optional binding for automatic disposal. |
+| `lifetimePolicy` | [`UiLifetimeParticipation`](UiLifetimeParticipation.md) policy | Read-only. Optional custom callbacks. Requires a binding. |
 
 ## Usage
 

@@ -15,7 +15,9 @@ import type { UiExpansionOptions } from '@uninterface/uninterface'
 ```ts
 import type { UiExpansionMode } from '@uninterface/uninterface'
 
-export interface UiExpansionOptions {
+import type { UiExpansionControl, UiLifetimeParticipation } from '@uninterface/uninterface'
+
+export type UiExpansionOptions = UiLifetimeParticipation<UiExpansionControl> & {
   mode?: UiExpansionMode
   initialExpanded?: readonly string[]
 }
@@ -27,6 +29,8 @@ export interface UiExpansionOptions {
 | --- | --- | --- |
 | `mode` | [`UiExpansionMode`](UiExpansionMode.md) | Optional. Choose the supported number of simultaneously expanded keys. |
 | `initialExpanded` | `readonly string[]` | Optional. Keys expanded at creation. |
+| `lifetime` | [`UiLifetimeBinding`](UiLifetimeBinding.md) | Read-only. Optional activity owner for automatic disposal. |
+| `lifetimePolicy` | [`UiLifetimeParticipation`](UiLifetimeParticipation.md) policy | Read-only. Optional custom callbacks. Requires a binding. |
 
 ## Usage
 

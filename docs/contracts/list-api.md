@@ -29,7 +29,7 @@ Selection and pagination remain optional. A direct `items`/`itemKey` view conven
 
 ## Sources and operations
 
-The implemented source is an ordinary `(query, { signal }) => result` function, synchronous or asynchronous. Results explicitly declare completeness and optional numbered/cursor metadata. Queries are immutable snapshots; accepted items retain business object identity. Read status and mutation status are separate. Initial load and owner disposal are explicit.
+The implemented source is an ordinary `(query, { signal }) => result` function, synchronous or asynchronous. Results explicitly declare completeness and optional numbered/cursor metadata. Queries are immutable snapshots; accepted items retain business object identity. Read status and mutation status are separate. Initial load and owner disposal are explicit by default. A [lifetime binding](lifetime.md) can own disposal and an optional [list policy](../api/types/UiListOptions.md#lifetime-policies) can request a read on activation or cancel pending reads on deactivation.
 
 See [`UiListOptions`](../api/types/UiListOptions.md), [`UiListResult`](../api/types/UiListResult.md) and [`UiListChange`](../api/types/UiListChange.md) for exact requirements. Local processing happens once in the source helper; accepted source windows are never processed again by a view. Local reactive invalidation is explicit owner refresh, not an automatic watcher. The parent draft is a separate owner; see [editable collections](../guides/editable-collections.md).
 

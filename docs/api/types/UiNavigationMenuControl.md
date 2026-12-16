@@ -1,6 +1,6 @@
 # UiNavigationMenuControl
 
-The entry-control overload of createUiNavigationControl returns this factory-created object. It adds bindings.navMenu to the existing cached link and breadcrumb bindings. dispose stops observations and invalidates requests/resolutions, disabling stale menu/link bindings; it does not dispose the entry control or driver.
+The entry-control overload of `createUiNavigationControl` adds `bindings.navMenu` to the cached link and breadcrumb bindings. The caller retains ownership of the entry control and driver.
 
 ## API
 
@@ -46,6 +46,11 @@ export interface UiNavigationMenuControl extends UiNavigationControl {
 | `dispose` | `() => void` | End control-owned work and release its resources. |
 
 ## Ownership and verification
+
+`dispose()` stops observation and aborts pending navigation and metadata requests
+even if the driver can no longer supply a location. A late navigation result
+becomes `cancelled`. Stale menu and link bindings are disabled, expose no
+current key or URL and block further navigation through the driver.
 
 See the [navigation menu guide](../../guides/navigation-menus.md) for ownership, examples and acceptance checks. Verify shared current state, refused requests, lazy resolution and disposal independently of view mounting. Backends own native presentation and keyboard/focus behavior. A replacement driver request takes ownership before the previous signal is aborted. If an abort listener navigates again, the retired request cannot dispatch.
 

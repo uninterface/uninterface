@@ -1,3 +1,7 @@
+import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../controls/participation'
 import { requireUiText, type UiTextSource } from '../text/source'
 import type { UiEntryControl } from '../entries/control'
 import {
@@ -42,11 +46,12 @@ export interface UiNavigationLocation {
   parent?: string
   disabled?: boolean
 }
-export interface UiNavigationOptions {
-  current: MaybeRefOrGetter<string | undefined>
-  /** Application handles confirmation and commits current separately. */
-  navigate?: (location: UiNavigationLocation, event: MouseEvent) => void
-}
+export type UiNavigationOptions =
+  UiLifetimeParticipation<UiNavigationControl> & {
+    current: MaybeRefOrGetter<string | undefined>
+    /** Application handles confirmation and commits current separately. */
+    navigate?: (location: UiNavigationLocation, event: MouseEvent) => void
+  }
 export interface UiNavigationControl {
   readonly bindings: {
     link(key: string): UiLinkBinding
@@ -73,6 +78,7 @@ export function createUiNavigationControl(
     return createMenuNavigationControl(source as UiEntryControl, config)
   const locations = source as MaybeRefOrGetter<readonly UiNavigationLocation[]>
   const options = config
+  const participation = prepareLifetime<UiNavigationControl>(options)
   const disposed = ref(false)
   const index = computed(() => {
     const map = new Map<string, UiNavigationLocation>()
@@ -149,7 +155,7 @@ export function createUiNavigationControl(
     }
     return result
   })
-  return {
+  const control: UiNavigationControl = {
     bindings: {
       link,
       breadcrumbs: {
@@ -159,9 +165,12 @@ export function createUiNavigationControl(
       },
     },
     dispose() {
+      if (disposed.value || participation?.beginDisposal() === false) return
       disposed.value = true
     },
   }
+  participation?.connect(control)
+  return control
 }
 export function ordinaryLinkActivation(
   event: MouseEvent,

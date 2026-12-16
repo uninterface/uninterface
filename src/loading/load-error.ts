@@ -9,7 +9,13 @@ export interface UiSearchLoadErrorContext {
 export type UiLoadErrorHandler<C> = (error: Error, context: C) => void
 
 export function normalizeLoadError(error: unknown, message: string): Error {
-  return error instanceof Error ? error : new Error(message, { cause: error })
+  try {
+    if (error instanceof Error) return error
+  } catch {
+    // A revoked proxy can throw during the prototype check. Preserve the
+    // original value without inspecting it again, even during final cleanup.
+  }
+  return new Error(message, { cause: error })
 }
 
 export function createLoadErrorListeners<C>() {

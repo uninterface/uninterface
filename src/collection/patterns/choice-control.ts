@@ -1,4 +1,8 @@
 import {
+  prepareLifetime,
+  type UiLifetimeParticipation,
+} from '../../controls/participation'
+import {
   createUiCollectionFilter,
   extendFilterControl,
   type UiCollectionFilterSource,
@@ -21,7 +25,9 @@ export function createUiChoiceFilterControl<
 >(
   definition: UiChoiceFilterDefinition<F, V>,
   source: UiCollectionFilterSource<F>,
+  options: UiLifetimeParticipation<UiChoiceFilterControl<NoInfer<V>>> = {},
 ): UiChoiceFilterControl<V> {
+  const participation = prepareLifetime<UiChoiceFilterControl<V>>(options)
   let editor!: UiChoiceFilterEditorBinding<V>
   const control = createUiCollectionFilter<F, V>(
     {
@@ -83,13 +89,22 @@ export function createUiChoiceFilterControl<
             return instance.validating
           },
           dispose() {
-            instance.dispose()
-            choices.dispose()
+            try {
+              instance.dispose()
+            } finally {
+              choices.dispose()
+            }
           },
         }
       },
     },
     source,
   )
-  return extendFilterControl(control, { pattern: 'choice' as const, editor })
+  const filter = extendFilterControl(
+    control,
+    { pattern: 'choice' as const, editor },
+    participation,
+  )
+  participation?.connect(filter)
+  return filter
 }

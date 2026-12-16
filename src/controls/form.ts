@@ -1,3 +1,4 @@
+import { prepareLifetime, type UiLifetimeParticipation } from './participation'
 import type { UiMessageDescriptor } from '../i18n/types'
 import { computed, effectScope, watch } from 'vue'
 import {
@@ -25,7 +26,21 @@ const clearValidity = () => ({ validity: 'unchecked' as const, issues: [] })
 
 export function createUiFormControl<T extends Record<string, any>>(
   fields: Fields<T>,
-  options: { rules?: UiValidationRule<T>[]; acceptOnSave?: boolean } = {},
+  options: {
+    rules?: UiValidationRule<T>[]
+    acceptOnSave?: boolean
+  } & UiLifetimeParticipation<UiFormControl<NoInfer<T>>> = {},
+) {
+  const participation = prepareLifetime<UiFormControl<T>>(options)
+  const control = buildForm(fields, options, participation)
+  participation?.connect(control)
+  return control
+}
+
+function buildForm<T extends Record<string, any>>(
+  fields: Fields<T>,
+  options: { rules?: UiValidationRule<T>[]; acceptOnSave?: boolean },
+  participation?: { readonly ending: boolean; beginDisposal(): boolean },
 ) {
   const entries = (
     Object.entries(fields) as [keyof T, UiFieldControl<any, any>][]
@@ -226,7 +241,7 @@ export function createUiFormControl<T extends Record<string, any>>(
   }
 
   async function validate(): Promise<boolean> {
-    if (data().disposed)
+    if (data().disposed || participation?.ending)
       throw new Error('Cannot validate a disposed form control.')
     const operation = data().submission ? data().validation! : startValidation()
     const result = await operation.promise
@@ -256,7 +271,8 @@ export function createUiFormControl<T extends Record<string, any>>(
       onSubmit: (value: T) => Promise<R>,
       submission: { accept?: (result: R, submitted: T) => T } = {},
     ): Promise<R> {
-      if (data().disposed) throw new UiFormSubmissionStateError('disposed')
+      if (data().disposed || participation?.ending)
+        throw new UiFormSubmissionStateError('disposed')
       if (state.pending) throw new UiFormSubmissionStateError('pending')
       const attempt = {}
       const owns = () => data().submission === attempt && !data().disposed
@@ -397,7 +413,7 @@ export function createUiFormControl<T extends Record<string, any>>(
     },
     /** Observe accepted resets from native and programmatic operations. */
     onReset(listener: () => void) {
-      if (data().disposed)
+      if (data().disposed || participation?.ending)
         throw new Error('Cannot subscribe to a disposed form control.')
       resetListeners.add(listener)
       return () => {
@@ -405,7 +421,7 @@ export function createUiFormControl<T extends Record<string, any>>(
       }
     },
     reset() {
-      if (data().disposed)
+      if (data().disposed || participation?.ending)
         throw new Error('Cannot reset a disposed form control.')
       if (state.pending) return
       const resetRevision = data().resetRevision
@@ -463,7 +479,7 @@ export function createUiFormControl<T extends Record<string, any>>(
       }
     },
     dispose() {
-      if (data().disposed) return
+      if (data().disposed || participation?.beginDisposal() === false) return
       effects.stop()
       resetListeners.clear()
       try {
@@ -486,5 +502,5 @@ export function createUiFormControl<T extends Record<string, any>>(
 }
 
 export type UiFormControl<T extends Record<string, any> = any> = ReturnType<
-  typeof createUiFormControl<T>
+  typeof buildForm<T>
 >

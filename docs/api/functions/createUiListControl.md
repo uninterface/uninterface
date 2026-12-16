@@ -65,7 +65,7 @@ onScopeDispose(() => orders.dispose())
 
 ## Ownership and implementation
 
-The factory does not fetch. Its owner explicitly calls `refresh()` and `dispose()`. The returned factory-created object has immutable reactive observations and stable list/paginator bindings. Borrowing does not start, reset or end a session. No backend, DOM, toolkit store or process-wide collection state is created.
+By default the owner calls `refresh()` and `dispose()` explicitly. An optional [lifetime policy](../types/UiListOptions.md#lifetime-policies) can start a read during construction and coordinate cleanup. The returned factory-created object has immutable reactive observations and stable list/paginator bindings. Borrowing does not start, reset or end a session. No backend, DOM, toolkit store or process-wide collection state is created.
 
 Invalid configuration throws before a source call. Source failures and result-contract errors are captured in read state. A directly returned source result is accepted synchronously within the call; promised results retain pending state until settlement. The public operation still returns a Promise<boolean>. Do not introduce an asynchronous loading frame for a synchronous projection refresh. Invalid owner requests throw/reject, while unavailable or superseded operations return `false`. Mutation failures belong to item contexts. The [control interface](../types/UiListControl.md) specifies each operation; the [list guide](../../guides/lists.md) explains ownership, reconciliation and supported examples.
 

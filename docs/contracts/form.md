@@ -32,7 +32,14 @@ A reusable business component normally encapsulates its fields, codecs, rules an
 
 Business code chooses where the session lives and when it ends. A view must not independently dispose a shared session. A business component may deliberately use its mount as the session boundary and dispose its form on unmount. Forms own detached internal effect scopes; the calling Vue scope ending does not end the form's coordination. Business owners must register explicit cleanup. A field has at most one active form coordinator, enforced atomically at construction, including duplicate identities. Multiple views may consume the same coordinated session. Separate controls may edit the same record under application policy; sharing that record does not imply sharing field controls.
 
+Pass an optional [lifetime binding](lifetime.md) to the form factory to dispose the form when the associated activity ends. Deactivation preserves the draft, validation and submission behavior. Custom policy callbacks can respond to business transitions.
+
 Form disposal stops its effects, invalidates outstanding validation and releases its temporary locks and participation claims. Supplied fields remain independently usable and may join another form after disposal returns. Repeated disposal is inert; old async completion cannot publish into or unlock a replacement session. Business save operations already dispatched are not cancelled. See [reliable owner cleanup](../guides/business-components.md#reliable-owner-cleanup) for supported helper patterns.
+
+When a [lifetime owner](lifetime.md#transition-order) has already committed
+shutdown, a call to `form.dispose()` from a synchronous observer, abort
+listener or another participant leaves the form in the owner's scheduled
+cleanup order. Reuse the fields after `owner.dispose()` returns.
 
 The form control requires disposal; a field control has no disposal operation. Custom compositions unregister their extra checks and draft trackers when participation ends. See the [field](../api/types/UiFieldControl.md) and [form](../api/types/UiFormControl.md) references for operations and cleanup.
 

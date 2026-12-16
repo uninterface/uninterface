@@ -1,3 +1,4 @@
+import { prepareLifetime, type UiLifetimeParticipation } from './participation'
 import { computed, effectScope, toRaw, watch } from 'vue'
 import {
   createUiFieldControl,
@@ -20,7 +21,10 @@ export interface UiListValueEditor<T> {
   readonly field: UiFieldControl<T, any>
   dispose(): void
 }
-export interface UiListValueOptions<T, E extends UiListValueEditor<T>> {
+export type UiListValueOptions<
+  T,
+  E extends UiListValueEditor<T>,
+> = UiLifetimeParticipation<UiListValueControl<NoInfer<T>, NoInfer<E>>> & {
   initialValue: readonly T[]
   itemKey(item: T): UiListKey
   /** Return a fresh, exclusively owned record editor. Do not persist here. */
@@ -69,6 +73,7 @@ export function createUiListValueControl<
   T,
   E extends UiListValueEditor<T> = UiListValueEditor<T>,
 >(options: UiListValueOptions<T, E>): UiListValueControl<T, E> {
+  const participation = prepareLifetime<UiListValueControl<T, E>>(options)
   type Row = {
     value: T
     revision: number
@@ -96,7 +101,8 @@ export function createUiListValueControl<
     key: 'listValueChanged' | 'listValueIdentity' | 'listValueInvalid',
   ) => ({ namespace: 'uninterface', key })
   function alive() {
-    if (disposed()) throw new Error('List value control has been disposed.')
+    if (disposed() || participation?.ending)
+      throw new Error('List value control has been disposed.')
   }
   function keyOf(item: T): UiListKey {
     const key = options.itemKey(item)
@@ -499,8 +505,8 @@ export function createUiListValueControl<
     return index
   }
   function dispose() {
+    if (disposed() || participation?.beginDisposal() === false) return
     const previous = membership.read()
-    if (previous.disposed) return
     const removed = [...previous.entries.values()]
     revealRevision++
     // Publish the terminal membership once, then release the captured editors
@@ -521,7 +527,7 @@ export function createUiListValueControl<
       ...removed.map((entry) => () => release(entry)),
     ])
   }
-  return Object.freeze({
+  const control: UiListValueControl<T, E> = Object.freeze({
     field,
     state: Object.freeze({
       get items() {
@@ -619,4 +625,6 @@ export function createUiListValueControl<
     },
     dispose,
   })
+  participation?.connect(control)
+  return control
 }
