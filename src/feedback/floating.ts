@@ -1,3 +1,5 @@
+import { provideOverlayTarget } from '../backend/modalView'
+import { provideApplicationFeedbackScope } from '../stacking/overlays'
 import { useMessages } from '../i18n/messages'
 import {
   defineComponent,
@@ -31,7 +33,7 @@ function create<K extends 'toast' | 'notification'>(
     throw new Error(
       'Create toast/notification targets during setup inside createUiApplication.',
     )
-  assertUiCapabilities(uiBackend, ['feedback.floating.v1'])
+  assertUiCapabilities(uiBackend, ['feedback.floating.v2'])
   const queue = createFeedbackQueue(kind, options, `feedback-${useId()}`)
   // Capture the creator's logical scope, including modal portals, strategies,
   // native theme and business injection. No global Vue service or render app.
@@ -48,6 +50,8 @@ function create<K extends 'toast' | 'notification'>(
             keys.add(key)
             provide(key as string, scope[key])
           }
+      if (queue.config.presentation === 'application')
+        provideOverlayTarget(provideApplicationFeedbackScope())
       const messages = useMessages('feedback')
       onMounted(() => {
         watch(

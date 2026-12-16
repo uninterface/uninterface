@@ -2,7 +2,7 @@
 
 Use `createUiToastTarget` for compact, brief feedback and `createUiNotificationTarget` for concurrent, normally persistent notifications. Both connect to the existing `createUiFeedbackRoute`; neither requires a public host component, provider, or central content dispatcher. The installed backend automatically presents each destination in its native surface or documented native composition.
 
-Create targets during component setup inside `createUiApplication`. The target captures that application and the creator's logical injection scope, including localization, native theme, strategies and a containing modal's popup destination. Pass the route to business operations that run later. The normal business pattern is a page- or application-owned target shared by operations, including operations initiated inside modals. Create it in that longer-lived owner and pass its route to producers. Closing the originating editor should not clear unrelated or still-relevant feedback. A target deliberately created inside modal content is an exceptional local destination whose lifetime ends with that content, not the recommended default. Creation outside component setup is rejected. Inline `createUiFeedbackTarget` remains independently constructible without setup.
+Create targets during component setup inside `createUiApplication`. Share a page- or application-owned target with operations that can outlive an editor. The creator supplies localization, native theme, strategies and business injections. Disposing that scope ends all its deliveries, even when they are visible in another modal. Creation outside component setup is rejected. Inline `createUiFeedbackTarget` remains independently constructible without setup.
 
 ```vue
 <script setup lang="ts">
@@ -57,6 +57,7 @@ Options are captured at creation, not watched mutable configuration. To delibera
 
 | Option | Default | Meaning |
 |---|---|---|
+| `presentation` | `'application'` | Follow the active managed modal. Use `'local'` to keep the creator's overlay destination. [Modal presentation](#modal-presentation) |
 | `duration` | Toast 5000ms; notification `null` | Unpaused presented milliseconds; `null` persists, 0 expires after presentation |
 | `maxVisible` | Toast 3; notification 5 | Positive integer or `null` for unlimited; exiting items occupy their slot until native exit completes |
 | `overflow` | `queue` | `queue`, `dismiss-oldest`, or `reject` when visible capacity is occupied |
@@ -83,11 +84,34 @@ There is no asynchronous close-veto API in this slice. `dismissible: false` remo
 
 ## Accessibility, scope and native presentation
 
-Floating feedback defaults to polite announcement, independently of severity. Off disables announcement and assertive is explicit. A separate, locally contained live region announces title/message/details after mounting; interactive custom content and action labels are excluded. Arrival does not capture focus. Dismissal only recovers focus if the disappearing item currently contains it. Keyboard interaction continues to another available item, then falls back to the connected origin. After pointer interaction, recovery returns to the connected origin outside feedback, or to the viewport when that origin is unavailable; it does not focus a sibling and inadvertently pause its countdown. Genuine focus within an item still pauses its timer when pauseOnFocus is enabled. Escape is scoped to the focused item, honors already-handled descendant events, and does not close unrelated notifications from document-wide handlers. Native close controls remain localized and keyboard operable.
+Floating feedback defaults to polite announcement, independently of severity. Off disables announcement and assertive is explicit. A separate, locally contained live region announces title/message/details after mounting; interactive custom content and action labels are excluded. Arrival does not capture focus. Dismissal only recovers focus if the disappearing item currently contains it. Keyboard interaction continues to another available item, then falls back to the connected origin. After pointer interaction, recovery returns to the connected origin outside feedback, or to the current dialog or viewport when that origin is unavailable; it does not focus a sibling and inadvertently pause its countdown. Genuine focus within an item still pauses its timer when pauseOnFocus is enabled. Escape is scoped to the focused item, honors already-handled descendant events, and does not close unrelated notifications from document-wide handlers. Native close controls remain localized and keyboard operable.
 
 Both toast and notification deliveries provide a named keyboard entry point: either their native surface or a designated content region. Keyboard focus on that entry point highlights the whole delivery. Moving into an input, link or button removes the outer ring and shows only that control's indicator; returning to the content region restores the outer ring. This is the shared [backend focus standard](../api/backend/feedback.md#toast-and-notification-focus-standard), rendered with each backend's own focus styling. It adds no business-side markup or focus handling. The content region keeps actual focus and any keyboard scrolling behavior; it has no duplicate inner outline. Focus within child controls still pauses dismissal when configured, independently of where the indicator is drawn.
 
-Notifications are nonmodal. A target created outside an active modal remains in its original page scope and does not bypass native modality. The current implementation does not automatically move page-owned feedback into an active modal. An explicitly modal-local destination can serve specialized interaction there, but couples presentation to that local lifetime; it is not the ordinary ownership pattern. For a completed modal operation, send the page-owned result after the modal closes. Nested controls use the inherited modal portal and shared dynamic z-order protocol. Feedback is client presentation: SSR creates queued state without visible overlays/timers; application request cleanup is still required. This is in-memory delivery, not a durable notification inbox or cross-navigation store.
+### Modal presentation
+
+Suppose an import finishes while a customer editor is open. By default its toast or notification appears inside the active dialog's interaction boundary. The user can dismiss it or use its actions while the rest of the page stays inert. Opening a nested dialog moves existing deliveries with it. Closing the dialog returns them to the previous modal or to the page.
+
+This applies to `UiModal`, modal drawers and modal popovers in the same application. Other Vue applications and independent native dialogs have separate lifecycles. The delivery keeps its handle, content, queue position and remaining time. Moving a delivery does not request focus or publish a new announcement. Normal focus and hover pauses still apply.
+
+When a delivery contains an open managed dialog or owns an open native popover, its target stays in the current host while that host remains open. A newer dialog can cover the interaction. Once the interaction ends, the target follows the active modal again.
+
+For example, a page-owned notification can open a review while an editor is saving. If the editor closes first, the notification and review return together to the previous open modal or the page. The review still blocks the background and returns focus to its opener when dismissed. A popover in the same situation keeps its trigger and close policy. A refused dismissal leaves it open and usable.
+
+This applies to every delivery on that target, including new arrivals. A covering dialog can make them inaccessible while their timers continue under the usual pause rules. Other targets follow their own presentation policies. To keep feedback available during a review, declare the review dialog on the page and open it from a feedback action. Use a separate target for messages that must remain available while another target owns an open interaction.
+
+Choose `'local'` for actions that should remain unavailable while a child dialog is open. This also restores the earlier presentation behavior for existing applications.
+
+```ts
+const reports = createUiNotificationTarget({ presentation: 'local' })
+const updates = createUiToastTarget({ presentation: 'local' })
+```
+
+A page-local target stays on the page. A target created in modal content with this option stays in that modal. A covering dialog can obscure either, and coverage alone does not pause expiry. Set `duration: null` for feedback that must wait for review. With either policy, a target created in the editor is disposed when its owning content unmounts. Use a longer-lived owner if a result must survive closing the editor.
+
+Feedback is client presentation. SSR creates queued state without visible overlays or timers and requires application request cleanup. Delivery is in memory. Keep durable results in application data.
+
+### Native presentation
 
 Native integrations, lifecycle bridges and limitations are documented by each backend.
 
@@ -101,7 +125,9 @@ The existing feedback variant field does not currently select floating surface v
 
 Bind one localized message to an inline notice, toast or notification using the [feedback routing pattern](feedback-routing.md). When routes share a target, change the destination and verify that only subsequent sends use it. Reset one route and verify that deliveries from other routes survive. Update or dismiss one rich notification while editing another and verify that the second draft survives.
 
-Verify delivery before mount, pending cancellation, finite and unlimited capacity, each overflow policy, admission after exit, timer pause and expiry, disabled actions, pause while the document is hidden, keyboard dismissal, focus retention, application isolation and modal-local content. In a browser, check geometry, visible focus and touch scrolling. Use assistive technology to verify announcements.
+Send both kinds before and during a modal, open a nested modal drawer, and close each in turn. Check that a draft survives the moves, actions remain operable and Escape dismisses only the focused delivery. Repeat with local targets and check that covered actions stay outside the active dialog.
+
+Verify delivery before mount, pending cancellation, finite and unlimited capacity, each overflow policy, admission after exit, timer pause and expiry, disabled actions, pause while the document is hidden, keyboard dismissal, focus retention, application isolation and modal-local content. In a browser, check geometry, visible focus and touch scrolling. Try both closing orders with a review or popover inside a transferred delivery. Verify focus return, background blocking during review, refused and accepted popover dismissal, and a second run. Use assistive technology to verify announcements.
 
 ### Feedback after modal editing
 

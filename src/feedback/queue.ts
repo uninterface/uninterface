@@ -52,6 +52,8 @@ export function createFeedbackQueue(
   prefix = 'feedback',
 ) {
   const config = Object.freeze({
+    presentation:
+      options.presentation === undefined ? 'application' : options.presentation,
     duration: duration(options.duration, kind === 'toast' ? 5000 : null),
     maxVisible: capacity(
       options.maxVisible,
@@ -67,6 +69,8 @@ export function createFeedbackQueue(
     pauseOnFocus: options.pauseOnFocus ?? true,
     pauseWhenHidden: options.pauseWhenHidden ?? true,
   })
+  if (config.presentation !== 'application' && config.presentation !== 'local')
+    throw new Error('Unsupported feedback presentation.')
   if (
     !['queue', 'dismiss-oldest', 'reject'].includes(config.overflow) ||
     !['reject', 'dismiss-oldest'].includes(config.pendingOverflow)

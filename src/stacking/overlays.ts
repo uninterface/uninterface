@@ -1,13 +1,16 @@
 import {
+  onBeforeMount,
   getCurrentInstance,
   onActivated,
   onDeactivated,
   inject,
   onBeforeUnmount,
   onMounted,
+  onUnmounted,
   onUpdated,
   provide,
   shallowRef,
+  triggerRef,
   watch,
   type ComponentInternalInstance,
   type InjectionKey,
@@ -22,6 +25,7 @@ import {
   type ZBinding,
 } from './runtime'
 import type { UiZOrder } from './authoring'
+import type { ZRenderTarget } from './browser'
 import type { UiZHandle } from './model'
 import { useUiTooltipSurfaceBounds } from '../backend/tooltipGeometry'
 import {
@@ -144,6 +148,7 @@ export function useZModalView(tooltipSections = true) {
     released = true
     releaseMeasurements?.()
     target?.release()
+    if (target) runtime.dialogs.value = runtime.browser.dialogs()
     target = undefined
     if (runtime.domain.describe(surface)) runtime.layers.close(surface)
     runtime.registry.value++
@@ -162,8 +167,78 @@ export function useZModalView(tooltipSections = true) {
       releaseMeasurements ??= projectThemeMeasurements(element, measurements)
       target.opening()
     },
+    opened() {
+      if (!released) runtime.dialogs.value = runtime.browser.dialogs()
+    },
     closed: release,
   }
+}
+
+// The creator still supplies the business context. Only the physical portal
+// and its stacking ancestry follow the application's native modal boundary.
+export function provideApplicationFeedbackScope() {
+  const runtime = useZRuntime()
+  const group = runtime.domain.handle('application feedback')
+  const portal = shallowRef<HTMLElement>()
+  const dialog = shallowRef<ZRenderTarget>()
+  const surface = () => dialog.value?.handle ?? runtime.page
+  provide(zSurfaceContext, surface)
+  provide(zParentContext, () => group)
+  provide(zViewContext, undefined)
+  provide(popupParentContext, () => group)
+  provide(modalTooltipLayers, undefined)
+  onBeforeMount(() => {
+    const page = zPage(runtime)
+    // Give the viewport and retained popup Teleports one destination for
+    // their entire lifetime. A popup can be a sibling of the viewport.
+    const host = document.createElement('div')
+    host.style.display = 'contents'
+    portal.value = host
+    watch(
+      runtime.dialogs,
+      (dialogs, previous) => {
+        // Application disposal can precede component unmount hooks.
+        if (!runtime.domain.describe(page)) return
+        const current = dialog.value
+        let destination: ZRenderTarget | undefined = dialogs[0]
+        if (current === destination && host.parentElement) return
+        if (runtime.browser.hasNativeDescendant(group, host)) {
+          // A live interaction must stay below any newer page dialog. If
+          // its host retires, fall back to the nearest surviving older host.
+          // This also excludes the interaction's own dialog as a destination.
+          if (!current || dialogs.includes(current)) return
+          destination = previous
+            ?.slice(previous.indexOf(current) + 1)
+            .find((target) => dialogs.includes(target))
+        }
+        // Surface removal retires descendants permanently. Commit ancestry
+        // and move the portal synchronously before the old layer is removed.
+        runtime.domain.transact({
+          put: [
+            {
+              handle: group,
+              band: 'group',
+              passive: true,
+              parent: runtime.layers.layer(
+                destination?.handle ?? page,
+                'floating',
+              ),
+              source: group.label,
+            },
+          ],
+        })
+        runtime.browser.movePortal(host, destination?.element ?? document.body)
+        dialog.value = destination
+      },
+      { immediate: true, flush: 'sync' },
+    )
+  })
+  onBeforeUnmount(() => {
+    if (runtime.domain.describe(group))
+      runtime.domain.transact({ remove: [group] })
+  })
+  onUnmounted(() => portal.value?.remove())
+  return portal
 }
 
 /** A backend supplies the actual overlay wrapper. Identity lasts through exit and retained v-show. */
@@ -248,6 +323,14 @@ export function useUiZPopup(
     )
       style.setProperty('visibility', previous.value, previous.priority)
   }
+  function detach() {
+    if (!attachment) return
+    attachment.release()
+    attachment = undefined
+    // A previously blocked viewport can now follow an already open dialog.
+    if (attachedMode === 'popover' && runtime.dialogs.value.length)
+      triggerRef(runtime.dialogs)
+  }
   function release() {
     // A retained drawer changes scope without dismissing its nested popups.
     // Reparent direct children before removing the old popup group.
@@ -272,8 +355,7 @@ export function useUiZPopup(
     }
     releaseMeasurements?.()
     releaseMeasurements = undefined
-    attachment?.release()
-    attachment = undefined
+    detach()
     element = undefined
     if (handle.value && runtime.domain.describe(handle.value))
       runtime.domain.transact({ remove: [handle.value] })
@@ -304,7 +386,7 @@ export function useUiZPopup(
       }
       if (attachedMode !== targetMode()) {
         attachment?.closed()
-        attachment?.release()
+        detach()
         attachedMode = targetMode()
         attachment = runtime.browser.attach({
           handle: handle.value,
@@ -346,7 +428,13 @@ export function useUiZPopup(
       let nativeHost: HTMLElement | undefined
       const currentHost = () => {
         // Keep the established boundary through parent dismissal/exit teardown.
-        if (nativeHost?.contains(next)) return nativeHost
+        // A nested dialog can still be inside the previous host after a
+        // Teleport move. Its own native boundary now owns the target.
+        if (
+          nativeHost?.contains(next) &&
+          next.closest('dialog') === nativeHost.closest('dialog')
+        )
+          return nativeHost
         nativeHost = undefined
         // A nested CSS popup lives inside its owning native top-layer surface.
         // Ancestors outside that surface cannot clip or stack above its content.

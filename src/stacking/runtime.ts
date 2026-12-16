@@ -18,7 +18,7 @@ import {
 } from 'vue'
 import { useZDomain } from './context'
 import { createZLayers } from './layers'
-import { createZBrowser } from './browser'
+import { createZBrowser, type ZRenderTarget } from './browser'
 import {
   UiZOrderError,
   type UiZHandle,
@@ -32,6 +32,7 @@ interface Runtime {
   domain: ZDomain
   layers: ReturnType<typeof createZLayers>
   browser: ReturnType<typeof createZBrowser>
+  dialogs: Ref<readonly ZRenderTarget[]>
   snapshot: Ref<ZDomain['snapshot']>
   registry: Ref<number>
   registryId: number
@@ -69,6 +70,7 @@ export function zRuntime(domain: ZDomain) {
       domain,
       layers: createZLayers(domain),
       browser: createZBrowser(domain),
+      dialogs: shallowRef<readonly ZRenderTarget[]>([]),
       snapshot,
       registry: shallowRef(0),
       registryId: 0,

@@ -49,7 +49,7 @@ export function createZBrowser(domain: ZDomain) {
   const targets = new Map<HTMLElement, ZRenderTarget>()
   const candidates = new Map<HTMLElement, ZRenderTarget[]>()
   const cleanups = new Map<HTMLElement, () => void>()
-  const liveTop: UiZHandle[] = []
+  const liveTop: ZRenderTarget[] = []
   let disposed = false
   const value = (snapshot: ZSnapshot, handle: UiZHandle) =>
     snapshot.entries.find((e) => e.handle === handle)?.value
@@ -103,14 +103,14 @@ export function createZBrowser(domain: ZDomain) {
   }
   function validate(snapshot: ZSnapshot) {
     let last = -1
-    for (const handle of liveTop) {
-      const next = value(snapshot, handle)
+    for (const target of liveTop) {
+      const next = value(snapshot, target.handle)
       // Actual disappearance cannot be vetoed. The owner closes/releases its native target.
       if (next === undefined) continue
       if (next <= last)
         fail(
           'arbitrary live native top-layer reordering is unsupported.',
-          [...targets.values()].find((t) => t.handle === handle)!,
+          target,
         )
       last = next
     }
@@ -164,7 +164,7 @@ export function createZBrowser(domain: ZDomain) {
   }
   function release(element: HTMLElement) {
     const target = targets.get(element)
-    const index = target ? liveTop.indexOf(target.handle) : -1
+    const index = target ? liveTop.indexOf(target) : -1
     if (index >= 0) liveTop.splice(index, 1)
     try {
       // Actual removal/disposal must not leave an unmanaged native surface visible.
@@ -287,22 +287,22 @@ export function createZBrowser(domain: ZDomain) {
           if (released || !targets.has(target.element))
             fail('cannot open a released target.', target)
           if (target.mode === 'css') return
-          if (liveTop.includes(target.handle)) return
+          if (liveTop.includes(target)) return
           const last = liveTop.at(-1)
           if (
             last &&
-            value(domain.snapshot, last)! >=
+            value(domain.snapshot, last.handle)! >=
               value(domain.snapshot, target.handle)!
           )
             fail(
               'opening would place a lower logical surface above a live native surface.',
               target,
             )
-          liveTop.push(target.handle)
+          liveTop.push(target)
         },
         /** Call only once exit motion and native dismissal have finished. */
         closed() {
-          const index = liveTop.indexOf(target.handle)
+          const index = liveTop.indexOf(target)
           if (index >= 0) liveTop.splice(index, 1)
         },
         verify() {
@@ -315,6 +315,58 @@ export function createZBrowser(domain: ZDomain) {
           releaseOne(target)
         },
       }
+    },
+    dialogs() {
+      return liveTop.filter((target) => target.mode === 'dialog').reverse()
+    },
+    hasNativeDescendant(group: UiZHandle, portal: HTMLElement) {
+      return liveTop.some(
+        (target) =>
+          portal.contains(target.element) ||
+          domain.describe(target.handle)?.chain.includes(group),
+      )
+    },
+    movePortal(portal: HTMLElement, parent: HTMLElement) {
+      if (portal.parentElement === parent) return
+      // Ordinary DOM insertion runs removal steps, stripping modality and
+      // hiding popovers. A state-preserving move retains native top-layer
+      // membership, focus and order without replaying the interaction.
+      // https://dom.spec.whatwg.org/#dom-parentnode-movebefore
+      // https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element
+      // https://html.spec.whatwg.org/multipage/popover.html#the-popover-attribute
+      const host = parent as HTMLElement & {
+        moveBefore?: (node: Node, child: Node | null) => void
+      }
+      if (portal.isConnected && host.moveBefore) {
+        host.moveBefore(portal, null)
+        return
+      }
+      // On engines without moveBefore, restore the affected native stack
+      // synchronously in opening order. Include higher surfaces so an older
+      // popup cannot overtake a newer dialog. Never restart control sessions.
+      const first = liveTop.findIndex(({ element }) => portal.contains(element))
+      if (first < 0) {
+        parent.append(portal)
+        return
+      }
+      const active = parent.ownerDocument.activeElement as HTMLElement | null
+      const shown = liveTop
+        .slice(first)
+        .filter(({ element, mode }) =>
+          element.matches(mode === 'dialog' ? ':modal' : ':popover-open'),
+        )
+      parent.append(portal)
+      for (const { element, mode } of shown) {
+        if (mode === 'dialog') {
+          const dialog = element as HTMLDialogElement
+          if (dialog.open) dialog.close()
+          dialog.showModal()
+        } else {
+          if (element.matches(':popover-open')) element.hidePopover()
+          element.showPopover()
+        }
+      }
+      active?.focus({ preventScroll: true })
     },
     lookup(element: Element) {
       for (
@@ -338,7 +390,7 @@ export function createZBrowser(domain: ZDomain) {
         target: target?.element,
         host: target?.currentHost?.() ?? target?.host,
         mode: target?.mode,
-        nativeOpen: liveTop.includes(handle),
+        nativeOpen: liveTop.some((entry) => entry.handle === handle),
         version: domain.snapshot.version,
       }
     },

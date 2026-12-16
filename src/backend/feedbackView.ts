@@ -47,28 +47,28 @@ export function useUiFeedbackView(
   function recoverFocus() {
     const element = root.value
     if (!element?.contains(element.ownerDocument.activeElement)) return
-    if (pointerInteraction) {
-      // Clicking close must not focus a sibling and silently pause its clock.
-      // Keep keyboard continuation below, and retain a safe focus destination
-      // when the original control was removed or belongs to another delivery.
-      if (
-        origin?.isConnected &&
-        !origin.closest('[inert], [data-ui-feedback-item]')
-      ) {
-        origin.focus()
-        if (!element.contains(element.ownerDocument.activeElement)) return
-      }
-      element.parentElement?.focus()
-      return
+    // Pointer dismissal must not pause a sibling's clock. Keyboard
+    // dismissal continues with a sibling when one is available.
+    if (!pointerInteraction) {
+      const next = [
+        ...(element.parentElement?.querySelectorAll<HTMLElement>(
+          '[data-ui-feedback-item]:not([data-closing]) button:not(:disabled), [data-ui-feedback-item]:not([data-closing]) input:not(:disabled)',
+        ) ?? []),
+      ].find((candidate) => !element.contains(candidate))
+      next?.focus()
+      if (!element.contains(element.ownerDocument.activeElement)) return
     }
-    const next = [
-      ...(element.parentElement?.querySelectorAll<HTMLElement>(
-        '[data-ui-feedback-item]:not([data-closing]) button:not(:disabled), [data-ui-feedback-item]:not([data-closing]) input:not(:disabled)',
-      ) ?? []),
-    ].find((candidate) => !element.contains(candidate))
-    if (next && !element.contains(next)) next.focus()
-    else if (origin?.isConnected && !origin.closest('[inert]')) origin.focus()
-    else element.parentElement?.focus()
+    if (
+      origin?.isConnected &&
+      !origin.closest('[inert], [data-ui-feedback-item]')
+    ) {
+      origin.focus()
+      if (!element.contains(element.ownerDocument.activeElement)) return
+    }
+    // A connected page origin can be inert behind the current modal.
+    // Its dialog stays focusable even after an empty viewport disappears.
+    const fallback = element.closest('dialog') ?? element.parentElement
+    fallback?.focus()
   }
   watch(
     () => props.open,
@@ -112,11 +112,24 @@ export function useUiFeedbackView(
         if (
           event.key === 'Escape' &&
           !event.defaultPrevented &&
+          // Let a nested dialog or popover handle Escape and its close guard.
+          (event.target as Element).closest('dialog, [popover]') ===
+            root.value?.closest('dialog, [popover]') &&
           props.dismissible
         ) {
+          // The trigger lives inside the delivery even when its popup is
+          // teleported. Let the active overlay's document listener apply
+          // its Escape policy before the delivery can dismiss itself.
+          if (
+            (event.target as Element).closest(
+              '[data-ui-overlay-trigger][aria-haspopup="dialog"][aria-expanded="true"]',
+            )
+          )
+            return
           event.preventDefault()
           event.stopPropagation()
-          props.onDismissRequest()
+          // Focus may have returned here while Escape is still held.
+          if (!event.repeat) props.onDismissRequest()
         }
       },
     },

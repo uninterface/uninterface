@@ -138,7 +138,7 @@ Attach `useUiCollectionView`'s `failure` ref to the rendered continuation failur
 
 ## Managed toast and notification targets
 
-`feedback.floating.v1` requires internal `FeedbackViewport.vue` and `FeedbackItem.vue` exports. These are backend implementation components, not public business components or mandatory template hosts. The viewport receives placement (UiFeedbackPlacement) and kind, resolves useUiOverlayTarget, registers its actual root with useUiZPopup(scope=true), and bounds/scrolls naturally flowing content. Never register a process-global queue or compete with the shared z-order allocator.
+`feedback.floating.v2` requires internal `FeedbackViewport.vue` and `FeedbackItem.vue` exports. These are backend implementation components, not public business components or mandatory template hosts. The viewport receives placement (UiFeedbackPlacement) and kind, resolves useUiOverlayTarget, registers its actual root with useUiZPopup(scope=true), and bounds/scrolls naturally flowing content. Use the supplied portal and stacking context for the [presentation policy](../../guides/toasts-and-notifications.md#modal-presentation). Core gives each application target a stable portal shared by its viewport and owned popup targets. Keep the viewport keyed and mounted there. When an enclosing modal closes, Core moves that portal before removing the old host. A surviving dialog or popover retains its control session and native order. Do not remount items, replay announcements, restart timers, or dismiss feedback on Escape elsewhere in the document. Both policies are required for both target kinds. Never register a process-global queue or compete with the shared z-order allocator.
 
 
 ## UiFeedbackItemViewProps

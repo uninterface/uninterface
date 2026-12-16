@@ -341,6 +341,7 @@ export function useUiModalView(
     const last = stops.at(-1)
     if (
       !first ||
+      active === element ||
       (event.shiftKey && (active === first || active === title.value)) ||
       (!event.shiftKey && active === last)
     ) {
@@ -350,14 +351,30 @@ export function useUiModalView(
     }
   }
   function cleanup() {
-    dialog.value?.removeEventListener('keydown', keydown)
-    if (dialog.value?.open) dialog.value.close()
+    const closing = dialog.value
+    const focused = closing?.ownerDocument.activeElement
+    const nested = focused?.closest('dialog, [popover]')
+    const childFocus =
+      nested && nested !== closing && closing?.contains(nested) ? focused : null
+    closing?.removeEventListener('keydown', keydown)
+    if (closing?.open) closing.close()
     zSurface.closed()
     unlock?.()
     unlock = undefined
-    if (returnTo?.isConnected && !returnTo.closest('[inert]'))
-      returnTo.focus({ preventScroll: true })
+    const origin = returnTo
     returnTo = undefined
+    // Native close may focus the editor's opener. Keep the user's place if
+    // an active interaction has moved out with its application portal.
+    if (
+      childFocus instanceof HTMLElement &&
+      childFocus.isConnected &&
+      !closing?.contains(childFocus)
+    ) {
+      childFocus.focus({ preventScroll: true })
+      return
+    }
+    if (origin?.isConnected && !origin.closest('[inert]'))
+      origin.focus({ preventScroll: true })
   }
   onBeforeUnmount(cleanup)
   return {
@@ -384,6 +401,7 @@ export function useUiModalView(
       try {
         zSurface.open(element)
         element.showModal()
+        zSurface.opened()
       } catch (error) {
         zSurface.closed()
         throw error

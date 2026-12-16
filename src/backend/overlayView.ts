@@ -17,6 +17,7 @@ import {
   type UiModalViewMotion,
 } from './modalView'
 import { useUiZPopup } from '../stacking/overlays'
+import { useZRuntime } from '../stacking/runtime'
 import { overlayEscapeKey } from './overlayEscape'
 
 type Events = {
@@ -94,6 +95,7 @@ export function useUiOverlayView(
   emit: Events,
   motion: UiModalViewMotion = {},
 ) {
+  const runtime = useZRuntime()
   const modal = props().modal
   const native = modal
     ? useUiModalView(
@@ -161,12 +163,12 @@ export function useUiOverlayView(
     if (!element) return false
     if (activePanels.get(element.ownerDocument)?.at(-1) !== element)
       return false
-    const dialogs = [
-      ...element.ownerDocument.querySelectorAll<HTMLDialogElement>(
-        'dialog[open]',
-      ),
-    ]
-    const topDialog = dialogs.at(-1)
+    // A newer dialog can precede the popup's host in document order.
+    // Only the active modal's popups can own Escape and outside presses.
+    // https://html.spec.whatwg.org/multipage/interaction.html#modal-dialogs-and-inert-subtrees
+    const topDialog =
+      runtime.dialogs.value[0]?.element ??
+      [...element.ownerDocument.querySelectorAll('dialog[open]')].at(-1)
     return !topDialog || topDialog === element || topDialog.contains(element)
   }
   function key(event: KeyboardEvent) {

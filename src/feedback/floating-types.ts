@@ -14,6 +14,8 @@ export type UiFeedbackPlacement =
   | 'bottom-end'
 export type UiFeedbackOverflow = 'queue' | 'dismiss-oldest' | 'reject'
 export interface UiFeedbackTargetOptions {
+  /** Follow the application's active modal (default) or keep the creator's portal. */
+  presentation?: 'application' | 'local'
   /** Milliseconds of presented, unpaused time; null persists. */
   duration?: number | null
   maxVisible?: number | null

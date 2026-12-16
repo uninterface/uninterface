@@ -27,7 +27,7 @@ export declare function createUiNotificationTarget(
 
 | Parameter | Type | Meaning |
 | --- | --- | --- |
-| `options` | [`UiFeedbackTargetOptions`](../types/UiFeedbackTargetOptions.md) | Optional capacity, overflow, duration, placement and pause policy. |
+| `options` | [`UiFeedbackTargetOptions`](../types/UiFeedbackTargetOptions.md) | Optional presentation, capacity, overflow, duration, placement and pause policy. |
 
 ### Returns
 
@@ -42,7 +42,7 @@ placement, capacity, overflow and pause policies.
 
 ## Ownership and implementation
 
-The target belongs to the creating Vue scope; choose a surviving owner for page-level delivery. See [floating feedback lifetime](../../guides/toasts-and-notifications.md#delivery-and-rich-content-lifetime).
+By default, existing and new deliveries follow the active managed modal in this application. A managed dialog or native popover opened inside a delivery delays transfer to a newer modal. If the host closes first, the target and its open interaction return together to the previous modal or the page. Set [`presentation`](../../guides/toasts-and-notifications.md#modal-presentation) to `'local'` to keep the creating overlay destination. The target belongs to the creating Vue scope; choose a surviving owner for page-level delivery. See [floating feedback lifetime](../../guides/toasts-and-notifications.md#delivery-and-rich-content-lifetime).
 
 ## Observable verification
 
