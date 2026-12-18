@@ -57,7 +57,7 @@ None.
 </UiGridLayout>
 ```
 
-Use [UiFlowLayout](UiFlowLayout.md) for independently wrapped, content-sized items. A grid establishes shared column tracks; it is not a table, selectable list or ARIA `grid` widget. It adds no borders, backgrounds or item actions.
+Use [`UiFlowLayout`](UiFlowLayout.md) for independently wrapped, content-sized items. A grid establishes shared column tracks; it is not a table, selectable list or ARIA `grid` widget. It adds no borders, backgrounds or item actions.
 
 ## Props and slots
 
@@ -70,7 +70,7 @@ Each participating default-slot child occupies one cell. Fragments and `v-for` a
 - Horizontal order follows inherited LTR/RTL direction; rows proceed downward. Reading and keyboard order follow source order. There is no dense packing or visual reordering.
 - Every column has the same allocated width after backend-owned gaps. An incomplete final row keeps those widths and starts at the logical row start; remaining items do not expand across unused columns. Even fewer items than `columns` retain the requested tracks.
 - Each row sizes to its tallest content. Cell allocations stretch across that row; different rows can have different heights. Child controls retain their own sizing behavior—an intrinsically sized button is not forced to fill its allocation.
-- The parent owns available space. A grid introduces no outer inset. Use UiContent for an inset content area; nested layouts keep their own local spacing.
+- The parent owns available space. A grid introduces no outer inset. Use [`UiContent`](UiContent.md) for an inset content area; nested layouts keep their own local spacing.
 - `columns` is reactive. Changing it rearranges the same keyed cells without recreating their children, drafts or controls. Stable unique Vue keys are required for reliable identity when inserting/reordering items. Removing a focused child requires the owning composition to choose the next focus destination.
 
 `columns="auto"`, automatic breakpoint detection, minimum item widths, unequal columns, spanning and explicit cell placement are not supported. A business layout control or computed value can supply `columns`, independently using [useUiResponsive](../functions/useUiResponsive.md) if needed. Four means four at every viewport width until that value changes.
@@ -93,7 +93,7 @@ Acceptance covers incomplete rows, shared columns, source order/RTL, empty and m
 
 ## Content and focus clearance
 
-Grid scrolling remains an allocation-only surface; it adds no outer content insets. Use a non-scrolling grid inside a [scrolling UiContent](UiContent.md) when an inset area is intended; use grid scrolling for aligned content without another gutter. Backends contain supported focus treatments within the unpadded allocation. The grid scroll host uses the backend's inward focus treatment so its own indicator remains within tight allocations. See [scrolling content](../../guides/scrolling-content.md).
+Grid scrolling remains an allocation-only surface; it adds no outer content insets. Use a non-scrolling grid inside a [scrolling `UiContent`](UiContent.md) when an inset area is intended; use grid scrolling for aligned content without another gutter. Backends contain supported focus treatments within the unpadded allocation. The grid scroll host uses the backend's inward focus treatment so its own indicator remains within tight allocations. See [scrolling content](../../guides/scrolling-content.md).
 
 ## Stacking
 

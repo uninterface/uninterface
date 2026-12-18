@@ -6,12 +6,12 @@ File acquisition, upload, preview and collection membership have separate owners
 
 | Component | Responsibility | Consumer supplies |
 |---|---|---|
-| UiFileInput | Select, replace or clear one local file | A field or file model and optional candidate validation |
-| UiUploadRegion | One acquisition/upload workflow and its complete internal presentation | A workflow binding, optional progress/preview/action participation, and a supported allocation |
-| UiUploadProgress | Present transfer activity/Cancel and failure/Cancel/Retry | A progress binding and an external host when used independently |
-| UiImagePreview | Image-only rendering with contain/stretch | A descriptor, meaningful alternative text and bounds |
-| UiFilePreview | File Tile/Row summary or image rendering; optional image thumbnail within the summary | A descriptor and presentation/thumbnail choice |
-| UiPreviewRegion | A visibly framed read-only field control | UiField context and read-only preview content |
+| [`UiFileInput`](../api/components/UiFileInput.md) | Select, replace or clear one local file | A field or file model and optional candidate validation |
+| [`UiUploadRegion`](../api/components/UiUploadRegion.md) | One acquisition/upload workflow and its complete internal presentation | A workflow binding, optional progress/preview/action participation, and a supported allocation |
+| [`UiUploadProgress`](../api/components/UiUploadProgress.md) | Present transfer activity/Cancel and failure/Cancel/Retry | A progress binding and an external host when used independently |
+| [`UiImagePreview`](../api/components/UiImagePreview.md) | Image-only rendering with contain/stretch | A descriptor, meaningful alternative text and bounds |
+| [`UiFilePreview`](../api/components/UiFilePreview.md) | File Tile/Row summary or image rendering; optional image thumbnail within the summary | A descriptor and presentation/thumbnail choice |
+| [`UiPreviewRegion`](../api/components/UiPreviewRegion.md) | A visibly framed read-only field control | [`UiField`](../api/components/UiField.md) context and read-only preview content |
 
 Native backends own markup, appearance and internal spacing. Business authors provide data, operations, semantics and outer composition. Keep state cues concise; do not add repeated uploading captions, association explanations or diagnostic paragraphs. See the [presentation standard](design-principles.md#bounded-upload-and-preview-controls).
 
@@ -92,7 +92,7 @@ This moves the activity indicator and Cancel to the chosen host without moving s
 
 The workflow's destination-field adapter contributes unfinished-work validation and dirty state, and invalidates cached form results. Submission cannot succeed while validation/upload/delivery remains unfinished. Reset, baseline adoption or external edits invalidate current work, including same-key changes. A check never uploads or edits the checked field. Dispose the workflow at the business session boundary; a view unmount alone does not cancel it. Fields have no disposal method. A form/shared upload controller retains its own owner.
 
-The region has explicit allocation presets and backend minimum sizes, with no internal scrolling; see [UiUploadRegion](../api/components/UiUploadRegion.md). It does not reserve mandatory empty progress/preview bands. Fixed allocation stays stable through ordinary states. Unsupported unbounded fill hosts fail. Hosts must honor the declared minima; insufficient space is not permission for the backend to scroll or clip essential actions. Retained preview content stays centered with an independent end-aligned trash action.
+The region has explicit allocation presets and backend minimum sizes, with no internal scrolling; see [`UiUploadRegion`](../api/components/UiUploadRegion.md). It does not reserve mandatory empty progress/preview bands. Fixed allocation stays stable through ordinary states. Unsupported unbounded fill hosts fail. Hosts must honor the declared minima; insufficient space is not permission for the backend to scroll or clip essential actions. Retained preview content stays centered with an independent end-aligned trash action.
 
 Keyboard users reach the available chooser and actions directly; the named region adds no separate Tab stop. When there is no available action, the focus handle can target the region for inspection or recovery. A disabled region rejects focus. The backend owns focus presentation: an area-style chooser can highlight the full surface, while recovery buttons retain individual indicators. Verify forward/reverse Tab, Enter/Space acquisition, action changes and disabled transitions without adding business-side focus styling.
 
@@ -119,7 +119,7 @@ Use UiPreviewRegion as a read-only field control. UiField owns the label, help a
 
 Both views observe one attachment control; rendering the preview does not add form participation or copy the value. The grouped field provides semantics suitable for arbitrary read-only preview content. The preview inherits naming, descriptions and disabled/invalid state, without acquisition, removal, value writes or validation triggers. Field presentation strategies own the label and feedback. In this companion-preview composition, import UiStrategy, uiValidationFailure and uiValidationFailureQuery from @uninterface/uninterface: the strategy boundary suppresses duplicate error styling/messages on the preview while the acquisition field shows the required-file error. It retains semantic invalidity and submission blocking; it does not create another control or remove validation. Blocking incoming failure strategies makes this local presentation choice explicit. Clearing the field leaves the empty preview frame allocated.
 
-The regular area and native field boundary remain when empty, without empty-state prose. Framing follows the backend’s ordinary input surface, with integrated labels where supported; a group role does not require a group-box outline. Compact and large are optional allocation presets. The backend centers and clips content; images retain contain/stretch behavior and have no border of their own. UiUploadRegion still arranges its internal preview. See [UiPreviewRegion](../api/components/UiPreviewRegion.md).
+The regular area and native field boundary remain when empty, without empty-state prose. Framing follows the backend’s ordinary input surface, with integrated labels where supported; a group role does not require a group-box outline. Compact and large are optional allocation presets. The backend centers and clips content; images retain contain/stretch behavior and have no border of their own. UiUploadRegion still arranges its internal preview. See [`UiPreviewRegion`](../api/components/UiPreviewRegion.md).
 
 ## File summary presentations
 
@@ -146,7 +146,7 @@ To display saved attachments, borrow a list binding in a UiCollectionView card g
 
 ## Image-only preview
 
-UiImagePreview shows only the image: no filename/caption, border, avatar shape or actions. Its default `fit="contain"` keeps the whole image centered with its aspect ratio; `fit="stretch"` fills the final bounds with possible distortion. The parent supplies allocation, or use width/height (numeric pixels or CSS lengths). One explicit dimension derives the other from the loaded aspect ratio; auto dimensions can use intrinsic size. Supply a definite height when the image must fit a fixed vertical area. Missing/failed images use a broken-image glyph without text, preserving known bounds. See [UiImagePreview](../api/components/UiImagePreview.md) for examples, limits and verification.
+UiImagePreview shows only the image: no filename/caption, border, avatar shape or actions. Its default `fit="contain"` keeps the whole image centered with its aspect ratio; `fit="stretch"` fills the final bounds with possible distortion. The parent supplies allocation, or use width/height (numeric pixels or CSS lengths). One explicit dimension derives the other from the loaded aspect ratio; auto dimensions can use intrinsic size. Supply a definite height when the image must fit a fixed vertical area. Missing/failed images use a broken-image glyph without text, preserving known bounds. See [`UiImagePreview`](../api/components/UiImagePreview.md) for examples, limits and verification.
 
 ## Present upload progress and failure
 
@@ -164,7 +164,7 @@ Verify retained and service transitions, cancellation/retry, delivery failure, o
 
 ## Observe candidate rejection
 
-[UiFileInput](../api/components/UiFileInput.md) reports `file-rejected(issue)`
+[`UiFileInput`](../api/components/UiFileInput.md) reports `file-rejected(issue)`
 with its display string for the current acquisition in standalone and field
 mode. The existing file remains selected. A new acquisition, clearing the input,
 an external draft change, field replacement, disabling the input, making it
@@ -172,7 +172,7 @@ readonly, deactivation or unmount supersedes pending acquisition. If an observer
 clears the input or starts another acquisition before the event is delivered,
 the superseded rejection event is suppressed.
 
-[UiUploadRegion](../api/components/UiUploadRegion.md) reports
+[`UiUploadRegion`](../api/components/UiUploadRegion.md) reports
 `file-rejected(issue)` with a [`UiUploadIssue`](../api/types/UiUploadIssue.md)
 for an active chooser or drop that the binding rejects. For a binding operation
 called by the application, use its [outcome](../api/types/UiUploadOutcome.md).

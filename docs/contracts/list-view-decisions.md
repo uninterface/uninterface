@@ -2,7 +2,7 @@
 
 [List contract](list.md) · [List API](list-api.md)
 
-The source/control and column-binding APIs are implemented. UiList, UiTable, UiTableColumn and UiPaginator are implemented across supporting backends. The editable-collection bridge coordinates parent values. Native table SSR/hydration, browser interaction and assistive-technology support depend on the selected backend’s documented envelope.
+The source/control and column-binding APIs are implemented. [`UiList`](../api/components/UiList.md), [`UiTable`](../api/components/UiTable.md), [`UiTableColumn`](../api/components/UiTableColumn.md) and [`UiPaginator`](../api/components/UiPaginator.md) are implemented across supporting backends. The editable-collection bridge coordinates parent values. Native table SSR/hydration, browser interaction and assistive-technology support depend on the selected backend’s documented envelope.
 
 ## Column composition and typing
 
@@ -76,7 +76,7 @@ Acceptance: names target semantic elements, accessible state follows actual acti
 
 ## Paginator optional presentation
 
-UiPaginator renders only first, previous, pages, next and last. UiPaginatorSizeSelect and UiPaginatorJumper are independent controls borrowing the same binding. They are placed by application layouts, not paginator slots. There are no showTotal/showRange/showPageSize props. Applications render optional statistics as localized ordinary text from readonly total/range/pageCount/accepted/requested metadata.
+[`UiPaginator`](../api/components/UiPaginator.md) renders only first, previous, pages, next and last. [`UiPaginatorSizeSelect`](../api/components/UiPaginatorSizeSelect.md) and [`UiPaginatorJumper`](../api/components/UiPaginatorJumper.md) are independent controls borrowing the same binding. They are placed by application layouts, not paginator slots. There are no showTotal/showRange/showPageSize props. Applications render optional statistics as localized ordinary text from readonly total/range/pageCount/accepted/requested metadata.
 
 Before the first accepted page and after a successful zero-result read, show the same four disabled direction controls in the backend's ordinary pagination styling. Omit the active page and numbered buttons. The application can provide recovery after a failed first read. Cursor sources use the available directions without page numbers. Bounded native page buttons require known positive bounds and configured jumps. Last requires known numbered bounds and jumps. Out-of-bounds retained pages must not cause native auto-clamping requests. Source reconciliation remains owner-owned.
 

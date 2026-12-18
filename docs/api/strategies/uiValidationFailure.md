@@ -35,7 +35,7 @@ export declare const uiValidationFailure: UiStrategyFactory<
 
 | Return value | Meaning |
 | --- | --- |
-| [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) | An immutable declaration to pass to [UiStrategy.use](../components/UiStrategy.md#props). |
+| [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) | An immutable declaration to pass to [`UiStrategy.use`](../components/UiStrategy.md#props). |
 
 ### Accepted values
 
@@ -83,7 +83,7 @@ Backends own concrete markup, native integration, theme and fulfillment; strateg
 
 ### Independent page jumper
 
-[UiPaginatorJumper](../components/UiPaginatorJumper.md) participates without a UiField ancestor, at strategy target `paginator-jumper`. Supporting backends support tooltip and below feedback for this control, defaulting to an automatically visible tooltip so an invalid page does not enlarge its footer. `show` and unsupported `show-embedded` use that default; `none` preserves semantic invalidity and prevents invalid navigation. Editing clears its local error. This control-specific default does not change ordinary field defaults. Supporting backends also support explicit tooltip requests for ordinary fields; ordinary field defaults remain backend-owned.
+[`UiPaginatorJumper`](../components/UiPaginatorJumper.md) participates without a UiField ancestor, at strategy target `paginator-jumper`. Supporting backends support tooltip and below feedback for this control, defaulting to an automatically visible tooltip so an invalid page does not enlarge its footer. `show` and unsupported `show-embedded` use that default; `none` preserves semantic invalidity and prevents invalid navigation. Editing clears its local error. This control-specific default does not change ordinary field defaults. Supporting backends also support explicit tooltip requests for ordinary fields; ordinary field defaults remain backend-owned.
 
 <a name="verification"></a>
 

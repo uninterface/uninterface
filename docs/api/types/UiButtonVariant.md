@@ -41,4 +41,4 @@ All six variants support every declared [`UiThemeColor`](UiThemeColor.md). Exact
 
 An explicit variant takes precedence over [uiButtonVariant](../strategies/uiButtonVariant.md). Without either, a composition may supply a contextual default (text for ordinary UiNotice actions); otherwise the backend chooses its default; the core recommendation is filled. The supporting adapters ordinarily use filled, subject to supported native application configuration. Removing an explicit variant restores the applicable strategy, contextual default, or backend default in that order. Unknown public values throw.
 
-See [UiButton](../components/UiButton.md) for slots, hints, capabilities and acceptance.
+See [`UiButton`](../components/UiButton.md) for slots, hints, capabilities and acceptance.

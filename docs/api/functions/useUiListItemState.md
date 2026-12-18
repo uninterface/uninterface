@@ -1,6 +1,6 @@
 # useUiListItemState
 
-Read the nearest [UiList](../components/UiList.md) item's live context.
+Read the nearest [`UiList`](../components/UiList.md) item's live context.
 Call during setup in a component
 rendered inside the list's item slot.
 

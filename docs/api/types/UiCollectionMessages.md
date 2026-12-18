@@ -29,7 +29,7 @@ export type UiCollectionMessages = Partial<
 | `listAppending` | `string` | Optional. Override text for an in-progress append. |
 | `listComplete` | `string` | Optional. Override text for a completed continuation. |
 
-Per-view plain-text wording accepted by `UiCollectionView`, `UiTable` and `UiList` through optional `messages`. Omitted keys use the current application translations. `listAppending` labels append activity; `listComplete` labels explicit infinite-source completion. Ordinary Vue bindings make supplied strings reactive. Bind translations explicitly when they should follow language changes; literal values remain literal.
+Per-view plain-text wording accepted by [`UiCollectionView`](../components/UiCollectionView.md), [`UiTable`](../components/UiTable.md) and [`UiList`](../components/UiList.md) through optional `messages`. Omitted keys use the current application translations. `listAppending` labels append activity; `listComplete` labels explicit infinite-source completion. Ordinary Vue bindings make supplied strings reactive. Bind translations explicitly when they should follow language changes; literal values remain literal.
 
 ## Ownership and verification
 

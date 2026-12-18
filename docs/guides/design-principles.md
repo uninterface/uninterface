@@ -8,7 +8,7 @@ Uninterface defines the intended presentation and behavior; backends fulfill the
 
 A control normally occupies one coherent rectangular region. Rounded corners are compatible with this principle. Avoid a fragmented silhouette formed by several offset rectangles with gaps or empty cutouts, even if their enclosing bounding box is rectangular. The purpose is predictable alignment and a readily understood control boundary.
 
-A full circle, such as a round [UiAvatar](../api/components/UiAvatar.md), is a recognized exception.
+A full circle, such as a round [`UiAvatar`](../api/components/UiAvatar.md), is a recognized exception.
 
 This principle concerns the presented control as a whole. It does not require a visible border, background, single DOM element or single tab stop. Internal parts may have their own arrangement while participating in a coherent surface. Separate controls in a layout remain separate controls and may have normal peer spacing. An attached popup has its own surface; it does not have to fit inside the closed control's rectangle.
 
@@ -52,7 +52,7 @@ For example, a calendar popup does not need an extra Close button when its selec
 
 In most cases, a control's rectangular region keeps its width and height as its state changes. With the same allocation and presentation context, focus, hover, pressed, disabled, readonly, pending/loading and validity changes should not incidentally resize the control. This keeps neighboring content and interaction targets predictable.
 
-Size changes are acceptable when they are an intentional part of the component's design language and documented behavior. [UiCollapsible](../api/components/UiCollapsible.md) expanding and collapsing is a clear example. The existing input-styled agreement also identifies multiline text and wrapping selections as explicit adaptations. A native widget's incidental resizing alone does not establish an Uninterface exception.
+Size changes are acceptable when they are an intentional part of the component's design language and documented behavior. [`UiCollapsible`](../api/components/UiCollapsible.md) expanding and collapsing is a clear example. The existing input-styled agreement also identifies multiline text and wrapping selections as explicit adaptations. A native widget's incidental resizing alone does not establish an Uninterface exception.
 
 This is not a fixed-pixel-size requirement across viewport sizes, layout allocations, languages, text zoom or explicit size choices. Controls must still respond to those contexts and preserve readable, operable content. Nor does it freeze the entire surrounding field: labels, help and validation feedback retain their own layout and presentation contracts. Distinguish a changing control surface from separately presented feedback or an opening popup.
 
@@ -70,7 +70,7 @@ Persistent tree labels advance toward logical inline-end at every depth, whether
 
 Root navigation is visibly separated from adjacent content. The menu owns that boundary unless a matching UiNavbar or designated UiRegionLayout navigation region takes responsibility for the actual adjoining edge. A selected-item underline or whitespace alone does not replace this separation. Layout-owned separation spans the full shared allocation boundary; explicit suppression of that boundary does not return ownership to the child. Boundary ownership follows logical sides in RTL and must not leak into unrelated nested menus.
 
-Use [UiNavbar](../api/components/UiNavbar.md) for branding, horizontal navigation and actions, and `navigation-region` on [UiRegionLayout](../api/components/UiRegionLayout.md) when a whole supporting allocation is navigation. See the [navigation guide](navigation-menus.md) for composition, ownership and verification. These guarantees are implemented across the adapters; physical geometry and motion still require browser acceptance.
+Use [`UiNavbar`](../api/components/UiNavbar.md) for branding, horizontal navigation and actions, and `navigation-region` on [`UiRegionLayout`](../api/components/UiRegionLayout.md) when a whole supporting allocation is navigation. See the [navigation guide](navigation-menus.md) for composition, ownership and verification. These guarantees are implemented across the adapters; physical geometry and motion still require browser acceptance.
 
 ## Ownership and use
 
@@ -82,9 +82,9 @@ Use [UiNavbar](../api/components/UiNavbar.md) for branding, horizontal navigatio
 
 Existing examples illustrate how to apply these principles:
 
-- Use [UiInputFrame and UiTextInput](input-frames.md) for a compound editor whose participating parts share one input-styled surface. Its editing workflow remains business-owned.
+- Use [`UiInputFrame`](../api/components/UiInputFrame.md) and [`UiTextInput`](../api/components/UiTextInput.md) for a [compound editor](input-frames.md) whose participating parts share one input-styled surface. Its editing workflow remains business-owned.
 - Place independent form actions in a shared layout. They are separate controls; the rectangular-region principle does not merge them into a single control or remove their spacing.
-- Use [UiCollapsible](panels.md) when revealing and concealing content is part of the interaction. Expansion is intentional; a content-sized button widening to include its loading indicator is another accepted size change.
+- Use [`UiCollapsible`](../api/components/UiCollapsible.md) when [revealing and concealing content](panels.md) is part of the interaction. Expansion is intentional; a content-sized button widening to include its loading indicator is another accepted size change.
 
 These examples identify existing composition mechanisms. They do not certify every current backend's geometry against the new principles.
 
@@ -96,9 +96,9 @@ UiUploadRegion illustrates this rule: its chooser gives way to file/progress/act
 
 ## Bounded upload and preview controls
 
-[UiUploadRegion](../api/components/UiUploadRegion.md) owns one stable allocation across acquisition, transfer, recovery and retained-result states. Internal progress, preview and actions are optional semantic functions, selected through props; their layout belongs to the backend, not business-authored slots. Backends may declare minimum dimensions. Hosts must honor those minima, including fill allocations. The region must fit its content and essential actions without internal scrolling or clipping controls. Enlarging the region to accommodate redundant prose is not an acceptable substitute for a concise state design.
+[`UiUploadRegion`](../api/components/UiUploadRegion.md) owns one stable allocation across acquisition, transfer, recovery and retained-result states. Internal progress, preview and actions are optional semantic functions, selected through props; their layout belongs to the backend, not business-authored slots. Backends may declare minimum dimensions. Hosts must honor those minima, including fill allocations. The region must fit its content and essential actions without internal scrolling or clipping controls. Enlarging the region to accommodate redundant prose is not an acceptable substitute for a concise state design.
 
-A preview renderer and a field control have different responsibilities. [UiImagePreview](../api/components/UiImagePreview.md) renders only an image or a broken-image glyph; [UiFilePreview](../api/components/UiFilePreview.md) renders an image or a compact file summary. They add no field border, label, validation workflow or implicit navigation. [UiPreviewRegion](../api/components/UiPreviewRegion.md) supplies the bounded, visibly framed read-only field surface; UiField owns its label, help and feedback, and the existing business control owns data and validation. Rendering a preview does not create another data owner or form participant.
+A preview renderer and a field control have different responsibilities. [`UiImagePreview`](../api/components/UiImagePreview.md) renders only an image or a broken-image glyph; [`UiFilePreview`](../api/components/UiFilePreview.md) renders an image or a compact file summary. They add no field border, label, validation workflow or implicit navigation. [`UiPreviewRegion`](../api/components/UiPreviewRegion.md) supplies the bounded, visibly framed read-only field surface; [`UiField`](../api/components/UiField.md) owns its label, help and feedback, and the existing business control owns data and validation. Rendering a preview does not create another data owner or form participant.
 
 Field framing follows the backend's ordinary control language. A full outline is not required when the native field uses a clearly defined filled surface and bottom border. Group accessibility semantics do not prescribe a visual group box. Preserve the distinction between readonly and disabled, and do not introduce a hidden text editor to make arbitrary preview content look like a field.
 
@@ -110,7 +110,7 @@ The image fits a supplied bound: preserve aspect ratio by default, or stretch wh
 
 1. Inspect the visible control surface, not just its DOM bounding box. Confirm one coherent rectangular region, allowing rounding or a documented shape exception. For compound editors, check that cooperating parts still read as one surface.
 2. Hold the allocation, content, locale, theme and size choice constant. Exercise applicable ordinary states, including loading start/end and valid/invalid transitions. Compare the actual control width and height, neighboring placement and interaction targets. Allow sideways growth for content-sized buttons with a visible label while loading. Check that icon-only buttons retain their width and height.
-3. Exercise intentional size changes separately, such as UiCollapsible expansion and supported wrapping selections. Verify that changes follow the documented interaction and remain usable; do not count them as ordinary-state failures.
+3. Exercise intentional size changes separately, such as [`UiCollapsible`](../api/components/UiCollapsible.md) expansion and supported wrapping selections. Verify that changes follow the documented interaction and remain usable; do not count them as ordinary-state failures.
 4. Compare adapted controls with native controls in the same backend and theme, including focus and state cues. Repeat with supported light/dark modes and application customization. Record the native facilities used, adaptation reasons and any inconsistencies.
 5. Repeat at narrow allocations, with long localized content and text zoom. Preserve names, content, feedback and operation while applying documented responsive behavior. Stable state dimensions must not become a blanket ban on reflow.
 
@@ -132,7 +132,7 @@ A direct UiIcon centers vertically in its own row under either alignment.
 Declare `layout.align.v2` for explicit alignment in either composition.
 When an icon belongs to a specific label or control in a taller row,
 group them together so the icon stays with that content.
-[UiIcon](../api/components/UiIcon.md) · [Layout alignment](../api/components/UiLayout.md#cross-axis-alignment).
+[`UiIcon`](../api/components/UiIcon.md) · [Layout alignment](../api/components/UiLayout.md#cross-axis-alignment).
 
 ## Checkable-control labels
 

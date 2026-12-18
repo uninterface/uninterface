@@ -1,6 +1,6 @@
 # UiAppHosting
 
-Selects where [UiApp](../components/UiApp.md) obtains its initial vertical space. Document is the default and grows with content. Viewport occupies the dynamic browser viewport height and supplies a measured bounded height to its primary region layout. It does not independently choose which content scrolls.
+Selects where [`UiApp`](../components/UiApp.md) obtains its initial vertical space. Document is the default and grows with content. Viewport occupies the dynamic browser viewport height and supplies a measured bounded height to its primary region layout. It does not independently choose which content scrolls.
 
 ## API
 

@@ -1,6 +1,6 @@
 # Document pages and bounded workspaces
 
-Separate the area offered by the host from the layout's choice of what scrolls. UiApp supplies the surface and hosting; UiRegionLayout assigns regions and scroll ownership; UiContent supplies insets within the content regions. Business code does not calculate header heights or write overflow CSS.
+Separate the area offered by the host from the layout's choice of what scrolls. [`UiApp`](../api/components/UiApp.md) supplies the surface and hosting; [`UiRegionLayout`](../api/components/UiRegionLayout.md) assigns regions and scroll ownership; [`UiContent`](../api/components/UiContent.md) supplies insets within the content regions. Business code does not calculate header heights or write overflow CSS.
 
 ## Document page
 

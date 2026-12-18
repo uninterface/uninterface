@@ -237,7 +237,7 @@ The shared empty-state presentation uses `emptyMessage`, `emptyNoMatch` and `emp
 | `tableFilterColumn` | `string` | Filter {column} |
 | `tableFilterActive` | `string` | Filter {column} (active) |
 | `tableResizeColumn` | `string` | Resize {column} |
-| `tableSizeConstraint` | `string` | Deprecated. UiTable no longer uses this key. |
+| `tableSizeConstraint` | `string` | Deprecated. [`UiTable`](../components/UiTable.md) no longer uses this key. |
 
 #### Pagination
 

@@ -2,7 +2,7 @@
 
 The list control, local/function sources, shared list/paginator bindings, selection, pagination/accumulation and confirmed operations are available. Their exact API and limits are in the [list guide](../guides/lists.md) and [control reference](../api/types/UiListControl.md).
 
-UiList, UiTable, UiTableColumn and UiPaginator borrow collection bindings without owning the session. Automatic continuation uses guarded scroll intent. Parent-value editing uses the [editable-collection bridge](../guides/editable-collections.md). See the [control/view APIs](list-api.md) for responsibilities and limitations; native table SSR/hydration support depends on the selected backend.
+[`UiList`](../api/components/UiList.md), [`UiTable`](../api/components/UiTable.md), [`UiTableColumn`](../api/components/UiTableColumn.md) and [`UiPaginator`](../api/components/UiPaginator.md) borrow collection bindings without owning the session. Automatic continuation uses guarded scroll intent. Parent-value editing uses the [editable-collection bridge](../guides/editable-collections.md). See the [control/view APIs](list-api.md) for responsibilities and limitations; native table SSR/hydration support depends on the selected backend.
 
 ## Business concept
 

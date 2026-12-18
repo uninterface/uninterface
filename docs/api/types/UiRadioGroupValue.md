@@ -1,6 +1,6 @@
 # UiRadioGroupValue
 
-`string | undefined` is the radio group editing representation. Undefined means no selection; the empty string is a valid key. The field codec maps the whole representation to business data. See [UiRadioGroup](../components/UiRadioGroup.md).
+`string | undefined` is the radio group editing representation. Undefined means no selection; the empty string is a valid key. The field codec maps the whole representation to business data. See [`UiRadioGroup`](../components/UiRadioGroup.md).
 
 ## API
 

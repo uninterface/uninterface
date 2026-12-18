@@ -29,7 +29,7 @@ export declare const uiButtonWidth: UiStrategyFactory<'content' | 'full'>
 
 | Return value | Meaning |
 | --- | --- |
-| [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) | An immutable declaration to pass to [UiStrategy.use](../components/UiStrategy.md#props). |
+| [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) | An immutable declaration to pass to [`UiStrategy.use`](../components/UiStrategy.md#props). |
 
 ### Accepted values
 
@@ -43,7 +43,7 @@ export declare const uiButtonWidth: UiStrategyFactory<'content' | 'full'>
 Omission or conflicting answers retains the backend default. Equal values agree. Scope and
 family or query barriers follow the ordinary strategy rules.
 
-Layout owns the offered space; this strategy determines whether the button fills it. A full-width button cannot exceed a narrow parent allocation. Height, appearance, loading, disabling and action semantics remain unchanged. Icon-only buttons, members of [UiButtonGroup](../components/UiButtonGroup.md) and actions in a parent UiInputFrame keep their own geometry and ignore individual width requests. An icon request without artwork falls back to a text button and can consume the width request.
+Layout owns the offered space; this strategy determines whether the button fills it. A full-width button cannot exceed a narrow parent allocation. Height, appearance, loading, disabling and action semantics remain unchanged. Icon-only buttons, members of [`UiButtonGroup`](../components/UiButtonGroup.md) and actions in a parent UiInputFrame keep their own geometry and ignore individual width requests. An icon request without artwork falls back to a text button and can consume the width request.
 
 ## Usage
 

@@ -61,7 +61,7 @@ try {
 
 ## Ownership and implementation
 
-Core owns lifecycle checks and lock cleanup. Core-generated lifecycle rejections do not replace an active attempt's feedback or mark fields invalid. [UiForm](../components/UiForm.md) consumes them at its native-event boundary; programmatic callers must await or handle rejection. Backends do not interpret them. Public validation and business failures use [UiFormSubmissionError](UiFormSubmissionError.md).
+Core owns lifecycle checks and lock cleanup. Core-generated lifecycle rejections do not replace an active attempt's feedback or mark fields invalid. [`UiForm`](../components/UiForm.md) consumes them at its native-event boundary; programmatic callers must await or handle rejection. Backends do not interpret them. Public validation and business failures use [UiFormSubmissionError](UiFormSubmissionError.md).
 
 ## Observable verification
 

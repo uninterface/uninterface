@@ -28,7 +28,7 @@ export interface UiCollectionInfinitySlotProps {
 | `message` | `string` | Resolved message for the current continuation status. |
 | `loadedCount` | `number` | Accepted accumulated records, not the source's overall total. |
 
-Shared context for `#infinity-loading` and `#infinity-complete` on `UiCollectionView`, `UiTable` and `UiList`. `message` is resolved view wording, falling back to application localization. `loadedCount` is the accepted accumulated record count, not visible row count or overall source total. Accessing it performs no lazy-source iteration or data read.
+Shared context for `#infinity-loading` and `#infinity-complete` on [`UiCollectionView`](../components/UiCollectionView.md), [`UiTable`](../components/UiTable.md) and [`UiList`](../components/UiList.md). `message` is resolved view wording, falling back to application localization. `loadedCount` is the accepted accumulated record count, not visible row count or overall source total. Accessing it performs no lazy-source iteration or data read.
 
 ## Ownership and verification
 

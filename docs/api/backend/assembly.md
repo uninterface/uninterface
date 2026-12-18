@@ -117,7 +117,7 @@ Use the same business scenario and behavior tests against each separately assemb
 
 Backends may use native controls or composite toolkit controls. Each backend owns its DOM structure and fulfills the shared binding contracts. Full generalized strategy negotiation, runtime backend switching, business-facing portal APIs and rich inputs are not implemented. Toolkit backends may internally teleport picker surfaces while preserving the shared associations and lifecycle. The selected build must not include unselected backend styles or view implementations.
 
-Ordinary UiRegionLayout arrangements compose the existing UiLayout view. Grouped scrolling uses the dedicated UiRegionLayout backend view. Each named region becomes one keyed allocation, possibly containing multiple root nodes. The shared linear/reactive/division/scroll contracts apply; see [UiRegionLayout](../components/UiRegionLayout.md).
+Ordinary UiRegionLayout arrangements compose the existing UiLayout view. Grouped scrolling uses the dedicated UiRegionLayout backend view. Each named region becomes one keyed allocation, possibly containing multiple root nodes. The shared linear/reactive/division/scroll contracts apply; see [`UiRegionLayout`](../components/UiRegionLayout.md).
 
 UiFlowLayout uses the UiLayout view with content division. The resolved
 binding supports `start`, `center`, `end`, `stretch`, and `baseline`
@@ -135,7 +135,7 @@ native CSS alignment. Buttons contribute their captions. Above-labelled
 fields contribute their first label row. Integrated and hidden-label
 fields contribute editor text. Opaque and other text-free peers use native
 baseline fallback. UiRegionLayout rejects baseline alignment. See
-[UiFlowLayout](../components/UiFlowLayout.md) and
+[`UiFlowLayout`](../components/UiFlowLayout.md) and
 [field alignment](../../guides/field-alignment.md#selectable-peer-baseline-alignment).
 
 

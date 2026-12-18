@@ -38,7 +38,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../strategies/uiControlSize.md) | `preview-region` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `preview-region` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [`UiField`](UiField.md#strategies). |
 
 ## Usage
 
@@ -64,7 +64,7 @@ UiField owns labels and feedback, including supported presentation strategies. B
 
 Backends implement UiPreviewRegionViewProps and declare preview.region.v1. The backend supplies its ordinary input surface and field-label treatment, including a filled surface with a bottom border where appropriate. Native single-line input widgets cannot host arbitrary preview content, so their frame facilities are adapted without creating inputs. Frame sizing, disabled/failure treatment and feedback follow the backend's existing field integration. Label/extent updates preserve renderer identity.
 
-UiUploadRegion continues to own its internal optional preview and action arrangement. This component does not define a collection UI. See the [files guide](../../guides/files.md), [UiField](UiField.md) and [UiImagePreview](UiImagePreview.md).
+[`UiUploadRegion`](UiUploadRegion.md) continues to own its internal optional preview and action arrangement. This component does not define a collection UI. See the [files guide](../../guides/files.md), [`UiField`](UiField.md) and [`UiImagePreview`](UiImagePreview.md).
 
 ## Observable verification
 

@@ -31,7 +31,7 @@ import { UiList } from '@uninterface/uninterface'
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
 | `default` | [`UiListSlotProps<T>`](../types/UiListSlotProps.md) | Renders a record using its item and control context. |
-| `empty` | [`{ cause }`](../types/UiCollectionEmptySlotProps.md) | Replaces the main empty state. The cause identifies successful emptiness or a failed main read. The localized [UiEmpty](UiEmpty.md) supplies the default. |
+| `empty` | [`{ cause }`](../types/UiCollectionEmptySlotProps.md) | Replaces the main empty state. The cause identifies successful emptiness or a failed main read. The localized [`UiEmpty`](UiEmpty.md) supplies the default. |
 | `infinity-error` | [`{ error, retry, canRetry }`](../types/UiCollectionInfinityErrorSlotProps.md) | Replaces the failed continuation message and Retry action. Accepted rows stay visible. Omission uses a localized failure message and guarded Retry. |
 | `infinity-loading` | [`{ message, loadedCount }`](../types/UiCollectionInfinitySlotProps.md) | Replaces localized message text during infinite append. Empty output uses the default wording. The backend retains its indicator and layout. |
 | `infinity-complete` | [`{ message, loadedCount }`](../types/UiCollectionInfinitySlotProps.md) | Replaces completion text for an idle, nonempty, successful, non-stale infinite result with no more rows. Empty output uses localized wording. |
@@ -76,14 +76,14 @@ The owner explicitly loads and disposes the control. Mounting, duplicating, hidi
 The control can publish the confirmed current item with `setCurrent(key)`.
 The item slot exposes `context.current`. Descendants can read it through
 [useUiListItemState](../functions/useUiListItemState.md), and
-[UiCard](UiCard.md#current-list-items) uses it for its current treatment.
+[`UiCard`](UiCard.md#current-list-items) uses it for its current treatment.
 Set `aria-current` on the intended primary link when the row has one.
 
 Verify the same binding in a table and list stays synchronized; nested actions invoke once; append does not replace mounted editors; failure keeps accepted items and offers explicit retry. Automatic continuation stops after three successful chunks in one near-end episode. See [lists](../../guides/lists.md) and [selected presentation contracts](../../contracts/list-view-decisions.md).
 
 Successful nonempty lists have no persistent loaded-item summary by default. Optional `showSummary?: boolean` (default false) opts into it. Loading, uninitialized, empty, stale, error and explicit infinite-source completion feedback remain; accessibility announcements are independent of this visible-summary choice. Verify these states separately and avoid duplicating a paginator's range/total.
 
-When selection is enabled, the supporting backends place the native checkbox in a content-sized leading column beside each item's content, aligned at the start of the item. This low-level arrangement wraps arbitrary slot content. For selectable cards with the checkbox inside the frame and selected-card treatment, use [UiCollectionView](UiCollectionView.md). With selection disabled, content uses the full width without an empty selection column. The adapter owns this arrangement; business slots need no checkbox positioning or backend styles. Only the checkbox changes selection: ordinary content and nested actions are not selection labels or row-click targets. Protected/disabled items retain a disabled checkbox in the same position. Verify pointer and Space-key toggling, selection retention across presentations, native checkbox dimensions, and no overlap with content at desktop/mobile widths.
+When selection is enabled, the supporting backends place the native checkbox in a content-sized leading column beside each item's content, aligned at the start of the item. This low-level arrangement wraps arbitrary slot content. For selectable cards with the checkbox inside the frame and selected-card treatment, use [`UiCollectionView`](UiCollectionView.md). With selection disabled, content uses the full width without an empty selection column. The adapter owns this arrangement; business slots need no checkbox positioning or backend styles. Only the checkbox changes selection: ordinary content and nested actions are not selection labels or row-click targets. Protected/disabled items retain a disabled checkbox in the same position. Verify pointer and Space-key toggling, selection retention across presentations, native checkbox dimensions, and no overlap with content at desktop/mobile widths.
 
 ## Loading
 

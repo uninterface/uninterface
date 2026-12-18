@@ -1,6 +1,6 @@
 # createUiDivisionControl
 
-Keep a panel's share when other direct children appear, disappear or change order in [UiLayout](../components/UiLayout.md).
+Keep a panel's share when other direct children appear, disappear or change order in [`UiLayout`](../components/UiLayout.md).
 
 ## API
 

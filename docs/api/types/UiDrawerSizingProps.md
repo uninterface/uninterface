@@ -1,6 +1,6 @@
 # UiDrawerSizingProps
 
-Shared sizing inputs for all [UiDrawer](../components/UiDrawer.md) modes.
+Shared sizing inputs for all [`UiDrawer`](../components/UiDrawer.md) modes.
 
 ## API
 

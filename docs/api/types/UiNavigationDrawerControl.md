@@ -38,7 +38,7 @@ export interface UiNavigationDrawerControl {
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `drawer` | [`UiOverlayControl`](UiOverlayControl.md)`<string>` | Read-only. Owned modal run control; attach to exactly one `UiDrawer mode="modal"`. The completed value is the confirmed navigation key. Observe `drawer.state.phase` for the authoritative presentation lifecycle. |
+| `drawer` | [`UiOverlayControl`](UiOverlayControl.md)`<string>` | Read-only. Owned modal run control; attach to exactly one [`UiDrawer`](../components/UiDrawer.md) with `mode="modal"`. The completed value is the confirmed navigation key. Observe `drawer.state.phase` for the authoritative presentation lifecycle. |
 | `bindings.navMenu` | [`UiNavMenuBinding`](UiNavMenuBinding.md) | Stable projection borrowing source/current/path/hrefs from the supplied binding and coordinating ordinary navigation requests with the drawer. It is also usable by desktop navigation. |
 | `state.pending` | `boolean` | Latest coordinated navigation request is pending; this does not disable the menu or own router activity. |
 | `state.error` | `unknown` | Latest failed request, presentation or destination-handoff error. Cleared by a new request, opening or authoritative close. Business code supplies safe localized failure wording. |

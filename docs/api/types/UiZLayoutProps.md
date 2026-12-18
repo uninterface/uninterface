@@ -26,7 +26,7 @@ export interface UiZLayoutProps extends UiZOrderProps {
 | --- | --- | --- |
 | `zParts` | [`UiZParts`](UiZParts.md) | Optional. Local stacking declarations for supported allocation names. |
 
-Extends `UiZOrderProps` with `zParts?: UiZParts`. Implemented by UiLayout, UiFlowLayout, UiStartEndLayout, UiGridLayout and UiRegionLayout. See the component reference for its allocation names or indices.
+Extends `UiZOrderProps` with `zParts?: UiZParts`. Implemented by [`UiLayout`](../components/UiLayout.md), [`UiFlowLayout`](../components/UiFlowLayout.md), [`UiStartEndLayout`](../components/UiStartEndLayout.md), [`UiGridLayout`](../components/UiGridLayout.md) and [`UiRegionLayout`](../components/UiRegionLayout.md). See the component reference for its allocation names or indices.
 
 See [`UiZOrderProps`](UiZOrderProps.md) for the shared fields.
 

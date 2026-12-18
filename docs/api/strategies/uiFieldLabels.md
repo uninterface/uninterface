@@ -37,7 +37,7 @@ export declare const uiFieldLabels: UiStrategyFactory<
 
 | Return value | Meaning |
 | --- | --- |
-| [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) | An immutable declaration to pass to [UiStrategy.use](../components/UiStrategy.md#props). |
+| [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) | An immutable declaration to pass to [`UiStrategy.use`](../components/UiStrategy.md#props). |
 
 ### Accepted values
 
@@ -53,7 +53,7 @@ export declare const uiFieldLabels: UiStrategyFactory<
 
 ### Scope and resolution
 
-[UiField](../components/UiField.md#strategies) consumes this strategy at the `field` target.
+[`UiField`](../components/UiField.md#strategies) consumes this strategy at the `field` target.
 Block `uiFieldLabels` to stop incoming contributions from this family. Block
 [`uiFieldLabelsQuery`](../constants/uiFieldLabelsQuery.md) to stop all incoming contributions to
 label placement. Competing requests must agree on their original values before fallback.

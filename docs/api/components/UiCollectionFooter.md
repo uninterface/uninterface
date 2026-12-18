@@ -21,9 +21,9 @@ import { UiCollectionFooter } from '@uninterface/uninterface'
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
 | `info` | None | Result range/total, a passive selected count, or other business information |
-| `size` | None | UiPaginatorSizeSelect or a custom page-size control |
-| `paginator` | None | UiPaginator or custom collection navigation |
-| `jumper` | None | UiPaginatorJumper or a custom destination editor |
+| `size` | None | [`UiPaginatorSizeSelect`](UiPaginatorSizeSelect.md) or a custom page-size control |
+| `paginator` | None | [`UiPaginator`](UiPaginator.md) or custom collection navigation |
+| `jumper` | None | [`UiPaginatorJumper`](UiPaginatorJumper.md) or a custom destination editor |
 
 ### Events
 

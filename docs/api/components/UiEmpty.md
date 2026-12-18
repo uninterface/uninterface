@@ -55,7 +55,7 @@ An HTML `title` remains advisory text on the root. Use the default slot for visi
 
 Requires `empty.v1`. Core supplies localized fallback text; the backend supplies presentation and compatible native empty-state integration. UiEmpty does not fetch, infer search/filter state, clear filters, block interaction, change focus or create a live announcement. The containing component owns visibility, allocation and any announcement. There is no compulsory illustration, title, action, fixed height or enclosing frame.
 
-UiTable, UiList and UiCollectionView render this presentation for successful empty results and failed main reads. Their `#empty` slots receive the cause and replace the whole empty content. Tables place it in the native empty area or a body row spanning the columns; lists/cards place it in their collection region.
+[`UiTable`](UiTable.md), [`UiList`](UiList.md) and [`UiCollectionView`](UiCollectionView.md) render this presentation for successful empty results and failed main reads. Their `#empty` slots receive the cause and replace the whole empty content. Tables place it in the native empty area or a body row spanning the columns; lists/cards place it in their collection region.
 
 UiTree uses the same default and `#empty` replacement for a successfully loaded empty root. The visible empty content stays passive, and root-loading announcements use a separate tree-owned status node. An empty lazy branch displays as a leaf.
 

@@ -1,6 +1,6 @@
 # Group content with cards and hierarchy
 
-Use [UiCard](../api/components/UiCard.md) when related content should be perceived as one bounded unit. A reusable business component can encapsulate its card, fields, layouts and editing control; its consumer supplies business data and operations.
+Use [`UiCard`](../api/components/UiCard.md) when related content should be perceived as one bounded unit. A reusable business component can encapsulate its card, fields, layouts and editing control; its consumer supplies business data and operations.
 
 ## Author a coherent unit
 
@@ -120,6 +120,6 @@ Use `#top-end` for a concise corner action, such as an icon-only Remove button w
 </UiCard>
 ```
 
-For a collection, use [UiCollectionView](../api/components/UiCollectionView.md) with `presentation="cards-grid"` and `card-action-placement="top-end"`; keep actions in its actions slot and supply the preview as a media field. The collection omits headers without meaningful header content or selection. It continues to borrow the same list binding; no new list or mutation owner is needed.
+For a collection, use [`UiCollectionView`](../api/components/UiCollectionView.md) with `presentation="cards-grid"` and `card-action-placement="top-end"`; keep actions in its actions slot and supply the preview as a media field. The collection omits headers without meaningful header content or selection. It continues to borrow the same list binding; no new list or mutation owner is needed.
 
 Verify no blank header/footer, a visible frame, readable preview metadata, an accessible action name, visible keyboard focus, logical placement in RTL and no action/content overlap at narrow widths. Empty actions must release the corner host. Check that removing one item preserves unrelated drafts and releases only the preview resources it owns.

@@ -28,6 +28,6 @@ Filled uses a strong color surface with matching foreground; outline emphasizes 
 
 ## Usage
 
-Core validates the vocabulary. Backends fulfill it through native variants or documented theme-token adaptations; exact colors, borders and typography remain backend-owned. See [UiNotice](../components/UiNotice.md) and the [feedback guide](../../guides/feedback-and-details.md) for mappings, ownership and examples.
+Core validates the vocabulary. Backends fulfill it through native variants or documented theme-token adaptations; exact colors, borders and typography remain backend-owned. See [`UiNotice`](../components/UiNotice.md) and the [feedback guide](../../guides/feedback-and-details.md) for mappings, ownership and examples.
 
 Verify all three requests, omission, light/dark modes, all supported colors, retained content/focus and rejection of unsupported variant strings. Browser inspection is required for actual paint and geometry.

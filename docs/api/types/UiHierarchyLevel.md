@@ -1,6 +1,6 @@
 # UiHierarchyLevel
 
-Use with [UiCard.level](../components/UiCard.md) or [uiHierarchyLevel](../strategies/uiHierarchyLevel.md). Levels express hierarchy presentation, independently of size, semantic heading rank, color and stacking. They are not offsets automatically added to a parent's level.
+Use with [`UiCard.level`](../components/UiCard.md) or [uiHierarchyLevel](../strategies/uiHierarchyLevel.md). Levels express hierarchy presentation, independently of size, semantic heading rank, color and stacking. They are not offsets automatically added to a parent's level.
 
 ## API
 

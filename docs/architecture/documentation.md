@@ -66,7 +66,7 @@ API. Keep spatial slot order where it explains the composition.
 For a literal default, show its exact value, such as `'content'` or `false`. Use **Omitted** when
 the prop has no literal default and describe what happens on omission. Use **Required** or
 **Required when …** for author obligations. A note after the props table can explain a rule
-involving multiple inputs. [UiSelect example](../api/components/UiSelect.md#props)
+involving multiple inputs. [`UiSelect` example](../api/components/UiSelect.md#props)
 
 ## Document the shape and meaning of the API
 
@@ -98,11 +98,15 @@ applicable. Distinguish supported behavior, conditional support and recommendati
 stable subsection links. [Component example](../api/components/UiSelect.md#api) ·
 [Type example](../api/types/UiTemporalRange.md#api) · [Constant example](../api/constants/uiTheme.md#api)
 
-Use inline code for a public Uninterface type name in a link label, as in
-[`UiThemeColor`](../api/types/UiThemeColor.md). In tables, link each named type to its owning
-API reference. This applies to props, slot payloads, event arguments, parameters, return values,
-fields, properties, method signatures and accepted values. Preserve the surrounding TypeScript
-syntax in generics, unions and callback signatures.
+Use inline code for component and type names in links, as in
+[`UiButton`](../api/components/UiButton.md) and [`UiThemeColor`](../api/types/UiThemeColor.md).
+In tables and supported-component lists, link each named component or type to its
+own API reference. Skip links back to the page itself. In prose, link the first
+useful mention in an explanation. Keep code examples free of Markdown links.
+
+Link named types in props, slot payloads, event arguments, parameters, return values,
+fields, properties, method signatures and accepted values. Preserve the surrounding
+TypeScript syntax in generics, unions and callback signatures.
 Use relative links within the package and a verified public reference for companion packages.
 [Button props](../api/components/UiButton.md#props) · [Date codec parameters](../api/functions/createUiDateCodec.md#parameters)
 

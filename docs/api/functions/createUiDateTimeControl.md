@@ -61,7 +61,7 @@ binding. Inactivity alone preserves the session. [Lifetime contract](../../contr
 
 ## Usage
 
-Pass the corresponding input binding to [UiDateTimeInput](../components/UiDateTimeInput.md). See
+Pass the corresponding input binding to [`UiDateTimeInput`](../components/UiDateTimeInput.md). See
 [temporal inputs](../../guides/temporal-inputs.md) for single values, intervals and examples.
 
 ## Ownership and implementation

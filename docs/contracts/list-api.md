@@ -19,9 +19,9 @@ Two cases illustrate the ownership boundaries: asynchronous orders with canonica
 | `createUiListControl`, control/source/query/result types | Implemented; see the [control API](../api/types/UiListControl.md) |
 | [`UiListBinding`](../api/types/UiListBinding.md)`<T, F, S>` | Implemented producer contract; intended to drive both list and table |
 | [`UiPaginatorBinding`](../api/types/UiPaginatorBinding.md) | Implemented optional navigation facet of that same session |
-| `UiList` | Implemented keyed vertical/grid presentation with business item slots |
-| `UiTable` / `UiTableColumn` | Implemented row presentation and declarative column meaning |
-| `UiPaginator` | Implemented navigation-only borrowing view |
+| [`UiList`](../api/components/UiList.md) | Implemented keyed vertical/grid presentation with business item slots |
+| [`UiTable`](../api/components/UiTable.md) / [`UiTableColumn`](../api/components/UiTableColumn.md) | Implemented row presentation and declarative column meaning |
+| [`UiPaginator`](../api/components/UiPaginator.md) | Implemented navigation-only borrowing view |
 | Optional column-binding producer | Implemented `createUiTableColumnBinding` with typed identity/label/query associations; no separate table controller required |
 | Child-collection/value bridge | Implemented; see the editable-collections guide, not a writable-array shortcut |
 
@@ -72,7 +72,7 @@ Canonical save reconciliation is implemented independently of views. The integra
 
 UiList owns keyed iteration and list-item semantics; its default slot supplies `{ item, context }`. Business content can be a summary, card or `UiFilePreview` thumbnail row. No mandatory card, heading, upload workflow, clickable row or separate item controller is introduced.
 
-UiList supports vertical and grid arrangements by exact column count or preferred minimum width, fitting responsively to one column in narrow allocations. Props, bounded scrolling and automatic continuation follow [list/table allocation](list-view-decisions.md#listtable-allocation-and-continuation) and the [UiList reference](../api/components/UiList.md). Virtualization is separate.
+UiList supports vertical and grid arrangements by exact column count or preferred minimum width, fitting responsively to one column in narrow allocations. Props, bounded scrolling and automatic continuation follow [list/table allocation](list-view-decisions.md#listtable-allocation-and-continuation) and the [`UiList` reference](../api/components/UiList.md). Virtualization is separate.
 
 Pending/empty/error/stale presentation must distinguish absent data from successful empty results and preserve retained-query meaning. The `#empty` and `#infinity-error` payloads and retry behavior are specified in [state/focus](list-view-decisions.md#state-slots-announcements-and-focus). Selection controls must preserve nested actions/editor focus; supplying selection or activation must not make arbitrary item content activate both operations.
 
@@ -90,7 +90,7 @@ Appending must preserve reading position, keyed identity and focus. Hidden/retai
 
 ### Borrowing paginator views
 
-UiPaginator, UiPaginatorSizeSelect and UiPaginatorJumper are independent implemented borrowers with no mounted-view lifecycle effects. Statistics belong to application text from readonly metadata. Controls guard actual capabilities without invented values; see [paginator presentation](list-view-decisions.md#paginator-optional-presentation).
+[`UiPaginator`](../api/components/UiPaginator.md), [`UiPaginatorSizeSelect`](../api/components/UiPaginatorSizeSelect.md) and [`UiPaginatorJumper`](../api/components/UiPaginatorJumper.md) are independent implemented borrowers with no mounted-view lifecycle effects. Statistics belong to application text from readonly metadata. Controls guard actual capabilities without invented values; see [paginator presentation](list-view-decisions.md#paginator-optional-presentation).
 
 ### Modes and source metadata
 

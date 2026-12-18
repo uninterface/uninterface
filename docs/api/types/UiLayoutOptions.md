@@ -1,6 +1,6 @@
 # UiLayoutOptions
 
-Reusable layout policies for UiLayout props and computed or control-produced bindings. All members are optional. Business code expresses arrangement/allocation rather than margins, pixels, or classes. The [UiLayout reference](../components/UiLayout.md) defines defaults, valid combinations, bounds, and acceptance rules. Core validates the current supplied options; omitted values receive component defaults. A division array must match the current participating child count. Coordinate dependent changes in one computed binding; see [responsive layouts](../../guides/responsive-layouts.md).
+Reusable layout policies for UiLayout props and computed or control-produced bindings. All members are optional. Business code expresses arrangement/allocation rather than margins, pixels, or classes. The [`UiLayout` reference](../components/UiLayout.md) defines defaults, valid combinations, bounds, and acceptance rules. Core validates the current supplied options; omitted values receive component defaults. A division array must match the current participating child count. Coordinate dependent changes in one computed binding; see [responsive layouts](../../guides/responsive-layouts.md).
 
 ## API
 

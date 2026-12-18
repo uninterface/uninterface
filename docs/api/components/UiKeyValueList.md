@@ -20,7 +20,7 @@ import { UiKeyValueList } from '@uninterface/uninterface'
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `default` | None | UiKeyValueItem declarations, directly or through components that render them. |
+| `default` | None | [`UiKeyValueItem`](UiKeyValueItem.md) declarations, directly or through components that render them. |
 
 ### Events
 

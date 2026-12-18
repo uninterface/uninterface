@@ -1,6 +1,6 @@
 # UiTab
 
-Declares one tab trigger inside [UiTabs](UiTabs.md).
+Declares one tab trigger inside [`UiTabs`](UiTabs.md).
 
 ## API
 
@@ -32,7 +32,7 @@ None.
 
 | Listener or mode | Target | Behavior |
 | --- | --- | --- |
-| Supported DOM observations | Managed tab control projected by UiTabs | The tablist projects this declaration into its managed tab control. Use the tab binding for activation and the label slot for listeners on authored label content. Attributes projected to the tab control follow the backend's tab forwarding support. Tab identity, role, selection, availability, panel association and Tab order belong to the tablist. |
+| Supported DOM observations | Managed tab control projected by [`UiTabs`](UiTabs.md) | The tablist projects this declaration into its managed tab control. Use the tab binding for activation and the label slot for listeners on authored label content. Attributes projected to the tab control follow the backend's tab forwarding support. Tab identity, role, selection, availability, panel association and Tab order belong to the tablist. |
 
 ### Strategies
 

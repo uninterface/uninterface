@@ -30,8 +30,8 @@ This example accepts one simple address with nonempty text around `@`, a dot in 
 
 | Part | Responsibility |
 |---|---|
-| Proposed address | Private draft control, edited through the first UiTextInput |
-| Confirmed address | Submitted field, edited through the second UiTextInput |
+| Proposed address | Private draft control, edited through the first [`UiTextInput`](../api/components/UiTextInput.md) |
+| Confirmed address | Submitted field, edited through the second [`UiTextInput`](../api/components/UiTextInput.md) |
 | Business session | Own both controls, register comparison/check/dirty behavior, coordinate reset, save and disposal |
 | Borrowing field view | Present labels and editors; report interaction without owning cleanup |
 | Consumer | Route persistence results and choose the session boundary |

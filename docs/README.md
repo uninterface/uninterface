@@ -75,10 +75,10 @@ Start with the [presentation selection reference](guides/collection-presentation
 | Search, choice and range controls | [Built-in filters](guides/filter-patterns.md) |
 | Individual editor views | [Filter adaptations](guides/filter-adaptations.md) |
 | Header purpose and design evidence | [Collection header](guides/collection-header.md) |
-| Header implementation | [Header adaptations](guides/header-adaptations.md), [UiCollectionHeader](api/components/UiCollectionHeader.md) |
+| Header implementation | [Header adaptations](guides/header-adaptations.md), [`UiCollectionHeader`](api/components/UiCollectionHeader.md) |
 | Filter/sort collection views | [Panels and collection adaptations](guides/collection-panels.md), [badge interactions](guides/collection-badges.md) |
 | Source-supported sorting | [Sorting capabilities](guides/collection-sorting.md) |
-| Paging and information placement | [UiCollectionFooter](api/components/UiCollectionFooter.md) |
+| Paging and information placement | [`UiCollectionFooter`](api/components/UiCollectionFooter.md) |
 
 [Button width strategy](api/strategies/uiButtonWidth.md) controls whether scoped text actions fill their layout allocations, including stacked mobile actions.
 

@@ -61,7 +61,7 @@ None.
 | `layout.wrap.v1` | Horizontal content flow across rows |
 | `layout.inline.v1` | Phrasing-compatible wrappers and inline-level formatting on peer layouts |
 | `layout.scroll.v1` | Named, focusable overflow regions within supplied bounds |
-| `layout.separator.v1` | Required when a direct [UiSeparator](UiSeparator.md) is declared |
+| `layout.separator.v1` | Required when a direct [`UiSeparator`](UiSeparator.md) is declared |
 
 ## Usage
 
@@ -119,7 +119,7 @@ Fragments and `v-for` are transparent. Comments, empty text, and `v-if` false br
 
 ## Space division and ordering
 
-UiLayout supplies theme-owned separation between peer items without an outer content inset. Use scrolling UiLayout when content should align with neighboring surfaces without another inset. Backends contain supported focus treatments within this unpadded boundary. Choose [UiContent scrolling](UiContent.md) when an additional content inset is actually intended. UiFlowLayout retains that peer spacing. Use UiRegionLayout for adjoining region allocations: it shares the allocation machinery but requests no region separation. These rules are local to each arrangement; nesting one layout in another does not override the inner layout's spacing.
+UiLayout supplies theme-owned separation between peer items without an outer content inset. Use scrolling UiLayout when content should align with neighboring surfaces without another inset. Backends contain supported focus treatments within this unpadded boundary. Choose [`UiContent` scrolling](UiContent.md) when an additional content inset is actually intended. UiFlowLayout retains that peer spacing. Use UiRegionLayout for adjoining region allocations: it shares the allocation machinery but requests no region separation. These rules are local to each arrangement; nesting one layout in another does not override the inner layout's spacing.
 
 Keep `content` for adaptive sizing. Text can wrap inside a horizontal item even when the peers stay on one row. A horizontal scroll region preserves enough space for independent intrinsic action targets. Use `division="preferred"` to reserve each child's preferred intrinsic width, or mix `'preferred'` into an array. A child's own width limits still apply. Provide a named horizontal scroll region or a suitable scrolling ancestor when the row may overflow.
 
@@ -158,7 +158,7 @@ Content division packs items at the arrangement start instead of distributing un
 
 The layout aligns the baselines exported by its peers. Supported compound editors expose their first editable row through their wrappers; buttons expose their visible caption. Above-labelled fields expose the first label row, while hidden/floating labels use the editor row. This does not align lower editors underneath labels of different heights or make control surfaces equally tall. Arbitrary opaque content retains its native baseline or synthesized fallback. See [field alignment](../../guides/field-alignment.md#selectable-peer-baseline-alignment) for component responsibilities and verification.
 
-A direct [UiIcon](UiIcon.md) centers vertically in its row with either `center` or `baseline` alignment. Fragments are transparent. An icon inside another component follows that component’s own layout. See [text and icons in a horizontal row](../../guides/design-principles.md#text-and-icons-in-a-horizontal-row).
+A direct [`UiIcon`](UiIcon.md) centers vertically in its row with either `center` or `baseline` alignment. Fragments are transparent. An icon inside another component follows that component’s own layout. See [text and icons in a horizontal row](../../guides/design-principles.md#text-and-icons-in-a-horizontal-row).
 
 ## Reactive props and responsive context
 
@@ -170,7 +170,7 @@ Coordinate dependent changes in one binding. For example, changing a horizontal 
 
 ## Inline layouts
 
-Use `inline` on UiLayout, UiFlowLayout, UiStartEndLayout, or UiGridLayout
+Use `inline` on UiLayout, [`UiFlowLayout`](UiFlowLayout.md), [`UiStartEndLayout`](UiStartEndLayout.md), or [`UiGridLayout`](UiGridLayout.md)
 when the layout is part of a button, a rich picker slot, or another
 phrasing-content host. The root and item wrappers are phrasing-compatible.
 Direction, alignment, allocation and theme spacing follow the chosen
@@ -217,7 +217,7 @@ This three-child example assumes header and footer are present. If a business co
 
 Core applies defaults, validates current options, flattens participating children, preserves their keys, and checks requirements. Backends receive [`UiLayoutViewBinding`](../backend/layout.md#uilayoutviewbinding), render child allocations, and own geometry, gaps, and scroll focus styling. Core does not generate CSS or prescribe backend DOM. Invalid options, nonpositive shares, mismatched counts, unnamed scrollports, and unsupported combinations throw. Build manifests must declare statically known [capability requirements](#backend-capabilities); runtime checking is not an arbitrary template scanner.
 
-Use [UiGridLayout](UiGridLayout.md) for equal-width shared columns and automatic rows, [UiRegionLayout](UiRegionLayout.md) for adjustable adjacent region splits, and [UiDrawer](UiDrawer.md) with [UiDrawerLayout](UiDrawerLayout.md) for retained drawer expansion and docking. UiLayout itself supplies no resize or drawer state. General grid spans/placement, reversed order, compact rails, allocation persistence, and general strategy negotiation are outside these APIs. Use ordinary Vue composition for conditional children. Card/header/footer presentation belongs to separate frame/composition contracts.
+Use [`UiGridLayout`](UiGridLayout.md) for equal-width shared columns and automatic rows, [`UiRegionLayout`](UiRegionLayout.md) for adjustable adjacent region splits, and [`UiDrawer`](UiDrawer.md) with [`UiDrawerLayout`](UiDrawerLayout.md) for retained drawer expansion and docking. UiLayout itself supplies no resize or drawer state. General grid spans/placement, reversed order, compact rails, allocation persistence, and general strategy negotiation are outside these APIs. Use ordinary Vue composition for conditional children. Card/header/footer presentation belongs to separate frame/composition contracts.
 
 ## Verification
 

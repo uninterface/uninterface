@@ -30,7 +30,7 @@ export interface UiRegionLayoutDivision {
 
 ## Usage
 
-Describes space allocation by region name for [UiRegionLayout](../components/UiRegionLayout.md). Every numeric value must be positive and finite. Content allocation uses intrinsic content size; numeric values divide distributable space proportionally and require full extent on the arrangement axis when participating.
+Describes space allocation by region name for [`UiRegionLayout`](../components/UiRegionLayout.md). Every numeric value must be positive and finite. Content allocation uses intrinsic content size; numeric values divide distributable space proportionally and require full extent on the arrangement axis when participating.
 
 Unspecified start/end shares use content size. Unspecified main receives one proportional share when the arrangement axis is full, otherwise content size. Omitted regions use no space; their settings are retained by the binding for when they participate. Invalid entries and unknown region names fail even if that region is absent.
 

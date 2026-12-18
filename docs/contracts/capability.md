@@ -78,9 +78,9 @@ application requests the inline wrapper mode.
 
 ### Control focus
 
-`button.group.v1` provides [UiButtonGroup](../api/components/UiButtonGroup.md) with horizontal and vertical presentation, accessible group naming and independent mixed actions and toggles. Require each child's capabilities separately, including `button.toggle.v1` for [UiToggleButton](../api/components/UiToggleButton.md).
+`button.group.v1` provides [`UiButtonGroup`](../api/components/UiButtonGroup.md) with horizontal and vertical presentation, accessible group naming and independent mixed actions and toggles. Require each child's capabilities separately, including `button.toggle.v1` for [`UiToggleButton`](../api/components/UiToggleButton.md).
 
-`control.focus.v1` declares the asynchronous focus handle for UiButton, UiToggleButton, UiTextInput, UiCheckbox, UiSwitch, UiSelect, UiMultiSelect, UiRadioGroup, UiCheckboxGroup, UiSegmentedSelect and UiInputFrame. UiNumberInput uses the same guarantee through its frame and editor in both layouts. The [common focus API](../guides/controls.md#focus) defines the results, and the [backend reference](../api/backend/controls.md#uifocushandle) defines view obligations. The focus handles on temporal inputs, file inputs and upload regions belong to their respective component contracts. Disabled handling remains part of each control's base interaction contract.
+`control.focus.v1` declares the asynchronous focus handle for [`UiButton`](../api/components/UiButton.md), [`UiToggleButton`](../api/components/UiToggleButton.md), [`UiTextInput`](../api/components/UiTextInput.md), [`UiCheckbox`](../api/components/UiCheckbox.md), [`UiSwitch`](../api/components/UiSwitch.md), [`UiSelect`](../api/components/UiSelect.md), [`UiMultiSelect`](../api/components/UiMultiSelect.md), [`UiRadioGroup`](../api/components/UiRadioGroup.md), [`UiCheckboxGroup`](../api/components/UiCheckboxGroup.md), [`UiSegmentedSelect`](../api/components/UiSegmentedSelect.md) and [`UiInputFrame`](../api/components/UiInputFrame.md). [`UiNumberInput`](../api/components/UiNumberInput.md) uses the same guarantee through its frame and editor in both layouts. The [common focus API](../guides/controls.md#focus) defines the results, and the [backend reference](../api/backend/controls.md#uifocushandle) defines view obligations. The focus handles on temporal inputs, file inputs and upload regions belong to their respective component contracts. Disabled handling remains part of each control's base interaction contract.
 
 ### Optional strategy preferences
 
@@ -104,7 +104,7 @@ Verify that supported requirements pass, absent identifiers fail, invalid theme 
 
 ## Component and presentation declarations
 
-Text editor extensions declare `input.text.readonly.v1`, `input.text.password.v1` and `input.text.multiline.v1`. Their exact behavior and backend obligations are defined by [UiTextInput](../api/components/UiTextInput.md). These capabilities are independent of `input.text.v1` and `control.focus.v1`; declare each capability separately. `theme.color-mode.v1` covers the shared application ownership/inheritance contract, not merely a toolkit's ability to render a dark palette.
+Text editor extensions declare `input.text.readonly.v1`, `input.text.password.v1` and `input.text.multiline.v1`. Their exact behavior and backend obligations are defined by [`UiTextInput`](../api/components/UiTextInput.md). These capabilities are independent of `input.text.v1` and `control.focus.v1`; declare each capability separately. `theme.color-mode.v1` covers the shared application ownership/inheritance contract, not merely a toolkit's ability to render a dark palette.
 
 `input.radio-group.v1` and `input.checkbox-group.v1` require the full corresponding [choice group](../guides/choice-groups.md) contract, including async source states, retained values, naming, availability and keyboard/focus behavior. `input.checkbox.tristate.v1` additionally requires sentinel representation, mixed presentation and indeterminate-to-checked activation; it is independent of binary checkbox support.
 

@@ -57,18 +57,18 @@ import { UiInputFrame } from '@uninterface/uninterface'
 
 | Child | Contract |
 | --- | --- |
-| Single-line UiTextInput | Implicit whole-string draft, or explicit `projection`; inherits restrictions, naming, feedback and shared surface |
-| UiButton | Keeps native action/form semantics and visible action focus; blocked under frame readonly unless `allowWhenReadonly`; reset remains blocked |
+| Single-line [`UiTextInput`](UiTextInput.md) | Implicit whole-string draft, or explicit `projection`; inherits restrictions, naming, feedback and shared surface |
+| [`UiButton`](UiButton.md) | Keeps native action/form semantics and visible action focus; blocked under frame readonly unless `allowWhenReadonly`; reset remains blocked |
 | [`UiToggleButton`](UiToggleButton.md) | Participates as an action that toggles an independent boolean mode. A read-only frame blocks activation unless `allowWhenReadonly` is set. A disabled frame always blocks activation, as do the toggle's own `readonly`, `disabled` and `loading` states. |
-| [UiSpacer](UiSpacer.md) | Invisible content participant; receives spare inline space after capped editors grow; no value or tab stop |
-| UiIcon | Passive square artwork, preserving its existing optional accessible name |
+| [`UiSpacer`](UiSpacer.md) | Invisible content participant; receives spare inline space after capped editors grow; no value or tab stop |
+| [`UiIcon`](UiIcon.md) | Passive square artwork, preserving its existing optional accessible name |
 | Text and passive native wrappers | No value binding or extra focus stop; supported wrappers are listed in the guide |
-| UiPopover | Cooperating forwarder: host/reference participates; popup content starts outside frame field/surface scope; engagement remains coordinated |
+| [`UiPopover`](UiPopover.md) | Cooperating forwarder: host/reference participates; popup content starts outside frame field/surface scope; engagement remains coordinated |
 | Custom declared participant | Must fulfill the public declaration/runtime contract and explicitly forward selected children |
 
 ## Usage
 
-Use in UiField and an application initialized with createUiApplication. Requires backend `input.frame.v1`, `input.frame.cooperation.v1` and `control.focus.v1`. Use an ordinary UiField for a single string editor and `group` for several named projections. See the [usage and extension guide](../../guides/input-frames.md).
+Use in [`UiField`](UiField.md) and an application initialized with createUiApplication. Requires backend `input.frame.v1`, `input.frame.cooperation.v1` and `control.focus.v1`. Use an ordinary UiField for a single string editor and `group` for several named projections. See the [usage and extension guide](../../guides/input-frames.md).
 
 The [content slots](#slots) can interleave [supported children](#supported-composition). The frame obtains its value owner through UiField.
 

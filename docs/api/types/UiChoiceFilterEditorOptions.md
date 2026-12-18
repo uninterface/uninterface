@@ -1,7 +1,9 @@
 # UiChoiceFilterEditorOptions
 
-Options for createUiChoiceFilterEditor: - `selection: 'single' | 'multiple'`: matches the criterion's string or readonly string-array value.
-- `options: UiEntrySource`: static or asynchronous business choices with stable string keys, localized text, optional disabled state and one level of groups.
+[`createUiChoiceFilterEditor`](../functions/createUiChoiceFilterEditor.md) accepts two options.
+
+- `selection: 'single' | 'multiple'` matches the criterion's string or readonly string-array value.
+- `options` accepts a static or asynchronous [`UiEntrySource`](UiEntrySource.md). Choices use stable string keys and localized text. They can be disabled or organized into one level of groups.
 
 ## API
 

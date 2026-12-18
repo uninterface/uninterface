@@ -47,7 +47,7 @@ import { UiNotice } from '@uninterface/uninterface'
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [UiButton strategies](UiButton.md#strategies) | Bound delivery `button` nodes | Each delivery action resolves its own button treatment. Notice variant follows the explicit prop or delivery. |
+| [`UiButton` strategies](UiButton.md#strategies) | Bound delivery `button` nodes | Each delivery action resolves its own button treatment. Notice variant follows the explicit prop or delivery. |
 
 ## Usage
 

@@ -232,7 +232,7 @@ Use `ssr: true` with the same explicit `idPrefix` on server and client for serve
 <UiIcon name="warning" tone="warning" aria-label="Attention required" />
 ```
 
-The [catalogue](../api/constants/uiIconNames.md) defines 58 required names. Every backend maps them to its default artwork. `UiEntry.icon` in UiMenu/UiNavMenu uses the same catalogue automatically. UiSelect currently presents text labels; native HTML select options cannot contain this SVG composition. A custom menu icon slot may replace this composition.
+The [catalogue](../api/constants/uiIconNames.md) defines 58 required names. Every backend maps them to its default artwork. `UiEntry.icon` in [`UiMenu`](../api/components/UiMenu.md)/[`UiNavMenu`](../api/components/UiNavMenu.md) uses the same catalogue automatically. [`UiSelect`](../api/components/UiSelect.md) currently presents text labels; native HTML select options cannot contain this SVG composition. A custom menu icon slot may replace this composition.
 
 Override mappings once at setup:
 
@@ -266,7 +266,7 @@ This changes `add` only; `create` keeps the backend default even when both use a
 
 An override replaces a complete named definition; other defaults remain intact. Supply a complete alternative mapping to replace the set. Vue components can render SVG, font artwork or multicolor variants. Supply `mirrorInRtl: true` only for logical directional symbols. A `tones` map selects authored component variants and rejects unsupported explicit tones; without it, monochrome artwork uses the backend's theme foreground. Omitted tone inherits surrounding foreground for monochrome artwork and preserves authored multicolor colors. Icon names do not imply color.
 
-UiIcon fits proportional artwork into a square that follows the surrounding text size by default. Use [UiIcon's size prop](../api/components/UiIcon.md) when the icon needs a specific side length. The parent owns spacing and alignment. Decorative icons are hidden from assistive technology. Give a meaningful standalone icon an `aria-label` and give an icon-only button its own action name.
+UiIcon fits proportional artwork into a square that follows the surrounding text size by default. Use [`UiIcon`'s size prop](../api/components/UiIcon.md) when the icon needs a specific side length. The parent owns spacing and alignment. Decorative icons are hidden from assistive technology. Give a meaningful standalone icon an `aria-label` and give an icon-only button its own action name.
 
 For icons beside text and controls, see [text and icons in a horizontal row](design-principles.md#text-and-icons-in-a-horizontal-row).
 
@@ -326,4 +326,4 @@ Verify that locale aliases and script-safe fallback choose compatible resources;
 
 Inspect icon overrides, optional tones, square occupancy and directional mirroring in a browser. Change languages with a field error and a selected async candidate already visible. Verify that both labels update without clearing the draft or reloading candidates. Visual quality, full RTL behavior and assistive-technology support require separate acceptance evidence.
 
-For dynamic text in reusable definitions, use [`UiTextSource` and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.
+Use [`UiTextSource`](../api/types/UiTextSource.md) for [dynamic text in reusable definitions](text-sources.md). Keep stable identities independent of labels. Ordinary component text props continue to use Vue bindings.

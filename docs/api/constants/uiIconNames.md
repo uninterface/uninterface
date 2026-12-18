@@ -123,7 +123,7 @@ export declare const uiIconNames: readonly [
 | `globe` | Worldwide or geographical scope; does not automatically mean language selection. |
 | `calendar` | Date/calendar concept. |
 | `time` | Time concept; does not itself imply a loading or pending state. |
-| `file` | Generic file content; the default does not replace MIME-family artwork in UiFilePreview. |
+| `file` | Generic file content; the default does not replace MIME-family artwork in [`UiFilePreview`](../components/UiFilePreview.md). |
 | `image` | Image content. |
 | `attachment` | Attached content or its association with an owning item. |
 | `email` | Email address/message content. |

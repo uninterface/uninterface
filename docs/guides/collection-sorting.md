@@ -45,7 +45,7 @@ Capability enforcement must cover initial queries and programmatic query changes
 
 ## Current implementation and limits
 
-- UiListOptions.sorting declares runtime allowed keys and single/multiple support; UiListBinding.sorting exposes its immutable snapshot.
+- [`UiListOptions.sorting`](../api/types/UiListOptions.md) declares the allowed keys and single or multiple sorting. [`UiListBinding.sorting`](../api/types/UiListBinding.md) exposes its immutable snapshot.
 - Initial and programmatic queries enforce keys, unique clauses, directions and cardinality.
 - Table header actions offer only allowed column associations. Single mode replaces the previous clause; multiple mode preserves priority.
 - createUiCollectionSortBinding supplies live query/labels to both sort adaptations. It creates no second session or data read.
@@ -54,7 +54,7 @@ Capability enforcement must cover initial queries and programmatic query changes
 
 Acceptance for the capability implementation must demonstrate: unsortable columns have no sorting action; only declared keys reach the source; a single-level source never receives two user clauses; multi-level requests retain priority across edits; table and external controls agree; invalid initial/programmatic requests are reported; and remote results are never locally re-sorted. Check header keyboard interaction, visible direction/priority and native toolkit integration separately across backends.
 
-See [list sessions and sources](lists.md), [UiTableColumn](../api/components/UiTableColumn.md), [`UiListOptions`](../api/types/UiListOptions.md), and the [collection ownership map](collections.md).
+See [list sessions and sources](lists.md), [`UiTableColumn`](../api/components/UiTableColumn.md), [`UiListOptions`](../api/types/UiListOptions.md), and the [collection ownership map](collections.md).
 
 
 ## External sorting presentations

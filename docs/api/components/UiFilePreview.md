@@ -54,7 +54,7 @@ None.
 
 ## Usage
 
-Place this component where the business composition needs an independent preview, for example beside UiFileInput. [UiUploadRegion](../../contracts/upload-region.md) also supports optional internal preview through its preview prop; its backend owns that arrangement, with no content slots. An external preview owns its own URL lifetime and never controls acquisition locks.
+Place this component where the business composition needs an independent preview, for example beside [`UiFileInput`](UiFileInput.md). [`UiUploadRegion`](UiUploadRegion.md) also supports [optional internal preview](../../contracts/upload-region.md) through its preview prop; its backend owns that arrangement, with no content slots. An external preview owns its own URL lifetime and never controls acquisition locks.
 
 Without thumbnail mode, image media types delegate to the image-only UiImagePreview (including its broken-image fallback), without a caption; other files show a file icon, filename and size. No Open file action or implicit click-to-open behavior is included.
 
@@ -68,7 +68,7 @@ Tile centers a large icon above the filename and size. Row puts a smaller icon a
 
 Icons are decorative and never introduce extra visible type labels or actions. A previewUrl does not change the original file's media type or imply a document-thumbnail contract.
 
-Use inside [UiPreviewRegion](UiPreviewRegion.md) when a read-only field frame is needed. The renderer adds no border. Without thumbnail mode, images retain the existing image-only branch; presentation applies only to non-image content. Upload-region previews use Tile by default too, without ancestor-specific rearrangement. Collection design remains a separate concern.
+Use inside [`UiPreviewRegion`](UiPreviewRegion.md) when a read-only field frame is needed. The renderer adds no border. Without thumbnail mode, images retain the existing image-only branch; presentation applies only to non-image content. Upload-region previews use Tile by default too, without ancestor-specific rearrangement. Collection design remains a separate concern.
 
 ## Thumbnail summaries
 

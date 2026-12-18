@@ -53,7 +53,7 @@ None.
 <UiImagePreview :file="photo" width="auto" height="auto" />
 ```
 
-For a preview beside a form input, [UiPreviewRegion](UiPreviewRegion.md) supplies a visibly framed, read-only control surface inside UiField. UiField owns its label and feedback; the image itself remains borderless.
+For a preview beside a form input, [`UiPreviewRegion`](UiPreviewRegion.md) supplies a visibly framed, read-only control surface inside UiField. UiField owns its label and feedback; the image itself remains borderless.
 
 With neither dimension specified, the view uses its containing block's available width/height. Percentage height requires a definite containing height; a content-height ancestor does not create one. Unbounded auto dimensions follow intrinsic image sizing. Explicitly supplying only one dimension leaves the other auto and uses the loaded natural aspect ratio. The image stays within the containing bounds. When both bounds exist, contain leaves unused space transparent; stretch fills the entire rectangle. For SVG sources, the SVG’s own viewBox/preserveAspectRatio policy also controls its internal artwork. An SVG intended to visibly distort in stretch mode should use preserveAspectRatio="none"; contain still fits its intrinsic ratio. The component does not rewrite source SVG documents.
 

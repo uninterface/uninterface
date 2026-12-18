@@ -1,6 +1,6 @@
 # UiIndicatorBinding
 
-A read-only reactive projection from a controller to [UiIndicator](../components/UiIndicator.md).
+A read-only reactive projection from a controller to [`UiIndicator`](../components/UiIndicator.md).
 
 ## API
 

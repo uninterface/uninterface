@@ -131,9 +131,9 @@ const reviewed = ref(false)
 
 Run your Vue app and activate **Mark reviewed**. The button becomes disabled and **Request reviewed.** appears as a status message. The example keeps its state in memory. The application decides what reviewing means and how to persist it. The button provides action semantics, and the backend supplies its appearance and interaction treatment. The heading and explanatory content remain ordinary HTML.
 
-[UiApp](api/components/UiApp.md) supplies the application surface through the selected backend and inherits the document typography established by backend assembly. It follows ordinary document flow; the application supplies its content and internal layouts. Individual Uninterface components can also be used without UiApp.
+[`UiApp`](api/components/UiApp.md) supplies the application surface through the selected backend and inherits the document typography established by backend assembly. It follows ordinary document flow; the application supplies its content and internal layouts. Individual Uninterface components can also be used without UiApp.
 
-[UiContent](api/components/UiContent.md) gives ordinary content backend-owned insets while preserving the available outer width. Use it inside main/footer or other intended content areas; UiApp itself remains free of content padding and width constraints.
+[`UiContent`](api/components/UiContent.md) gives ordinary content backend-owned insets while preserving the available outer width. Use it inside main/footer or other intended content areas; UiApp itself remains free of content padding and width constraints.
 
 Initialize the application with `createUiApplication` from `@uninterface/uninterface/setup`. Message resources and icon overrides belong to setup, independently of component nesting. See [localization and icons](guides/localization-and-icons.md).
 

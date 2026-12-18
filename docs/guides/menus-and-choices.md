@@ -1,6 +1,6 @@
 # Menus and asynchronous choices
 
-Use [`UiEntry`](../api/types/UiEntry.md) definitions to describe available things, then choose the host matching their meaning: UiSelect for a field value, UiMenu for actions/selectable settings, or UiNavMenu for navigation. All share [createUiEntryControl](../api/functions/createUiEntryControl.md).
+Use [`UiEntry`](../api/types/UiEntry.md) definitions to describe available things, then choose the host matching their meaning: [`UiSelect`](../api/components/UiSelect.md) for a field value, [`UiMenu`](../api/components/UiMenu.md) for actions/selectable settings, or [`UiNavMenu`](../api/components/UiNavMenu.md) for navigation. All share [createUiEntryControl](../api/functions/createUiEntryControl.md).
 
 Define stable keys and text labels. Use groups for labelled peers, submenus for separately opened collections, and separators for boundaries. Keep item content non-interactive; richer local rendering retains a text fallback. Sources can return arrays immediately or load asynchronously. Do not expose backend loading plumbing to consumers of a business component.
 
@@ -52,12 +52,12 @@ The collapsed select displays the chosen label or a hidden placeholder. Unloaded
 
 Use a controllable source in your test. Select a candidate, start another request, clear the source and then complete the old request. Verify that the old results are discarded and that both clearing and a later failed load preserve the selected value.
 
-For dynamic text in reusable definitions, use [`UiTextSource` and the text-source practice](text-sources.md). Keep stable identities independent of labels; ordinary component text props continue to use Vue bindings.
+Use [`UiTextSource`](../api/types/UiTextSource.md) for [dynamic text in reusable definitions](text-sources.md). Keep stable identities independent of labels. Ordinary component text props continue to use Vue bindings.
 
 ## React to a user selection
 
-Use `@selection-change` on [UiSelect](../api/components/UiSelect.md) or
-[UiMultiSelect](../api/components/UiMultiSelect.md) when a dependent workflow
+Use `@selection-change` on [`UiSelect`](../api/components/UiSelect.md) or
+[`UiMultiSelect`](../api/components/UiMultiSelect.md) when a dependent workflow
 should run only after a person changes the draft. The handler receives the
 new and previous keys after the write. In a department/project editor this
 lets a person changing the department clear the project while loading a saved

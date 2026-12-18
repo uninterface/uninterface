@@ -72,7 +72,7 @@ Consumers declare UiListOptions.sorting and provide business labels through crea
 
 Check both table/cards and wide/narrow layouts, independent active icons, exclusive panels, draft retention, live choice/range policies, rule Add/field/direction/move/remove, single/multiple constraints, source errors, Reset, RTL and keyboard operation. DOM tests establish interaction and ownership; browser checks establish geometry.
 
-See [header adaptations](header-adaptations.md), [filter adaptations](filter-adaptations.md), [sorting capabilities](collection-sorting.md) and [UiCollectionHeader](../api/components/UiCollectionHeader.md).
+See [header adaptations](header-adaptations.md), [filter adaptations](filter-adaptations.md), [sorting capabilities](collection-sorting.md) and [`UiCollectionHeader`](../api/components/UiCollectionHeader.md).
 
 ## Sort-list presentation details
 

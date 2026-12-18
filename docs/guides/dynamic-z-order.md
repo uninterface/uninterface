@@ -11,7 +11,7 @@ Uninterface owns stacking relationships and derives CSS values. Ordinary attache
 </UiRegionLayout>
 ```
 
-`UiLayout`, `UiFlowLayout` and `UiGridLayout` address participating allocations by zero-based source-order indices. Use `{ 0: { above: [1] } }` when position is intentional. Use `[{ part: firstRef, order: { above: [secondRef] } }]` when the same keyed child should remain above the other after reordering. Pass registered component refs or explicit handles; don't inspect `$el`. Empty refs remain pending. Unknown names, invalid indices, duplicate aliases and live outside-layout refs fail explicitly.
+[`UiLayout`](../api/components/UiLayout.md), [`UiFlowLayout`](../api/components/UiFlowLayout.md) and [`UiGridLayout`](../api/components/UiGridLayout.md) address participating allocations by zero-based source-order indices. Use `{ 0: { above: [1] } }` when position is intentional. Use `[{ part: firstRef, order: { above: [secondRef] } }]` when the same keyed child should remain above the other after reordering. Pass registered component refs or explicit handles; don't inspect `$el`. Empty refs remain pending. Unknown names, invalid indices, duplicate aliases and live outside-layout refs fail explicitly.
 
 A part orders its allocation wrapper. Its child's `zOrder` describes a separate participant inside that allocation. Raising a child cannot raise the allocation. Columns, wrapping, scrolling and RTL do not change numeric addressing. `v-show` keeps identity; unmount removes it.
 

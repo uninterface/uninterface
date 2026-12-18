@@ -22,7 +22,7 @@ import { UiBreadcrumbs } from '@uninterface/uninterface'
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `default` | None | Supplies manual UiBreadcrumb declarations when no binding is used. |
+| `default` | None | Supplies manual [`UiBreadcrumb`](UiBreadcrumb.md) declarations when no binding is used. |
 
 ### Events
 
@@ -34,7 +34,7 @@ import { UiBreadcrumbs } from '@uninterface/uninterface'
 
 | Listener or mode | Target | Behavior |
 | --- | --- | --- |
-| Supported DOM observations | Navigation landmark | Native root listeners address the navigation landmark. Put step-specific listeners on manual UiBreadcrumb declarations. Use the navigation binding for path state. |
+| Supported DOM observations | Navigation landmark | Native root listeners address the navigation landmark. Put step-specific listeners on manual [`UiBreadcrumb`](UiBreadcrumb.md) declarations. Use the navigation binding for path state. |
 
 ### Strategies
 
@@ -52,7 +52,7 @@ Use `binding?: UiBreadcrumbsBinding` or direct UiBreadcrumb declarations. Option
 
 Core resolves manual or bound hierarchy. Backends own the landmark, ordered trail, link/text targets and decorative separators. Native breadcrumb themes determine link, hover and current-location presentation. Core passes label content and guarded navigation attributes; it does not insert generic UiLink views into native items. This component has no routing or selected-value state.
 
-Bound links follow [UiLink activation rules](UiLink.md#ownership-and-implementation).
+Bound links follow [`UiLink` activation rules](UiLink.md#ownership-and-implementation).
 For an available preceding item, regular and one-time capture handlers can
 cancel the binding request with `preventDefault()`.
 

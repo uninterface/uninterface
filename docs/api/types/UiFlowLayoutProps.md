@@ -22,7 +22,7 @@ export type UiFlowLayoutProps = Omit<UiLayoutProps, 'division'>
 
 Type alias
 
-Describes direction, cross-axis alignment, wrapping, extent, scrolling and accessible scroll naming for [UiFlowLayout](../components/UiFlowLayout.md). All members are optional. Content allocation is fixed; proportional division belongs to UiLayout.
+Describes direction, cross-axis alignment, wrapping, extent, scrolling and accessible scroll naming for [`UiFlowLayout`](../components/UiFlowLayout.md). All members are optional. Content allocation is fixed; proportional division belongs to UiLayout.
 
 Inherits [`UiLayoutProps`](UiLayoutProps.md), including `width`, `height`, `'aria-label'`, `zOrder` and `zParts`. The [stacking props](UiZLayoutProps.md) order the composition or its participating allocations independently of content division.
 

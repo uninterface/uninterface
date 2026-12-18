@@ -74,9 +74,9 @@ const control = createUiFormControl(
 onUnmounted(() => control.dispose())
 ```
 
-Inside that component, pass `control` and `props.save` to [UiForm](../api/components/UiForm.md), and bind the individual controls through [UiField](../api/components/UiField.md). Keep dirty indicators, validation feedback, and reset actions with the editing workflow. Use `control.bindings.submitButton` and `control.bindings.resetButton` to connect button roles, loading, and availability once; see [control bindings](control-bindings.md). The consumer does not need access to the whole control merely to display the form. UiForm supplies no automatic result messages. This business component explicitly owns save-result notices or other delivery, including whole-form rule issues, safe error wording, announcements and dismissal. See [application-owned results](../api/components/UiForm.md#application-owned-results).
+Inside that component, pass `control` and `props.save` to [`UiForm`](../api/components/UiForm.md), and bind the individual controls through [`UiField`](../api/components/UiField.md). Keep dirty indicators, validation feedback, and reset actions with the editing workflow. Use `control.bindings.submitButton` and `control.bindings.resetButton` to connect button roles, loading, and availability once; see [control bindings](control-bindings.md). The consumer does not need access to the whole control merely to display the form. UiForm supplies no automatic result messages. This business component explicitly owns save-result notices or other delivery, including whole-form rule issues, safe error wording, announcements and dismissal. See [application-owned results](../api/components/UiForm.md#application-owned-results).
 
-Use [UiLayout](../api/components/UiLayout.md) for arrangement and responsive allocation. Ordinary HTML remains suitable for content such as a heading. Avoid backend classes, concrete spacing, or toolkit validation managers in the business component. Presentation changes must preserve its editing session.
+Use [`UiLayout`](../api/components/UiLayout.md) for arrangement and responsive allocation. Ordinary HTML remains suitable for content such as a heading. Avoid backend classes, concrete spacing, or toolkit validation managers in the business component. Presentation changes must preserve its editing session.
 
 ## State the model and save policy
 
@@ -148,7 +148,7 @@ Verify the pattern by stopping a borrowing view and then editing: whole-form val
 
 A focused create/edit dialog can package its form session and modal behind one typed operation. Follow the [form-integrated modal pattern](form-modals.md) for a single completion-action footer, native submission, retry and dirty-close policy.
 
-A reusable record browser can package domain fields and actions with [UiCollectionView](collection-views.md). Keep query/selection ownership explicit and editor sessions outside replaceable table/card views. Ordinary consumers should not reconstruct field definitions for each presentation.
+A reusable [record browser](collection-views.md) can package domain fields and actions with [`UiCollectionView`](../api/components/UiCollectionView.md). Keep query/selection ownership explicit and editor sessions outside replaceable table/card views. Ordinary consumers should not reconstruct field definitions for each presentation.
 
 ## Document and verify the composition
 

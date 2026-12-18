@@ -1,6 +1,6 @@
 # UiDivisionValue
 
-The allocation of one participating [UiLayout](../components/UiLayout.md#space-division-and-ordering) child.
+The allocation of one participating [`UiLayout`](../components/UiLayout.md#space-division-and-ordering) child.
 
 ## API
 

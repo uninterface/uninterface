@@ -1,6 +1,6 @@
 # UiRegionLayoutProps
 
-Interface  for direct or computed [UiRegionLayout](../components/UiRegionLayout.md) bindings: The shared props are direction, align, width, height, scroll, aria-label, zOrder and zParts. All are optional; defaults are documented by the component. [`UiZLayoutProps`](UiZLayoutProps.md) defines component and allocation stacking. The optional [`UiRegionScrollPolicy`](UiRegionScrollPolicy.md) selects grouped scrolling in a bounded host; its validation and fixed-membership restrictions apply. Division is a named region object instead of a positional child array. Wrapping and baseline alignment are not part of the region arrangement.
+Interface  for direct or computed [`UiRegionLayout`](../components/UiRegionLayout.md) bindings: The shared props are direction, align, width, height, scroll, aria-label, zOrder and zParts. All are optional; defaults are documented by the component. [`UiZLayoutProps`](UiZLayoutProps.md) defines component and allocation stacking. The optional [`UiRegionScrollPolicy`](UiRegionScrollPolicy.md) selects grouped scrolling in a bounded host; its validation and fixed-membership restrictions apply. Division is a named region object instead of a positional child array. Wrapping and baseline alignment are not part of the region arrangement.
 
 ## API
 

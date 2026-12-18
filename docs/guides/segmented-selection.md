@@ -1,6 +1,6 @@
 # Segmented selection
 
-Use [UiSegmentedSelect](../api/components/UiSegmentedSelect.md) when a person chooses one value from a few concise alternatives and benefits from seeing them together: load outcome, display mode, frequency or direction. Joined segments make the current choice and alternatives visible without opening a menu. UiRadioGroup remains appropriate for longer labels/descriptions; UiSelect keeps larger choice sets compact. Use tabs for content-panel navigation.
+Use [`UiSegmentedSelect`](../api/components/UiSegmentedSelect.md) when a person chooses one value from a few concise alternatives and benefits from seeing them together: load outcome, display mode, frequency or direction. Joined segments make the current choice and alternatives visible without opening a menu. [`UiRadioGroup`](../api/components/UiRadioGroup.md) remains appropriate for longer labels/descriptions; [`UiSelect`](../api/components/UiSelect.md) keeps larger choice sets compact. Use tabs for content-panel navigation.
 
 ## Ownership and ordinary usage
 
@@ -99,6 +99,6 @@ Treat the overall field label like a select label. Regional `above`/`beside`/`fl
 
 The choice captions are internal option names, not external checkable labels. Keep them readable and associated with each radio target. Clicking the overall field label focuses the current enabled option (or the first enabled option / named fallback) without choosing a different value. Disabled editors reject that focus request. Backend views own this composite focus integration and accessible required/help/error state; consumers do not supply DOM IDs or focus handlers.
 
-UiSegmentedSelect uses an ordinary UiField without `group`. UiRadioGroup and UiCheckboxGroup require `group`. Reusing choice interaction code does not require exposing its internal grouping through the author-facing field contract. No new schema, value owner or strategy is needed.
+[`UiSegmentedSelect`](../api/components/UiSegmentedSelect.md) uses an ordinary [`UiField`](../api/components/UiField.md) without `group`. [`UiRadioGroup`](../api/components/UiRadioGroup.md) and [`UiCheckboxGroup`](../api/components/UiCheckboxGroup.md) require `group`. Reusing choice interaction code does not require exposing its internal grouping through the author-facing field contract. No new schema, value owner or strategy is needed.
 
 Acceptance includes ordinary field markup, all label modes and restoration, desktop/mobile label requests, label activation without selection, disabled focus guards, keyboard navigation, codec/validation/reset, source refresh and retained choices. DOM regressions verify structure, associations and state; browser visual, pointer, scrolling and assistive-technology acceptance remain separate.

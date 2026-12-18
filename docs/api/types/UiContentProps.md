@@ -1,6 +1,6 @@
 # UiContentProps
 
-Used by [UiContent](../components/UiContent.md)'s ordinary content-hosting props.
+Used by [`UiContent`](../components/UiContent.md)'s ordinary content-hosting props.
 
 ## API
 

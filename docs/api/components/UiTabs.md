@@ -1,6 +1,6 @@
 # UiTabs
 
-Presents an in-page tab bar. Content is declared separately with [UiTabPanel](UiTabPanel.md), and selection is coordinated through a [`UiTabsBinding`](../types/UiTabsBinding.md).
+Presents an in-page tab bar. Content is declared separately with [`UiTabPanel`](UiTabPanel.md), and selection is coordinated through a [`UiTabsBinding`](../types/UiTabsBinding.md).
 
 ## API
 
@@ -23,7 +23,7 @@ import { UiTabs } from '@uninterface/uninterface'
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `default` | None | Supplies UiTab declarations for the tablist. |
+| `default` | None | Supplies [`UiTab`](UiTab.md) declarations for the tablist. |
 
 ### Events
 

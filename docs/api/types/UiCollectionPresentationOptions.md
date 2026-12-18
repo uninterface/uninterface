@@ -1,6 +1,6 @@
 # UiCollectionPresentationOptions
 
-Width preferences for [UiCollectionView](../components/UiCollectionView.md)’s `cards-grid` presentation.
+Width preferences for [`UiCollectionView`](../components/UiCollectionView.md)’s `cards-grid` presentation.
 
 ## API
 

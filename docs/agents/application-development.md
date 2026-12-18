@@ -48,7 +48,7 @@ discard a draft. See [business components](../guides/business-components.md).
 
 The [implementation summary](../api/README.md) distinguishes
 working APIs from research. In particular, additional locale packs require native mapping and acceptance, color-mode support requires the backend capability and explicit application ownership or host inheritance, and
-strategy use must follow the implemented [UiStrategy API](../api/components/UiStrategy.md) and its backend support limits.
+strategy use must follow the implemented [`UiStrategy` API](../api/components/UiStrategy.md) and its backend support limits.
 
 Missing required support is an error. Report the requirement and affected
 backend; do not silently substitute weaker behavior or invent a public prop.
@@ -62,9 +62,9 @@ Use the relevant guide for the task:
 | Edit and save data | Keep fields/codecs inside the business composition. Supply domain rules and a save operation; let the form control coordinate validation and submission. | [Business components](../guides/business-components.md) |
 | Create/edit in a modal | Use one footer for Save and Cancel, explicitly associate the footer submit button with the body form, and define save/retry/dismissal policy. Add Reset only for a business requirement. | [Form-integrated modals](../guides/form-modals.md) |
 | Browse a collection | Prefer shared field/action declarations for conventional table/card presentations. Own queries and selection once; retain editor sessions outside replaceable views. | [Collection views](../guides/collection-views.md) |
-| Connect submit/reset actions | Pass `control.bindings.submitButton` or `control.bindings.resetButton` intact to UiButton within its matching UiForm, or use explicit native form association for external actions. Avoid duplicate click handlers and independently maintained busy flags. | [Control bindings](../guides/control-bindings.md) |
+| Connect submit/reset actions | Pass `control.bindings.submitButton` or `control.bindings.resetButton` intact to [`UiButton`](../api/components/UiButton.md) within its matching [`UiForm`](../api/components/UiForm.md), or use explicit native form association for external actions. Avoid duplicate click handlers and independently maintained busy flags. | [Control bindings](../guides/control-bindings.md) |
 | Validate or normalize input | Await field/form validation. Parsing and rules may be asynchronous; formatting is synchronous. Normalize through the documented parse-and-format flow, without an invented codec method. | [Validation](../guides/validation.md) |
-| Arrange content | Use UiLayout, UiFlowLayout or UiRegionLayout for supported arrangements; UiContent owns content insets. State the scroll owner and provide the required accessible name. | [Application layouts](../guides/application-layouts.md) |
+| Arrange content | Use [`UiLayout`](../api/components/UiLayout.md), [`UiFlowLayout`](../api/components/UiFlowLayout.md) or [`UiRegionLayout`](../api/components/UiRegionLayout.md) for supported arrangements; [`UiContent`](../api/components/UiContent.md) owns content insets. State the scroll owner and provide the required accessible name. | [Application layouts](../guides/application-layouts.md) |
 | Adapt to environment | Observe responsive context and derive layout props. Keep detection and breakpoint mechanics outside business compositions. Preserve control state when presentation changes. | [Responsive layouts](../guides/responsive-layouts.md) |
 | Choose or navigate entries | Keep entry-source, selection, current navigation and popup state distinct. Use the documented async state and model-value behavior; application routing remains application-owned. | [Menus and choices](../guides/menus-and-choices.md) |
 | Express color meaning | Use supported semantic roles. Theme color and button treatment are separate; exact colors remain with the theme. | [Theme colors](../guides/theme-colors.md) |

@@ -6,9 +6,9 @@ Start here to choose or customize collection presentation. This is the consolida
 
 | Layer | Owns | Built-in exports | Selection |
 | --- | --- | --- | --- |
-| Header | Search/filter/sort/reset/action/info arrangement and disclosure | `collectionHeaderLongRow`, `collectionHeaderNarrowExpandable` | `uiCollectionHeaderPresentation` through UiStrategy |
-| Collection of filter/sort criteria | Several filters or sort rules as editor content or badge lists | `collectionFilterPanel`, `collectionFilterBadges`, `collectionSortPanel`, `collectionSortSelect`, `collectionSortBadges` | Reactive `filterPanel` / `sortPanel` props on UiCollectionHeader, or direct `.view(context)` reuse |
-| Individual filter editor | One search, choice or range view and its completion affordances | `filterSearchInput`, `filterChoiceList`, `filterChoiceSelect`, `filterRangeCompact`, `filterRangeStacked` | `uiSearchFilterPresentation`, `uiChoiceFilterPresentation`, `uiRangeFilterPresentation` through UiStrategy |
+| Header | Search/filter/sort/reset/action/info arrangement and disclosure | `collectionHeaderLongRow`, `collectionHeaderNarrowExpandable` | `uiCollectionHeaderPresentation` through [`UiStrategy`](../api/components/UiStrategy.md) |
+| Collection of filter/sort criteria | Several filters or sort rules as editor content or badge lists | `collectionFilterPanel`, `collectionFilterBadges`, `collectionSortPanel`, `collectionSortSelect`, `collectionSortBadges` | Reactive `filterPanel` / `sortPanel` props on [`UiCollectionHeader`](../api/components/UiCollectionHeader.md), or direct `.view(context)` reuse |
+| Individual filter editor | One search, choice or range view and its completion affordances | `filterSearchInput`, `filterChoiceList`, `filterChoiceSelect`, `filterRangeCompact`, `filterRangeStacked` | `uiSearchFilterPresentation`, `uiChoiceFilterPresentation`, `uiRangeFilterPresentation` through [`UiStrategy`](../api/components/UiStrategy.md) |
 
 The middle layer uses the public type `UiCollectionPanelAdaptation<Context>`, but may render inline badges and is not restricted to an expandable panel. Header selection does not automatically select a collection presentation or individual editor. A header can host badges; a badge Add popup can host a choice list; each selection has its own context and responsibility.
 
@@ -25,7 +25,7 @@ Business filter controls own meaning, summary, accepted values, drafts, codecs, 
 | Single-sort panel | Default collectionSortPanel with single-mode binding | Delegates to collectionSortSelect: inline field/No sort selection with direction and trash icons |
 | Search | No agreed strategy answer | `filterSearchInput` |
 | Choice | Column **or badge** popover; 1–6 ready flat ordinary options; every selected key present | `filterChoiceList` (checkboxes for multiple, radios for single) |
-| Choice | Other context, empty/large/grouped/unready options, or missing selected keys | `filterChoiceSelect` (UiMultiSelect or UiSelect) |
+| Choice | Other context, empty/large/grouped/unready options, or missing selected keys | `filterChoiceSelect` ([`UiMultiSelect`](../api/components/UiMultiSelect.md) or [`UiSelect`](../api/components/UiSelect.md)) |
 | Range | No agreed strategy answer, in any context | `filterRangeCompact` |
 
 Six options is a library heuristic, not a web standard. A forced choice-list strategy can override it, but its author must ensure the source and native groups can represent all choices. `filterRangeStacked` is explicitly selectable; narrow screens and vertically stacked panels do not select it automatically. Defaults use the configured responsive environment, not a measurement of the header container. Built-in rows still wrap to fit available width.
@@ -58,7 +58,7 @@ const sorting = computed(() =>
 // Pass sorting using <UiCollectionHeader :sort-panel="sorting">.
 ```
 
-The header selector above restates the library default for illustration; ordinary consumers need not attach it. The sort expression is an application policy, not a library default. `filterPanel` and `sortPanel` currently accept objects, not selector functions. Compute the selected object or bind an ordinary reactive expression. They do not participate in strategy-family agreement, depth or blocking. Header/filter strategy scope and blocking follow [UiStrategy](../api/components/UiStrategy.md).
+The header selector above restates the library default for illustration; ordinary consumers need not attach it. The sort expression is an application policy, not a library default. `filterPanel` and `sortPanel` currently accept objects, not selector functions. Compute the selected object or bind an ordinary reactive expression. They do not participate in strategy-family agreement, depth or blocking. Header/filter strategy scope and blocking follow [`UiStrategy`](../api/components/UiStrategy.md).
 
 For strategy selections, `undefined` abstains. Supported answers selecting the same object agree; conflicting objects or no answer restore the default. Identical names do not make different objects equal. There is no universal nearest/local/last-wins rule. A filter selector returning an adaptation for another pattern is invalid. Adaptation names and custom filter usages require no registration; adding a custom view does not mean adding a built-in pattern or a backend.
 
@@ -69,7 +69,7 @@ For strategy selections, `undefined` abstains. Supported answers selecting the s
 | Nonempty `search`, `actions`, `info` slots | Supplied concerns; the header adaptation decides their placement |
 | Nonempty `sort` slot | Overrides generated sort content, so `sortPanel` does not replace that slot |
 | `sortBinding` without nonempty sort slot | Generates sort content using `sortPanel`; source capabilities still govern eligibility |
-| Nonempty `filters` slot | Supplies filter views; otherwise nonempty `filterBindings` generates UiCollectionFilter views |
+| Nonempty `filters` slot | Supplies filter views; otherwise nonempty `filterBindings` generates [`UiCollectionFilter`](../api/components/UiCollectionFilter.md) views |
 | Default `filterPanel` | Long-row renders filter content inline; narrow-expandable calls the stacked panel |
 | Alternative `filterPanel` plus `filterBindings` | Both built-in headers use that adaptation; it can enumerate bindings or call the render callback |
 | Alternative `filterPanel` without `filterBindings` | Narrow `renderPanel('filters')` uses it; long-row renders the supplied slot directly |

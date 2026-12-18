@@ -1,6 +1,6 @@
 # Choice groups and three-value checkboxes
 
-Use UiRadioGroup to choose one value and UiCheckboxGroup to edit membership in a set. Each belongs inside one UiField with `group`, which supplies the field control, group label, help, required semantics and feedback. Individual options have their own labels and optional descriptions. A reusable business component should own the fields, codec selection, rules, sources and form session; its consumers supply typed initial data and a save operation. See [business component ownership](business-components.md).
+Use [`UiRadioGroup`](../api/components/UiRadioGroup.md) to choose one value and [`UiCheckboxGroup`](../api/components/UiCheckboxGroup.md) to edit membership in a set. Each belongs inside one [`UiField`](../api/components/UiField.md) with `group`, which supplies the field control, group label, help, required semantics and feedback. Individual options have their own labels and optional descriptions. A reusable business component should own the fields, codec selection, rules, sources and form session; its consumers supply typed initial data and a save operation. See [business component ownership](business-components.md).
 
 ## Values and codecs
 
@@ -142,4 +142,4 @@ With `cycle-indeterminate`, click/label/touch/Space activation cycles false → 
 
 Verify business codec round trips and the submitted snapshot, unordered dirty comparison, reset/accept, parse failures and async stale protection. Exercise missing initial values, disappearing disabled selections, loading/error/empty sources, explicit repair and source recovery. Test failed submission by pointer and Enter, option-first recovery without value changes, fallback naming/tabindex cleanup, keyboard/forced-colors focus, and per-option names/descriptions and group feedback in a real browser. Shared test operations come from `@uninterface/testing/playwright`; backend adapters resolve actual interaction targets without selecting by duplicated labels or forcing clicks.
 
-For joined, concise single-choice presentation, use [UiSegmentedSelect](segmented-selection.md). It reuses this value/source contract and defaults to horizontal segments, but belongs inside an ordinary UiField without group. Internal radio-group semantics do not impose a grouped-field presentation.
+For [joined single-choice presentation](segmented-selection.md), use [`UiSegmentedSelect`](../api/components/UiSegmentedSelect.md). It reuses this value/source contract and defaults to horizontal segments, but belongs inside an ordinary UiField without group. Internal radio-group semantics do not impose a grouped-field presentation.

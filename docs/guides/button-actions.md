@@ -2,9 +2,9 @@
 
 The UiButton API implements these authoring choices; there is no automatic action-role classifier.
 
-For a persistent mode such as Bold, use [UiToggleButton](../api/components/UiToggleButton.md). Keep its label stable while the pressed state changes. Use `icon-only` with the icon slot to hide its label visually, or `readonly` for a status that only the owner can change. Toggle treatments are backend-owned and independent of action variants.
+For a persistent mode such as Bold, use [`UiToggleButton`](../api/components/UiToggleButton.md). Keep its label stable while the pressed state changes. Use `icon-only` with the icon slot to hide its label visually, or `readonly` for a status that only the owner can change. Toggle treatments are backend-owned and independent of action variants.
 
-For a single visual unit such as Bold, Italic and Clear formatting, place the buttons directly in a [UiButtonGroup](../api/components/UiButtonGroup.md) with a localized `aria-label`. The group joins the controls and supplies an accessible name without a visible caption. Keep separate form actions in a wrapping [UiLayout](../api/components/UiLayout.md) when they should remain individually spaced.
+For a single visual unit such as Bold, Italic and Clear formatting, place the buttons directly in a [`UiButtonGroup`](../api/components/UiButtonGroup.md) with a localized `aria-label`. The group joins the controls and supplies an accessible name without a visible caption. Keep separate form actions in a wrapping [`UiLayout`](../api/components/UiLayout.md) when they should remain individually spaced.
 
 ## Meaning first, emphasis second
 
@@ -74,7 +74,7 @@ Carbon gives destructive actions multiple emphasis levels and pairs principal ac
 
 The specific Yes=success / No=danger convention, lone-action primary/filled rule and primary/neutral pairing are Uninterface authoring choices, not a universal framework standard.
 
-See [UiButton](../api/components/UiButton.md), [UiCollectionButton](../api/components/UiCollectionButton.md), [control bindings](control-bindings.md), and [control presentation principles](design-principles.md).
+See [`UiButton`](../api/components/UiButton.md), [`UiCollectionButton`](../api/components/UiCollectionButton.md), [control bindings](control-bindings.md), and [control presentation principles](design-principles.md).
 
 ## Neutral companion presentation
 

@@ -9,7 +9,7 @@ The operation owner owns loading state, cancellation, errors and retries. Presen
 <UiLoadingIndicator v-if="pending">Loading customer…</UiLoadingIndicator>
 ```
 
-[UiLoadingIndicator](../api/components/UiLoadingIndicator.md) renders activity with optional visible default-slot text. Without text, it supplies a localized accessible label. It has no active/show-label/announce props, actions, masking or request lifecycle. Its surrounding region owns announcements. Backend indicator artwork and existing control-size strategies own presentation. Buttons keep their integrated native loading facilities.
+[`UiLoadingIndicator`](../api/components/UiLoadingIndicator.md) renders activity with optional visible default-slot text. Without text, it supplies a localized accessible label. It has no active/show-label/announce props, actions, masking or request lifecycle. Its surrounding region owns announcements. Backend indicator artwork and existing control-size strategies own presentation. Buttons keep their integrated native loading facilities.
 
 ## Ordinary containers
 
@@ -24,13 +24,13 @@ The operation owner owns loading state, cancellation, errors and retries. Presen
 </UiTable>
 ```
 
-UiCard masks its whole surface, including header and footer. The mask follows its corners without clipping ordinary card descendants or changing the frame's shadow. UiTable, UiList and UiCollectionView derive blocking loading from their binding's initial/replacement read state. Refresh, query changes and page replacement retain their accepted content under the mask. Their optional `loading` prop adds an external condition; false does not suppress binding activity. Infinite accumulation uses an append indicator and keeps accepted content available. Row actions retain their own activity presentation.
+[`UiCard`](../api/components/UiCard.md) masks its whole surface, including header and footer. The mask follows its corners without clipping ordinary card descendants or changing the frame's shadow. [`UiTable`](../api/components/UiTable.md), [`UiList`](../api/components/UiList.md) and [`UiCollectionView`](../api/components/UiCollectionView.md) derive blocking loading from their binding's initial/replacement read state. Refresh, query changes and page replacement retain their accepted content under the mask. Their optional `loading` prop adds an external condition; false does not suppress binding activity. Infinite accumulation uses an append indicator and keeps accepted content available. Row actions retain their own activity presentation.
 
 An initially empty, content-height collection reserves backend-owned space for its loading indicator. Bounded collections use their existing allocation. Masks cover the container's visible local viewport and follow its scroll offsets. They do not change the independent horizontal/vertical overflow policies or unmount content. Loading is separate from failure: a failed main read removes its mask and presents the error empty state. Failed continuation leaves accepted rows visible. The owner remains responsible for resolving its external loading condition on failure/cancellation.
 
 ## Specialized visual components
 
-[UiLoadingRegion](../api/components/UiLoadingRegion.md) is a lower-level composition primitive. It does not discover the intended frame among descendants. The owner supplies [`UiLoadingSurface`](../api/types/UiLoadingSurface.md), with reactive DOM references for the overlay host, interaction target and busy-status target. References may be empty before mounting. Elements must share a document.
+[`UiLoadingRegion`](../api/components/UiLoadingRegion.md) is a lower-level composition primitive. It does not discover the intended frame among descendants. The owner supplies [`UiLoadingSurface`](../api/types/UiLoadingSurface.md), with reactive DOM references for the overlay host, interaction target and busy-status target. References may be empty before mounting. Elements must share a document.
 
 ```vue
 <script setup lang="ts">

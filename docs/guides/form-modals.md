@@ -2,7 +2,7 @@
 
 Use this pattern for a focused create/edit task that should return the user to the collection or detail view they came from. The business component owns the editing workflow and supplies typed results. UiModal supplies the interaction boundary, while UiForm supplies the native form and connects the editing session to persistence. A dedicated page is also appropriate when the task needs its own navigation, long-lived context or several independent work areas.
 
-Compose the existing UiModal, UiForm and UiButton views. See [awaitable modal interactions](modals.md) for lifecycle details and [business components](business-components.md) for encapsulating fields and controls.
+Compose the existing [`UiModal`](../api/components/UiModal.md), [`UiForm`](../api/components/UiForm.md) and [`UiButton`](../api/components/UiButton.md) views. See [awaitable modal interactions](modals.md) for lifecycle details and [business components](business-components.md) for encapsulating fields and controls.
 
 ## Give the consumer a business operation
 
@@ -12,8 +12,8 @@ Package the dialog and form behind typed initial data and a save operation. For 
 |---|---|
 | Calling business feature | Choose the record, supply persistence, and route accepted changes to the correct collection/detail state |
 | Editor composition | Own the draft, fields/codecs, validation, save-result feedback, dirty-close policy and session cleanup |
-| UiForm and its control | Execute the native submit path, validate, coordinate pending state and accept successful values |
-| UiModal and its backend | Present the modal, consult close policy, preserve modality, arrange body/actions and manage focus/scrolling |
+| [`UiForm`](../api/components/UiForm.md) and its control | Execute the native submit path, validate, coordinate pending state and accept successful values |
+| [`UiModal`](../api/components/UiModal.md) and its backend | Present the modal, consult close policy, preserve modality, arrange body/actions and manage focus/scrolling |
 
 Usually create a fresh form session for each modal run. Ordinary prop updates must not overwrite a live draft. Reopening starts from the latest accepted record. Retain a session outside the view only when the business workflow explicitly requires that lifetime, and document who eventually disposes it.
 

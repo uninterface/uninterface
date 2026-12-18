@@ -50,10 +50,10 @@ Special, cross-column and otherwise unrepresented filters belong in a separate s
 
 | Observation | True when |
 | --- | --- |
-| `control.hasColumnSort` | A mounted, active UiTable borrowing the binding declares at least one sortable column and the backend supports column sorting |
-| `control.hasColumnFilter` | A mounted, active UiTable borrowing the binding declares at least one filter slot and the backend supports its header indicator/popup |
+| `control.hasColumnSort` | A mounted, active [`UiTable`](../api/components/UiTable.md) borrowing the binding declares at least one sortable column and the backend supports column sorting |
+| `control.hasColumnFilter` | A mounted, active [`UiTable`](../api/components/UiTable.md) borrowing the binding declares at least one filter slot and the backend supports its header indicator/popup |
 
-UiCollectionView's table mode uses UiTable and therefore reports these features. Cards and UiList do not. Before client mount, including SSR, these observations are false; after mount they settle reactively. They return to false when the last contributing view is deactivated/unmounted or the controller is disposed. Changing declarations updates them without a source request. Disabled controls retain their presentation capabilities.
+[`UiCollectionView`](../api/components/UiCollectionView.md)'s table mode uses [`UiTable`](../api/components/UiTable.md) and therefore reports these features. Cards and [`UiList`](../api/components/UiList.md) do not. Before client mount, including SSR, these observations are false; after mount they settle reactively. They return to false when the last contributing view is deactivated/unmounted or the controller is disposed. Changing declarations updates them without a source request. Disabled controls retain their presentation capabilities.
 
 Repeated reports with unchanged flags do not notify reactive consumers. This allows a business section to consume presentation observations without causing its own layout/slot updates to trigger a reporting loop.
 

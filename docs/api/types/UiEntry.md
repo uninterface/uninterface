@@ -74,7 +74,7 @@ export type UiEntry<P = unknown> =
 | `description` | [`UiTextSource`](UiTextSource.md) | Optional. Supplemental text for items, submenus and groups. |
 | `render` | `() => VNodeChild` | Optional rich content for items, submenus and groups. Keep the text label as fallback. |
 | `icon` | `{ name:` [`UiIconName`](UiIconName.md)`; tone?:` [`UiThemeColor`](UiThemeColor.md)`; }` | Optional. Semantic icon and optional color for an item, submenu or group. |
-| `color` | [`UiThemeColor`](UiThemeColor.md) | Optional item role. [UiSegmentedSelect](../components/UiSegmentedSelect.md) uses it as the segment color, defaulting to `primary`. Other entry consumers ignore it. |
+| `color` | [`UiThemeColor`](UiThemeColor.md) | Optional item role. [`UiSegmentedSelect`](../components/UiSegmentedSelect.md) uses it as the segment color, defaulting to `primary`. Other entry consumers ignore it. |
 | `disabled` | `boolean` | Optional. Makes an item or submenu unavailable for activation. |
 | `shortcut` | [`UiTextSource`](UiTextSource.md) | Optional. Display text for an item's shortcut. |
 | `href` | `string` | Optional native destination for an item. |
@@ -101,6 +101,6 @@ Applications can map activation keys to destinations. Selection rules and select
 
 Implementation must reject invalid structure and duplicate keys, keep disabled items ineligible for activation, and preserve accessible names. Verify the same entry definition can participate in different selection scopes without changing its structure.
 
-UiMenu and UiNavMenu resolve semantic icon names through the application catalogue automatically. An item in `UiEntry<P>` may also carry `payload?: P`, supplied by the application. [UiSelect](../components/UiSelect.md#custom-option-and-selected-value-content) exposes it through its presentation slots. The entry key still identifies the choice, and the label supplies its text. See [UiIcon](../components/UiIcon.md).
+[`UiMenu`](../components/UiMenu.md) and [`UiNavMenu`](../components/UiNavMenu.md) resolve semantic icon names through the application catalogue automatically. An item in `UiEntry<P>` may also carry `payload?: P`, supplied by the application. [`UiSelect`](../components/UiSelect.md#custom-option-and-selected-value-content) exposes it through its presentation slots. The entry key still identifies the choice, and the label supplies its text. See [`UiIcon`](../components/UiIcon.md).
 
 `label`, `description` and item `shortcut` accept [`UiTextSource`](UiTextSource.md). Labels must resolve to nonempty text. Entry-control reads retain these sources; menu/select/choice/navigation projections resolve them reactively, including retained descriptions. Menu entry and icon slots receive resolved strings. Locale changes do not reload entries or change selected keys. See [text sources](../../guides/text-sources.md) for author obligations and acceptance checks.

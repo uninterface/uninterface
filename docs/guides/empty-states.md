@@ -1,6 +1,6 @@
 # Empty states
 
-Use [UiEmpty](../api/components/UiEmpty.md) when a successfully available view has nothing to display. This is a reusable presentation for collections, cards, panels and search results. The owner decides whether the state is empty and supplies its business meaning; the backend supplies the presentation.
+Use [`UiEmpty`](../api/components/UiEmpty.md) when a successfully available view has nothing to display. This is a reusable presentation for collections, cards, panels and search results. The owner decides whether the state is empty and supplies its business meaning; the backend supplies the presentation.
 
 ## Start with the default
 
@@ -8,7 +8,7 @@ Use [UiEmpty](../api/components/UiEmpty.md) when a successfully available view h
 <UiEmpty />
 ```
 
-The default is localized “No items.” It does not add an illustration, action or heading. UiTable, UiList and UiCollectionView already use this presentation for successful zero-item results. Their data area uses the same footprint with an error cause after a failed main read. Pending reads use their loading presentation.
+The default is localized “No items.” It does not add an illustration, action or heading. [`UiTable`](../api/components/UiTable.md), [`UiList`](../api/components/UiList.md) and [`UiCollectionView`](../api/components/UiCollectionView.md) already use this presentation for successful zero-item results. Their data area uses the same footprint with an error cause after a failed main read. Pending reads use their loading presentation.
 
 Distinguish “no records exist” from “no records match” when the owner knows that distinction. Base a query-specific message on the accepted query/result, rather than unsubmitted search text. Neither UiEmpty nor a collection view can infer what arbitrary business filters mean.
 
@@ -23,7 +23,7 @@ Distinguish “no records exist” from “no records match” when the owner kn
 </UiTable>
 ```
 
-The same `#empty` slot works on UiList, UiCollectionView and UiTree. It replaces the entire empty content, so existing plain-text/custom slots remain valid. In UiTree it applies to a successfully loaded empty root. A lazy branch with no children displays as a leaf. Literal labels here are illustrative; production business messages belong to application localization.
+The same `#empty` slot works on [`UiList`](../api/components/UiList.md), [`UiCollectionView`](../api/components/UiCollectionView.md) and [`UiTree`](../api/components/UiTree.md). It replaces the entire empty content, so existing plain-text/custom slots remain valid. In UiTree it applies to a successfully loaded empty root. A lazy branch with no children displays as a leaf. Literal labels here are illustrative; production business messages belong to application localization.
 
 ## Add content only when it helps the task
 
@@ -73,5 +73,5 @@ failed load that leaves the area without usable results. Their defaults
 are “No matching items.” and “Items could not be loaded.” respectively.
 The localized label is passive. The source keeps the actual error. The
 application can add actions or feedback at a chosen location. See
-[UiEmpty](../api/components/UiEmpty.md) and
+[`UiEmpty`](../api/components/UiEmpty.md) and
 [handling source failures](loading.md#handle-failed-source-attempts).

@@ -14,7 +14,7 @@ import { UiTimeInput } from '@uninterface/uninterface'
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `binding` | [`UiTemporalInputBinding`](../types/UiTemporalInputBinding.md) | Required | Temporal editor binding of kind time. In UiField, it must reference the same field. |
+| `binding` | [`UiTemporalInputBinding`](../types/UiTemporalInputBinding.md) | Required | Temporal editor binding of kind time. In [`UiField`](UiField.md), it must reference the same field. |
 | `disabled` | `boolean` | `false` | Adds a local availability restriction. |
 | `readonly` | `boolean` | `false` | Allows inspection and prevents edits. |
 | `presentation` | [`UiTemporalPresentation`](../types/UiTemporalPresentation.md) | Backend default | Requests a supported temporal editor presentation. [Temporal inputs](../../guides/temporal-inputs.md) |

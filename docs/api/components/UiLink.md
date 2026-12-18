@@ -98,7 +98,7 @@ again. An application-only binding can activate without those attributes.
 For a linked card, place the link where HTML allows flow content and keep
 its contents passive. Place separately operable buttons, links, and
 checkboxes outside the anchor. An ordinary
-`link.v1` link can wrap a passive [UiCard](UiCard.md#linked-cards). With
+`link.v1` link can wrap a passive [`UiCard`](UiCard.md#linked-cards). With
 `link.v2`, the nearest enclosed card can display hover, press, visible focus,
 disabled and current state with either link presentation. For a bound link,
 `binding.current` supplies both the accessible state and the card cue.

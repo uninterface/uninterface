@@ -71,7 +71,7 @@ An ordinary item can supply a semantic `color` for
 The editor checks the role against the installed theme when it receives the items.
 
 Static entries and provider results can supply a typed `payload` on individual
-items. For an example using it in a picker, see [UiSelect](../components/UiSelect.md#custom-option-and-selected-value-content).
+items. For an example using it in a picker, see [`UiSelect`](../components/UiSelect.md#custom-option-and-selected-value-content).
 
 Static sources are available immediately; asynchronous providers remain idle until load/search/refresh. Views request loading according to their lifecycle; UiSelect supports deferring it until selection intent through autoLoad=false. Clear unloads a collection without replacing its control or losing retained descriptions. Scopes and source identity are fixed at construction. For a different source integration create a new control, or return updated business data on refresh. No presentation backend or provider is required to use the factory.
 

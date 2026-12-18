@@ -14,7 +14,7 @@ import { UiDateInput } from '@uninterface/uninterface'
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `binding` | [`UiTemporalInputBinding`](../types/UiTemporalInputBinding.md) | Required | Temporal editor binding of kind date. In UiField, it must reference the same field. |
+| `binding` | [`UiTemporalInputBinding`](../types/UiTemporalInputBinding.md) | Required | Temporal editor binding of kind date. In [`UiField`](UiField.md), it must reference the same field. |
 | `disabled` | `boolean` | `false` | Adds a local availability restriction. |
 | `readonly` | `boolean` | `false` | Allows inspection and prevents edits. |
 | `dateFormatWish` | `'YMD' \| 'DMY' \| 'MDY'` | Omitted | Requests date segment order where supported. Omission uses locale order. |

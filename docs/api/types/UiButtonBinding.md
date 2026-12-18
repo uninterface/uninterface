@@ -90,6 +90,6 @@ This example supplies its own task producer, which must guard programmatic invoc
 
 Core checks live availability at activation as well as rendering disabled markup. The producer still owns the atomic execution guard: disabled rendering is not a concurrency lock. Submit guards in the form control cover calls before Vue updates the DOM.
 
-`button.binding.v1` is provided by core. Bound buttons require backend `button.loading.v1`; reset also requires `form.reset.v1`. See [UiButton](../components/UiButton.md) for presentation and accessibility obligations.
+`button.binding.v1` is provided by core. Bound buttons require backend `button.loading.v1`; reset also requires `form.reset.v1`. See [`UiButton`](../components/UiButton.md) for presentation and accessibility obligations.
 
 Acceptance: independent producers use the same contract; reactive changes preserve the button; loading or disabled blocks activation, and only clearing both restores availability; local restrictions cannot weaken producer restrictions; mismatched hosts/conflicting props fail; multiple submit buttons share one operation; reset stays idle during save; failures release activity; removal of a consuming view does not end control state.

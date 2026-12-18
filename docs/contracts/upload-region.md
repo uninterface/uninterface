@@ -1,6 +1,6 @@
 # Upload region contract
 
-See [UiUploadRegion](../api/components/UiUploadRegion.md), the [workflow factory](../api/functions/createUiUploadRegionControl.md), [progress](../api/components/UiUploadProgress.md) and the [usage guide](../guides/files.md). Broader asynchronous receiving and general nested fill hosting are not supported.
+See [`UiUploadRegion`](../api/components/UiUploadRegion.md), the [workflow factory](../api/functions/createUiUploadRegionControl.md), [progress](../api/components/UiUploadProgress.md) and the [usage guide](../guides/files.md). Broader asynchronous receiving and general nested fill hosting are not supported.
 
 ## Meaning and ownership
 

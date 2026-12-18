@@ -44,7 +44,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [UiField strategies](UiField.md#strategies) | Child `field` nodes | Each field resolves its own presentation within the form’s logical scope. |
+| [`UiField` strategies](UiField.md#strategies) | Child `field` nodes | Each field resolves its own presentation within the form’s logical scope. |
 
 ## Usage
 
@@ -70,7 +70,7 @@ The save callback is the submission integration point. The component boundary er
 
 For a modal-hosted editor, follow [form-integrated modals](../../guides/form-modals.md): place Save and Cancel in one modal footer and associate Save with the body form. Reset remains available when the business task calls for it.
 
-UiForm is unframed. Use [UiContent](UiContent.md) for an inset or [UiCard](UiCard.md) for a framed surface. Field and action spacing belongs to the form or the layouts composed inside it.
+UiForm is unframed. Use [`UiContent`](UiContent.md) for an inset or [`UiCard`](UiCard.md) for a framed surface. Field and action spacing belongs to the form or the layouts composed inside it.
 
 ## Behavior and responsibilities
 

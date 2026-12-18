@@ -36,4 +36,4 @@ Use reactive getters or a reactive object. The component reads live state rather
 
 The component does not inspect the producer's concrete control or own its lifetime. Backends receive normalized state and callbacks, never this business binding. The expansion control produces stable frozen bindings, disabled and collapsed after disposal. Other producers can implement the same contract without creating an expansion control. Capability: core `collapsible.binding.v1`.
 
-Verify a custom producer, denied requests, reactive changes, local/binding disabled combinations and disposal. See [UiCollapsible](../components/UiCollapsible.md) and [`UiExpansionControl`](UiExpansionControl.md).
+Verify a custom producer, denied requests, reactive changes, local/binding disabled combinations and disposal. See [`UiCollapsible`](../components/UiCollapsible.md) and [`UiExpansionControl`](UiExpansionControl.md).

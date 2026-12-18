@@ -23,7 +23,7 @@ import { UiFileCollection } from '@uninterface/uninterface'
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `default` | `{ file:` [`UiFileDescriptor`](../types/UiFileDescriptor.md) `}` | Replaces the preview of one descriptor. Defaults to UiFilePreview. |
+| `default` | `{ file:` [`UiFileDescriptor`](../types/UiFileDescriptor.md) `}` | Replaces the preview of one descriptor. Defaults to [`UiFilePreview`](UiFilePreview.md). |
 
 ### Events
 

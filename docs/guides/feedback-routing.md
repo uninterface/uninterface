@@ -1,6 +1,6 @@
 # Route feedback to a placed notice
 
-Feedback routing connects an operation to a business-chosen inline destination. Create a virtual target, connect a route to it, and place a bound [UiNotice](../api/components/UiNotice.md) above fields, a table or modal content. No feedback-area component or required provider is involved. This page covers UiNotice targets; [toasts and notifications](toasts-and-notifications.md) supply additional automatically presented destinations.
+Feedback routing connects an operation to a business-chosen inline destination. Create a virtual target, connect a route to it, and place a bound [`UiNotice`](../api/components/UiNotice.md) above fields, a table or modal content. No feedback-area component or required provider is involved. This page covers UiNotice targets; [toasts and notifications](toasts-and-notifications.md) supply additional automatically presented destinations.
 
 ```vue
 <script setup lang="ts">
@@ -38,7 +38,7 @@ onScopeDispose(() => {
 
 The target retains one current delivery. Sending again replaces it; replaced, dismissed, reset and disposed handles are inactive. Their updates/dismissals are harmless and cannot affect a successor. `item.active` is reactive. `item.update(patch)` merges content; `item.update(getter)` replaces the content source. Sending the same text again is a new delivery. The inline target uses replacement. Floating targets have independently configured admission/queue policies.
 
-A bound notice infers visibility from the binding. With no delivery it renders no view. Direct children of UiLayout/UiFlowLayout/UiGridLayout and supporting UiRegionLayout slots release their allocation; these layouts observe an explicit core-component participation predicate. Arbitrary business wrappers remain opaque and must manage their own conditional allocation. No parent template is rewritten. Removing a borrowing notice view does not dismiss feedback or dispose its route: it can be placed again against the same target. Create the target at the lifetime that should own the feedback, for example in an editor's owning session, or outside a dialog for feedback that must survive dialog removal.
+A bound notice infers visibility from the binding. With no delivery it renders no view. Direct children of [`UiLayout`](../api/components/UiLayout.md)/[`UiFlowLayout`](../api/components/UiFlowLayout.md)/[`UiGridLayout`](../api/components/UiGridLayout.md) and supporting [`UiRegionLayout`](../api/components/UiRegionLayout.md) slots release their allocation; these layouts observe an explicit core-component participation predicate. Arbitrary business wrappers remain opaque and must manage their own conditional allocation. No parent template is rewritten. Removing a borrowing notice view does not dismiss feedback or dispose its route: it can be placed again against the same target. Create the target at the lifetime that should own the feedback, for example in an editor's owning session, or outside a dialog for feedback that must survive dialog removal.
 
 ## Content, translations and actions
 

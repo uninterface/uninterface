@@ -44,4 +44,4 @@ sameUiSelectionKeys(['omega', 'omega'], ['omega']) // true
 sameUiSelectionKeys(['omega', 'archived'], ['omega']) // false
 ```
 
-[UiTree](../components/UiTree.md) uses this comparison before publishing a multiple-selection update. Use it as the field's `inputEquals` when [dirty state](createUiFieldControl.md) should follow selection membership.
+[`UiTree`](../components/UiTree.md) uses this comparison before publishing a multiple-selection update. Use it as the field's `inputEquals` when [dirty state](createUiFieldControl.md) should follow selection membership.

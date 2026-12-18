@@ -1,6 +1,6 @@
 # UiDrawerMode
 
-Required by [UiDrawer](../components/UiDrawer.md).
+Required by [`UiDrawer`](../components/UiDrawer.md).
 
 ## API
 

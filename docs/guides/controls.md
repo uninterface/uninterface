@@ -1,18 +1,18 @@
 # Common control API
 
-Use this guide to compose field editors and manage their availability and focus without depending on backend markup. The current field editors are [UiTextInput](../api/components/UiTextInput.md), [UiCheckbox](../api/components/UiCheckbox.md), [UiSelect](../api/components/UiSelect.md), [UiRadioGroup](../api/components/UiRadioGroup.md), and [UiCheckboxGroup](../api/components/UiCheckboxGroup.md). [UiButton](../api/components/UiButton.md) is an action rather than a value editor; it shares disabled and focus behavior but obtains its state from its own props or button binding.
+Use this guide to compose field editors and manage their availability and focus without depending on backend markup. Examples of field editors include [`UiTextInput`](../api/components/UiTextInput.md), [`UiCheckbox`](../api/components/UiCheckbox.md), [`UiSelect`](../api/components/UiSelect.md), [`UiRadioGroup`](../api/components/UiRadioGroup.md), and [`UiCheckboxGroup`](../api/components/UiCheckboxGroup.md). [`UiButton`](../api/components/UiButton.md) is an action rather than a value editor; it shares disabled and focus behavior but obtains its state from its own props or button binding.
 
 ## Input-styled controls
 
 An **input-styled control** fits a field's control area, normally fills its available width, aligns to the logical start (left in LTR, right in RTL), and provides a coherent input frame with visible focus. The closed control normally occupies one row. Textarea is the explicit multiline adaptation; selected values may wrap inside a multiselect's frame.
 
-Choose the component for its business semantics: UiTextInput for editable text, UiSelect for a single choice, and a compact UiMultiSelect for several choices. Their backend supplies the shared look and feel. Arrange the field with normal Uninterface layouts and form strategies; no business-side width or border CSS is required. The [contract and applicability table](../contracts/input-styled-controls.md) describe backend duties and current exceptions, including bounded native multiselect-listbox presentation. Temporal ranges share a frame while retaining separately named endpoint editors.
+Choose the component for its business semantics: [`UiTextInput`](../api/components/UiTextInput.md) for editable text, [`UiSelect`](../api/components/UiSelect.md) for a single choice, and a compact [`UiMultiSelect`](../api/components/UiMultiSelect.md) for several choices. Their backend supplies the shared look and feel. Arrange the field with normal Uninterface layouts and form strategies; no business-side width or border CSS is required. The [contract and applicability table](../contracts/input-styled-controls.md) describe backend duties and current exceptions, including bounded native multiselect-listbox presentation. Temporal ranges share a frame while retaining separately named endpoint editors.
 
-For a compound editor, use [UiInputFrame with UiTextInput](input-frames.md) to make several named parts and supporting content act as one input-styled control. The owning composition still defines values, operations and validation. Field editors such as checkboxes can have other presentations; this term is a shared style agreement, not a required superclass or an extra author-selected prop.
+For a [compound editor](input-frames.md), use [`UiInputFrame`](../api/components/UiInputFrame.md) with `UiTextInput` to make several named parts and supporting content act as one input-styled control. The owning composition still defines values, operations and validation. Field editors such as checkboxes can have other presentations; this term is a shared style agreement, not a required superclass or an extra author-selected prop.
 
 ## Props and ownership
 
-There are no mandatory props common to every editor. Each editor requires a surrounding [UiField](../api/components/UiField.md), which supplies the field control and accessibility relationships. UiSelect additionally requires an entry control for its choices. Consult each component reference for its specific props.
+There are no mandatory props common to every editor. Each editor requires a surrounding [`UiField`](../api/components/UiField.md), which supplies the field control and accessibility relationships. [`UiSelect`](../api/components/UiSelect.md) additionally requires an entry control for its choices. Consult each component reference for its specific props.
 
 | Common editor prop | Type | Default | Meaning |
 |---|---|---|---|
@@ -84,9 +84,9 @@ Verify each editor with local, UiField and control-level disabling, including si
 
 ## Scope limits
 
-UiTextInput additionally supports `readonly`, `type="password"` and `multiline`; see its reference for combinations and target behavior. Readonly permits focus, selection and copying while rejecting user edits; it does not exclude the field from validation or submission, and business control operations retain their normal behavior. UiCheckbox, UiSelect and UiButton have no readonly contract. Autofocus is not a shared guaranteed prop. Date/time editors need not use text-specific options.
+[`UiTextInput`](../api/components/UiTextInput.md) additionally supports `readonly`, `type="password"` and `multiline`; see its reference for combinations and target behavior. Readonly permits focus, selection and copying while rejecting user edits; it does not exclude the field from validation or submission, and business control operations retain their normal behavior. [`UiCheckbox`](../api/components/UiCheckbox.md), [`UiSelect`](../api/components/UiSelect.md) and [`UiButton`](../api/components/UiButton.md) have no readonly contract. Autofocus is not a shared guaranteed prop. Date/time editors need not use text-specific options.
 
-UiRadioGroup and UiCheckboxGroup also support disabled and the shared focus handle. See [choice groups](choice-groups.md) for group focus entry, async choices and codec mapping. UiCheckbox supports explicitly enabled tristate values; ordinary activation resolves the third value rather than cycling through it.
+[`UiRadioGroup`](../api/components/UiRadioGroup.md) and [`UiCheckboxGroup`](../api/components/UiCheckboxGroup.md) also support disabled and the shared focus handle. See [choice groups](choice-groups.md) for group focus entry, async choices and codec mapping. `UiCheckbox` supports explicitly enabled tristate values; ordinary activation resolves the third value rather than cycling through it.
 
 ## Component events and native listeners
 
@@ -99,7 +99,7 @@ or subscription.
 
 Use **Native listeners** to find the DOM target. For example, observe
 `@blur` on a text editor for its `FocusEvent`; observe `@blur` on
-[UiInputFrame](../api/components/UiInputFrame.md) for departure from its
+[`UiInputFrame`](../api/components/UiInputFrame.md) for departure from its
 logical interaction area. The frame event has no argument. A native listener
 receives the original browser event. Read `currentTarget` while the
 listener is running. Vue's `.once`, `.capture`, `.passive` and key

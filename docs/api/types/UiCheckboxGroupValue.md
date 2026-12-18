@@ -1,6 +1,6 @@
 # UiCheckboxGroupValue
 
-`string[]` is the checkbox group editing representation. It contains unique stable choice keys; [] is empty and membership is unordered. Configure a field inputEquals comparator for set-style dirty equality. Missing selected keys survive source refresh. See [UiCheckboxGroup](../components/UiCheckboxGroup.md).
+`string[]` is the checkbox group editing representation. It contains unique stable choice keys; [] is empty and membership is unordered. Configure a field inputEquals comparator for set-style dirty equality. Missing selected keys survive source refresh. See [`UiCheckboxGroup`](../components/UiCheckboxGroup.md).
 
 ## API
 

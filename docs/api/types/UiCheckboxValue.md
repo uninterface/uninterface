@@ -1,6 +1,6 @@
 # UiCheckboxValue
 
-`boolean | 'indeterminate'` is the standalone checkbox editing representation. Binary mode accepts only booleans; tristate accepts the sentinel. Activation resolves indeterminate to true, then toggles booleans. Codecs may map it to a business value such as null. See [UiCheckbox](../components/UiCheckbox.md).
+`boolean | 'indeterminate'` is the standalone checkbox editing representation. Binary mode accepts only booleans; tristate accepts the sentinel. Activation resolves indeterminate to true, then toggles booleans. Codecs may map it to a business value such as null. See [`UiCheckbox`](../components/UiCheckbox.md).
 
 ## API
 

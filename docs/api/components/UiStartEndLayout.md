@@ -64,7 +64,7 @@ resizable pane.
 Both slots are optional. A lone group stays at its assigned edge. Empty text,
 comments and false conditional branches take no space. A component supplied
 through a slot owns its own rendering. Groups can contain multiple children.
-Use a nested [UiFlowLayout](UiFlowLayout.md) to arrange those children as peers
+Use a nested [`UiFlowLayout`](UiFlowLayout.md) to arrange those children as peers
 and let them wrap within their group. Each group receives at most the offered
 width. Content that cannot shrink or wrap may overflow.
 
@@ -81,5 +81,5 @@ It preserves the same full-width allocation and start/end behavior.
 `end` allocations. See [dynamic stacking](../../guides/dynamic-z-order.md).
 
 Declare `layout.start-end.v1`, `layout.linear.v1`, `layout.reactive.v1`,
-`layout.wrap.v1` and `layout.align.v2`. The component uses the backend
-[UiLayout view](../backend/layout.md#uilayoutviewbinding).
+`layout.wrap.v1` and `layout.align.v2`. The component uses the [backend view](../backend/layout.md#uilayoutviewbinding)
+for [`UiLayout`](UiLayout.md).

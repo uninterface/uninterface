@@ -1,6 +1,6 @@
 # uiLayoutDensity
 
-Request closer or wider separation between related layout items without choosing CSS gaps or changing their data/control ownership. Implemented for UiLayout, UiFlowLayout, UiStartEndLayout and UiGridLayout. See [layout density](../../guides/layout-density.md) for an independent-checkbox example.
+Request closer or wider separation between related layout items without choosing CSS gaps or changing their data/control ownership. Implemented for [`UiLayout`](../components/UiLayout.md), [`UiFlowLayout`](../components/UiFlowLayout.md), [`UiStartEndLayout`](../components/UiStartEndLayout.md) and [`UiGridLayout`](../components/UiGridLayout.md). See [layout density](../../guides/layout-density.md) for an independent-checkbox example.
 
 <a name="purpose"></a>
 
@@ -36,7 +36,7 @@ export declare const uiLayoutDensity: UiStrategyFactory<UiLayoutDensity>
 
 | Return value | Meaning |
 | --- | --- |
-| [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) | An immutable declaration to pass to [UiStrategy.use](../components/UiStrategy.md#props). |
+| [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) | An immutable declaration to pass to [`UiStrategy.use`](../components/UiStrategy.md#props). |
 
 ### Accepted values
 

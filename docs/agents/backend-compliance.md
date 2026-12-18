@@ -69,7 +69,7 @@ extension; that does not justify replacing the select's working facility.
 - [ ] Preserve tree shaking. Avoid an eager render registry, global widget
   catalog registration or loading unselected backends and their styles.
 - [ ] Document global stylesheet/reset effects. Document typography and
-  native context must reach teleported content where needed; UiApp is a frame,
+  native context must reach teleported content where needed; [`UiApp`](../api/components/UiApp.md) is a frame,
   not an implicit owner of all document configuration.
 - [ ] Do not require an arbitrary backend-marker ancestor or mandatory styling
   provider. Retain native toolkit theme classes when they serve a documented

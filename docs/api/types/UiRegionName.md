@@ -20,4 +20,4 @@ export type UiRegionName = (typeof regionNames)[number]
 
 ## Usage
 
-Used by [`UiRegionResizeBoundary`](UiRegionResizeBoundary.md). Core validates names; backends render named allocations while preserving content identity. Verify that removing start does not turn main into a different logical region. See [UiRegionLayout](../components/UiRegionLayout.md).
+Used by [`UiRegionResizeBoundary`](UiRegionResizeBoundary.md). Core validates names; backends render named allocations while preserving content identity. Verify that removing start does not turn main into a different logical region. See [`UiRegionLayout`](../components/UiRegionLayout.md).

@@ -11,7 +11,7 @@ UiCollectionFilter is a logical core view host without a required backend UiColl
 
 ## Common choice-filter adaptation
 
-createUiChoiceFilterEditor is a core composition of existing UiField, UiSelect/UiMultiSelect and UiRadioGroup/UiCheckboxGroup. It introduces no required backend view. A ready short flat column or badge popover list uses expanded choices; other usages and larger/grouped/missing-selection sets use the existing select contracts. Existing compact-picker or bounded-native-listbox presentation remains unchanged. The adaptation must retain field/query ownership, disabled/retained choice behavior, accessible naming and live/explicit policy. See the [common choice editor](../functions/createUiChoiceFilterEditor.md).
+createUiChoiceFilterEditor is a core composition of existing [`UiField`](../components/UiField.md), [`UiSelect`](../components/UiSelect.md)/[`UiMultiSelect`](../components/UiMultiSelect.md) and [`UiRadioGroup`](../components/UiRadioGroup.md)/[`UiCheckboxGroup`](../components/UiCheckboxGroup.md). It introduces no required backend view. A ready short flat column or badge popover list uses expanded choices; other usages and larger/grouped/missing-selection sets use the existing select contracts. Existing compact-picker or bounded-native-listbox presentation remains unchanged. The adaptation must retain field/query ownership, disabled/retained choice behavior, accessible naming and live/explicit policy. See the [common choice editor](../functions/createUiChoiceFilterEditor.md).
 
 
 ## UiCollectionHeader

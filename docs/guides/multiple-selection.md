@@ -1,6 +1,6 @@
 # Multiple selection
 
-Use [UiMultiSelect](../api/components/UiMultiSelect.md) for a compact picker or native multiple listbox editing a set of choices. Use UiCheckboxGroup when the choices should be exposed as individually labelled checkboxes. Both use one field-owned `string[]` raw value and translate it with a codec; neither stores an independent selected-value model in an entry control.
+Use [`UiMultiSelect`](../api/components/UiMultiSelect.md) for a compact picker or native multiple listbox editing a set of choices. Use UiCheckboxGroup when the choices should be exposed as individually labelled checkboxes. Both use one field-owned `string[]` raw value and translate it with a codec; neither stores an independent selected-value model in an entry control.
 
 ```ts
 const field = createUiFieldControl<number[], string[]>([1], {

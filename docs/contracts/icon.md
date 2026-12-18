@@ -16,7 +16,7 @@ Tone uses UiThemeColor, including declared supported extensions. Omitting tone i
 
 Definitions can provide authored tone variants for multicolor artwork. Otherwise the backend supplies a themed foreground. Missing names, unavailable color roles and missing explicit variants fail visibly; an unrelated glyph or different semantic tone is not a fallback. Default artwork remains backend-owned.
 
-Toolkit-internal glyphs are separate. Current catalogue overrides affect UiIcon and UiMenu/UiNavMenu entry icons, not every internal checkbox, submenu arrow or close glyph. Native public customization APIs may extend coverage in a backend, but unsupported internal replacement must not use DOM/CSS tricks. Loading state remains a backend presentation and does not require a catalogue spinner.
+Toolkit-internal glyphs are separate. Current catalogue overrides affect [`UiIcon`](../api/components/UiIcon.md) and [`UiMenu`](../api/components/UiMenu.md)/[`UiNavMenu`](../api/components/UiNavMenu.md) entry icons, not every internal checkbox, submenu arrow or close glyph. Native public customization APIs may extend coverage in a backend, but unsupported internal replacement must not use DOM/CSS tricks. Loading state remains a backend presentation and does not require a catalogue spinner.
 
 ## Backend artwork selection
 
@@ -56,7 +56,7 @@ Logical directional definitions may mirror with writing direction; previous/next
 | Application setup | Named replacements/extensions and any custom asset definitions. |
 | Backend catalogue | Meaning-equivalent defaults, scalable artwork and asset licenses. |
 | Backend icon view | Themed foreground and icon surface. |
-| Core UiIcon | Resolution, explicit support checks, variants, accessibility and logical mirroring. |
+| Core [`UiIcon`](../api/components/UiIcon.md) | Resolution, explicit support checks, variants, accessibility and logical mirroring. |
 | Parent presentation | Allocation, alignment and spacing. |
 
 Catalogue assembly must avoid importing entire icon libraries. The current setup intentionally includes a bounded 58-name subset; this is not a claim of individual-icon tree shaking from a string-indexed map. Ordinary component-only imports remain separate from setup. Assets are local and do not need an external service.
@@ -65,4 +65,4 @@ Catalogue assembly must avoid importing entire icon libraries. The current setup
 
 Each backend must render all required names, honor overrides, preserve square occupancy/proportions, support omitted and explicit tones, and correctly distinguish meaningful/decorative icons. App-specific replacements must not leak to another app. Unknown required names/tones must produce errors. Check native internal coverage separately and verify directional behavior rather than mirroring all SVGs.
 
-See [UiIcon](../api/components/UiIcon.md), [`UiIconDefinition`](../api/types/UiIconDefinition.md), [uiIconNames](../api/constants/uiIconNames.md), and [application localization and icons](../guides/localization-and-icons.md).
+See [`UiIcon`](../api/components/UiIcon.md), [`UiIconDefinition`](../api/types/UiIconDefinition.md), [uiIconNames](../api/constants/uiIconNames.md), and [application localization and icons](../guides/localization-and-icons.md).

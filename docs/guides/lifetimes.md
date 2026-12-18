@@ -61,7 +61,7 @@ needs no transition. Never use the old owner for a reopened record.
 | --- | --- |
 | Draft, validation and list state | Keep the session in the surviving owner. Remount the borrowing editor with `v-if`. Its local state starts fresh. |
 | Complete editor instance | Give each opening its own `KeepAlive` boundary with a conditional editor inside. Remove that boundary on close. |
-| All visited panels on the page | Use [UiTabPanel](../api/components/UiTabPanel.md). Hidden panels stay mounted. Timers and background work need an explicit policy. |
+| All visited panels on the page | Use [`UiTabPanel`](../api/components/UiTabPanel.md). Hidden panels stay mounted. Timers and background work need an explicit policy. |
 
 For example, inside a component owning the opening, let the editor borrow
 the form. Removing the outer keyed component releases this opening's cache.

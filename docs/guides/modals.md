@@ -1,6 +1,6 @@
 # Awaitable modal interactions
 
-Use [UiModal](../api/components/UiModal.md) to host a named blocking interaction. Create its [control](../api/functions/createUiModalControl.md) in the owning business component, declare the modal in its template, and await one run at a time. The component may expose a typed business method such as `run(customer)`; callers do not reconstruct its fields or backend lifecycle.
+Use [`UiModal`](../api/components/UiModal.md) to host a named blocking interaction. Create its [control](../api/functions/createUiModalControl.md) in the owning business component, declare the modal in its template, and await one run at a time. The component may expose a typed business method such as `run(customer)`; callers do not reconstruct its fields or backend lifecycle.
 
 ```ts
 const modal = createUiModalControl<Customer>()

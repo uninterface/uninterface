@@ -33,7 +33,7 @@ export declare const uiControlSize: UiStrategyFactory<UiControlSize>
 
 | Return value | Meaning |
 | --- | --- |
-| [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) | An immutable declaration to pass to [UiStrategy.use](../components/UiStrategy.md#props). |
+| [`UiStrategyDeclaration`](../types/UiStrategyDeclaration.md) | An immutable declaration to pass to [`UiStrategy.use`](../components/UiStrategy.md#props). |
 
 ### Accepted values
 

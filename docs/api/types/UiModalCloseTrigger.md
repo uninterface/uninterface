@@ -1,6 +1,6 @@
 # UiModalCloseTrigger
 
-Built-in user dismissal routes accepted by [UiModal](../components/UiModal.md).
+Built-in user dismissal routes accepted by [`UiModal`](../components/UiModal.md).
 
 ## API
 

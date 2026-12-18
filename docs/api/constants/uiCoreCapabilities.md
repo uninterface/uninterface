@@ -45,16 +45,16 @@ selected backend. Check behavior against the linked contracts and their acceptan
 | `feedback.routing.v1` | Producers route and manage feedback through explicit targets. [Feedback routing](../../guides/feedback-routing.md) |
 | `control.lifetime.v1` | [Activity lifetimes](../../contracts/lifetime.md) coordinate hierarchy, cancellation and [participating controls](../../contracts/lifetime.md#participating-controls). |
 | `form.draft.v1` | Form and field controls coordinate drafts and accepted reset baselines. [Form contract](../../contracts/form.md) |
-| `form.focus-recovery.v1` | The form can call application-owned reveal and focus recovery for invalid input. [UiForm behavior](../components/UiForm.md#behavior-and-responsibilities) |
+| `form.focus-recovery.v1` | The form can call application-owned reveal and focus recovery for invalid input. [`UiForm` behavior](../components/UiForm.md#behavior-and-responsibilities) |
 | `form.save.async.v1` | The form validates and submits a snapshot through an asynchronous business operation. [Form submission](../types/UiFormControl.md#submission-and-lifetime) |
 | `form.save.canonical.v1` | Successful, current submissions can explicitly adopt a complete canonical baseline. [Canonical acceptance](../types/UiFormControl.md#accepting-a-canonical-save-result) |
 | `i18n.context.v1` | Localization state is scoped to the owning application. [useUiI18n](../functions/useUiI18n.md) |
 | `i18n.messages.v1` | Application localization resolves namespaced message resources and overrides. [Internationalization contract](../../contracts/i18n.md) |
 | `indicator.binding.v1` | Indicator bindings project activity or status from an owning control. [`UiIndicatorBinding`](../types/UiIndicatorBinding.md) |
 | `input.frame.participation.v1` | Cooperating components participate in a shared field frame through explicit declaration and runtime contracts. [Shared input frames](../../guides/input-frames.md) |
-| `layout.flow.v1` | Core coordinates ordered, content-sized peers with wrapping and alignment options. [UiFlowLayout](../components/UiFlowLayout.md) |
-| `layout.grid.v1` | Core coordinates equal-width grid columns and source-order rows. [UiGridLayout](../components/UiGridLayout.md) |
-| `layout.regions.v1` | Core coordinates named start, main and end allocations. [UiRegionLayout](../components/UiRegionLayout.md) |
+| `layout.flow.v1` | Core coordinates ordered, content-sized peers with wrapping and alignment options. [`UiFlowLayout`](../components/UiFlowLayout.md) |
+| `layout.grid.v1` | Core coordinates equal-width grid columns and source-order rows. [`UiGridLayout`](../components/UiGridLayout.md) |
+| `layout.regions.v1` | Core coordinates named start, main and end allocations. [`UiRegionLayout`](../components/UiRegionLayout.md) |
 | `list.control.v1` | A list session coordinates queries, accepted results, pagination, selection and confirmed operations. Table, list and paginator views have separate backend capabilities. [List sessions](../../guides/lists.md) |
 | `list.value.v1` | An editable collection contributes one value to a parent form and owns its row editors. [`UiListValueControl`](../types/UiListValueControl.md) |
 | `modal.run.v1` | An owned modal control coordinates per-run result, guarded closure and cleanup. [`UiModalControl`](../types/UiModalControl.md) |

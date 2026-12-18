@@ -15,7 +15,7 @@ import { UiFileInput } from '@uninterface/uninterface'
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `file` | [`UiFileDescriptor`](../types/UiFileDescriptor.md)`<File, unknown> \| null` | Omitted | Standalone file value through [v-model:file](#events). A surrounding UiField supplies its draft instead. |
+| `file` | [`UiFileDescriptor`](../types/UiFileDescriptor.md)`<File, unknown> \| null` | Omitted | Standalone file value through [v-model:file](#events). A surrounding [`UiField`](UiField.md) supplies its draft instead. |
 | `disabled` | `boolean` | `false` | Adds a local availability restriction. |
 | `readonly` | `boolean` | `false` | Preserves access to the current file information while preventing changes. |
 | `accept` | `string` | Omitted | Native chooser file type hint. |
@@ -78,7 +78,7 @@ After selection, `attachment.state.input` holds the descriptor and its `value` i
 `File`. Clearing returns the draft to `null`. For standalone ownership, use `v-model:file`
 outside `UiField`.
 
-UiFileInput is an [input-styled control](../../contracts/input-styled-controls.md): chooser trigger, selected filename as text, and clear action share one input surface. It normally fills the field-control allocation, aligns to logical start, and keeps meaningful visible focus across its interactive parts. It does not render a preview or accept a preview slot. Compose [UiFilePreview](UiFilePreview.md) separately when wanted.
+UiFileInput is an [input-styled control](../../contracts/input-styled-controls.md): chooser trigger, selected filename as text, and clear action share one input surface. It normally fills the field-control allocation, aligns to logical start, and keeps meaningful visible focus across its interactive parts. It does not render a preview or accept a preview slot. Compose [`UiFilePreview`](UiFilePreview.md) separately when wanted.
 
 Multiple and directory acquisition are rejected.
 

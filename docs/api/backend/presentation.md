@@ -24,7 +24,7 @@ Supply a default identity glyph when the slot is omitted. Clip both content
 types to the requested shape. Forward the root's accessibility attributes and
 keep the visual image and fallback from exposing duplicate text. Prefer a
 compatible native avatar surface. Declare `avatar.v1` after verifying this
-contract. See [UiAvatar](../components/UiAvatar.md).
+contract. See [`UiAvatar`](../components/UiAvatar.md).
 
 `uiAvatarImageProps(image: NonNullable<UiAvatarViewProps['image']>)` returns
 native image props for `v-bind` on the keyed `<img>`. Use it from
@@ -84,7 +84,7 @@ Document toolkit-wide stylesheet effects separately; a toolkit's own body reset 
 
 Core supplies [uninterface-fill-height](../styling-classes/uninterface-fill-height.md) and [uninterface-fill-width](../styling-classes/uninterface-fill-width.md) for native wrappers that carry an existing layout allocation. Keep sizing, overflow and box-model rules scoped to the relevant backend-owned surfaces. The utilities are supplied through the core stylesheet and work without toolkit setup.
 
-Core-owned layouts need no matching backend view: UiFlowLayout composes UiLayout, while UiGridLayout implements shared grid geometry and consumes only the backend spacing policy.
+Core-owned layouts need no matching backend view: [`UiFlowLayout`](../components/UiFlowLayout.md) composes [`UiLayout`](../components/UiLayout.md), while [`UiGridLayout`](../components/UiGridLayout.md) implements shared grid geometry and consumes only the backend spacing policy.
 
 
 ## Shared theme-color declarations

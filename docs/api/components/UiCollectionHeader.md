@@ -33,7 +33,7 @@ import { UiCollectionHeader } from '@uninterface/uninterface'
 | --- | --- | --- |
 | `search` | None | Primary keyword search, available while panels collapse |
 | `actions` | None | Business commands such as Refresh, New order or selected-item commands |
-| `filters` | None | External UiCollectionFilter views or custom editors. When omitted or directly empty, filterBindings can supply the content. |
+| `filters` | None | External [`UiCollectionFilter`](UiCollectionFilter.md) views or custom editors. When omitted or directly empty, filterBindings can supply the content. |
 | `sort` | None | Sorting editor and supporting content. When omitted or directly empty, sortBinding can supply the editor. |
 | `info` | None | Optional business information, for example a selected count |
 

@@ -31,4 +31,4 @@ export type UiBadgeVariant = 'filled' | 'soft' | 'outline'
 ## Usage
 
 Omitting the variant preserves the backend's default treatment. See
-[UiBadge](../components/UiBadge.md) for examples and capability requirements.
+[`UiBadge`](../components/UiBadge.md) for examples and capability requirements.

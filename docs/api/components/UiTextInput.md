@@ -15,9 +15,9 @@ import { UiTextInput } from '@uninterface/uninterface'
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `type` | `'text' \| 'password' \| 'search'` | `'text'` | Ordinary or masked single-line text; password mode does not encrypt or otherwise protect stored values |
-| `minWidthCharacters` | positive integer | Omitted | Minimum editor allocation in character cells inside UiInputFrame; does not limit input length |
-| `maxWidthCharacters` | positive integer | Omitted | Approximate maximum display width in character cells for a single-line editor inside UiInputFrame; does not limit input length |
-| `projection` | [`UiInputProjection`](../types/UiInputProjection.md) | Omitted | Named string target inside UiInputFrame; omission selects its whole string draft |
+| `minWidthCharacters` | positive integer | Omitted | Minimum editor allocation in character cells inside [`UiInputFrame`](UiInputFrame.md); does not limit input length |
+| `maxWidthCharacters` | positive integer | Omitted | Approximate maximum display width in character cells for a single-line editor inside [`UiInputFrame`](UiInputFrame.md); does not limit input length |
+| `projection` | [`UiInputProjection`](../types/UiInputProjection.md) | Omitted | Named string target inside [`UiInputFrame`](UiInputFrame.md); omission selects its whole string draft |
 | `multiline` | `boolean` | `false` | Edit text with line breaks using a native textarea or toolkit equivalent |
 | `readonly` | `boolean` | `false` | Prevent user edits while allowing focus, selection and copying; preserves validation/submission participation |
 | `disabled` | `boolean` | `false` | Additional editing restriction; see [common control API](../../guides/controls.md) |
@@ -52,7 +52,7 @@ import { UiTextInput } from '@uninterface/uninterface'
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../strategies/uiControlSize.md) | `text-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `text-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [`UiField`](UiField.md#strategies). |
 
 ### Template refs
 
@@ -68,7 +68,7 @@ UiTextInput is an [input-styled control](../../contracts/input-styled-controls.m
 <UiField :field="amount" label="Amount"><UiTextInput inputmode="decimal" /></UiField>
 ```
 
- Must be inside [UiField](UiField.md), in an application initialized with `createUiApplication`. Use a field whose editing representation is a string, such as a string field or an amount field with a string codec.
+ Must be inside [`UiField`](UiField.md), in an application initialized with `createUiApplication`. Use a field whose editing representation is a string, such as a string field or an amount field with a string codec.
 
 Core writes reported text via `field.set`. On blur it awaits `field.validate()`, applying codec parse-and-format before publishing validation feedback. Automatic checks of an already checked field update feedback while preserving the text as typed. Malformed input stays available for correction; formatting a parseable draft does not establish a new baseline. The backend receives a value and accessibility/availability binding, displays the text without coercing it, and reports edits/blur. It owns the native input or equivalent component, DOM event translation, naming/description wiring, visible focus, and the focus handle. It must not parse business values or start a competing validation engine.
 
@@ -104,7 +104,7 @@ An explicit minimum takes precedence over shrinking to a smaller host or a perce
 
 `maxWidthCharacters` caps the editor allocation using the current font's zero-glyph width (`ch`). It is approximate visible capacity, not maxlength, numeric precision or validation. Invalid/nonpositive/noninteger values and use outside a frame throw. Editors retain normal growth when omitted. Capped editors can shrink with the frame allocation; longer text remains editable through native horizontal scrolling. Backends apply the cap to the actual toolkit wrapper, keeping the native input filling its allocation, and preserve focus/identity when it changes. Requires `input.frame.sizing.v2`.
 
-For ten numeric digits plus a decimal separator, use `:max-width-characters="11"`. Additional prefixes, signs, grouping separators and integrated actions consume their own space; applications choose an appropriate capacity. Combine with [UiSpacer](UiSpacer.md#in-an-input-frame) after a currency suffix to leave spare space there. No input length constraint is installed.
+For ten numeric digits plus a decimal separator, use `:max-width-characters="11"`. Additional prefixes, signs, grouping separators and integrated actions consume their own space; applications choose an appropriate capacity. Combine with [`UiSpacer`](UiSpacer.md#in-an-input-frame) after a currency suffix to leave spare space there. No input length constraint is installed.
 
 Framed editors do not validate on individual blur or suggestion acceptance. Updates synchronously invalidate obsolete results; checked-field feedback policy remains active, and whole-interaction departure requests validation. Names/IDs and descriptions are supplied by the field/projection. Native copy/selection and password reveal remain available under readonly; disabled still blocks relevant actions.
 
@@ -134,7 +134,7 @@ Disabling always masks the rendered editor; local visibility resets on disable, 
 
 `suggestions?: UiTextSuggestionsBinding` integrates single-line text completion. It is incompatible with password or multiline mode. Accepted candidates project text into the field; standalone editors request validation, while framed editors leave explicit validation to whole-interaction departure or the owning operation; programmatic synchronization does not search. See the [search guide](../../guides/search.md).
 
-The search control's text-input binding omits candidates whose insertion text exactly equals the draft. The optional `#suggestion` slot customizes option content using the [UiSuggestions slot contract](UiSuggestions.md#api).
+The search control's text-input binding omits candidates whose insertion text exactly equals the draft. The optional `#suggestion` slot customizes option content using the [`UiSuggestions` slot contract](UiSuggestions.md#api).
 
 ## Stacking
 

@@ -48,7 +48,7 @@ Observable checks: type two queries and resolve them out of order; only the late
 
 ## Failures and retry
 
-`UiSuggestions`, searchable `UiSelect` and `UiTextInput` with suggestions
+[`UiSuggestions`](../api/components/UiSuggestions.md), searchable [`UiSelect`](../api/components/UiSelect.md) and [`UiTextInput`](../api/components/UiTextInput.md) with suggestions
 report `load-error(error, { query })` while borrowing the binding. A shared
 owner can use `binding.onLoadError(handler)` instead. The failed query comes
 from the request. A changed query supersedes previous work. Press Enter

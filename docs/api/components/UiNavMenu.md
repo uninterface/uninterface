@@ -118,7 +118,7 @@ Labelled vertical presentations align root icons in a shared leading column. Ico
 
 Labelled side navigation (`vertical-tree` and `vertical-popup`) has zero outer
 inline padding. Supply any shared sidebar inset through its host, such as
-[UiContent](UiContent.md). Use `width="full"` to span the offered width. Root
+[`UiContent`](UiContent.md). Use `width="full"` to span the offered width. Root
 row targets and current highlights reach the menu's inner edges. The backend
 owns padding inside each row and indentation for nested entries.
 `width="content"` requests intrinsic sizing, capped by the parent offer.

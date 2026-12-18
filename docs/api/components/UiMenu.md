@@ -25,7 +25,7 @@ import { UiMenu } from '@uninterface/uninterface'
 | --- | --- | --- |
 | `host` | [`UiMenuHostBindings`](../types/UiMenuHostBindings.md) | Required when using popup mode. Supplies the trigger or context target. Omit in inline mode. |
 | `entry` | `{ entry: Exclude<`[`UiEntryViewNode`](../backend/navigation.md#uientryviewnode)`['entry'], { kind: 'separator'; }>; }` | Renders noninteractive entry content. Omission uses entry.render, then the data label. |
-| `icon` | `{ entry: Exclude<`[`UiEntryViewNode`](../backend/navigation.md#uientryviewnode)`['entry'], { kind: 'separator'; }>; icon?: unknown; }` | Overrides the entry’s catalogue icon. Omission uses UiIcon for declared semantic artwork. |
+| `icon` | `{ entry: Exclude<`[`UiEntryViewNode`](../backend/navigation.md#uientryviewnode)`['entry'], { kind: 'separator'; }>; icon?: unknown; }` | Overrides the entry’s catalogue icon. Omission uses [`UiIcon`](UiIcon.md) for declared semantic artwork. |
 
 ### Events
 
@@ -65,7 +65,7 @@ Inline displays the root collection directly. Popup requires a `host` slot. The 
 
 The `host` slot receives [`UiMenuHostBindings`](../types/UiMenuHostBindings.md). The surrounding composition renders its own elements and applies the relevant bindings through `v-bind`:
 
-- `buttonTrigger` opens/toggles the popup from an actual button and supplies its accessibility state. Use UiButton or a native button with type="button".
+- `buttonTrigger` opens/toggles the popup from an actual button and supplies its accessibility state. Use [`UiButton`](UiButton.md) or a native button with type="button".
 - `contextTrigger` requests the same popup through right-click, ContextMenu or Shift+F10 and supplies a named, focusable group. Use an appropriate native content element. Pair it with a visible trigger for touch/pointer discoverability.
 
 ```vue

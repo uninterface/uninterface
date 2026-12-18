@@ -52,7 +52,7 @@ import { UiSelect } from '@uninterface/uninterface'
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../strategies/uiControlSize.md) | `selection-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `selection-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [`UiField`](UiField.md#strategies). |
 
 ### Template refs
 
@@ -187,7 +187,7 @@ See the [frame contract](../../contracts/frame.md#modal-run-contract).
 
 Supply the [`search` binding](#props) for query-driven candidates. The field continues to own a string key; query text is not the selected value. Candidate acceptance is current/disabled gated. See the [search guide](../../guides/search.md).
 
-When the editor loses focus, it restores the committed label and clears candidates for any abandoned query. Exact label matches remain eligible in search mode. Use the optional `#suggestion` slot in that mode to customize option content with the [UiSuggestions slot contract](UiSuggestions.md#api).
+When the editor loses focus, it restores the committed label and clears candidates for any abandoned query. Exact label matches remain eligible in search mode. Use the optional `#suggestion` slot in that mode to customize option content with the [`UiSuggestions` slot contract](UiSuggestions.md#api).
 
 ## Stacking
 

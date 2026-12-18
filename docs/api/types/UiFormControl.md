@@ -1,6 +1,6 @@
 # UiFormControl
 
-Describes the form session borrowed by [UiForm](../components/UiForm.md). Use `UiFormControl<T>` or the inferred return from `createUiFormControl<T>` to preserve model and field types. The unparameterized form is available for generic view integration.
+Describes the form session borrowed by [`UiForm`](../components/UiForm.md). Use `UiFormControl<T>` or the inferred return from `createUiFormControl<T>` to preserve model and field types. The unparameterized form is available for generic view integration.
 
 ## API
 
@@ -68,7 +68,7 @@ A field revision change invalidates previous whole-form validity/issues and, out
 
 ## Using `validate()` without submitting
 
-Ordinary saving uses `submit(save)`, which always validates before invoking persistence. With [UiForm](../components/UiForm.md), `UiButton :binding="form.bindings.submitButton"` follows that path and presents its activity automatically. An unbound `type="submit"` also submits, but has no automatic state association. Neither a separate validation button nor a preliminary `validate()` call is required.
+Ordinary saving uses `submit(save)`, which always validates before invoking persistence. With [`UiForm`](../components/UiForm.md), `UiButton :binding="form.bindings.submitButton"` follows that path and presents its activity automatically. An unbound `type="submit"` also submits, but has no automatic state association. Neither a separate validation button nor a preliminary `validate()` call is required.
 
 Call `validate(): Promise<boolean>` when a business transition needs valid input without saving, such as moving from an editing step to a review step. It takes no arguments and resolves to `true` only when the current field and form checks pass. Invalid or superseded work resolves to `false`; failure to complete a current check rejects. It returns no model. Synchronous and promise-returning parsers/rules use the same asynchronous contract.
 

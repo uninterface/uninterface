@@ -22,7 +22,7 @@ Relationships between nodes are defined by the concepts involved. There is no un
 
 | Implemented example | Meaning of the relationship |
 |---|---|
-| Field in a form | The named field-control collection passed to [`createUiFormControl`](../api/functions/createUiFormControl.md) establishes participation. Render the field with the corresponding control. Nesting `UiField` inside `UiForm` leaves that collection as supplied. |
+| Field in a form | The named field-control collection passed to [`createUiFormControl`](../api/functions/createUiFormControl.md) establishes participation. Render the field with the corresponding control. Nesting [`UiField`](../api/components/UiField.md) inside [`UiForm`](../api/components/UiForm.md) leaves that collection as supplied. |
 | Content in a modal's footer slot | [`UiModal`](../api/components/UiModal.md#footer-authoring) allocates the footer region. The author owns the arrangement inside the custom footer. |
 | Tooltip or popover anchored to a control | The anchor provides the positioning reference. The [frame contract](frame.md) and component references define state ownership and interaction. |
 

@@ -49,7 +49,7 @@ For static navigation destinations, use the different treatment below; do not ap
 
 UiButton, field editors and other Uninterface controls already supply their own focus presentation. Do not apply this binding to them routinely, because a second treatment may conflict with their native toolkit behavior.
 
-[UiMenu](../api/components/UiMenu.md)'s `contextTrigger` already includes the selected backend's focus presentation together with its contextual interaction and accessibility attributes. Use that complete binding; no additional call is needed. Its `buttonTrigger` supplies button interaction state while the receiving UiButton owns button presentation.
+[`UiMenu`](../api/components/UiMenu.md)'s `contextTrigger` already includes the selected backend's focus presentation together with its contextual interaction and accessibility attributes. Use that complete binding; no additional call is needed. Its `buttonTrigger` supplies button interaction state while the receiving UiButton owns button presentation.
 
 For branding, the same standalone binding can be applied to an anchor inside or outside a navbar. There is no navbar-specific automatic treatment for arbitrary branding content.
 

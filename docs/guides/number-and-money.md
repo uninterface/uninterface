@@ -30,7 +30,7 @@ In a Vue form, bind `amount` to `UiField` and use `UiTextInput` with `inputmode=
 
 ## Add step actions
 
-Use [UiNumberInput](../api/components/UiNumberInput.md) in a number-codec field to let users type, increment or decrement the same value. Specify the step in the same units as the field's typed value and bounds. This length is stored in hundredths of a metre and changes by a quarter metre per step.
+Use [`UiNumberInput`](../api/components/UiNumberInput.md) in a number-codec field to let users type, increment or decrement the same value. Specify the step in the same units as the field's typed value and bounds. This length is stored in hundredths of a metre and changes by a quarter metre per step.
 
 ```vue
 <script setup lang="ts">

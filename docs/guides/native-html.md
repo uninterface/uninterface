@@ -31,7 +31,7 @@ Text includes bare text and `{{ value }}`; there is no general-purpose HTML `tex
 
 ## Component-owned content
 
-Prefer [UiKeyValueList](../api/components/UiKeyValueList.md) and [UiKeyValueItem](../api/components/UiKeyValueItem.md) for name–value and term–description content. Raw `dl`, `dt` and `dd` are outside this native presentation baseline. Backends may use these elements to implement the components; this boundary is an authoring preference, not a prohibition on native markup. See [feedback and record details](feedback-and-details.md) for implemented usage.
+Prefer [`UiKeyValueList`](../api/components/UiKeyValueList.md) and [`UiKeyValueItem`](../api/components/UiKeyValueItem.md) for name–value and term–description content. Raw `dl`, `dt` and `dd` are outside this native presentation baseline. Backends may use these elements to implement the components; this boundary is an authoring preference, not a prohibition on native markup. See [feedback and record details](feedback-and-details.md) for implemented usage.
 
 Quotation presentation belongs in corresponding Uninterface components to be created. Raw `blockquote`, `q` and `cite` are outside this baseline. Component naming, block versus inline composition, attribution/source representation and presentation guarantees still need definition. No quotation component API or implementation is established here.
 

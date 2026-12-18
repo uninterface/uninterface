@@ -1,7 +1,7 @@
 # UiSeparator
 
-Draw a decorative line between two peers in [UiLayout](UiLayout.md) or
-[UiFlowLayout](UiFlowLayout.md).
+Draw a decorative line between two peers in [`UiLayout`](UiLayout.md) or
+[`UiFlowLayout`](UiFlowLayout.md).
 
 ## API
 
@@ -55,7 +55,7 @@ the wrap threshold, division shares, peer indices and positioning of nearby
 content intact.
 
 The declaration has no props, slots, events, or exposed methods. Its line is
-pointer-transparent and hidden from assistive technology. Use [UiEntry
+pointer-transparent and hidden from assistive technology. Use [`UiEntry`
 separators](../types/UiEntry.md) for entry collections and [layout
 framing](../../guides/layout-framing.md) for shared region boundaries. The native
 `hr` expresses a thematic break in prose.

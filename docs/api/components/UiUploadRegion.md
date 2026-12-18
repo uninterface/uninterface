@@ -47,7 +47,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../strategies/uiControlSize.md) | `upload-region` | Affects the composed surface where the adapter consumes the query. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `upload-region` | Affects the composed surface where the adapter consumes the query. Labels and feedback follow the owning [`UiField`](UiField.md#strategies). |
 
 ### Template refs
 

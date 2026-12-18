@@ -42,7 +42,7 @@ None.
 <UiPaginatorSizeSelect :binding="orders.bindings.paginator!" />
 ```
 
-It needs no UiPaginator, UiField or UiForm ancestor. Place it using an application layout. Options are the binding's supported numeric `pageSizes`, displayed using localized labels such as `10 / page`. The selected value reflects requested size; choosing a different supported size invokes the existing session operation once, restarting at the initial position. Native page navigation continues to describe accepted results while that request is pending.
+It needs no [`UiPaginator`](UiPaginator.md), [`UiField`](UiField.md) or [`UiForm`](UiForm.md) ancestor. Place it using an application layout. Options are the binding's supported numeric `pageSizes`, displayed using localized labels such as `10 / page`. The selected value reflects requested size; choosing a different supported size invokes the existing session operation once, restarting at the initial position. Native page navigation continues to describe accepted results while that request is pending.
 
 Core supplies options, localization and live guards. The backend supplies its native selector, actual accessible naming and normal disabled/busy behavior. Pending requests, unavailable size changes and empty choice sets disable selection. Mount/remount and locale changes never load data; unmount never disposes the session. There is no second writable pagination model.
 

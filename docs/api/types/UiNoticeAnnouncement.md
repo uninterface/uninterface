@@ -28,4 +28,4 @@ Default off leaves static notices outside live roles; polite uses status and ass
 
 ## Usage
 
-Core validates this value; backends render the resolved semantics. Verify dynamic changes and the independent kind/urgency combinations using [UiNotice](../components/UiNotice.md).
+Core validates this value; backends render the resolved semantics. Verify dynamic changes and the independent kind/urgency combinations using [`UiNotice`](../components/UiNotice.md).

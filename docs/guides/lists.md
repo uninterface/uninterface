@@ -2,7 +2,7 @@
 
 A list session coordinates a collection of business records: its accepted results, requested query, selection, pagination and item operations. Business code supplies identity, query meaning, persistence and permissions. The session owns UI state; a borrowing presentation must not own another copy of that state.
 
-The control, source helper, column bindings and UiList/UiTable/UiTableColumn/UiPaginator/UiPaginatorSizeSelect/UiPaginatorJumper are implemented with a supporting backend. Shared DOM checks cover query/selection/action synchronization and retained editors. Presentation acceptance also requires browser geometry, focus and assistive-technology checks; controller and DOM passes alone do not establish these. The [child-collection/form bridge](editable-collections.md) is implemented. See the [presentation contract](../contracts/list-view-decisions.md) for selected behavior and limits.
+The control, source helper, column bindings and [`UiList`](../api/components/UiList.md)/[`UiTable`](../api/components/UiTable.md)/[`UiTableColumn`](../api/components/UiTableColumn.md)/[`UiPaginator`](../api/components/UiPaginator.md)/[`UiPaginatorSizeSelect`](../api/components/UiPaginatorSizeSelect.md)/[`UiPaginatorJumper`](../api/components/UiPaginatorJumper.md) are implemented with a supporting backend. Shared DOM checks cover query/selection/action synchronization and retained editors. Presentation acceptance also requires browser geometry, focus and assistive-technology checks; controller and DOM passes alone do not establish these. The [child-collection/form bridge](editable-collections.md) is implemented. See the [presentation contract](../contracts/list-view-decisions.md) for selected behavior and limits.
 
 ## Own one session
 
@@ -88,7 +88,7 @@ can resume through `loadMore()`.
 
 Completion of traversal is distinct from claiming a complete matching collection. A non-null initial cursor may start partway through a source. The result is marked complete at the terminal chunk only when its accumulated length equals a known total, or traversal began at the null initial cursor with an unknown total. There is no automatic item eviction or virtualization.
 
-Set the boolean `infinite` prop on UiCollectionView, UiList or UiTable in a bounded vertical scroll allocation. Its backend reports actual near-end/visibility observations; core allows at most three successful automatic chunks per near-end episode. Genuine scroll gestures (including keyboard scrolling), resize or threshold reentry renew the budget, while visibility changes and remounting do not. Infinite views have no Load more action. Their named scrollport is keyboard-operable; End, Page Down and equivalent scrolling gestures can request continuation even at an underfilled boundary. Continuation resumes after an explicit retry from the owning application. No UiPaginator is needed. Verify actual scrolling geometry, retained reading position and keyboard continuation in the consuming application.
+Set the boolean `infinite` prop on [`UiCollectionView`](../api/components/UiCollectionView.md), [`UiList`](../api/components/UiList.md) or [`UiTable`](../api/components/UiTable.md) in a bounded vertical scroll allocation. Its backend reports actual near-end/visibility observations; core allows at most three successful automatic chunks per near-end episode. Genuine scroll gestures (including keyboard scrolling), resize or threshold reentry renew the budget, while visibility changes and remounting do not. Infinite views have no Load more action. Their named scrollport is keyboard-operable; End, Page Down and equivalent scrolling gestures can request continuation even at an underfilled boundary. Continuation resumes after an explicit retry from the owning application. No [`UiPaginator`](../api/components/UiPaginator.md) is needed. Verify actual scrolling geometry, retained reading position and keyboard continuation in the consuming application.
 
 ## Keep selection and item actions separate
 
@@ -142,7 +142,7 @@ Verify simultaneous table/list/paginators share one load/query/selection authori
 
 ## Application examples and observable workflows
 
-Define fields and actions once with UiCollectionField and UiCollectionButton, then borrow the same list binding in tables and cards. Use UiCollectionHeader for search and creation actions, and UiCollectionFooter for accepted range, page size, pagination and Go to page. Let the source perform filtering, sorting and paging once. See [collection views](collection-views.md) for presentation and action ownership.
+Define fields and actions once with [`UiCollectionField`](../api/components/UiCollectionField.md) and [`UiCollectionButton`](../api/components/UiCollectionButton.md), then borrow the same list binding in tables and cards. Use [`UiCollectionHeader`](../api/components/UiCollectionHeader.md) for search and creation actions, and [`UiCollectionFooter`](../api/components/UiCollectionFooter.md) for accepted range, page size, pagination and Go to page. Let the source perform filtering, sorting and paging once. See [collection views](collection-views.md) for presentation and action ownership.
 
 Use known reconciliation only when the service can describe the accepted window. A same-key edit or insertion into a partially filled last page can update without refetching. If unseen rows are needed to describe the result, use unknown reconciliation and offer Refresh. Known deletion can leave a shorter accepted page until refreshed. Selection follows stable keys through record replacement and presentation changes.
 
@@ -164,7 +164,7 @@ A successful list/table does not display “N items loaded” by default. Use sh
 
 ## Compose pagination controls independently
 
-UiPaginator renders only first/previous/pages/next/last. UiPaginatorSizeSelect and UiPaginatorJumper borrow the same binding and work without a paginator ancestor. No showTotal/showRange/showPageSize flags or addition slots are provided. Each borrower stays independent of the session lifetime and never loads merely because it mounts.
+[`UiPaginator`](../api/components/UiPaginator.md) renders only first/previous/pages/next/last. [`UiPaginatorSizeSelect`](../api/components/UiPaginatorSizeSelect.md) and [`UiPaginatorJumper`](../api/components/UiPaginatorJumper.md) borrow the same binding and work without a paginator ancestor. No showTotal/showRange/showPageSize flags or addition slots are provided. Each borrower stays independent of the session lifetime and never loads merely because it mounts.
 
 ```vue
 <UiLayout>
@@ -201,12 +201,12 @@ Observable checks: use enough rows to exceed the allocation; the bounded collect
 
 ## Read failures and recovery
 
-UiList, UiTable and UiCollectionView use `#empty="{ cause }"` for a
+[`UiList`](../api/components/UiList.md), [`UiTable`](../api/components/UiTable.md) and [`UiCollectionView`](../api/components/UiCollectionView.md) use `#empty="{ cause }"` for a
 failed initial read or replacement, including a same-query refresh. The
 cause is `error`. The requested query stays selected and the view hides
 previous rows and counts. The control keeps the last accepted snapshot,
 selection and independent editor drafts. An explicit read of a previous
-query can show its records again. UiPaginator continues to use the last
+query can show its records again. [`UiPaginator`](../api/components/UiPaginator.md) continues to use the last
 accepted page and bounds for navigation. Keep the result count in the
 application's information area hidden while the main read has failed.
 In the [table footer](../api/components/UiTable.md#footer-and-summaries),

@@ -1,6 +1,6 @@
 # Collection header
 
-Use [UiCollectionHeader](../api/components/UiCollectionHeader.md) to group query controls, actions and optional information above a collection. Place UiCollectionView beneath it and UiCollectionFooter after the body; use UiRegionLayout for a bounded collection whose body scrolls. Header and footer do not create another scrolling engine.
+Use [`UiCollectionHeader`](../api/components/UiCollectionHeader.md) to group query controls, actions and optional information above a collection. Place [`UiCollectionView`](../api/components/UiCollectionView.md) beneath it and [`UiCollectionFooter`](../api/components/UiCollectionFooter.md) after the body; use [`UiRegionLayout`](../api/components/UiRegionLayout.md) for a bounded collection whose body scrolls. Header and footer do not create another scrolling engine.
 
 This guide explains ownership and design rationale. The [presentation reference](collection-presentation.md) is the consolidated source for available adaptations, defaults, selection conditions and content precedence. [Header authoring](header-adaptations.md) and [complete customization recipes](collection-customization.md) explain implementing another presentation.
 

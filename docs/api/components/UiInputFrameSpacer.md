@@ -1,6 +1,6 @@
 # UiInputFrameSpacer
 
-Deprecated. Use [UiSpacer](UiSpacer.md#in-an-input-frame) in UiInputFrame.
+Deprecated. Use [`UiSpacer`](UiSpacer.md#in-an-input-frame) in UiInputFrame.
 Replace the import and the component tag to migrate. In Vue development builds,
 the first use of `UiInputFrameSpacer` in each app emits a Vue warning.
 

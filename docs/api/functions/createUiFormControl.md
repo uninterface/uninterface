@@ -94,7 +94,7 @@ fails.
 
 Core coordinates validation, submission and field participation. The application
 supplies the save callback. Multiple views may borrow the same session, including
-a rendered [UiForm](../components/UiForm.md) for native actions and invalid-input
+a rendered [`UiForm`](../components/UiForm.md) for native actions and invalid-input
 focus. Use separate field controls for independent edits of the same business
 record.
 

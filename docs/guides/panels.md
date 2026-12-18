@@ -1,6 +1,6 @@
 # Tabs and collapsibles
 
-UiTabs presents a tab bar; UiTabPanel presents its separately placed content. A shared binding coordinates selection. UiCollapsible reveals optional content beneath a summary. Use destination links for navigation; these tabs do not update URLs or browser history.
+[`UiTabs`](../api/components/UiTabs.md) presents a tab bar; [`UiTabPanel`](../api/components/UiTabPanel.md) presents its separately placed content. A shared binding coordinates selection. [`UiCollapsible`](../api/components/UiCollapsible.md) reveals optional content beneath a summary. Use destination links for navigation; these tabs do not update URLs or browser history.
 
 ## Separately placed tabs and panels
 
@@ -91,4 +91,4 @@ Backend-native components supply indicators, active treatments, padding and moti
 
 Acceptance checks: traverse horizontal and vertical labels, include RTL, skip disabled labels, activate with keyboard, change labels without changing keys, reorder/remove items, type into a panel and switch away/back, collapse/reopen, verify lazy mount count, and reveal hidden validation errors. DOM tests verify roles, callbacks, focus movement and identity. Real-browser checks are needed for hidden focus exclusion, wrapping, visible focus and assistive-technology behavior.
 
-UiCollapsible accepts optional `color` using the shared UiThemeColor vocabulary. It is a presentation request: unsupported backends ignore it. Support and the affected surfaces/states are documented by the selected backend. Omission restores native defaults. Color never replaces meaningful summary text or a status badge, and it does not change expansion or validation. See [UiCollapsible](../api/components/UiCollapsible.md) for capability and theme-validation details.
+UiCollapsible accepts optional `color` using the shared UiThemeColor vocabulary. It is a presentation request: unsupported backends ignore it. Support and the affected surfaces/states are documented by the selected backend. Omission restores native defaults. Color never replaces meaningful summary text or a status badge, and it does not change expansion or validation. See [`UiCollapsible`](../api/components/UiCollapsible.md) for capability and theme-validation details.

@@ -1,6 +1,6 @@
 # UiCollectionEmptySlotProps
 
-`{ cause: UiEmptyCause }` is the scope of `#empty` on UiList, UiTable and UiCollectionView. The cause describes zero accepted records, a successful no-match query or a failed main read. See [`UiEmptyCause`](UiEmptyCause.md).
+`{ cause: UiEmptyCause }` is the scope of `#empty` on [`UiList`](../components/UiList.md), [`UiTable`](../components/UiTable.md) and [`UiCollectionView`](../components/UiCollectionView.md). The cause describes zero accepted records, a successful no-match query or a failed main read. See [`UiEmptyCause`](UiEmptyCause.md).
 
 ## API
 

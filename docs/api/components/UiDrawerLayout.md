@@ -23,7 +23,7 @@ import { UiDrawerLayout } from '@uninterface/uninterface'
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
 | `main` | None | Main content that yields space to the docked drawer. |
-| `drawer` | None | One docked UiDrawer declaration. |
+| `drawer` | None | One docked [`UiDrawer`](UiDrawer.md) declaration. |
 
 ### Events
 

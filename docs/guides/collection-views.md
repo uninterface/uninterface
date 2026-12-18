@@ -1,6 +1,6 @@
 # Collection views
 
-Use UiCollectionView when the same business records can be presented as a table, full-width cards or a responsive card grid. Declare fields and actions once, keeping business logic independent of concrete markup. UiList and UiTable remain lower-level primitives for bespoke compositions.
+Use [`UiCollectionView`](../api/components/UiCollectionView.md) when the same business records can be presented as a table, full-width cards or a responsive card grid. Declare fields and actions once, keeping business logic independent of concrete markup. [`UiList`](../api/components/UiList.md) and [`UiTable`](../api/components/UiTable.md) remain lower-level primitives for bespoke compositions.
 
 Start with the [runnable record browser](../examples/README.md#browse-records-as-a-table-or-cards)
 to see one source and one session used for both presentations.
@@ -92,7 +92,7 @@ Use `presentation="table"`, `cards-full-width` or `cards-grid`. Use useUiRespons
 
 Keep search, filters, paginator navigation and optional statistics outside the record presentation. They borrow the same owned list session, so switching table/cards neither fetches again nor clears selected keys. Choose pagination from the data/workflow: a large searchable record browser may paginate, while an invoice's local editable lines may need neither search nor pagination. Do not add both mechanically to every collection.
 
-UiPaginator supplies navigation. Add UiPaginatorSizeSelect and UiPaginatorJumper separately only when useful; statistics can be ordinary text derived from readonly pagination data. Loaded-item counts are not a required footer. See [list sessions](lists.md) and [UiPaginator](../api/components/UiPaginator.md).
+[`UiPaginator`](../api/components/UiPaginator.md) supplies navigation. Add [`UiPaginatorSizeSelect`](../api/components/UiPaginatorSizeSelect.md) and [`UiPaginatorJumper`](../api/components/UiPaginatorJumper.md) separately only when useful; statistics can be ordinary text derived from readonly pagination data. Loaded-item counts are not a required footer. See [list sessions](lists.md).
 
 Express table width intent through field preferred/minimum widths, spring behavior, resizing and alignment. Keep at least one spring field for remaining width; let the generated actions column account for its buttons. Use explicit left/center/right alignment where the values benefit from it. Prefer a readable card presentation on narrow screens when columns cannot reasonably fit, or explicitly allow horizontal scrolling when the task needs a table. The vertical scrolling decision is independent: content height yields to its parent, while `height="full"` needs a bounded allocation and scrolls internally with supported sticky headers.
 
@@ -100,7 +100,7 @@ Initial and replacement reads mask the visible data viewport and block pointer a
 interaction with its rows. An external `loading` prop can add to the mask. Its owner clears it
 when its own work completes, fails or is cancelled. Continuing an infinite read keeps accepted
 rows usable and shows feedback in the continuation area. Successful empty results use
-[UiEmpty](../api/components/UiEmpty.md) by default. Failed main reads hide previous rows and counts
+[`UiEmpty`](../api/components/UiEmpty.md) by default. Failed main reads hide previous rows and counts
 while the owner retains the accepted snapshot. See [read recovery](lists.md#read-failures-and-recovery)
 for causes and retry, and [loading surfaces](loading.md) for mask ownership.
 
@@ -174,14 +174,14 @@ Also verify source errors/retry, replacement loading versus append, record-speci
 
 supporting backends use their own markup and native controls. DOM/SSR tests establish wiring and structural behavior; geometry and assistive technology require real-browser checks. Browser scenarios alone do not establish visual acceptance; exercise them on the selected backend and report the verified behavior.
 
-Successful empty results use [UiEmpty](../api/components/UiEmpty.md). Supply `#empty` for a business-specific message or useful action; see [empty-state guidance](empty-states.md).
+Successful empty results use [`UiEmpty`](../api/components/UiEmpty.md). Supply `#empty` for a business-specific message or useful action; see [empty-state guidance](empty-states.md).
 
 Read failures use the shared [collection recovery policy](lists.md#read-failures-and-recovery). Use the cause-aware empty slot for the main result area and the continuation slot for a failed append.
 
 
 ## Collection footer
 
-Use [UiCollectionFooter](../api/components/UiCollectionFooter.md) to arrange pagination and information without application-owned CSS. Its optional `info`, `size`, `paginator` and `jumper` slots identify purpose; the backend chooses their grouping and order. The footer works alongside any collection presentation, including cards, and does not require UiCollectionView as an ancestor.
+Use [`UiCollectionFooter`](../api/components/UiCollectionFooter.md) to arrange pagination and information without application-owned CSS. Its optional `info`, `size`, `paginator` and `jumper` slots identify purpose; the backend chooses their grouping and order. The footer works alongside any collection presentation, including cards, and does not require UiCollectionView as an ancestor.
 
 ```vue
 <UiCollectionFooter>
@@ -202,7 +202,7 @@ Verify actual control order per backend, narrow/RTL wrapping, unchanged drafts/f
 
 The collection footer allocates rows using its container width, present slots and content asks, not a fixed device breakpoint. When the complete sequence cannot fit, the footer prefers a shared jumper → pagination group at logical end, with information and page size above it. If native controls cannot fit together, supporting items pack above isolated navigation. Native page-window/sizing adaptations retain first/previous/current/next/last, all supplied slots and stable input instances. The wide sequence and ordinary row alignment follow backend conventions; the compact navigation pair remains together at logical end and mirrors in RTL. No mobile-specific business template is needed. Custom controls can participate through the backend compact-context protocol; the footer does not rewrite opaque custom content.
 
-Use [UiCollectionHeader](../api/components/UiCollectionHeader.md) for optional search, actions, external filters/sorting and optional business information. It is independent of the collection body and owns responsive disclosure without owning queries or drafts. See the [header guide](collection-header.md).
+Use [`UiCollectionHeader`](../api/components/UiCollectionHeader.md) for optional search, actions, external filters/sorting and optional business information. It is independent of the collection body and owns responsive disclosure without owning queries or drafts. See the [header guide](collection-header.md).
 
 ## Card-grid width preferences
 
@@ -267,7 +267,7 @@ The flag alone retains default width bounds; it can also accompany explicit boun
 
 ## Infinite continuation content
 
-`UiCollectionView`, `UiTable` and `UiList` accept the same optional `#infinity-loading` and `#infinity-complete` content slots. They receive `{ message, loadedCount }` ([`UiCollectionInfinitySlotProps`](../api/types/UiCollectionInfinitySlotProps.md)). `message` is the resolved plain-text wording. `loadedCount` counts accepted records currently accumulated by the binding, including records outside the visible viewport; it is not an overall source total. Reading it does not iterate a lazy source or request more data.
+[`UiCollectionView`](../api/components/UiCollectionView.md), [`UiTable`](../api/components/UiTable.md) and [`UiList`](../api/components/UiList.md) accept the same optional `#infinity-loading` and `#infinity-complete` content slots. They receive `{ message, loadedCount }` ([`UiCollectionInfinitySlotProps`](../api/types/UiCollectionInfinitySlotProps.md)). `message` is the resolved plain-text wording. `loadedCount` counts accepted records currently accumulated by the binding, including records outside the visible viewport; it is not an overall source total. Reading it does not iterate a lazy source or request more data.
 
 ```vue
 <UiCollectionView

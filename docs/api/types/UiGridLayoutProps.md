@@ -36,7 +36,7 @@ export interface UiGridLayoutProps
 
 ## Usage
 
-Reactive properties for [UiGridLayout](../components/UiGridLayout.md).
+Reactive properties for [`UiGridLayout`](../components/UiGridLayout.md).
 
 Inherited [`UiLayoutProps`](UiLayoutProps.md) provide extent/scroll naming and optional `zOrder`/`zParts`; see [`UiZLayoutProps`](UiZLayoutProps.md) for stacking responsibilities.
 

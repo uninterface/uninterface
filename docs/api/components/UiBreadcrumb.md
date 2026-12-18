@@ -23,7 +23,7 @@ import { UiBreadcrumb } from '@uninterface/uninterface'
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `default` | None | Supplies the noninteractive label projected by UiBreadcrumbs. |
+| `default` | None | Supplies the noninteractive label projected by [`UiBreadcrumbs`](UiBreadcrumbs.md). |
 
 ### Events
 
@@ -33,7 +33,7 @@ None.
 
 | Listener or mode | Target | Behavior |
 | --- | --- | --- |
-| Supported link listeners | Step link projected by UiBreadcrumbs | Current and disabled steps have no navigation behavior. |
+| Supported link listeners | Step link projected by [`UiBreadcrumbs`](UiBreadcrumbs.md) | Current and disabled steps have no navigation behavior. |
 
 ### Strategies
 

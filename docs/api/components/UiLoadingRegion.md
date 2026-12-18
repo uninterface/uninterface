@@ -22,7 +22,7 @@ import { UiLoadingRegion } from '@uninterface/uninterface'
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `default` | None | Replaces the backend default loading presentation, usually with UiLoadingIndicator and localized text. |
+| `default` | None | Replaces the backend default loading presentation, usually with [`UiLoadingIndicator`](UiLoadingIndicator.md) and localized text. |
 
 ### Events
 
@@ -37,7 +37,7 @@ None. Attach listeners to the authored content surface. The loading condition co
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
 | [`uiControlSize`](../strategies/uiControlSize.md) | `loading-region` | Affects the default indicator where the backend uses the strategy. A native loading service can supply its own default. |
-| [`uiControlSize`](../strategies/uiControlSize.md) | Authored `loading-indicator` | A UiLoadingIndicator supplied in the default slot resolves size at its own node. |
+| [`uiControlSize`](../strategies/uiControlSize.md) | Authored `loading-indicator` | A [`UiLoadingIndicator`](UiLoadingIndicator.md) supplied in the default slot resolves size at its own node. |
 
 ## Usage
 

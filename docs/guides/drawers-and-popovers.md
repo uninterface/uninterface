@@ -4,7 +4,7 @@ UiDrawer and UiPopover host arbitrary business content through independently imp
 
 ## Choose an interaction or a persistent panel
 
-Use UiDrawer mode="modal" for an edge-attached task with an outcome. Use UiPopover for an anchored interaction; it is nonmodal by default, with optional modal=true. Both use the same run/session engine as UiModal. Awaiting a function does not itself block the surrounding interface.
+Use [`UiDrawer`](../api/components/UiDrawer.md) mode="modal" for an edge-attached task with an outcome. Use [`UiPopover`](../api/components/UiPopover.md) for an anchored interaction; it is nonmodal by default, with optional modal=true. Both use the same run/session engine as [`UiModal`](../api/components/UiModal.md). Awaiting a function does not itself block the surrounding interface.
 
 Use UiDrawer mode="panel" for content that remains part of the workspace when hidden: navigation, filters or a scratchpad. Supply v-model:expanded or a drawer expansion binding. Content is retained while hidden; lazy=true only defers first mount. Hiding does not stop validation/timers or dispose controls. Modal and panel modes overlay the viewport. Use mode="docked" with UiDrawerLayout to reserve main-content space through the same retained expansion owner. See [floating panels](floating-panels.md) for docking, launchers and all-mode resizing; compact rails remain outside this API.
 

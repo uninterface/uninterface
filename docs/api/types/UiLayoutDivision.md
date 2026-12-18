@@ -1,6 +1,6 @@
 # UiLayoutDivision
 
-Policy for the arrangement axis of [UiLayout](../components/UiLayout.md#space-division-and-ordering).
+Policy for the arrangement axis of [`UiLayout`](../components/UiLayout.md#space-division-and-ordering).
 
 ## API
 

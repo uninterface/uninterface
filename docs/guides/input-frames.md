@@ -1,6 +1,6 @@
 # Shared input frames
 
-Use UiInputFrame when editors, supporting text, icons and actions express one field-owned value and should read as one input surface. It supplies presentation and interaction coordination while the existing field/control retains the draft, parsing, validation, baseline and lifetime. Initialize the application with createUiApplication; import business APIs from `@uninterface/uninterface`.
+Use [`UiInputFrame`](../api/components/UiInputFrame.md) when editors, supporting text, icons and actions express one field-owned value and should read as one input surface. It supplies presentation and interaction coordination while the existing field/control retains the draft, parsing, validation, baseline and lifetime. Initialize the application with createUiApplication; import business APIs from `@uninterface/uninterface`.
 
 ## A single string
 
@@ -79,11 +79,11 @@ Use `disabled` to remove the whole frame from interaction: its wrapper cannot re
 
 ## Supported children and boundaries
 
-UiTextInput (single-line), UiButton, [UiToggleButton](../api/components/UiToggleButton.md), UiIcon, UiSpacer and UiPopover declare participation internally. Unknown components are rejected even if they contain one of these components. UiLayout and UiStrategy are not automatic forwarders: place them around the frame, or implement a declared composition which forwards only its designated children. A custom component must declare and implement the contract below. This avoids accidental whole-field writes and styling changes through unrelated Vue wrappers.
+[`UiTextInput`](../api/components/UiTextInput.md) (single-line), [`UiButton`](../api/components/UiButton.md), [`UiToggleButton`](../api/components/UiToggleButton.md), [`UiIcon`](../api/components/UiIcon.md), [`UiSpacer`](../api/components/UiSpacer.md) and [`UiPopover`](../api/components/UiPopover.md) declare participation internally. Unknown components are rejected even if they contain one of these components. [`UiLayout`](../api/components/UiLayout.md) and [`UiStrategy`](../api/components/UiStrategy.md) are not automatic forwarders: place them around the frame, or implement a declared composition which forwards only its designated children. A custom component must declare and implement the contract below. This avoids accidental whole-field writes and styling changes through unrelated Vue wrappers.
 
 Text/comments and Vue fragments are structural content. Compiler-hoisted static native markup is checked against the same passive-content rules. Passive native wrappers are span, div, p, strong, em, b, i, small, s, u, sub, sup, abbr, bdi, bdo, code, kbd, samp, time, br and wbr. They are traversed without granting a value binding. Focusable/editable wrappers and native event handlers require a cooperating component. Native controls and direct nested frames are not supported children. Direct async wrappers and Vue Teleport/Transition/Suspense/KeepAlive are not automatically transparent; encapsulate their behavior in a declared participant. HTML/third-party content remains available elsewhere in applications.
 
-UiPopover forwards only its host slot through discovery. Its content/header/actions/footer render outside automatic frame ownership. An editor there needs its own UiField or an explicit operation on the owning participant. Physical teleporting does not create this boundary. An independent UiField inside that outside content may host a separate frame; it is not a nested owner of the original surface.
+`UiPopover` forwards only its host slot through discovery. Its content/header/actions/footer render outside automatic frame ownership. An editor there needs its own [`UiField`](../api/components/UiField.md) or an explicit operation on the owning participant. Physical teleporting does not create this boundary. An independent UiField inside that outside content may host a separate frame; it is not a nested owner of the original surface.
 
 ## Implementing a custom participant
 
@@ -158,4 +158,4 @@ Exercise a scalar editor, two named projections and an actual custom editor with
 
 Backends declare input.frame.cooperation.v1 and own contextual editor/action appearance. Native differences remain documented in each backend's presentation guide. Browser checks must cover geometry, selection, IME, search clearing, narrow widths, supported sizes, custom themes, hidden labels, RTL and dark mode. Automated contrast gates are backend/application policy; support declarations and DOM passes are not a universal visual acceptance claim.
 
-See [UiInputFrame](../api/components/UiInputFrame.md), [UiTextInput](../api/components/UiTextInput.md), and the lower-level [backend surface protocol](control-frames.md).
+See [`UiInputFrame`](../api/components/UiInputFrame.md), [`UiTextInput`](../api/components/UiTextInput.md), and the lower-level [backend surface protocol](control-frames.md).

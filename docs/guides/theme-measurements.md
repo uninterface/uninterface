@@ -18,7 +18,7 @@ const resizeBoundaries = computed(() => [{
 In CSS, the same value is available as `var(--uninterface-measure-navigation-rail-inline-size)`. The prefix `--uninterface-measure-` identifies public catalogue properties. The suffix is the Vue key, named for the role and dimension. Use logical axes where the dimension has an inline or block direction. The catalogue defines each measurement's role, allowed units and fallback.
 
 A control next to the rail can match the default navigation artwork. Read
-the measurement in setup and pass it to the [UiIcon](../api/components/UiIcon.md)
+the measurement in setup and pass it to the [`UiIcon`](../api/components/UiIcon.md)
 in the control's icon slot:
 
 ```vue

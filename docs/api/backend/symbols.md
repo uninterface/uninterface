@@ -78,8 +78,8 @@ This index links to the authoritative contracts. For assembly and shared respons
 | UiChoiceGroupViewProps | [Contract](controls.md#uichoicegroupviewprops) |
 | UiCollapsibleViewProps | [Contract](feedback.md#uicollapsibleviewprops) |
 | UiCollectionBadgeReorder | [Contract](collection-presentation.md#uicollectionbadgereorder) |
-| UiCollectionFooter | [Contract](collections.md#uicollectionfooter) |
-| UiCollectionHeader | [Contract](collection-presentation.md#uicollectionheader) |
+| [`UiCollectionFooter`](../components/UiCollectionFooter.md) | [Contract](collections.md#uicollectionfooter) |
+| [`UiCollectionHeader`](../components/UiCollectionHeader.md) | [Contract](collection-presentation.md#uicollectionheader) |
 | UiCollectionRow | [Contract](collections.md#uicollectionrow) |
 | UiCollectionViewProps | [Contract](collections.md#uicollectionviewprops) |
 | UiContentViewProps | [Contract](layout.md#uicontentviewprops) |
@@ -99,7 +99,7 @@ This index links to the authoritative contracts. For assembly and shared respons
 | UiFormViewHandle | [Contract](controls.md#uiformviewhandle) |
 | UiIconViewProps | [Contract](presentation.md#uiiconviewprops) |
 | UiImagePreviewViewProps | [Contract](files.md#uiimagepreviewviewprops) |
-| UiInputFrameSpacer view | [Contract](input-frames.md#uiinputframespacer-view) |
+| [`UiInputFrameSpacer`](../components/UiInputFrameSpacer.md) view | [Contract](input-frames.md#uiinputframespacer-view) |
 | flowSpacerLayoutStyle, flowSpacerItemStyle, useUiFlowSpacerWrap | [Contract](layout.md#uilayoutviewbinding) |
 | UiLayoutSeparators | [Contract](layout.md#uilayoutseparators) |
 | layoutGridTracks | [Contract](layout.md#uilayoutviewbinding) |
@@ -120,7 +120,7 @@ This index links to the authoritative contracts. For assembly and shared respons
 | UiMultiSelectViewProps | [Contract](controls.md#uimultiselectviewprops) |
 | UiMultiSelectViewSlots | [Contract](controls.md#uimultiselectviewslots) |
 | UiNavMenuViewBinding | [Contract](navigation.md#uinavmenuviewbinding) |
-| UiNavbar implementation guidance | [Contract](navigation.md#uinavbar-implementation-guidance) |
+| [`UiNavbar`](../components/UiNavbar.md) implementation guidance | [Contract](navigation.md#uinavbar-implementation-guidance) |
 | UiNoticeViewProps | [Contract](feedback.md#uinoticeviewprops) |
 | UiOverlayViewProps | [Contract](overlays.md#uioverlayviewprops) |
 | UiPaginatorJumperViewProps | [Contract](collections.md#uipaginatorjumperviewprops) |

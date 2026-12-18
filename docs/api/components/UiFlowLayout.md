@@ -58,7 +58,7 @@ None.
 </UiFlowLayout>
 ```
 
-The component specializes [UiLayout](UiLayout.md) with content allocation. It reuses the backend layout view and adds no markup, styling boundary, toolbar navigation, selection behavior, or automatic list semantics. Use [UiGridLayout](UiGridLayout.md) for equal-width columns aligned across rows. Use [UiRegionLayout](UiRegionLayout.md) for main/supporting regions and UiLayout for proportional division.
+The component specializes [`UiLayout`](UiLayout.md) with content allocation. It reuses the backend layout view and adds no markup, styling boundary, toolbar navigation, selection behavior, or automatic list semantics. Use [`UiGridLayout`](UiGridLayout.md) for equal-width columns aligned across rows. Use [`UiRegionLayout`](UiRegionLayout.md) for main/supporting regions and UiLayout for proportional division.
 
 See [`UiFlowLayoutProps`](../types/UiFlowLayoutProps.md) for composition rules.
 
@@ -76,7 +76,7 @@ Give dynamic children stable unique keys. Property changes and additions/removal
 
 ## Sizing, alignment and continuation
 
-Items use their content size along the flow direction and stay together at its starting edge by default. A direct [UiSpacer](UiSpacer.md) puts unused room at its declared position, leaving peer sizing and theme gaps intact. Wrapping distributes complete items into independently laid-out rows; it does not establish shared grid columns.
+Items use their content size along the flow direction and stay together at its starting edge by default. A direct [`UiSpacer`](UiSpacer.md) puts unused room at its declared position, leaving peer sizing and theme gaps intact. Wrapping distributes complete items into independently laid-out rows; it does not establish shared grid columns.
 
 Alignment operates across the flow direction: vertically within a horizontal row, horizontally within a vertical sequence. Start/end follow the applicable logical edge, including RTL for vertical flow's horizontal alignment. Stretch gives the allocation the available cross-axis space (the row's height when wrapping); it does not force an intrinsically sized descendant such as a button to grow. Child components still honor their own sizing contracts. For example, a full-width control can use a stretched allocation, while an inline button can retain its natural width.
 
@@ -89,13 +89,13 @@ An oversized item can wrap internally if it supports that behavior, or overflow.
 ## Implementation and acceptance
 
 Core supplies `layout.flow.v1` and resolves content allocation through the
-same linear allocation code as UiLayout. The backend
-[UiLayout view](../backend/layout.md#uilayoutviewbinding) renders the keyed
+same linear allocation code as UiLayout. The
+[backend view](../backend/layout.md#uilayoutviewbinding) renders the keyed
 allocations and handles alignment, wrapping, and scrolling.
 
 Declare `layout.flow.v1`, `layout.linear.v1`, and `layout.reactive.v1`. Add
-`layout.flow-spacer.v1` when a direct [UiSpacer](UiSpacer.md) participates.
-Add `layout.separator.v1` when declaring a direct [UiSeparator](UiSeparator.md).
+`layout.flow-spacer.v1` when a direct [`UiSpacer`](UiSpacer.md) participates.
+Add `layout.separator.v1` when declaring a direct [`UiSeparator`](UiSeparator.md).
 Wrapping requires `layout.wrap.v1`. Explicit alignment, including direct-icon
 centering in horizontal center and baseline rows, requires `layout.align.v2`.
 Named scrolling requires `layout.scroll.v1`. Unsupported combinations and

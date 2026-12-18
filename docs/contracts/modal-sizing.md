@@ -1,6 +1,6 @@
 # Modal width determination
 
-UiModal supports auto/available width, preferredWidth, minWidth and maxWidth, with a shared 32rem fallback and a hard available-viewport limit. Automatic content preference reporting through nested components/layouts remains a proposal, described separately below. See the [UiModal API](../api/components/UiModal.md).
+UiModal supports auto/available width, preferredWidth, minWidth and maxWidth, with a shared 32rem fallback and a hard available-viewport limit. Automatic content preference reporting through nested components/layouts remains a proposal, described separately below. See the [`UiModal` API](../api/components/UiModal.md).
 
 ## Ownership
 

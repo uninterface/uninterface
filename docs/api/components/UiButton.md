@@ -2,9 +2,9 @@
 
 An action the person can invoke. Business code supplies what it means, whether it is available, and what happens when invoked. The backend supplies its element structure, visual emphasis, focus treatment, and pointer/keyboard interaction.
 
-Use [UiToggleButton](UiToggleButton.md) for a persistent on/off mode.
+Use [`UiToggleButton`](UiToggleButton.md) for a persistent on/off mode.
 
-Use [UiButtonGroup](UiButtonGroup.md) to join related buttons while keeping their actions and models independent.
+Use [`UiButtonGroup`](UiButtonGroup.md) to join related buttons while keeping their actions and models independent.
 
 ## API
 
@@ -24,7 +24,7 @@ import { UiButton } from '@uninterface/uninterface'
 | `allowWhenReadonly` | `boolean` | `false` | Allows this action under a participating input frame’s readonly policy; never overrides disabled/loading, and reset remains blocked |
 | `disabled` | `boolean` | `false` | Additional restriction on action availability |
 | `loading` | `boolean` | `false` | Displays activity while keeping the label and preventing activation. The operation owner clears this state. Omit with a binding. |
-| `form` | `string` | Omitted | Native form ID for submit/reset actions outside their form; bound actions require that matching UiForm in the same application |
+| `form` | `string` | Omitted | Native form ID for submit/reset actions outside their form; bound actions require that matching [`UiForm`](UiForm.md) in the same application |
 | `binding` | [`UiButtonBinding`](../types/UiButtonBinding.md) | Omitted | Read-only reactive configuration, state and invocation from a control |
 | `zOrder` | [`UiZOrder`](../types/UiZOrder.md) | Omitted | Outward stacking identity. [Stacking](../../guides/dynamic-z-order.md) |
 
@@ -33,7 +33,7 @@ import { UiButton } from '@uninterface/uninterface'
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
 | `default` | None | Supplies the action label. Use meaningful text, including for icon-only buttons, and keep nested interactive controls outside the label. |
-| `icon` | None | Supplies decorative artwork, usually [UiIcon](UiIcon.md). The backend owns its spacing and placement. The icon variant falls back to visible text when artwork is absent. |
+| `icon` | None | Supplies decorative artwork, usually [`UiIcon`](UiIcon.md). The backend owns its spacing and placement. The icon variant falls back to visible text when artwork is absent. |
 
 ### Events
 
@@ -71,7 +71,7 @@ import { UiButton } from '@uninterface/uninterface'
 
  Place in an application initialized with `createUiApplication`.
 
-Use [UiIcon's size prop](UiIcon.md) when an action needs a specific square icon box. The backend accommodates that box while applying its own padding and control size. A surrounding allocation must provide enough room for the icon and button. If the allocation is too small, the button can overflow and a clipping ancestor can hide it. The [width strategy](../strategies/uiButtonWidth.md) applies to eligible text-labelled buttons.
+Use [`UiIcon`'s size prop](UiIcon.md) when an action needs a specific square icon box. The backend accommodates that box while applying its own padding and control size. A surrounding allocation must provide enough room for the icon and button. If the allocation is too small, the button can overflow and a clipping ancestor can hide it. The [width strategy](../strategies/uiButtonWidth.md) applies to eligible text-labelled buttons.
 
 While an icon-only action loads, a centered activity indicator replaces the artwork without changing the button's width, height or accessible name. This works with default and explicit icon sizes. A content-sized button with a visible label may widen to show activity.
 
@@ -90,7 +90,7 @@ The icon variant visually hides the label while retaining it as the accessible n
 
 Focusing leaves activation to the user. An unbound button is unavailable while `loading || disabled`. The owner supplies loading state for asynchronous work and preserves the same button type throughout the operation.
 
-UiButton supplies button semantics for ordinary, submit and reset actions. Caller-supplied `role` is ignored. Use `aria-label` or `aria-labelledby` to name the action. Attributes such as `href` or a toolkit-specific tag or destination have no navigation effect. Use [UiLink](UiLink.md) for navigation.
+UiButton supplies button semantics for ordinary, submit and reset actions. Caller-supplied `role` is ignored. Use `aria-label` or `aria-labelledby` to name the action. Attributes such as `href` or a toolkit-specific tag or destination have no navigation effect. Use [`UiLink`](UiLink.md) for navigation.
 
 Inside UiInputFrame, buttons automatically join its surface and restrictions. Under readonly, activation is blocked unless allowWhenReadonly is true; reset remains blocked. Use the opt-in for actions compatible with unchanged readonly values, such as copying or information. It does not authorize value mutation. Core rechecks activation; authors remain responsible for callback behavior. Outside a readonly frame, the prop has no availability effect. The backend supplies a contextual text-action default after explicit/strategy requests and keeps visible action focus.
 
@@ -110,7 +110,7 @@ Native submit/reset bindings use the form event route only. Ordinary bindings ma
 
 Core preserves omitted presentation props. An explicit variant takes precedence over an agreed uiButtonVariant strategy; otherwise a composition may supply a contextual default before the backend chooses its own default. UiNotice supplies text for ordinary buttons directly authored in its actions slot, without reaching into custom components; size and color remain independent. The core recommends filled and the supporting backends ordinarily use it, subject to supported native application configuration. Color defaults independently. Removing an explicit variant restores the regional preference, contextual default, or backend default in that order. Concrete colors, interaction-state tones, geometry and toolkit mappings belong to the backend theme.
 
-[UiStrategy](UiStrategy.md) supplies supported control-size preferences through the [query agreement protocol](../../contracts/strategy.md#queries-and-agreement). [uiButtonVariant](../strategies/uiButtonVariant.md) supplies regional button presentation preferences; color does not participate in strategy queries. Ordinary business compositions may omit `variant` and rely on backend defaults.
+[`UiStrategy`](UiStrategy.md) supplies supported control-size preferences through the [query agreement protocol](../../contracts/strategy.md#queries-and-agreement). [uiButtonVariant](../strategies/uiButtonVariant.md) supplies regional button presentation preferences; color does not participate in strategy queries. Ordinary business compositions may omit `variant` and rely on backend defaults.
 
 ## Capability requirements
 
@@ -118,7 +118,7 @@ Core preserves omitted presentation props. An explicit variant takes precedence 
 
 ## Implementation obligations
 
-Core selects the backend view and supplies the default action type. The backend must expose button semantics, prevent activation while loading or disabled, support native-equivalent Enter/Space activation, preserve a visible keyboard focus indicator, and place forwarded attributes/listeners on the actual action target even when it uses wrappers or a third-party component. A submit action must participate in [UiForm](UiForm.md)'s submission route. Backends must not invent a persistence or validation operation.
+Core selects the backend view and supplies the default action type. The backend must expose button semantics, prevent activation while loading or disabled, support native-equivalent Enter/Space activation, preserve a visible keyboard focus indicator, and place forwarded attributes/listeners on the actual action target even when it uses wrappers or a third-party component. A submit action must participate in [`UiForm`](UiForm.md)'s submission route. Backends must not invent a persistence or validation operation.
 
 A backend can combine a decorative loading indicator with an adjacent visually hidden live status using localized `UiMessages.loading` text. Activity announcements should remain available while the action exposes busy state, and the action name stays unchanged. The backend chooses the indicator, sizes it to fit the button and honors reduced motion. Do not infer geometry or screen-reader conformance from DOM tests alone.
 

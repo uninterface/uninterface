@@ -1,8 +1,8 @@
 # UiToggleButton
 
-Turn an independent mode on or off, or display a boolean status with the same presentation. The owner supplies the accepted state. Use [UiButton](UiButton.md) for a one-time action and [UiCheckbox](UiCheckbox.md) to edit a field in a form.
+Turn an independent mode on or off, or display a boolean status with the same presentation. The owner supplies the accepted state. Use [`UiButton`](UiButton.md) for a one-time action and [`UiCheckbox`](UiCheckbox.md) to edit a field in a form.
 
-Use [UiButtonGroup](UiButtonGroup.md) to join related buttons while keeping their actions and models independent.
+Use [`UiButtonGroup`](UiButtonGroup.md) to join related buttons while keeping their actions and models independent.
 
 ## API
 

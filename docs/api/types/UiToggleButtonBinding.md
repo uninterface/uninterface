@@ -1,6 +1,6 @@
 # UiToggleButtonBinding
 
-Connect one owner of a boolean mode to [UiToggleButton](../components/UiToggleButton.md). The view reads live state and requests changes.
+Connect one owner of a boolean mode to [`UiToggleButton`](../components/UiToggleButton.md). The view reads live state and requests changes.
 
 ## API
 

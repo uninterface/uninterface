@@ -12,7 +12,7 @@ Read the [usage guide](../guides/strategies.md) for authoring examples and the [
 
 ## Attachment and blocking
 
-[UiStrategy](../api/components/UiStrategy.md) renders only its default-slot content, including multiple roots. It introduces no DOM wrapper, layout, spacing or CSS boundary. Both props are optional:
+[`UiStrategy`](../api/components/UiStrategy.md) renders only its default-slot content, including multiple roots. It introduces no DOM wrapper, layout, spacing or CSS boundary. Both props are optional:
 
 - `use`: one declaration or a readonly array; omitted or empty adds no local strategies.
 - `block`: one strategy-family or query identity, or a readonly array; omitted or empty adds no barriers.
@@ -184,7 +184,7 @@ Presentation agreement is independent of Core-owned stacking. See [the dynamic z
 
 ### Layout density support
 
-UiLayout, UiFlowLayout, UiStartEndLayout and UiGridLayout implement numeric peer-spacing intent through uiLayoutDensity. Supporting backends support -1/0/1, require unanimity and retain their original defaults at zero or without an answer. Density uses logical strategy scope rather than inherited CSS. Region allocations remain adjoining; nested ordinary layouts can participate. No direct form, choice-group, list/table, padding, typography or control-size adjustment is implied. See the [guide](../guides/layout-density.md) and each backend's strategy documentation for concrete mappings and evidence limits.
+[`UiLayout`](../api/components/UiLayout.md), [`UiFlowLayout`](../api/components/UiFlowLayout.md), [`UiStartEndLayout`](../api/components/UiStartEndLayout.md) and [`UiGridLayout`](../api/components/UiGridLayout.md) implement numeric peer-spacing intent through uiLayoutDensity. Supporting backends support -1/0/1, require unanimity and retain their original defaults at zero or without an answer. Density uses logical strategy scope rather than inherited CSS. Region allocations remain adjoining; nested ordinary layouts can participate. No direct form, choice-group, list/table, padding, typography or control-size adjustment is implied. See the [guide](../guides/layout-density.md) and each backend's strategy documentation for concrete mappings and evidence limits.
 
 ## Collection header adaptation selection
 

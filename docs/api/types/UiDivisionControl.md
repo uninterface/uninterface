@@ -1,6 +1,6 @@
 # UiDivisionControl
 
-Owns overrides for keyed children of [UiLayout](../components/UiLayout.md). Created by [createUiDivisionControl](../functions/createUiDivisionControl.md).
+Owns overrides for keyed children of [`UiLayout`](../components/UiLayout.md). Created by [createUiDivisionControl](../functions/createUiDivisionControl.md).
 
 ## API
 

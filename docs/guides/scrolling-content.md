@@ -53,8 +53,8 @@ for the first and last controls where the host clips its content.
 | Concern | Owner |
 |---|---|
 | Available space and division between regions | Host and layout |
-| Separation between peers | UiLayout, UiFlowLayout or UiGridLayout |
-| Deliberate content inset | UiContent or the frame's interior presentation |
+| Separation between peers | [`UiLayout`](../api/components/UiLayout.md), [`UiFlowLayout`](../api/components/UiFlowLayout.md) or [`UiGridLayout`](../api/components/UiGridLayout.md) |
+| Deliberate content inset | [`UiContent`](../api/components/UiContent.md) or the frame's interior presentation |
 | Focus paint inside an unpadded scrolling allocation | Backend control/presentation adaptation |
 | Scroll-container and panel focus indicator | Backend, with inward placement |
 | Revealing a hidden panel before requesting focus | Business workflow and panel control |

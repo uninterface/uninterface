@@ -30,7 +30,7 @@ import { UiTree } from '@uninterface/uninterface'
 | `default` | [`UiTreeSlotProps<T>`](../types/UiTreeSlotProps.md) | Replaces the main node label. The data label supplies the default and remains available for naming and type-ahead. |
 | `icon` | [`UiTreeSlotProps<T>`](../types/UiTreeSlotProps.md) | Supplies decorative node artwork. Disclosure artwork belongs to the backend. |
 | `end` | [`UiTreeSlotProps<T>`](../types/UiTreeSlotProps.md) | Adds passive trailing metadata on branches and leaves. Keep it compact in every supported locale. |
-| `empty` | None | Replaces the successful empty-root presentation. Defaults to localized [UiEmpty](UiEmpty.md), “No items.” in English. Available after a successful empty root load. |
+| `empty` | None | Replaces the successful empty-root presentation. Defaults to localized [`UiEmpty`](UiEmpty.md), “No items.” in English. Available after a successful empty root load. |
 
 ### Events
 

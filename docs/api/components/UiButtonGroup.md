@@ -1,6 +1,6 @@
 # UiButtonGroup
 
-Present related [UiButton](UiButton.md) actions and [UiToggleButton](UiToggleButton.md) modes as one named, joined group. Each button keeps its own state and activation.
+Present related [`UiButton`](UiButton.md) actions and [`UiToggleButton`](UiToggleButton.md) modes as one named, joined group. Each button keeps its own state and activation.
 
 ## API
 
@@ -72,7 +72,7 @@ function clearFormatting() {
 
 Tab and Shift+Tab visit available buttons in document order. Each toggle retains its pressed state until its owner updates it. Read-only indicators keep their individual names and skip Tab navigation. The group adds no selection model, toolbar navigation or form behavior. A submit or reset button still uses its own form association.
 
-Use [UiLayout](UiLayout.md) for separate actions that can wrap independently. Use [UiSegmentedSelect](UiSegmentedSelect.md) for one field value chosen from visible alternatives. For long labels consider a vertical group on small screens with [useUiResponsive](../functions/useUiResponsive.md). An overwide group can scroll within its allocation.
+Use [`UiLayout`](UiLayout.md) for separate actions that can wrap independently. Use [`UiSegmentedSelect`](UiSegmentedSelect.md) for one field value chosen from visible alternatives. For long labels consider a vertical group on small screens with [useUiResponsive](../functions/useUiResponsive.md). An overwide group can scroll within its allocation.
 
 ## Backend responsibilities and verification
 

@@ -1,6 +1,6 @@
 # Feedback and record details
 
-Business state decides what happened and what can be done next. UiNotice displays that message, UiBadge identifies a status, and UiKeyValueList/UiKeyValueItem present read-only properties. None owns requests, record loading, retry or data formatting. UiNotice supplies optional dismissal interaction; business code owns acceptance and visibility.
+Business state decides what happened and what can be done next. [`UiNotice`](../api/components/UiNotice.md) displays that message, [`UiBadge`](../api/components/UiBadge.md) identifies a status, and [`UiKeyValueList`](../api/components/UiKeyValueList.md)/[`UiKeyValueItem`](../api/components/UiKeyValueItem.md) present read-only properties. None owns requests, record loading, retry or data formatting. UiNotice supplies optional dismissal interaction; business code owns acceptance and visibility.
 
 ```vue
 <UiNotice kind="error" title="Could not load the customer" announcement="polite">
@@ -20,7 +20,7 @@ An empty result, loading message and completed operation are compositions of not
 
 A static warning or error does not automatically interrupt a screen reader. Choose announcement independently and leave a live region mounted before its text changes. Polite is usually appropriate for a user-requested outcome. Assertive is for an urgent interruption. Avoid duplicate live regions when existing form/source components already announce the same outcome. Notices never take focus. If dismissing a focused action removes it, the business composition must return focus to a meaningful destination.
 
-Badges are passive, do not imply click behavior or dismissal, and use words as well as color. Definition-list children must be items (or components rendering items); rich layouts belong inside values. Backend defaults arrange each label/value pair in two columns and stack on narrow screens, with logical properties for RTL. No author CSS is required. Use [UiIndicator](../api/components/UiIndicator.md) for a compact dot or count, inline or attached to a button, icon or avatar. Managed toast queues and rich notifications are covered in [toasts and notifications](toasts-and-notifications.md).
+Badges are passive, do not imply click behavior or dismissal, and use words as well as color. Definition-list children must be items (or components rendering items); rich layouts belong inside values. Backend defaults arrange each label/value pair in two columns and stack on narrow screens, with logical properties for RTL. No author CSS is required. Use [`UiIndicator`](../api/components/UiIndicator.md) for a compact dot or count, inline or attached to a button, icon or avatar. Managed toast queues and rich notifications are covered in [toasts and notifications](toasts-and-notifications.md).
 
 Observable checks: recover after a failed request; distinguish empty from failure; retain an opaque rich value across status updates; inspect definition-list semantics and accessible links; ensure static errors have no alert role; update polite and assertive messages; verify long text and narrow/RTL layouts. DOM checks cover semantics and identity, while visual and assistive-technology announcement acceptance require a browser.
 
@@ -82,8 +82,8 @@ Custom notices without a color use a neutral treatment without leaking inherited
 Observable acceptance: swap kind/color/variant and slot presence without remounting content or losing focus; ensure custom color creates no automatic icon; ensure a supplied or empty slot replaces standard icons; reject color on standard kinds and unsupported theme roles. Check all treatments in light/dark, narrow/RTL and long-text contexts, including readable close controls and operable actions. Physical paint, geometry and assistive-technology acceptance require browser evidence.
 
 
-Text action content aligns with the message column through backend-owned presentation. Backends coordinate native insets and interaction feedback while retaining control height and visible keyboard focus. Ordinary business code supplies UiButton actions without styling this arrangement. Custom action compositions own their internal alignment. See the [UiNotice reference](../api/components/UiNotice.md) for alignment guarantees; verify narrow/wide LTR and RTL, wrapping, sizes and hover/focus in a browser.
+Text action content aligns with the message column through backend-owned presentation. Backends coordinate native insets and interaction feedback while retaining control height and visible keyboard focus. Ordinary business code supplies UiButton actions without styling this arrangement. Custom action compositions own their internal alignment. See the [`UiNotice` reference](../api/components/UiNotice.md) for alignment guarantees; verify narrow/wide LTR and RTL, wrapping, sizes and hover/focus in a browser.
 
 For operation feedback with controllable delivery lifetime, use [feedback routing](feedback-routing.md) and a bound UiNotice. Direct declarative notices remain supported; the owner-accepted dismissal examples above describe unbound notices.
 
-For measured or unknown operation progress, use [UiProgressBar](progress.md). Its bar observes the producer without owning operation lifetime or announcements.
+For [measured or unknown operation progress](progress.md), use [`UiProgressBar`](../api/components/UiProgressBar.md). Its bar observes the producer without owning operation lifetime or announcements.

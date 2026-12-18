@@ -1,6 +1,6 @@
 # UiNumberInput
 
-An editable number with increment and decrement actions.  Place it inside a [UiField](UiField.md) whose [field control](../functions/createUiFieldControl.md) uses [createUiNumberCodec](../functions/createUiNumberCodec.md). The same field owns typed and stepped drafts, validation, reset and submission.
+An editable number with increment and decrement actions.  Place it inside a [`UiField`](UiField.md) whose [field control](../functions/createUiFieldControl.md) uses [createUiNumberCodec](../functions/createUiNumberCodec.md). The same field owns typed and stepped drafts, validation, reset and submission.
 
 ## API
 
@@ -32,14 +32,14 @@ None.
 
 | Listener or mode | Target | Behavior |
 | --- | --- | --- |
-| Supported DOM observations | Text editor with spinbutton semantics | Listeners target the actual text editor with spinbutton semantics. It forwards the native events described for [UiTextInput](UiTextInput.md#native-listeners). Preventing an unmodified ArrowUp/ArrowDown event cancels the corresponding step. The frame and step buttons retain independent targets. |
+| Supported DOM observations | Text editor with spinbutton semantics | Listeners target the actual text editor with spinbutton semantics. It forwards the native events described for [`UiTextInput`](UiTextInput.md#native-listeners). Preventing an unmodified ArrowUp/ArrowDown event cancels the corresponding step. The frame and step buttons retain independent targets. |
 
 ### Strategies
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
 | [`uiControlSize`](../strategies/uiControlSize.md) | Built-in `input-frame`, `text-editor` and step `button` nodes | Each participant resolves supported sizes. Step buttons retain explicit text treatment and internal width restrictions. |
-| [UiField strategies](UiField.md#strategies) | Owning `field` | Associated labels and feedback follow the owning field. |
+| [`UiField` strategies](UiField.md#strategies) | Owning `field` | Associated labels and feedback follow the owning field. |
 
 ### Template refs
 

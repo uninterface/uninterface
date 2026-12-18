@@ -65,7 +65,7 @@ export interface UiFieldControl<T = unknown, D = T> {
 
 #### Observations
 
-The control maintains one editable business value independently of a rendered editor or an enclosing form. A form can coordinate this same control through its `fields` collection; the field control has no reference back to a form. Labels, instructions, and editor relationships belong to [UiField](../components/UiField.md), while whole-form validation and submission belong to [`UiFormControl`](UiFormControl.md). Business code owns the field's lifetime and baseline decisions in either setting.
+The control maintains one editable business value independently of a rendered editor or an enclosing form. A form can coordinate this same control through its `fields` collection; the field control has no reference back to a form. Labels, instructions, and editor relationships belong to [`UiField`](../components/UiField.md), while whole-form validation and submission belong to [`UiFormControl`](UiFormControl.md). Business code owns the field's lifetime and baseline decisions in either setting.
 
 Independence from UiField is a global field-control guarantee. UiField remains the recommended label/help/feedback presentation; without it, a custom view must supply the corresponding accessibility and feedback integration. The control's operations remain available without a mounted view. Direct binding support on a particular editor is a separate API capability, documented on that editor.
 

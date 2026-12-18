@@ -1,6 +1,6 @@
 # UiCollectionButton
 
-A specialized [UiButton](UiButton.md) for the actions slot of [UiCollectionView](UiCollectionView.md).  It reuses UiButton rather than adding a second action engine. No action key is required; use ordinary Vue keys in repeated declarations.
+A specialized [`UiButton`](UiButton.md) for the actions slot of [`UiCollectionView`](UiCollectionView.md).  It reuses UiButton rather than adding a second action engine. No action key is required; use ordinary Vue keys in repeated declarations.
 
 ## API
 
@@ -14,7 +14,7 @@ import { UiCollectionButton } from '@uninterface/uninterface'
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `binding` | [`UiButtonBinding`](../types/UiButtonBinding.md) | Omitted | Borrows the action state and activation from UiButtonBinding. |
+| `binding` | [`UiButtonBinding`](../types/UiButtonBinding.md) | Omitted | Borrows the action state and activation from the binding. |
 | `disabled` | `boolean` | Binding or `false` | Adds an availability restriction. |
 | `loading` | `boolean` | Binding or `false` | Adds a pending restriction and loading treatment. |
 | `color` | [`UiThemeColor`](../types/UiThemeColor.md) | Omitted | Semantic color request for the delegated button. |
@@ -36,20 +36,20 @@ import { UiCollectionButton } from '@uninterface/uninterface'
 
 | Event | Arguments | When it fires |
 | --- | --- | --- |
-| `click` | `(event: MouseEvent)` | Relays an eligible unbound [UiButton](UiButton.md) click synchronously. `preventDefault()` cancels the native form default. Bound actions reject a competing `@click` or `@click.once`. |
+| `click` | `(event: MouseEvent)` | Relays an eligible unbound [`UiButton`](UiButton.md) click synchronously. `preventDefault()` cancels the native form default. Bound actions reject a competing `@click` or `@click.once`. |
 
 ### Native listeners
 
 | Listener or mode | Target | Behavior |
 | --- | --- | --- |
-| Supported DOM observations | [Button target](UiButton.md#native-listeners) | The [UiButton target](UiButton.md#native-listeners) receives forwarded native listeners. Use the component click event for unbound activation. |
+| Supported DOM observations | [`UiButton` target](UiButton.md#native-listeners) | The delegated button receives forwarded native listeners. Use the component click event for unbound activation. |
 
 ### Strategies
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
 | [`uiCollectionActionVariant`](../strategies/uiCollectionActionVariant.md) | Delegated `button` | Controls the collection action treatment. An explicit non-icon variant takes precedence. The content mode determines icon treatment and fallback. |
-| [UiButton strategies](UiButton.md#strategies) | Delegated `button` | The button resolves size, variant and applicable width in the collection action context. |
+| [`UiButton` strategies](UiButton.md#strategies) | Delegated `button` | The button resolves size, variant and applicable width in the collection action context. |
 
 ### Template refs
 

@@ -1,7 +1,7 @@
 # normalizeUiLayoutWeights
 
 Rescale a set of relative weights before calculating a proportional split.
-[UiLayout](../components/UiLayout.md#space-division-and-ordering) handles ordinary
+[`UiLayout`](../components/UiLayout.md#space-division-and-ordering) handles ordinary
 division automatically. Use this helper when your own calculation needs the
 same numeric range, for example when previewing the proportions of a saved split.
 

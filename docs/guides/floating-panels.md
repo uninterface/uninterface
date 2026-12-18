@@ -1,6 +1,6 @@
 # Floating launchers and resizable panels
 
-Use UiFloating to keep a supplementary action available while its content is hidden. Use UiDrawer to present that content, and UiDrawerLayout when it should reserve room beside the main interface. These are separate responsibilities: floating owns placement, the drawer owns expansion/extent, and the layout owns the resulting allocation. Business forms and saved values keep their existing owners.
+Use [`UiFloating`](../api/components/UiFloating.md) to keep a supplementary action available while its content is hidden. Use [`UiDrawer`](../api/components/UiDrawer.md) to present that content, and [`UiDrawerLayout`](../api/components/UiDrawerLayout.md) when it should reserve room beside the main interface. These are separate responsibilities: floating owns placement, the drawer owns expansion/extent, and the layout owns the resulting allocation. Business forms and saved values keep their existing owners.
 
 ## Compose the panel
 
@@ -107,4 +107,4 @@ Consumers supply expansion or one drawer binding, meaningful names, bounded host
 
 Check default hidden state, ordinary activation after a cancelled/completed drag, all-edge/RTL bounds, click/tap and keyboard movement, controlled denial, resize values/limits and main reflow. Collapse/reopen and cross viewport changes must preserve drafts, saved outputs and native form event paths. Modal resizing must preserve guarded dismissal and blocking; nonmodal modes must leave background interaction available. Browser tests are needed for hit targets, clipping, zoom/software keyboards and top-layer behavior; component DOM checks alone cannot establish those results.
 
-References: [UiFloating](../api/components/UiFloating.md), [UiDrawer](../api/components/UiDrawer.md), [UiDrawerLayout](../api/components/UiDrawerLayout.md), [drawer sizing](../api/types/UiDrawerSizingProps.md), [strategies](strategies.md) and [dynamic z-order](dynamic-z-order.md).
+References: [`UiFloating`](../api/components/UiFloating.md), [`UiDrawer`](../api/components/UiDrawer.md), [`UiDrawerLayout`](../api/components/UiDrawerLayout.md), [drawer sizing](../api/types/UiDrawerSizingProps.md), [strategies](strategies.md) and [dynamic z-order](dynamic-z-order.md).

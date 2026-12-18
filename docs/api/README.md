@@ -12,7 +12,7 @@ Read the [usage guidelines](../guides/README.md) for principles and rationale, i
 
 | Category | Contents |
 |---|---|
-| [Vue components](components/README.md) | `UiCard`, `UiForm`, `UiField`, inputs, buttons, `UiLayout`, `UiRegionLayout`, `UiFlowLayout`, and `UiGridLayout` |
+| [Vue components](components/README.md) | [`UiCard`](components/UiCard.md), [`UiForm`](components/UiForm.md), [`UiField`](components/UiField.md), inputs, buttons, [`UiLayout`](components/UiLayout.md), [`UiRegionLayout`](components/UiRegionLayout.md), [`UiFlowLayout`](components/UiFlowLayout.md), and [`UiGridLayout`](components/UiGridLayout.md) |
 | [Functions](functions/README.md) | Control factories `createUiFieldControl`, `createUiFormControl`, `createUiListControl`, local list sources, `getUiRuntime`, responsive setup/profiles, and `useUiResponsive` |
 | [Vite plugins](vite-plugins/README.md) | SVG catalogue assets and typography profiles |
 | [Classes](classes/README.md) | Structured form submission and stacking errors |

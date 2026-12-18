@@ -44,7 +44,7 @@ None.
 <UiPaginatorJumper :binding="orders.bindings.paginator!" />
 ```
 
-It needs no UiPaginator, UiField or UiForm ancestor. The component owns a temporary text draft, initialized from the accepted numbered page. Typing never requests data. Enter or blur commits a positive safe whole number within the known page count; unknown upper bounds are allowed when the source supports jumps. Empty, fractional, negative, exponential and out-of-range values show localized validation feedback without requesting or silently clamping. Whitespace is trimmed and leading zeros normalize on valid commit.
+It needs no [`UiPaginator`](UiPaginator.md), [`UiField`](UiField.md) or [`UiForm`](UiForm.md) ancestor. The component owns a temporary text draft, initialized from the accepted numbered page. Typing never requests data. Enter or blur commits a positive safe whole number within the known page count; unknown upper bounds are allowed when the source supports jumps. Empty, fractional, negative, exponential and out-of-range values show localized validation feedback without requesting or silently clamping. Whitespace is trimmed and leading zeros normalize on valid commit.
 
 Cursor/non-jump sources, uninitialized or empty results, session restrictions and pending requests disable the control. Core guards the live binding before committing. Enter prevents enclosing-form submission and respects IME composition. Enter followed by blur issues at most one request. A failed request retains the requested draft; another explicit Enter may retry it, while blur does not automatically retry. The current accepted page is a no-op.
 

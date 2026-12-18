@@ -4,12 +4,12 @@ Use the component references for supported syntax, combinations and defaults.
 
 | Available now | Reference |
 |---|---|
-| Linear direction, extent, division, wrapping and bounded scrolling | [UiLayout](../api/components/UiLayout.md) |
-| Content-sized peer flow | [UiFlowLayout](../api/components/UiFlowLayout.md) |
-| Decorative line between linear layout peers | [UiSeparator](../api/components/UiSeparator.md) |
-| Two groups at opposite logical edges, including when wrapped | [UiStartEndLayout](../api/components/UiStartEndLayout.md) |
-| Start/main/end regions and one bounded vertical scroll group | [UiRegionLayout](../api/components/UiRegionLayout.md) |
-| Equal-width columns with automatic source-order rows | [UiGridLayout](../api/components/UiGridLayout.md) |
+| Linear direction, extent, division, wrapping and bounded scrolling | [`UiLayout`](../api/components/UiLayout.md) |
+| Content-sized peer flow | [`UiFlowLayout`](../api/components/UiFlowLayout.md) |
+| Decorative line between linear layout peers | [`UiSeparator`](../api/components/UiSeparator.md) |
+| Two groups at opposite logical edges, including when wrapped | [`UiStartEndLayout`](../api/components/UiStartEndLayout.md) |
+| Start/main/end regions and one bounded vertical scroll group | [`UiRegionLayout`](../api/components/UiRegionLayout.md) |
+| Equal-width columns with automatic source-order rows | [`UiGridLayout`](../api/components/UiGridLayout.md) |
 | Responsive context separate from layout props | [Responsive layouts](../guides/responsive-layouts.md) |
 
 Ordinary UiRegionLayout supports user-adjustable adjacent numeric-share splits. All drawer modes support constrained resizing. See [spacing and rendering ownership](#spacing-and-rendering-ownership) for shared rules and [current limits](#current-limits-and-unspecified-behavior) for the boundaries of the public API.
@@ -54,11 +54,11 @@ A child can also be a container. A horizontal arrangement can contain a vertical
 
 ## Ordered peer flows
 
-[UiFlowLayout](../api/components/UiFlowLayout.md) specializes UiLayout for an ordered, variable-length sequence of peer items. It fixes content allocation and supports horizontal continuation through wrapping. Source/keyboard order is preserved; no item is inherently main. Alignment places allocations across the flow axis while each child retains its sizing contract. Grid alignment across rows and list control state remain separate concerns. See the API reference for defaults and supported combinations.
+[`UiFlowLayout`](../api/components/UiFlowLayout.md) specializes UiLayout for an ordered, variable-length sequence of peer items. It fixes content allocation and supports horizontal continuation through wrapping. Source/keyboard order is preserved; no item is inherently main. Alignment places allocations across the flow axis while each child retains its sizing contract. Grid alignment across rows and list control state remain separate concerns. See the API reference for defaults and supported combinations.
 
 ## Named layout compositions
 
-[UiRegionLayout](../api/components/UiRegionLayout.md) implements the initial three-region arrangement: required main plus optional start/end, configurable direction, named allocation, and reactive props. It composes UiLayout and can be nested in any region. Its reference specifies exact defaults, empty-slot handling and current limits, including one bounded vertical scroll group via scroll-policy. UiApp viewport hosting supplies the first implemented space offer; generalized nested/frame offers remain open. Business compositions can map these role-neutral regions to meaningful slots.
+[`UiRegionLayout`](../api/components/UiRegionLayout.md) implements the initial three-region arrangement: required main plus optional start/end, configurable direction, named allocation, and reactive props. It composes [`UiLayout`](../api/components/UiLayout.md) and can be nested in any region. Its reference specifies exact defaults, empty-slot handling and current limits, including one bounded vertical scroll group via scroll-policy. [`UiApp`](../api/components/UiApp.md) viewport hosting supplies the first implemented space offer; generalized nested/frame offers remain open. Business compositions can map these role-neutral regions to meaningful slots.
 
 Business authors can wrap an arrangement in a reusable component that expresses a meaningful purpose. Consumers then work with that component's contract and content slots. The composition owns the internal arrangement, allocation, scrolling, and any context variants it promises.
 
@@ -92,7 +92,7 @@ The implemented frames expose `#actions` for ordinary button children and `#foot
 
 The backend-private FooterActions composition is shared by these frames and the standard action regions of toast/notification targets. Business authors supply frame slots or feedback message actions; they do not import this implementation component. Inline notice recovery actions keep their distinct message-alignment contract.
 
-This is the existing [UiModal footer contract](../api/components/UiModal.md#footer-authoring), also used by [UiDrawer](../api/components/UiDrawer.md) and [UiPopover](../api/components/UiPopover.md). It does not add an actions slot to an exported ModalBodyLayout, since no such export exists.
+This is the existing [`UiModal` footer contract](../api/components/UiModal.md#footer-authoring), also used by [`UiDrawer`](../api/components/UiDrawer.md) and [`UiPopover`](../api/components/UiPopover.md). It does not add an actions slot to an exported ModalBodyLayout, since no such export exists.
 
 #### Frame and backend integration
 
@@ -102,7 +102,7 @@ Backend implementations should use compatible native region facilities where ava
 
 #### Current use and verification
 
-Business authors currently use the slots of UiModal, UiDrawer and UiPopover directly. For example, an editor supplies its form through the default slot and Save/Cancel through `#actions`; the frame integrates the arrangement. A persistent drawer can use the same internal regions without acquiring a modal run lifecycle. A content-only popover needs no synthetic header, footer or additional actions.
+Business authors currently use the slots of [`UiModal`](../api/components/UiModal.md), [`UiDrawer`](../api/components/UiDrawer.md) and [`UiPopover`](../api/components/UiPopover.md) directly. For example, an editor supplies its form through the default slot and Save/Cancel through `#actions`; the frame integrates the arrangement. A persistent drawer can use the same internal regions without acquiring a modal run lifecycle. A content-only popover needs no synthetic header, footer or additional actions.
 
 These are layout obligations, not a claim that every adapter has passed visual acceptance. A backend may compose native surface and region facilities to supply missing header/body/footer arrangement and action spacing. Concrete integration and browser acceptance belong in its documentation.
 
@@ -138,7 +138,7 @@ for intrinsic sizing and the component references for the behavior of each exten
 
 ### Adaptive, preferred and delegated division
 
-[UiLayout](../api/components/UiLayout.md#space-division-and-ordering) defaults to adaptive content. In a horizontal scroll region, neighboring actions must remain independently reachable and activate the intended recipient, including at narrow widths. Ordinary text can wrap within an item. Preferred allocation reserves intrinsic preferred width subject to the child's constraints. Both modes preserve vertical intrinsic height. Authors arrange reachable overflow when content exhausts the available space.
+[`UiLayout`](../api/components/UiLayout.md#space-division-and-ordering) defaults to adaptive content. In a horizontal scroll region, neighboring actions must remain independently reachable and activate the intended recipient, including at narrow widths. Ordinary text can wrap within an item. Preferred allocation reserves intrinsic preferred width subject to the child's constraints. Both modes preserve vertical intrinsic height. Authors arrange reachable overflow when content exhausts the available space.
 
 A [division control](../api/types/UiDivisionControl.md) addresses direct participants independently of their Vue keys. The owner controls overrides and disposal. Core resolves each participating child's override, current fallback or default content allocation before validating host extent and wrapping. Views receive the resolved policy and retain keyed identity, draft state and focus across allocation changes and reordering.
 
@@ -165,7 +165,7 @@ use the proportions that remain after normalization.
 
 ### Spare space in a flow
 
-[UiSpacer](../api/components/UiSpacer.md) is a passive direct UiFlowLayout child.
+[`UiSpacer`](../api/components/UiSpacer.md) is a passive direct UiFlowLayout child.
 It absorbs spare space in source order along the flow axis after sizing peers
 and retaining their normal theme gaps. Multiple spacers on a line share the
 remainder. The input-frame use follows the same intent with editor growth
@@ -190,7 +190,7 @@ and the [resizing example](../guides/layout-framing.md#vertical-resizing-and-con
 
 ## Grids
 
-The [UiGridLayout](../api/components/UiGridLayout.md) supports an explicit reactive column count, equal-width columns, source-order automatic row placement and backend-owned peer spacing. It preserves keyed children across column changes and retains column widths on incomplete rows. Supply the column count for each responsive context. Core implements the shared geometry; backend `./layout` supplies spacing.
+The [`UiGridLayout`](../api/components/UiGridLayout.md) supports an explicit reactive column count, equal-width columns, source-order automatic row placement and backend-owned peer spacing. It preserves keyed children across column changes and retains column widths on incomplete rows. Supply the column count for each responsive context. Core implements the shared geometry; backend `./layout` supplies spacing.
 
 A grid establishes shared rows and columns so that contents align in two dimensions. Independent rows of horizontally arranged children do not guarantee the same alignment.
 
@@ -318,7 +318,7 @@ Layout allocations participate in Core-owned ordering through `zParts`. See [the
 
 ## Implemented optional density
 
-UiLayout, UiFlowLayout and UiGridLayout accept scoped presentation intent through [uiLayoutDensity](../api/strategies/uiLayoutDensity.md): -1 compact, 0 backend default, 1 spacious. Exact gaps remain backend-owned; this is not a numeric CSS spacing API. Peer separation may include documented backend removal of surplus row whitespace around direct control items, without scaling native control surfaces or hit targets. UiRegionLayout's adjoining allocation contract, control sizing and content/frame insets are unaffected. See [layout density](../guides/layout-density.md) for ownership, examples and verification.
+[`UiLayout`](../api/components/UiLayout.md), [`UiFlowLayout`](../api/components/UiFlowLayout.md) and [`UiGridLayout`](../api/components/UiGridLayout.md) accept scoped presentation intent through [uiLayoutDensity](../api/strategies/uiLayoutDensity.md): -1 compact, 0 backend default, 1 spacious. Exact gaps remain backend-owned; this is not a numeric CSS spacing API. Peer separation may include documented backend removal of surplus row whitespace around direct control items, without scaling native control surfaces or hit targets. [`UiRegionLayout`](../api/components/UiRegionLayout.md)'s adjoining allocation contract, control sizing and content/frame insets are unaffected. See [layout density](../guides/layout-density.md) for ownership, examples and verification.
 
 
 ## Drawer and popover implementation

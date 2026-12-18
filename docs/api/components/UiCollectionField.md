@@ -1,6 +1,6 @@
 # UiCollectionField
 
-A logical business-field declaration inside [UiCollectionView](UiCollectionView.md), not an independent visible editor.
+A logical business-field declaration inside [`UiCollectionView`](UiCollectionView.md), not an independent visible editor.
 
 ## API
 
@@ -64,7 +64,7 @@ None.
 
 A title field’s label remains the table column heading and is omitted in the card title. Cards without a title field can still display selection, indicators and details.
 
-Table sizing, alignment, sorting and filtering follow [UiTableColumn](UiTableColumn.md). The separate filter section can reuse the same business editor and query as the column filter. For direct typed declarations use Vue’s `@vue-generic` annotation.
+Table sizing, alignment, sorting and filtering follow [`UiTableColumn`](UiTableColumn.md). The separate filter section can reuse the same business editor and query as the column filter. For direct typed declarations use Vue’s `@vue-generic` annotation.
 
 Only body fields render their field labels visibly. Other values must communicate their meaning through their content; name meaningful standalone icons accessibly. Overlay groups must remain concise and must not cover essential image content. Backends own wrapping and spacing. Overlay fallback reserves header space so indicators cannot cover selection/title controls.
 

@@ -46,7 +46,7 @@ No component-specific props, emitted events, or exposed methods. The optional de
 
 ## Responsibility and verification
 
-The backend owns artwork, animation and control-size strategy fulfillment. The indicator does not start operations, block interaction, move focus, set a surrounding region busy or create a live announcement. The surrounding component owns those mechanisms. Verify standalone and slotted labels, localization, inherited size strategy and no interactive tab stop. See [loading guidance](../../guides/loading.md) and [UiLoadingRegion](UiLoadingRegion.md).
+The backend owns artwork, animation and control-size strategy fulfillment. The indicator does not start operations, block interaction, move focus, set a surrounding region busy or create a live announcement. The surrounding component owns those mechanisms. Verify standalone and slotted labels, localization, inherited size strategy and no interactive tab stop. See [loading guidance](../../guides/loading.md) and [`UiLoadingRegion`](UiLoadingRegion.md).
 
 ## Stacking
 

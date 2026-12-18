@@ -44,7 +44,7 @@ None.
 
 ## In a flow layout
 
-Declare a spacer as a direct [UiFlowLayout](UiFlowLayout.md) child. Fragments and
+Declare a spacer as a direct [`UiFlowLayout`](UiFlowLayout.md) child. Fragments and
 `v-for` are transparent. Use `v-if` to add or remove a spacer with its associated
 content. The flow resolves its own declarations and leaves opaque child components
 in charge of their interiors.
@@ -62,13 +62,13 @@ effect at that break. Wrapped peers follow ordinary flow on the next line.
 
 ## In an input frame
 
-Inside [UiInputFrame](UiInputFrame.md), flexible editors receive space first.
+Inside [`UiInputFrame`](UiInputFrame.md), flexible editors receive space first.
 The spacer receives the remaining inline space after editors reach their limits.
 For example, keep USD beside a bounded amount editor and put the spare space between
 the suffix and Clear. A spacer is a passive frame participant and follows the existing
 explicit forwarding rules. [Input-frame example](../../guides/input-frames.md#bounded-editors-and-remaining-space)
 
-[UiInputFrameSpacer](UiInputFrameSpacer.md) is the deprecated frame-only name.
+[`UiInputFrameSpacer`](UiInputFrameSpacer.md) is the deprecated frame-only name.
 Existing consumers can replace its import and tag with UiSpacer.
 
 ## API and support

@@ -6,7 +6,7 @@ A filter definition describes business criteria independently of where its edito
 
 The business supplies a stable key, localized label, typed criterion, pure query read/write functions, equality, active semantics, summary, optional clear/removal operations and commit policy. Built-in search/choice/range control factories supply the editor factory; custom patterns may supply their own. Core owns live scheduling, stale-result guards, explicit commits, lifetime and presentation context. Existing list controls own reads, accepted results, selection, pagination and source errors. Backends continue to render the actual Uninterface inputs, fields, buttons and column popovers. There is no new native filter engine or mandatory schema of text/select/range types.
 
-Use one business owner for each filter binding; dispose its control when that owner ends. It can outlive mounted views. [UiCollectionHeader](collection-header.md) now arranges external query views and supplies row/panel context. [Badge/Add-filter presentation](collection-badges.md) is available through explicit binding enumeration; an implicit declaration registry is not provided.
+Use one business owner for each filter binding; dispose its control when that owner ends. It can outlive mounted views. [`UiCollectionHeader`](../api/components/UiCollectionHeader.md) [arranges external query views](collection-header.md) and supplies row/panel context. [Badge/Add-filter presentation](collection-badges.md) is available through explicit binding enumeration; an implicit declaration registry is not provided.
 
 ```ts
 import { defineComponent, h } from 'vue'

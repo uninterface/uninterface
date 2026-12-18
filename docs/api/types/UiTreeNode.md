@@ -42,4 +42,4 @@ export interface UiTreeNode<T> {
 | `selectable` | `boolean` | Optional. Read-only. In single selection, leaves are selectable by default, including a lazy branch whose children resolve to an empty list. Branches opt in with `true`. In multiple selection, leaves and branches with eligible descendants are checkable by default. A node with `false` can still group or disclose descendants. |
 | `disabled` | `boolean` | Optional. Read-only. Stops selection and disclosure for the node when true. |
 
-See [UiTree](../components/UiTree.md) for selection and disclosure behavior.
+See [`UiTree`](../components/UiTree.md) for selection and disclosure behavior.

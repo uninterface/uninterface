@@ -40,7 +40,7 @@ None.
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [`uiControlSize`](../strategies/uiControlSize.md) | `selection-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [UiField](UiField.md#strategies). |
+| [`uiControlSize`](../strategies/uiControlSize.md) | `selection-editor` | The backend resolves supported sizes and uses its default when no eligible request applies. Labels and feedback follow the owning [`UiField`](UiField.md#strategies). |
 
 ### Template refs
 
@@ -85,4 +85,4 @@ UiSegmentedSelect is one composite selection editor, like UiSelect, rather than 
 
 Clicking the field label focuses the selected enabled segment, then the first enabled segment, then the named composite fallback when no candidate is available. It must not select a value or bypass disabled state. Hidden preserves the composite's accessible name. Preserve requiredness on the internal radiogroup, per-option names, help/error associations, arrow-key selection, draft and focus across label and responsive changes. Backend views provide the actual label/focus integration; consumers supply only the ordinary field and entry control.
 
-Wrap UiSegmentedSelect in an ordinary UiField without `group`. UiRadioGroup and UiCheckboxGroup still require it. Verify omission works, explicit group is rejected, and changing label strategies retains editor identity and selection. See the [usage guide](../../guides/segmented-selection.md).
+Wrap UiSegmentedSelect in an ordinary [`UiField`](UiField.md) without `group`. [`UiRadioGroup`](UiRadioGroup.md) and [`UiCheckboxGroup`](UiCheckboxGroup.md) still require it. Verify omission works, explicit group is rejected, and changing label strategies retains editor identity and selection. See the [usage guide](../../guides/segmented-selection.md).

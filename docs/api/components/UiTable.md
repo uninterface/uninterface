@@ -34,9 +34,9 @@ import { UiTable } from '@uninterface/uninterface'
 
 | Slot | Slot props | Use and fallback |
 | --- | --- | --- |
-| `default` | None | Supplies synchronous [UiTableColumn](UiTableColumn.md) declarations. |
+| `default` | None | Supplies synchronous [`UiTableColumn`](UiTableColumn.md) declarations. |
 | `footer` | `{ count: number \| undefined }` | Replaces the ready count below the table, outside the row scrollport. `count` is the number of accepted rows or `undefined` on a failed main read. Stays mounted through pending reads, failure and recovery. With no footer slot, `showSummary` can show the localized ready count. |
-| `empty` | [`{ cause }`](../types/UiCollectionEmptySlotProps.md) | Replaces the main empty state. The cause identifies successful emptiness or a failed main read. The localized [UiEmpty](UiEmpty.md) supplies the default. |
+| `empty` | [`{ cause }`](../types/UiCollectionEmptySlotProps.md) | Replaces the main empty state. The cause identifies successful emptiness or a failed main read. The localized [`UiEmpty`](UiEmpty.md) supplies the default. |
 | `infinity-error` | [`{ error, retry, canRetry }`](../types/UiCollectionInfinityErrorSlotProps.md) | Replaces the failed continuation message and Retry action. Accepted rows stay visible. Omission uses a localized failure message and guarded Retry. |
 | `infinity-loading` | [`{ message, loadedCount }`](../types/UiCollectionInfinitySlotProps.md) | Replaces localized message text during infinite append. Empty output uses the default wording. The backend retains its indicator and layout. |
 | `infinity-complete` | [`{ message, loadedCount }`](../types/UiCollectionInfinitySlotProps.md) | Replaces completion text for an idle, nonempty, successful, non-stale infinite result with no more rows. Empty output uses localized wording. |
@@ -59,7 +59,7 @@ import { UiTable } from '@uninterface/uninterface'
 
 | Strategy | Logical target | Effect and precedence |
 | --- | --- | --- |
-| [UiButton strategies](UiButton.md#strategies) | Built-in add-row action | The delegated button resolves its own strategies. Authored cell and filter content keeps its own strategy scope. |
+| [`UiButton` strategies](UiButton.md#strategies) | Built-in add-row action | The delegated button resolves its own strategies. Authored cell and filter content keeps its own strategy scope. |
 
 ### Template refs
 

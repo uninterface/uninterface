@@ -1,6 +1,6 @@
 # UiPaginatorBinding
 
-Producer-independent navigation for one list session  The control supplies this binding when pagination is configured. UiPaginator, UiPaginatorSizeSelect and UiPaginatorJumper independently borrow this binding.
+Producer-independent navigation for one list session  The control supplies this binding when pagination is configured. [`UiPaginator`](../components/UiPaginator.md), [`UiPaginatorSizeSelect`](../components/UiPaginatorSizeSelect.md) and [`UiPaginatorJumper`](../components/UiPaginatorJumper.md) independently borrow this binding.
 
 ## API
 

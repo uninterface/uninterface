@@ -14,9 +14,9 @@ import { UiRegionLayout } from '@uninterface/uninterface'
 
 | Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `navigationRegion` | `'start' \| 'end'` | Omitted | Omitted; designate the whole supporting allocation as navigation, coordinate its adjoining boundary and orient UiNavbar to its side or top/bottom placement; ordinary arrangements only |
+| `navigationRegion` | `'start' \| 'end'` | Omitted | Omitted; designate the whole supporting allocation as navigation, coordinate its adjoining boundary and orient [`UiNavbar`](UiNavbar.md) to its side or top/bottom placement; ordinary arrangements only |
 | `direction` | `'vertical' \| 'horizontal'` | `vertical` | `vertical` |
-| `align` | `'center' \| 'start' \| 'end' \| 'stretch'` | `stretch` | `stretch`; cross-axis alignment of region allocations, following UiLayout |
+| `align` | `'center' \| 'start' \| 'end' \| 'stretch'` | `stretch` | `stretch`; cross-axis alignment of region allocations, following [`UiLayout`](UiLayout.md) |
 | `division` | [`UiRegionLayoutDivision`](../types/UiRegionLayoutDivision.md) | Omitted | Named allocation overrides; outer regions use content size, main uses the remainder when the arrangement axis is full, otherwise content size |
 | `width` | `'content' \| 'full'` | `'full'` | `full`, within the parent's offer |
 | `height` | `'content' \| 'full'` | `content` | `content` |
@@ -54,7 +54,7 @@ None.
 
 ## Usage
 
- It works without a UI context wrapper. Ordinary arrangements share [UiLayout](UiLayout.md) allocation logic with adjoining region boundaries, while grouped scrolling uses a dedicated backend region view. Backends realize the geometry and fulfill the spacing contract below. By default it adds no border, heading, drawer behavior or page landmark. Optional framing separates its allocations without wrapping their content in cards.
+ It works without a UI context wrapper. Ordinary arrangements share [`UiLayout`](UiLayout.md) allocation logic with adjoining region boundaries, while grouped scrolling uses a dedicated backend region view. Backends realize the geometry and fulfill the spacing contract below. By default it adds no border, heading, drawer behavior or page landmark. Optional framing separates its allocations without wrapping their content in cards.
 
 ```vue
 <UiRegionLayout direction="vertical" height="full">
@@ -155,7 +155,7 @@ mounted and can regain space when the container grows.
 
 Region allocations adjoin without layout-added gaps, outer margins or content insets. Explicit framing inserts one backend-sized separator or resize-handle track between affected allocations, deducted before distributing shares. This applies in either direction, to nested region layouts, and to both ordinary and grouped scrolling. Allocation divides space; content or frame presentation supplies any intentional breathing room within that allocation.
 
-Use [UiContent](UiContent.md) inside a region to inset its content. Those insets belong to the content and travel with it when it scrolls. A retained navbar keeps its own interior spacing, but the neighboring scrollport starts at the navbar region boundary. Regions inside a scroll group also adjoin; the group does not add another gap between main and footer. Explicit insets in both regions remain meaningful and are not automatically cancelled.
+Use [`UiContent`](UiContent.md) inside a region to inset its content. Those insets belong to the content and travel with it when it scrolls. A retained navbar keeps its own interior spacing, but the neighboring scrollport starts at the navbar region boundary. Regions inside a scroll group also adjoin; the group does not add another gap between main and footer. Explicit insets in both regions remain meaningful and are not automatically cancelled.
 
 A nested UiLayout or UiFlowLayout retains its theme-owned peer separation. Region adjacency does not suppress spacing inside descendants or override margins supplied by native HTML or other components.
 

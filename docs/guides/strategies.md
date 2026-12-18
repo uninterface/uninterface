@@ -130,7 +130,7 @@ import { UiStrategy, uiRequiredAnnotations } from '@uninterface/uninterface'
 
 ## Button presentation
 
-Use [uiButtonVariant](../api/strategies/uiButtonVariant.md) to apply a regional button treatment. Each explicit UiButton.variant takes precedence over the regional preference. The vocabulary is filled, outline, neutral, soft, text and icon; the selected backend documents fulfillment and fallback. Icon placement remains backend-owned; provide a single icon slot plus meaningful default-slot label. See [UiButton](../api/components/UiButton.md).
+Use [uiButtonVariant](../api/strategies/uiButtonVariant.md) to apply a regional button treatment. Each explicit UiButton.variant takes precedence over the regional preference. The vocabulary is filled, outline, neutral, soft, text and icon; the selected backend documents fulfillment and fallback. Icon placement remains backend-owned; provide a single icon slot plus meaningful default-slot label. See [`UiButton`](../api/components/UiButton.md).
 
 Use [uiCollectionActionVariant](../api/strategies/uiCollectionActionVariant.md) for collection record-action surfaces: bordered, soft or text. The collection's text/icon+text/icon content mode remains independent. Default leaves the collection variant to the backend. Bordered preserves each action's ordinary treatment, including mixed filled/outline buttons. Composition defaultVariant supplies that per-action treatment; explicit variant remains authoritative. This concern and the generic button variant must agree on a surface when both answer. See the reference for scope, barriers and defaults.
 
