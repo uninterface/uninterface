@@ -4,6 +4,11 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "paths": {
+      "@uninterface/backend": ["./scripts/backend-contract.d.ts"],
+      "@uninterface/backend/*.vue": ["./scripts/backend-view.d.ts"],
+      "@uninterface/backend/*": ["./scripts/backend-contract.d.ts"]
+    },
     "resolveJsonModule": true,
     "strict": true,
     "skipLibCheck": true,

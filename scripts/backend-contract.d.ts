@@ -16,8 +16,3 @@ declare module '@uninterface/backend/layout' {
 declare module '@uninterface/backend/focus' {
   export const uiFocusPresentation: import('../src/presentation/focus').UiFocusPresentationBinding
 }
-
-declare module '@uninterface/backend/*.vue' {
-  const view: import('vue').Component
-  export default view
-}
