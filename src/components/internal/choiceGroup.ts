@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { controlBinding, useField } from '../../controls/context'
 import { choiceKeys } from '../../controls/choices'
 import type { UiEntryControl } from '../../entries/control'
+import type { UiEntry } from '../../entries/types'
 import type { UiChoiceGroupViewProps, UiFocusHandle } from '../../backend'
 import { useMessages } from '../../i18n/messages'
 import { focusControl } from './focus'
@@ -13,6 +14,10 @@ export interface ChoiceGroupProps {
   autoLoad?: boolean
   orientation?: 'vertical' | 'horizontal'
 }
+
+// Name the collection so declaration emit can describe the narrowed entries
+// through UiEntry without referring to its private base interfaces.
+type ChoiceItems = readonly Extract<UiEntry, { kind?: 'item' }>[]
 
 export function useChoiceGroup(
   props: ChoiceGroupProps,
@@ -38,7 +43,7 @@ export function useChoiceGroup(
     choiceKeys(context.value.field.state.input, multiple),
   )
   const collection = computed(() => props.control.collection())
-  const candidates = computed(() =>
+  const candidates = computed<ChoiceItems>(() =>
     collection.value.entries.map((entry) => {
       if (entry.kind && entry.kind !== 'item')
         throw new Error('Choice groups support flat item entries only.')
