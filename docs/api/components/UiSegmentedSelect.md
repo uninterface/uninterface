@@ -58,6 +58,13 @@ None.
 
 Raw field input is `string | undefined`; a codec may translate it to typed business data. An empty string is a legitimate key. Undefined means no selection. Re-activating the selected segment does not clear it. The field owns the selected value. Use [`load-error`](#events) to observe failed source attempts. Entries supply key, label, optional description and disabled state; nested structures and entry-owned selection scopes are rejected. Rich entry content uses its text fallback.
 
+An [entry item](../types/UiEntry.md) can supply a segment `color`.
+The backend decides whether the role is also visible before selection.
+Omitting `color` has the same appearance as `primary` in every state, including hover and validation.
+This accepts the same
+[theme roles](../types/UiThemeColor.md) as UiButton, including supported
+extensions. Changing a role preserves the selection and field validation.
+
 A template ref exposes `focus(): Promise<boolean | null>`. Focus goes to the selected enabled option, otherwise the first enabled option, otherwise the named group/status container. Disabled views cannot be focused through this handle. Attributes and listeners target the group rather than every option.
 
 Tab enters/leaves the group; arrow keys move focus and select with wrapping and disabled skipping; Space selects. Horizontal arrows follow text direction. Selection changes call field.set and validation. Only leaving the whole group triggers blur validation. Required annotations do not install business validation.
@@ -66,7 +73,7 @@ The [choice-group rules](../../guides/choice-groups.md) govern source ownership,
 
 The joined selection surface fills the allocated control width by default. Segments share available space subject to readable label widths; vertical orientation fills the width without claiming extra height. Segment boundaries and selected-state treatment follow the backend’s design language; individual borders and persistent selected fill are not required. Backends own native sizing, theme, disabled/selected/focus states and concrete markup. Choices stay visible without a popup; if their combined width exceeds the allocation, the local strip scrolls horizontally and focused options remain reachable. A vertical arrangement is also supported. Prefer short labels and a genuinely small set; use UiRadioGroup for extended descriptions or UiSelect for larger sets. No automatic component replacement or fixed option-count cutoff is implied.
 
-Core uses the shared choice view binding and independent static backend `UiSegmentedSelect.vue` import. Requires `input.segmented-select.v1` and `control.focus.v1`. Backends adapt compatible native choice controls or supply their own joined radio presentation. Native visuals may differ; no common sliding animation is required.
+Core uses the shared choice view binding and independent static backend `UiSegmentedSelect.vue` import. Requires `input.segmented-select.v2` and `control.focus.v1` at setup, even before entries load. The v2 contract includes [segment colors](../../guides/segmented-selection.md#segment-colors) even when all items use the default role. Backends adapt compatible native choice controls or supply their own joined radio presentation. Native visuals may differ; no common sliding animation is required.
 
 Observable verification: codec round trips; empty/undefined keys; selected reactivation; disabled/source guards; retained selections; validation/focus/reset; separate mounted radio names; native sizing and query barriers; dark mode and RTL; and narrow allocations without page overflow. Automated DOM tests establish wiring and state, while actual keyboard, focus paint and scrolling geometry require browser verification.
 

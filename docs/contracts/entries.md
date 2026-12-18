@@ -10,7 +10,7 @@ An entry has a string `key` stable through refresh, localization and presentatio
 
 | Kind | Required content | Optional content |
 |---|---|---|
-| `item` (default when omitted) | key, textual label | description, render function, semantic icon, shortcut hint, disabled, href, payload |
+| `item` (default when omitted) | key, textual label | description, render function, semantic icon, color, shortcut hint, disabled, href, payload |
 | `submenu` | key, textual label, children source | description, render function, semantic icon, disabled |
 | `group` | key, textual label, entries array | description, render function, semantic icon |
 | `separator` | key | None |
@@ -18,6 +18,11 @@ An entry has a string `key` stable through refresh, localization and presentatio
 A group associates its label with members at the current menu level; a submenu opens another collection. Groups can contain groups in menus. Separators and groups cannot be chosen. A submenu trigger opens children and is not also an action or selectable value. `disabled` defaults to false. Supply new data and explicitly refresh to change source results; treat published entry arrays and objects as immutable.
 
 Labels are short, nonempty text equivalents. Descriptions provide additional explanation. Local `render()` functions or the host's display slots may supply rich, passive content. The text label remains available for accessible naming, type-ahead and text-only presentations. Remote providers supply data. An item's optional payload carries application data for display while keeping the key and label explicit. Native text pickers use the label.
+
+An ordinary item can supply `color` using the same [theme roles](../guides/theme-colors.md)
+as a button. [UiSegmentedSelect](../guides/segmented-selection.md#segment-colors)
+uses this role for the segment and defaults it to `primary`. Other entry consumers ignore the role.
+It is independent of `icon.tone`, selection, navigation and validation.
 
 Icons identify semantic names and optional tones. UiMenu and UiNavMenu resolve declared icons through the application catalogue by default. Their optional `icon` slot can supply specialized artwork. [UiSelect](../api/components/UiSelect.md#custom-option-and-selected-value-content) uses the entry label by default and offers separate slots for authored display content. Unknown catalogue names fail loudly. Shortcut strings are display hints only: they register no handlers and make no claim through `aria-keyshortcuts`. Application shortcut handling must obey the same eligibility rules.
 

@@ -274,7 +274,22 @@ UiTextInputViewProps.reveal is an optional resolved visibility projection: shown
 
 ## Segmented single selection
 
-`UiSegmentedSelect.vue` represents an ordinary field editor (no UiField group), while encapsulating internal radio-group accessibility. Its field label follows ordinary placement and must focus the current/first enabled segment without selecting; supporting backends opt into the choice-view helper fieldLabel integration for external labels. It consumes `UiChoiceGroupViewProps`, emits choose/blur and exposes UiFocusHandle. Declare `input.segmented-select.v1`. Use single-selection radio semantics with a joined segment surface, preserving no-selection, empty keys, disabled/missing selections and source guards. Keep native toolkit control integration, size defaults/query barriers and local theme tokens. Adapt native joined-choice facilities to the radio contract; native mandatory-selection behavior must not force an initial selection. Concrete native mappings belong in backend documentation.
+### UiSegmentedSelectViewProps
+
+Extends [`UiChoiceGroupViewProps`](#uichoicegroupviewprops) with a resolved
+`color: UiThemeColor` on each option, including disabled and unselected items.
+Core supplies `primary` when the author omits the role. Preserve an empty
+string key. The `input.segmented-select.v2` contract covers the
+six [baseline roles and installed extensions](../../guides/theme-colors.md).
+
+Use the same role across the states the backend can color while maintaining
+a distinct selected treatment. Where color itself indicates selection, keep
+unselected labels neutral. Use the hovered option's role for hover feedback
+without implying selection. Preserve native focus, disabled and
+validation cues. A role change must not introduce label decoration, emit a
+choice, blur the editor or reset it.
+
+`UiSegmentedSelect.vue` represents an ordinary field editor (no UiField group), while encapsulating internal radio-group accessibility. Its field label follows ordinary placement and must focus the current/first enabled segment without selecting; supporting backends opt into the choice-view helper fieldLabel integration for external labels. It consumes `UiSegmentedSelectViewProps`, emits choose/blur and exposes UiFocusHandle. Declare `input.segmented-select.v2` for this view. Declare `input.segmented-select.v1` as well if you support the earlier [contract](../../contracts/capability.md#compatibility-across-capability-versions). Use single-selection radio semantics with a joined segment surface, preserving no-selection, empty keys, disabled/missing selections and source guards. Keep native toolkit control integration, size defaults/query barriers and local theme tokens. Adapt native joined-choice facilities to the radio contract; native mandatory-selection behavior must not force an initial selection. Concrete native mappings belong in backend documentation.
 
 Horizontal segments default to a single locally scrollable strip, vertical segments remain joined vertically. Contain hidden native inputs inside their option; do not let them extend surrounding scrolling. Expose group and option naming, description, required and invalid state on the correct targets; preserve visible native focus. The shared arrow helper resolves horizontal movement against the rendered text direction. Validate actual browser geometry, focus and keyboard behavior separately from DOM wiring.
 

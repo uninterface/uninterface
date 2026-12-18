@@ -15,6 +15,7 @@ interface EntryDescription extends EntryIdentity {
 export type UiEntry<P = unknown> =
   | (EntryDescription & {
       kind?: 'item'
+      color?: UiThemeColor
       disabled?: boolean
       shortcut?: UiTextSource
       href?: string

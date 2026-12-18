@@ -128,6 +128,7 @@ This index links to the authoritative contracts. For assembly and shared respons
 | UiPaginatorViewProps | [Contract](collections.md#uipaginatorviewprops) |
 | UiPreviewRegionViewProps | [Contract](files.md#uipreviewregionviewprops) |
 | UiRegionLayoutViewBinding | [Contract](layout.md#uiregionlayoutviewbinding) |
+| UiSegmentedSelectViewProps | [Contract](controls.md#uisegmentedselectviewprops) |
 | UiSelectOption | [Contract](controls.md#uiselectoption) |
 | UiSelectViewProps | [Contract](controls.md#uiselectviewprops) |
 | UiSelectViewSlots | [Contract](controls.md#uiselectviewslots) |

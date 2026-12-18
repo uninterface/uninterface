@@ -31,6 +31,51 @@ Use localized, stable-key entries in multilingual applications. Use an ordinary 
 
 Selection is single and may initially be undefined. Activating the selected segment retains it; there is no toggle-off behavior or automatic first selection. Requiredness is enforced by a business rule, with normal form submission and reset. The same field/control session survives replacement of a borrowing view. Entry-control loading, missing-value retention and disposal follow the [choice groups guide](choice-groups.md).
 
+## Segment colors
+
+Give an item a `color` when it has a semantic role. This uses the same
+[theme palette](theme-colors.md) as UiButton, including extensions supported
+by the installed theme. Here, Pending uses the default `primary` role.
+
+```vue
+<script setup lang="ts">
+import { onUnmounted } from 'vue'
+import { UiField, UiSegmentedSelect, createUiFieldControl, createUiEntryControl } from '@uninterface/uninterface'
+
+const decision = createUiFieldControl('pending')
+const decisions = createUiEntryControl([
+  { key: 'approve', label: 'Approve', color: 'success' },
+  { key: 'reject', label: 'Reject', color: 'danger' },
+  { key: 'pending', label: 'Pending' },
+])
+onUnmounted(() => decisions.dispose())
+</script>
+
+<template>
+  <UiField :field="decision" label="Decision">
+    <UiSegmentedSelect :control="decisions" />
+  </UiField>
+</template>
+```
+
+The role belongs to the segment. A backend that uses an outline for an
+unselected option and a fill for the selected one can show the role in both
+states. A backend with a single moving indicator can apply the role to that
+indicator. Keep labels meaningful even when the role is visible only on
+selection. Omitting `color` is equivalent to setting `color: 'primary'` at
+rest, on hover, on selection and during validation. Hovering previews the
+segment role without changing the field value.
+
+Other controls sharing this source ignore item colors. A role change keeps
+the draft and validation state intact. Choosing a danger option does not make
+a field invalid.
+
+UiSegmentedSelect requires `input.segmented-select.v2` even if every item
+uses the default color. Declare any required theme extensions separately.
+The editor checks all current roles when static or loaded
+entries become available, including disabled and unselected options. Check
+keyboard focus, selection and errors together in both color modes.
+
 ## Presentation and acceptance
 
 Horizontal is the default; `orientation="vertical"` requests a vertical strip. The joined selection surface fills its allocated control width. Segments share the available space while retaining enough width for their labels; long content scrolls locally instead of being truncated. Full width means the containing field allocation, not the viewport. Vertical strips fill that width without stretching to an arbitrary height. Backends own sizing, colors and focus styling, including light/dark support. Backends may delineate segments with borders or integrate them into one field surface; individual borders and persistent selected fill are not required. UiStrategy size requests apply through native size facilities. At narrow widths the strip can scroll locally; do not assume every translated label fits because the set contains only three choices. Prefer concise labels, and consider a different control when reading or comparing long options matters.

@@ -129,6 +129,7 @@ export function useChoiceGroup(
   }
   return {
     messagesReady: messages.ready,
+    candidates,
     view,
     presentation,
     choose,

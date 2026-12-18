@@ -66,6 +66,10 @@ const entries = createUiEntryControl(async ({ signal, query }) => {
 onUnmounted(() => entries.dispose())
 ```
 
+An ordinary item can supply a semantic `color` for
+[segmented selection](../../guides/segmented-selection.md#segment-colors).
+The editor checks the role against the installed theme when it receives the items.
+
 Static entries and provider results can supply a typed `payload` on individual
 items. For an example using it in a picker, see [UiSelect](../components/UiSelect.md#custom-option-and-selected-value-content).
 

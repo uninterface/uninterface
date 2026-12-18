@@ -349,6 +349,10 @@ export interface UiChoiceGroupViewProps {
   status: UiSelectViewProps['status']
   available: boolean
 }
+export interface UiSegmentedSelectViewProps extends UiChoiceGroupViewProps {
+  /** Each segment has a resolved role, including disabled and unselected items. */
+  options: readonly (UiChoiceGroupOption & { color: UiThemeColor })[]
+}
 export { useUiChoiceGroupView } from './choiceGroupView'
 
 export type { UiFocusPresentationBinding } from '../presentation/focus'

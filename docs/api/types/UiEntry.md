@@ -38,6 +38,7 @@ interface EntryDescription extends EntryIdentity {
 export type UiEntry<P = unknown> =
   | (EntryDescription & {
       kind?: 'item'
+      color?: UiThemeColor
       disabled?: boolean
       shortcut?: UiTextSource
       href?: string
@@ -73,6 +74,7 @@ export type UiEntry<P = unknown> =
 | `description` | [`UiTextSource`](UiTextSource.md) | Optional. Supplemental text for items, submenus and groups. |
 | `render` | `() => VNodeChild` | Optional rich content for items, submenus and groups. Keep the text label as fallback. |
 | `icon` | `{ name:` [`UiIconName`](UiIconName.md)`; tone?:` [`UiThemeColor`](UiThemeColor.md)`; }` | Optional. Semantic icon and optional color for an item, submenu or group. |
+| `color` | [`UiThemeColor`](UiThemeColor.md) | Optional item role. [UiSegmentedSelect](../components/UiSegmentedSelect.md) uses it as the segment color, defaulting to `primary`. Other entry consumers ignore it. |
 | `disabled` | `boolean` | Optional. Makes an item or submenu unavailable for activation. |
 | `shortcut` | [`UiTextSource`](UiTextSource.md) | Optional. Display text for an item's shortcut. |
 | `href` | `string` | Optional native destination for an item. |

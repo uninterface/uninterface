@@ -50,8 +50,14 @@ capability.
 | [`notice.v2`](../api/components/UiNotice.md) | `notice.v1` for the base notice view |
 | [`badge.v2`](../api/components/UiBadge.md) | `badge.v1` for the badge using its backend default |
 | [`link.v2`](../api/components/UiLink.md) | `link.v1` for ordinary navigation links, including links with passive card content |
+| [`input.segmented-select.v2`](../api/components/UiSegmentedSelect.md) | `input.segmented-select.v1` for joined single selection with the default color |
 | [`input.select.single.v2`](../api/components/UiSelect.md#custom-option-and-selected-value-content) | `input.select.single.v1` for ordinary single selection with text labels |
 | [`input.select.multiple.v2`](../api/components/UiMultiSelect.md#custom-option-and-selected-value-content) | `input.select.multiple.v1` for ordinary multiple selection with text labels |
+
+UiSegmentedSelect checks `input.segmented-select.v2` at setup, including
+when the source is empty or every item uses the default color. Every v2
+backend must support [per-item theme roles](../guides/segmented-selection.md#segment-colors).
+Authors can omit `color` on any item to use `primary`.
 
 The single-select v2 contract accepts both display slots and defines the text
 fallback on either surface. The two independent declarations
